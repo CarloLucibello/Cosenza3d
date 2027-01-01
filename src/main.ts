@@ -120,6 +120,7 @@ async function start() {
     el('loading-hint').textContent=hint+' per vederlo da vicino.'
     el('loading').querySelector('use')!.setAttribute('href','#i-map')
   }
+  if (inApp) el<HTMLAnchorElement>('map-credits').href=publicSite+'crediti.html'
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const loading=el('loading'), status=el('loading-status')
@@ -374,7 +375,9 @@ async function start() {
     } catch { return null }
   }
   const pilot=mapMode?null:hud(flight,camera,chart(tile),go,hour,setTime,captureView,day,locate)
-  const instruments=pilot??map3d(flight,camera,locate)
+  const map=mapMode?map3d(flight,camera,locate):null, instruments=(pilot??map)!
+  // The map looks at ground that is far ahead of the camera.
+  const seen=():{x:number,z:number}=>map?.seen()??flight.pose
   if (pilot) {
     const view=query.get('view')?.split(',').map(Number)
     const at=query.has('t')?Number(query.get('t')):NaN
@@ -419,7 +422,8 @@ async function start() {
     blocks.update(new THREE.Vector3(x,y,z))
     await blocks.settled(metres,progress)
     if (query.has('check')) {
-      await Promise.all(updateDistrictPhotos(x,z,performance.now()))
+      const ground=seen()
+      await Promise.all(updateDistrictPhotos(ground.x,ground.z,performance.now()))
       // The next frame after a test jump must show the finished sheets, even on a fast GPU.
       for (const photo of districtPhotos) if (photo.map.value!==valley) photo.shown=performance.now()-420
     }
@@ -466,8 +470,9 @@ async function start() {
       camera.updateProjectionMatrix()
     }
     const {x,y,z,heading,pitch}=flight.pose
-    loadWest(x,z)
-    updateDistrictPhotos(x,z,now)
+    const ground=seen()
+    loadWest(ground.x,ground.z)
+    updateDistrictPhotos(ground.x,ground.z,now)
     if (westFadeStart!==undefined) {
       westOpacity.value=clamp((now-westFadeStart)/420,0,1)
       if (westOpacity.value===1) westFadeStart=undefined

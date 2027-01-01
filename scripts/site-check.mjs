@@ -130,6 +130,47 @@ async function referenceLocation(page) {
 const isFull = () => document.fullscreenElement === document.documentElement
 const gameReady = page => page.waitForFunction(() => document.body.dataset.ready === 'true')
 
+// The map ignores for a moment the taps that follow a change of view.
+const pause = page => page.waitForTimeout(450)
+
+async function mapTouches(page, back) {
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await page.locator('#map-out').evaluate(button => button.addEventListener('click', () => { button.dataset.pressed = 'true' }))
+  await touch('touchStart', [{ x: 300, y: 500 }])
+  for (const x of [220, 140, 60]) await touch('touchMove', [{ x, y: 500 }])
+  await touch('touchEnd', [])
+  await page.locator('#map-out').tap()
+  await page.waitForTimeout(100)
+  assert.equal(await page.locator('#map-out').getAttribute('data-pressed'), 'true', 'I comandi rispondono subito dopo una strisciata')
+  await page.touchscreen.tap(160, 45)
+  await pause(page)
+  assert.ok(await back.isVisible(), 'Un tocco accanto a Home apre la vista da vicino e la lascia aperta')
+  const { x, y, height } = await back.boundingBox()
+  await page.touchscreen.tap(x + 40, y + height / 2)
+  await page.waitForTimeout(120)
+  await page.touchscreen.tap(x + 40, y + height / 2)
+  await pause(page)
+  assert.ok(await page.locator('#map-home').isVisible(), 'Un doppio tocco su Torna alla mappa non apre la home')
+}
+
+async function mapHistory(page, back) {
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+  await pause(page)
+  assert.ok(await page.locator('#map-centre').isVisible(), 'Premendo due volte Esc si resta sulla mappa')
+  await page.goForward()
+  await back.waitFor()
+  await page.reload({ waitUntil: 'commit' })
+  const loading = await page.waitForFunction(() => {
+    if (!document.querySelector('#map-surface button')) return null
+    history.back()
+    return { ready: document.body.dataset.ready === 'true' }
+  })
+  assert.deepEqual(await loading.jsonValue(), { ready: false })
+  await gameReady(page)
+  assert.ok(await back.isHidden(), 'Tornando indietro durante il caricamento si apre la mappa')
+}
+
 async function cityMap(page, options, press) {
   const portrait = { width: 390, height: 844 }
   if (options.hasTouch) await page.setViewportSize(portrait)
@@ -141,6 +182,12 @@ async function cityMap(page, options, press) {
   const duomo = page.locator('#map-surface').getByRole('button', { name: 'Duomo' })
   const back = page.getByRole('button', { name: 'Torna alla mappa' })
   await duomo.waitFor()
+  assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
+  if (options.hasTouch) {
+    await mapTouches(page, back)
+    await press(page.locator('#map-centre'))
+    await pause(page)
+  }
   const pin = await duomo.elementHandle()
   const start = await duomo.boundingBox()
   if (options.hasTouch) {
@@ -160,17 +207,20 @@ async function cityMap(page, options, press) {
   assert.equal(await page.locator('#map-name').innerText(), 'Duomo')
   if (options.hasTouch) {
     await page.setViewportSize(options.viewport)
+    await pause(page)
     await press(back)
     await duomo.waitFor()
     await page.setViewportSize(portrait)
-  } else await page.keyboard.press('Escape')
+  } else await mapHistory(page, back)
   await duomo.waitFor()
-  await page.waitForFunction(({ pin, x }) => pin.getBoundingClientRect().x === x, { pin, x: before.x })
+  await page.waitForFunction(({ pin, x }) => pin.getBoundingClientRect().x === x, { pin: await duomo.elementHandle(), x: before.x })
+  await pause(page)
   await press(page.locator('#map-list'))
   await press(page.getByRole('button', { name: 'Campus UniCal' }))
   await back.waitFor()
   await page.goBack()
   await page.locator('#map-surface').getByText('Campus UniCal').waitFor()
+  await pause(page)
   await press(page.locator('#map-centre'))
   await duomo.waitFor()
   await press(link(page, 'Home'))

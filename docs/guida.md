@@ -6,7 +6,7 @@
 
 Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto. Trascina la città con il dito o con il mouse. Per avvicinarti o allontanarti usa **+** e **−**, due dita o la rotella del mouse.
 
-Tocca un nome per vedere il luogo da vicino. Puoi anche toccare un punto senza nome. Se c’è un indirizzo nelle vicinanze lo leggi in basso. Trascina per guardarti intorno. **Torna alla mappa** ripristina la posizione e lo zoom di prima.
+Tocca un nome per vedere il luogo da vicino. Puoi anche toccare una casa o un altro punto senza nome. Se c’è un indirizzo nelle vicinanze lo leggi in basso. Trascina per guardarti intorno. **Torna alla mappa** ripristina la posizione e lo zoom di prima.
 
 Per andare lontano, apri **Luoghi** e scegli dall’elenco. Quando torni alla mappa puoi esplorare i dintorni del luogo scelto. **Centro storico** ti riporta alla vista iniziale.
 

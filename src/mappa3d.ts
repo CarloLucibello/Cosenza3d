@@ -6,7 +6,7 @@ import { clamp } from './geo.ts'
 import { el } from './hud.ts'
 import { openAddresses } from './indirizzi.ts'
 import { corsoVisits, eastVisits, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
-import { closest, closeUp, farthest, groundAt, initial, move, overview, type Pixel } from './vistaMappa.ts'
+import { closest, closeUp, farthest, initial, move, overview, pointAt, type Pixel } from './vistaMappa.ts'
 
 type Target = {x:number,z:number,name?:string,pose?:Pose}
 type Place = Target & {name:string,short?:string}
@@ -35,7 +35,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   const list=el('map-list'), places=el<HTMLDialogElement>('map-places')
   const closer=el<HTMLButtonElement>('map-in'), farther=el<HTMLButtonElement>('map-out')
   const pointers=new Map<number,Pixel>()
-  let centre=initial, detail:Detail|undefined, zoom=1, dirty=true
+  let centre=initial, detail:Detail|undefined, zoom=1, dirty=true, changed=-Infinity, returning=false
   let previous:HTMLElement=list
 
   function frame() { return {width:innerWidth,height:innerHeight,fov:camera.fov} }
@@ -53,6 +53,8 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     clear()
     detail=view
     zoom=1
+    returning=false
+    changed=performance.now()
     el('map-overview').hidden=!!view
     el('map-detail').hidden=!view
     el('map-name').textContent=view?.name??'Vista da vicino'
@@ -74,16 +76,25 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     show(view)
   }
   window.addEventListener('popstate',event=>{
-    if (ui.hidden) return
     show(event.state?.detail)
-    if (!detail) previous.focus({preventScroll:true})
+    if (!detail && !ui.hidden) previous.focus({preventScroll:true})
   })
   function goBack() {
     if (places.open) places.close()
-    else if (detail) history.back()
-    else return false
+    else if (!detail) return false
+    else if (!returning) {
+      returning=true
+      history.back()
+    }
     return true
   }
+  // The second tap of a double tap falls on what has just appeared under the finger.
+  const hasty=(e:Event)=>e.timeStamp-changed<400
+  ui.addEventListener('click',e=>{
+    if (!hasty(e)) return
+    e.preventDefault()
+    e.stopPropagation()
+  },true)
   back.onclick=goBack
   list.onclick=()=>places.showModal()
   el('map-close').onclick=()=>places.close()
@@ -117,7 +128,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   function update() {
     if (!dirty || detail || ui.hidden) return
     dirty=false
-    const taken=[list,el('map-centre'),el('map-zoom'),el('map-hint'),el('map-home')]
+    const taken=[list,el('map-centre'),el('map-zoom'),el('map-hint'),el('map-home'),el('map-credits')]
       .map(node=>node.getBoundingClientRect())
     // Give the place picked from the list first use of its room on a crowded map.
     const labels=pins.map(({pin,place})=>({pin,place,w:pin.offsetWidth,h:pin.offsetHeight+18}))
@@ -160,6 +171,11 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     const [a,b]=pointers.values()
     return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,size:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}:{...a,size:1}
   }
+  // Without this a quick swipe starts a native fling, and the browser swallows the next tap.
+  surface.addEventListener('touchstart',e=>{ if (e.cancelable) e.preventDefault() },{passive:false})
+  // A tap then sends no mouse events, and :focus-visible takes it for the keyboard.
+  ui.addEventListener('pointerdown',()=>ui.classList.add('pointer'),true)
+  window.addEventListener('keydown',()=>ui.classList.remove('pointer'),true)
   surface.onpointerdown=e=>{
     if (e.button!==0 || pointers.size>=2) return
     tap=pointers.size?null:e.target as HTMLElement
@@ -177,10 +193,10 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   }
   surface.onlostpointercapture=surface.onpointercancel=e=>{ pointers.delete(e.pointerId); tap=null }
   surface.onpointerup=e=>{
-    if (!pointers.delete(e.pointerId) || !tap || detail) return
+    if (!pointers.delete(e.pointerId) || !tap || detail || hasty(e)) return
     if (tap instanceof HTMLButtonElement) tap.click()
     else {
-      const point=groundAt(flight.pose,frame(),e,flight.floor)
+      const point=pointAt(flight.pose,frame(),e,(x,z)=>Math.max(flight.floor(x,z),flight.obstacle(x,z)))
       if (contains(city,point.x,point.z)) see(point,list)
       else say('Fuori dall’area esplorabile',2500)
     }
@@ -212,5 +228,5 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
 
   centre=history.state?.centre??initial
   show(history.state?.detail)
-  return {update,input:{clear},back:goBack,say,paused:()=>places.open}
+  return {update,input:{clear},back:goBack,say,paused:()=>places.open,seen:()=>detail?.pose??centre}
 }

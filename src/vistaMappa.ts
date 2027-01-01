@@ -28,12 +28,18 @@ export function move(centre:Centre,frame:Frame,from:Pixel,to:Pixel,factor=1):Cen
   return {x,z,distance}
 }
 
-export function groundAt(eye:Pose,frame:Frame,pixel:Pixel,floor:Ground) {
+/** What shows at a pixel: the first point where the ray goes below `top`, the height of the ground or of what stands on it. */
+export function pointAt(eye:Pose,frame:Frame,pixel:Pixel,top:Ground) {
   const direction=ray(frame,pixel)
-  let near=0, far=eye.y
-  for (let i=0;i<16;i++) {
+  const clear=(depth:number)=>eye.y-depth>top(eye.x+depth*direction.x,eye.z+depth*direction.z)
+  // A metre at a time, because bisection alone could jump over a house.
+  const step=1/Math.max(1,Math.hypot(direction.x,direction.z))
+  let far=step
+  while (far<eye.y && clear(far)) far+=step
+  let near=far-step
+  for (let i=0;i<6;i++) {
     const depth=(near+far)/2
-    if (eye.y-depth>floor(eye.x+depth*direction.x,eye.z+depth*direction.z)) near=depth
+    if (clear(depth)) near=depth
     else far=depth
   }
   return {x:eye.x+far*direction.x,z:eye.z+far*direction.z}
