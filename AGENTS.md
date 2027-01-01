@@ -121,6 +121,8 @@ Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node
 
 Chi cura il gioco rivede foto e muri e sceglie le vie da fotografare soltanto dalla [Regia](docs/regia.md): non aggiungere altre pagine o comandi per questi compiti. `public/data/richieste-foto.json` elenca le vie in cui il sito chiede foto.
 
+Per i dati aggiornati esegui `node scripts/raccolta/consulta.mjs` per i totali, oppure aggiungi `account` o `contributi` per gli elenchi. Il comando interroga la produzione in sola lettura con la CLI Supabase già autenticata, anche da un worktree appena creato. Se il sandbox blocca la rete, ripeti lo stesso comando con l’accesso a Supabase autorizzato. [Filtri e conteggi](docs/raccolta.md#consultare-account-e-contributi)
+
 Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato: dopo la pubblicazione chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
 
 Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md) · [Demo, backup e apertura](docs/apertura.md)
