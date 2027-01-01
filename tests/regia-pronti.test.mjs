@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { testo } from '../scripts/regia/app/fronte.js'
 import { pronti } from '../scripts/regia/pronti.mjs'
 import { indiceVie } from '../scripts/regia/vie.mjs'
 
@@ -10,7 +11,7 @@ const muroDi = ({ ring }, i) => ({ da: ring[(i + 1) % 4], a: ring[i], basso: 0, 
 const trovaVia = indiceVie([{ nome: 'via Lunga', tratti: [[[-50, 10], [45, 10]]] }])
 const lato = (lato, altro) => ({ lato, p: 1, quadro: .1, angolo: 20, celle: 50, lunghezza: 12, ...altro })
 const foto = (codice, ordine, ...palazzi) => ({ contributo: codice + '-id', codice, foto: `${codice}-${ordine}`, ordine, palazzi: palazzi.map(([sagoma, ...lati]) => ({ sagoma, lati })) })
-const calcola = (scatti, altro) => pronti({ scatti, edifici, generico: () => true, fatto: () => false, trovaVia, muroDi, ...altro })
+const calcola = (scatti, altro) => pronti({ scatti, edifici, generico: () => true, fatto: () => false, usata: () => false, trovaVia, muroDi, ...altro })
 
 test('i muri vicini di più palazzi e più serie formano un fronte solo, da sinistra a destra', () => {
   const scatti = [foto('S2', 1, ['b', lato(2)]), foto('S1', 1, ['a:2', lato(2)], ['a:1', lato(2), lato(1, { angolo: 50 })]), foto('S1', 2, ['a:1', lato(2, { angolo: 40 })])]
@@ -39,7 +40,7 @@ test('contano solo i muri generici visti bene, e accanto a uno certo ne basta un
   for (const debole of [{ p: .6 }, { angolo: 60 }, { celle: 20 }, { quadro: .01 }]) assert.equal(uno(debole), 0, JSON.stringify(debole))
   assert.equal(calcola([foto('S', 1, ['a:2', lato(2)], ['b', lato(2, { p: .6 })])])[0].palazzi, 2)
   const tutti = [foto('S', 1, ['a:1', lato(2)], ['a:2', lato(2)], ['b', lato(2)], ['ignoto', lato(0)]), { ...foto('S', 2), palazzi: null }]
-  assert.deepEqual(calcola(tutti, { generico: id => id !== 'a:1', fatto: (id, l) => id === 'b' && l === 2 })[0].muri.map(m => m.sagoma), ['a:2'])
+  assert.deepEqual(calcola(tutti, { generico: id => id !== 'a:1', fatto: (id, l) => id === 'b' && l === 2 }).map(f => [f.motivo, f.muri.map(m => m.sagoma).join()]), [['fare', 'a:2'], ['rivedere', 'b']])
   assert.deepEqual(calcola([]), [])
 })
 
@@ -48,4 +49,12 @@ test('in cima sta il fronte più utile, con al massimo tre foto per muro dalla m
   assert.deepEqual([primo.id, secondo.id], ['b/2', 'c/2'])
   assert.deepEqual(primo.muri[0].foto.map(f => f.ordine), [3, 1, 2])
   assert.deepEqual([secondo.via, secondo.vicino], [null, null])
+})
+
+test('un muro già fatto torna solo con le foto di una serie non ancora usata, e pesa meno', () => {
+  const scatti = [foto('VECCHIA', 1, ['a:1', lato(2)]), foto('NUOVA', 1, ['c', lato(2)]), foto('NUOVA', 2, ['b', lato(2)])]
+  const fronti = calcola(scatti, { fatto: id => id !== 'b', usata: codice => codice === 'VECCHIA' })
+  assert.deepEqual(fronti.map(f => [f.muri[0].sagoma, f.motivo]), [['b', 'fare'], ['c', 'rivedere']])
+  assert.equal(fronti[1].punteggio, +(fronti[0].punteggio / 2).toFixed(1))
+  assert.match(testo(fronti[1]), /già fatto, con foto nuove\n- sagoma c, lato 2, 12 m: NUOVA scatto 1\n$/)
 })

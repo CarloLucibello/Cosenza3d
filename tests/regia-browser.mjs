@@ -9,7 +9,7 @@ import { publicSite } from '../src/site/indirizzo.ts'
 import { radice } from '../scripts/facciate/archivio.mjs'
 import { citta, muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
-import { scattoDi } from '../scripts/regia/palazzi.mjs'
+import { scattoDi } from '../scripts/raccolta/decisioni.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
 import { cameraTelefono } from '../scripts/serie/inquadrati.mjs'
 import { muriVisti } from '../scripts/serie/viste.mjs'
@@ -42,8 +42,8 @@ function strada(scatto, errore = 3) {
   }
   return c.toBuffer('image/jpeg')
 }
-// The neighbour that the phone may have framed too.
-const VICINO = '1f7415110ebd4a4e-0:4', davanti = scattoVerso(SAGOMA, LATO), via = strada(davanti)
+// The neighbour that the phone may have framed too: a little to the right it is only possible.
+const VICINO = '1f7415110ebd4a4e-0:4', dritto = scattoVerso(SAGOMA, LATO), davanti = { ...dritto, direzione: (dritto.direzione + 3) % 360 }, via = strada(davanti)
 
 const browser = await launch()
 async function prova(nome, opzioni) {
@@ -56,8 +56,8 @@ async function prova(nome, opzioni) {
   contributi.unshift({ ...comune, id: uuid(4), codice: 'C3D-00000004', tipo: 'foto', luogo: 'Via Riservata', modo: 'strada', solo_verifica: true, foto: [uuid(12)], creato_il: '2026-12-29T11:00:00Z' })
   // Already used: their walls are not read again.
   contributi.splice(2, 0, { ...comune, id: uuid(5), codice: 'C3D-00000005', tipo: 'foto', luogo: 'Via Bussola', modo: 'libera', usate: 1, foto: [uuid(13)], scatti: { [uuid(13)]: davanti }, creato_il: '2026-12-27T12:00:00Z' })
-  contributi.push({ ...comune, id: uuid(6), codice: 'C3D-00000006', tipo: 'foto', luogo: 'Via Antica', modo: 'libera', usate: 1, stato: 'approvato', edificio: VICINO, soggetto: 'edificio-' + VICINO,
-    foto: [uuid(14)], viste: { [uuid(14)]: [{ soggetto: 'edificio-' + VICINO, vista: 'scorcio' }] }, scatti: { [uuid(14)]: davanti }, creato_il: '2026-12-20T12:00:00Z' })
+  contributi.push({ ...comune, id: uuid(6), codice: 'C3D-00000006', tipo: 'foto', luogo: 'Via Antica', modo: 'libera', usate: 1, stato: 'approvato', edificio: VICINO, soggetto: 'edificio-' + SAGOMA,
+    foto: [uuid(14)], viste: { [uuid(14)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale', origine: 'calcolo' }, { soggetto: 'edificio-' + VICINO, vista: 'scorcio', origine: 'calcolo' }] }, scatti: { [uuid(14)]: davanti }, creato_il: '2026-12-20T12:00:00Z' })
   const diServizio = id => contributi.find(c => c.id === id), edificioScelto = () => JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio
   const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()], [uuid(12), facciata()], [uuid(13), via], [uuid(14), via]]) })
   const inviate = [], app = await avvia({ porta: 0, radice: dir, servizio, leggiSubito: false, lettore: resolve(radice, 'tests/regia-lettore.mjs'), pubblica: async (_, b) => { inviate.push(b); return { url: 'https://example.org/pull/1' } } })
@@ -201,7 +201,7 @@ async function prova(nome, opzioni) {
     assert.deepEqual([await sagomaDi(spuntati), await spuntati.count()], [altro, 1])
     await tocca(bottone('Approva'))
     await page.getByRole('heading', { name: 'Via Bussola' }).waitFor()
-    assert.deepEqual(diServizio(uuid(1)).viste, { [uuid(10)]: [{ soggetto: 'edificio-' + altro, vista: 'scorcio' }] })
+    assert.deepEqual(diServizio(uuid(1)).viste, { [uuid(10)]: [{ soggetto: 'edificio-' + altro, vista: 'scorcio', origine: 'persona' }, { soggetto: 'edificio-' + SAGOMA, vista: 'assente', origine: 'persona' }], [uuid(11)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'assente', origine: 'persona' }] })
     assert.equal(diServizio(uuid(1)).soggetto, 'edificio-' + altro)
     assert.equal(edificioScelto(), altro, 'i muri si leggono sul palazzo corretto')
 
@@ -209,7 +209,7 @@ async function prova(nome, opzioni) {
     await vista.waitFor()
     const contorni = page.locator('.contorni g'), scelto = contorni.and(page.locator('[data-scelto]'))
     assert.deepEqual([await sagomaDi(palazzi.first()), await sagomaDi(palazzi.nth(1)), await spuntati.count(), await vista.inputValue()], [SAGOMA, VICINO, 1, 'frontale'])
-    assert.ok(await page.getByRole('heading', { name: 'Da confermare' }).isVisible())
+    assert.ok(await page.getByRole('heading', { name: 'Possibili' }).isVisible())
     await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
     assert.deepEqual([await contorni.count(), await scelto.count(), await scelto.getAttribute('data-sagoma')], [2, 1, SAGOMA])
     // The outline keeps to the picture, whatever the shape of the panel around it.
@@ -248,7 +248,7 @@ async function prova(nome, opzioni) {
     }
     await page.keyboard.press('a')
     await page.getByText('Manca un lampione.').waitFor()
-    assert.deepEqual(diServizio(uuid(5)).viste, { [uuid(13)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale' }, { soggetto: 'edificio-' + VICINO, vista: 'scorcio' }] })
+    assert.deepEqual(diServizio(uuid(5)).viste, { [uuid(13)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale', origine: 'persona' }, { soggetto: 'edificio-' + VICINO, vista: 'scorcio', origine: 'persona' }] })
     await tocca(bottone('Respingi'))
     const verifiche = page.getByRole('heading', { name: 'Passeggiate di verifica' })
     await verifiche.waitFor()
@@ -273,7 +273,7 @@ async function prova(nome, opzioni) {
     await tocca(mostra)
     await tocca(bottone('Approva'))
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
-    const catalogo = page.getByRole('combobox', { name: 'Catalogo dei contributi' }), voce = id => catalogo.locator(`option[value="${id}"]`)
+    const catalogo = page.getByRole('combobox', { name: 'Catalogo dei contributi' })
     await catalogo.selectOption(uuid(1))
     await vista.waitFor()
     assert.equal(await vista.inputValue(), 'scorcio')
@@ -282,9 +282,7 @@ async function prova(nome, opzioni) {
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
     assert.equal(diServizio(uuid(1)).viste[uuid(10)][0].vista, 'dettaglio')
 
-    // A series approved before keeps its mark until it is saved. What is taken away here does not come back.
-    assert.match(await voce(uuid(6)).textContent(), /Nuovi palazzi da confermare/)
-    assert.doesNotMatch(await voce(uuid(5)).textContent(), /Nuovi palazzi/)
+    // What is taken away here does not come back.
     await catalogo.selectOption(uuid(6))
     await vista.waitFor()
     assert.deepEqual((await Promise.all([0, 1].map(i => sagomaDi(spuntati.nth(i))))).sort(), [SAGOMA, VICINO].sort())
@@ -292,8 +290,7 @@ async function prova(nome, opzioni) {
     await tocca(page.locator(`[role=checkbox][title="${VICINO}"]`))
     await tocca(bottone('Salva palazzi e viste'))
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
-    assert.deepEqual(diServizio(uuid(6)).viste, { [uuid(14)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale' }] })
-    assert.doesNotMatch(await voce(uuid(6)).textContent(), /Nuovi palazzi/)
+    assert.deepEqual(diServizio(uuid(6)).viste, { [uuid(14)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale', origine: 'calcolo' }, { soggetto: 'edificio-' + VICINO, vista: 'assente', origine: 'persona' }] })
     await catalogo.selectOption(uuid(6))
     await vista.waitFor()
     assert.deepEqual([await sagomaDi(spuntati), await spuntati.count(), await palazzi.count()], [SAGOMA, 1, 2])

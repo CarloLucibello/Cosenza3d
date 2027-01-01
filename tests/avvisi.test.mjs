@@ -6,7 +6,6 @@ import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { comparison, handle, readList } from '../supabase/functions/avvisi/gestore.ts'
-import { mappaFoto } from '../scripts/mappa-foto.mjs'
 import { anna, bruno, database } from './supabase.mjs'
 
 const published = JSON.parse(readFileSync(new URL('../public/data/contributi-usati.json', import.meta.url), 'utf8'))
@@ -60,15 +59,6 @@ test('l’elenco pubblicato è valido', () => {
   readList(published)
   assert.throws(() => readList([used('C3D-1')]))
   assert.throws(() => readList([used('C3D-00000001'), used('C3D-00000001')]))
-  readList([used('C3D-00000001', { mappa: { soggetto: 'settore-g4', viste: { frontale: [1], scorcio: [2, 3] } } })])
-  for (const mappa of [null, { soggetto: 'Piazza' }, { viste: { incerta: [1] } }, { viste: { frontale: [0] } }, { viste: { frontale: [1], scorcio: [1] } }, { vista: {} }])
-    assert.throws(() => readList([used('C3D-00000001', { mappa })]), undefined, JSON.stringify(mappa))
-})
-
-test('i soggetti indicati nell’elenco esistono sulla mappa', () => {
-  const { buildings, places, sectors } = mappaFoto()
-  const keys = new Set([...buildings.map(([id]) => 'edificio-' + id), ...places.map(p => p.id), ...sectors.map(s => 'settore-' + s.key)])
-  for (const { codice, mappa } of published) if (mappa?.soggetto) assert.ok(keys.has(mappa.soggetto), codice + ' ' + mappa.soggetto)
 })
 
 test('chi ha contribuito riceve una sola email con il confronto, e gli usi restano registrati', async () => {
@@ -87,40 +77,14 @@ test('chi ha contribuito riceve una sola email con il confronto, e gli usi resta
     Array(2).fill({ stato: 'approvato', elemento: 'corso-sud' }))
 })
 
-test('le foto usate entrano nella mappa da sole, e le viste scelte in Regia restano', async () => {
-  const map = async () => (await data.as('anon', null, 'select viste_raccolta() as dati'))[0].dati.soggetti
-  const series = async (fields, photos = 3) => {
-    const codice = await contribution(anna, photos)
-    await data.server('update contributi set edificio = $2, riferimento = $3 where codice = $1', [codice, fields.edificio ?? null, fields.riferimento ?? null])
-    await data.server(`update foto f set ordine = n.ordine, ruolo = case when n.ordine = $2 then 'verifica' else 'rilievo' end
-      from (select f.id, row_number() over (order by f.id) as ordine from foto f join contributi c on c.id = f.contributo where c.codice = $1) n where f.id = n.id`, [codice, photos])
-    return codice
-  }
-  const building = await series({ edificio: '12345678:2', riferimento: 'settore-g4' })
-  const sector = await series({ riferimento: 'settore-g3' })
-  const unknown = await series({ riferimento: 'dato-non-verificato' })
-  const entry = codice => used(codice, { confronto: false })
-  list = [building, sector, unknown].map(entry)
-  assert.deepEqual((await notify()).senza_mappa, [unknown])
-  assert.deepEqual(await map(), { 'edificio-12345678:2': { incerta: 2 }, 'settore-g3': { incerta: 2 } })
-
-  list = [entry(building), { ...entry(sector), mappa: { soggetto: 'settore-g5', viste: { frontale: [1], scorcio: [3] } } }, { ...entry(unknown), mappa: { soggetto: 'mancini_parco' } }]
-  const expected = { 'edificio-12345678:2': { incerta: 2 }, 'settore-g5': { frontale: 1, incerta: 1 }, mancini_parco: { incerta: 2 } }
-  for (let i = 0; i < 2; i++) {
-    assert.deepEqual((await notify()).senza_mappa, [])
-    assert.deepEqual(await map(), expected)
-  }
-
-  // Chosen in the Regia: a photo of two buildings stays so, with or without a view.
-  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
-  const choose = async (codice, soggetto, viste) => {
-    const foto = await data.server("select c.id as scheda, f.id from foto f join contributi c on c.id = f.contributo where c.codice = $1 and f.ruolo = 'rilievo'", [codice])
-    await data.as('authenticated', bruno, "select approva_catalogo($1,$2,$3,'approvato')", [foto[0].scheda, soggetto, Object.fromEntries(foto.map(f => [f.id, viste]))])
-  }
-  await choose(sector, 'settore-d1', [{ soggetto: 'settore-d1', vista: 'dettaglio' }])
-  await choose(building, 'edificio-a', [{ soggetto: 'edificio-a', vista: 'incerta' }, { soggetto: 'edificio-b', vista: 'incerta' }])
+test('usare un contributo lo approva senza toccare che cosa mostrano le sue foto', async () => {
+  const codice = await contribution(anna, 2)
+  const viste = () => data.server('select v.soggetto, v.vista, v.origine from viste v join foto f on f.id = v.foto join contributi c on c.id = f.contributo where c.codice = $1', [codice])
+  await data.db.query(`insert into viste (foto, soggetto, vista, principale) select f.id, 'edificio-a', 'frontale', true from foto f join contributi c on c.id = f.contributo where c.codice = $1 limit 1`, [codice])
+  list = [used(codice, { confronto: false })]
   await notify()
-  assert.deepEqual(await map(), { 'settore-d1': { dettaglio: 2 }, 'edificio-a': { incerta: 2 }, 'edificio-b': { incerta: 2 }, mancini_parco: { incerta: 2 } })
+  assert.deepEqual(await viste(), [{ soggetto: 'edificio-a', vista: 'frontale', origine: 'calcolo' }])
+  assert.deepEqual((await data.as('anon', null, 'select viste_raccolta() as dati'))[0].dati.soggetti, { 'edificio-a': { frontale: 1 } })
 })
 
 test('non riceve nulla chi ha disattivato gli avvisi, chi scrive da ospite o chi ha un contributo respinto', async () => {

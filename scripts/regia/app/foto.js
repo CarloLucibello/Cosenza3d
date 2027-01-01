@@ -208,7 +208,7 @@ function palazziInFoto(ctx, c, immagine, scelte, approva) {
       !f ? nota(serie() ? 'Scatto riservato alla verifica, escluso dal catalogo.' : 'Cerco i palazzi inquadrati…')
         : !f.calcolata ? nota('Nessuna proposta: di solito mancano la posizione o la bussola del telefono. Tocca sulla mappa i palazzi che vedi.')
         : !righe.length && nota('Nessun palazzo riconosciuto. Se ne vedi uno, toccalo sulla mappa.'),
-      lista(primi), senza, altri.length > 0 && h('h3', {}, 'Da confermare'), lista(altri),
+      lista(primi), senza, altri.length > 0 && h('h3', {}, 'Possibili'), lista(altri),
     ].filter(Boolean))
     allinea()
   }
@@ -245,13 +245,13 @@ function palazziInFoto(ctx, c, immagine, scelte, approva) {
 }
 
 export function paginaFoto(ctx) {
-  let scelto, verificaAperta, inCatalogo, mostrata = 0, tasto = null, palazzi, misura, menu, firma, argomento, occupato = false
+  let scelto, verificaAperta, inCatalogo, mostrata = 0, tasto = null, palazzi, misura, firma, argomento, occupato = false
   const scelte = new Map(), attesa = h('p', { class: 'tenue' })
   const coda = () => ctx.stato.contributi
   function chiudi() {
     misura?.disconnect()
     palazzi?.chiudi()
-    misura = palazzi = tasto = menu = null
+    misura = palazzi = tasto = null
   }
 
   async function valuta(c, stato) {
@@ -261,8 +261,9 @@ export function paginaFoto(ctx) {
     await prova(async () => {
       const serie = stato === 'approvato' && scelte.get(c.id)
       const viste = serie ? Object.fromEntries(Object.entries(serie.foto).map(([id, { palazzi, vista }]) => {
-        const scelti = palazzi.filter(p => p.scelto).map(p => ({ soggetto: 'edificio-' + p.sagoma, vista: p.vista }))
-        return [id, scelti.length ? scelti : [{ vista }]]
+        // A possible building left unticked is no answer: a better calculation may still find it.
+        const voci = palazzi.filter(p => p.scelto || p.deciso).map(p => ({ soggetto: 'edificio-' + p.sagoma, vista: p.scelto ? p.vista : 'assente' }))
+        return [id, palazzi.some(p => p.scelto) ? voci : [{ vista }, ...voci]]
       })) : undefined
       await api('contributi/' + c.id, { stato, viste })
       scelte.delete(c.id)
@@ -276,14 +277,12 @@ export function paginaFoto(ctx) {
     await ctx.aggiorna(stato === 'respinto')
   }
 
-  const daClassificare = c => Object.values(c.viste).flat().some(v => v.vista === 'incerta' && !v.soggetto.startsWith('settore-'))
-  const voceCatalogo = c => [c.luogo, c.codice, c.nuovi ? 'Nuovi palazzi da confermare' : daClassificare(c) && 'Da classificare'].filter(Boolean).join(' · ')
   function archivio() {
     if (!ctx.stato.catalogo.length) return
-    menu = h('select', { onchange: e => { inCatalogo = e.target.value; disegna() } },
-      h('option', { value: '' }, 'Rivedi una serie approvata…'),
-      ctx.stato.catalogo.map(c => h('option', { value: c.id, selected: c.id === inCatalogo }, voceCatalogo(c))))
-    return h('label', { class: 'catalogo' }, 'Catalogo dei contributi', menu)
+    return h('label', { class: 'catalogo' }, 'Catalogo dei contributi',
+      h('select', { onchange: e => { inCatalogo = e.target.value; disegna() } },
+        h('option', { value: '' }, 'Rivedi una serie approvata…'),
+        ctx.stato.catalogo.map(c => h('option', { value: c.id, selected: c.id === inCatalogo }, `${c.luogo} · ${c.codice}`))))
   }
 
   function verifiche(lista) {
@@ -305,9 +304,8 @@ export function paginaFoto(ctx) {
       ?? lista.find(c => !c.solo_verifica && c.id === scelto) ?? lista.find(c => !c.solo_verifica)
     // Keep the map and the search in place when another submission arrives.
     if (c) attesa.textContent = c.codice + (!revisione && lista.length > 1 ? ` · ${conta(lista.length - 1, 'altro in attesa', 'altri in attesa')}` : '')
-    // The marks of the menu arrive while the buildings are worked out: they must not redraw the page under the hands of a person.
-    for (const voce of menu?.options ?? []) { const c = ctx.stato.catalogo.find(c => c.id === voce.value); if (c) voce.textContent = voceCatalogo(c) }
-    const nuova = JSON.stringify([raccolta, c ? { ...c, nuovi: undefined } : lista, ctx.stato.catalogo.length])
+    // The decisions arrive while the buildings are worked out: they must not redraw the page under the hands of a person.
+    const nuova = JSON.stringify([raccolta, c ? { ...c, viste: undefined } : lista, ctx.stato.catalogo.length])
     if (nuova === firma) return
     // While somebody types the code, the page stays as it is.
     if (firma && !raccolta.collegata && JSON.stringify(raccolta) === JSON.stringify(JSON.parse(firma)[0])) return

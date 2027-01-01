@@ -40,3 +40,11 @@ jobs:
       - name: Riprova gli avvisi non partiti
         if: ${{ !cancelled() }}
         run: node scripts/raccolta/avvisa.mjs
+
+  decidi:
+    needs: controlla
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/decidi.yml

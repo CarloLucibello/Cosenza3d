@@ -15,8 +15,8 @@ export function scattoVerso(sagoma, lato, { distanza = 26, ...altro } = {}) {
 
 const SOGGETTO = /^(edificio-[a-z0-9_-]+(:[0-9]+)?|settore-[a-z][0-9]+|[a-z0-9-]+_[a-z0-9_-]+)$/
 const valide = (c, viste) => JSON.stringify(Object.keys(viste).sort()) === JSON.stringify(c.foto.filter(id => !c.riservate?.includes(id)).sort())
-  && Object.values(viste).every(lista => Array.isArray(lista) && lista.length <= 12 && new Set(lista.map(v => v.soggetto)).size === lista.length
-    && lista.every(v => Object.keys(v).sort().join() === 'soggetto,vista' && SOGGETTO.test(v.soggetto) && ['frontale', 'scorcio', 'dettaglio', 'alto', 'incerta'].includes(v.vista)))
+  && Object.values(viste).every(lista => Array.isArray(lista) && lista.length <= 24 && new Set(lista.map(v => v.soggetto)).size === lista.length
+    && lista.every(v => Object.keys(v).sort().join() === 'soggetto,vista' && SOGGETTO.test(v.soggetto) && ['frontale', 'scorcio', 'dettaglio', 'alto', 'incerta', 'assente'].includes(v.vista)))
 
 /** `contributi` as the service lists them, `foto` from the id of a photo to its bytes, `metadati` from the id of a photo to its data. */
 export async function servizioFinto({ contributi, foto, metadati = () => null }) {
@@ -36,7 +36,7 @@ export async function servizioFinto({ contributi, foto, metadati = () => null })
     if (path === '/rest/v1/rpc/viste_raccolta') {
       const conta = scegli => {
         const conteggi = {}
-        for (const c of contributi) if (c.stato === 'approvato' && c.viste && !c.solo_verifica) for (const lista of Object.values(c.viste)) for (const { soggetto, vista } of scegli(lista)) {
+        for (const c of contributi) if (c.stato === 'approvato' && c.viste && !c.solo_verifica) for (const lista of Object.values(c.viste)) for (const { soggetto, vista } of scegli(lista.filter(v => v.vista !== 'assente'))) {
           const perTipo = conteggi[soggetto] ??= {}
           perTipo[vista] = (perTipo[vista] ?? 0) + 1
         }
@@ -49,10 +49,10 @@ export async function servizioFinto({ contributi, foto, metadati = () => null })
     if (path === '/revisione/stato') { const c = contributi.find(c => c.id === corpo.id); c.stato = corpo.stato; return rispondi({ stato: c.stato }) }
     if (path === '/rest/v1/rpc/approva_catalogo') {
       const c = contributi.find(c => c.id === corpo.scheda)
-      if (c.stato !== corpo.atteso || (corpo.recupera && (c.stato !== 'approvato' || c.viste || c.soggetto))) return rispondi(null)
+      if (c.stato !== corpo.atteso) return rispondi(null)
       if (!valide(c, corpo.viste)) return rispondi({ message: 'Controlla le viste della serie' }, 400)
       // Like the database, a photo without subjects leaves no trace.
-      const viste = Object.fromEntries(Object.entries(corpo.viste).filter(([, lista]) => lista.length))
+      const viste = Object.fromEntries(Object.entries(corpo.viste).filter(([, lista]) => lista.length).map(([id, lista]) => [id, lista.map(v => ({ ...v, origine: c.viste?.[id]?.find(w => w.soggetto === v.soggetto && w.vista === v.vista)?.origine ?? 'persona' }))]))
       Object.assign(c, { stato: 'approvato', viste: Object.keys(viste).length ? viste : null, soggetto: corpo.soggetto })
       return rispondi({ id: c.id, stato: c.stato })
     }

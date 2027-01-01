@@ -154,13 +154,6 @@ Nella PR che usa il contributo:
    | `novita` | Che cosa è cambiato. Completa la frase «Con il tuo aiuto abbiamo potuto…» |
    | `vista`, `a_piedi` | Facoltativi: posizione, direzione e inclinazione da cui guardare il risultato |
    | `confronto` | `false` se non c’è un’immagine da allegare |
-   | `mappa` | Facoltativo, solo per chi non è passato dalla Regia: soggetto e viste per [Fotografa la città](#aggiornare-la-copertura-dellatlante) |
-
-   Se le viste sono già state scelte in Regia ometti `mappa`: non avrebbe effetto. Altrimenti serve a cambiare anche i colori dei palazzi, non solo i totali. Indica un solo soggetto per tutta la serie e, per ogni vista, il numero degli scatti (`foto.ordine`, da 1). Le viste sono `frontale`, `scorcio`, `dettaglio` e `alto`. Gli scatti non elencati restano da classificare. Per assegnare più palazzi alla stessa foto usa la Regia.
-
-   ```json
-   "mappa": { "soggetto": "edificio-71ed074ebcb84efe-0:10", "viste": { "frontale": [4], "scorcio": [1, 7] } }
-   ```
 
 2. Prima del merge carica nell’archivio privato il confronto, un JPEG fino a 8 MB senza metadati. Non aggiungerlo al repository.
 
@@ -169,19 +162,66 @@ Nella PR che usa il contributo:
      --file <confronto.jpg> --content-type image/jpeg --jurisdiction eu --remote
    ```
 
-Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, [lo conta sulla mappa](#aggiornare-la-copertura-dellatlante), spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
+Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
 
 - **Una sola email per contributo**, anche se in seguito viene usato altrove. Non riceve nulla chi ha disattivato gli avvisi nel profilo o ha scritto da ospite.
 - **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore. I log del job sono pubblici e non riportano i codici: per vederli esegui `node scripts/raccolta/avvisa.mjs` in locale, con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - **Se il collegamento cade dopo l’invio del testo** la riga in `avvisi` resta `in_invio` e non riparte, perché l’email potrebbe essere arrivata. Controlla la posta inviata. Per ripetere l’invio cancella la riga.
 
+## Decidere che cosa mostra una foto
+
+Nessuno deve classificare le foto a mano. Dopo ogni pubblicazione e ogni sei ore il workflow [`decidi.yml`](../.github/workflows/decidi.yml) prende le foto ricevute, calcola i palazzi inquadrati, registra il risultato e accoglie le serie in cui ne riconosce almeno uno. Chi respinge una serie nella [Regia](regia.md#classificare-le-viste) ha l’ultima parola.
+
+Il calcolo usa posizione, bussola e inclinazione del telefono, senza guardare l’immagine. Prova 48 posizioni plausibili e conta da quante si vede ogni palazzo: è la sua **fiducia**. Sopra il 50% il palazzo entra nella mappa. Una foto senza palazzi riconosciuti conta per il luogo o la zona in cui è stata scattata.
+
+Ogni decisione ricorda da dove viene, e la più affidabile prevale:
+
+| Origine | Chi decide | Si cambia |
+|---|---|---|
+| `persona` | Chi corregge dalla Regia | Solo dalla Regia |
+| `revisione` | Chi ha guardato la foto, in [revisioni.json](../scripts/raccolta/revisioni.json) | Con una pull request |
+| `calcolo` | Il workflow | Da sola, a ogni calcolo nuovo |
+
+**Le decisioni si rivedono da sole.** Ogni foto conserva l’impronta del metodo e dei dati della città con cui è stata decisa. Se cambiano sagome, quote, codice o risposte, il workflow la ricalcola. Prima di salvare confronta il metodo nuovo e quello vecchio con le foto già guardate: se il nuovo sbaglia di più, decide solo le foto nuove o riviste, lascia le altre come sono e mostra un avvertimento nel log.
+
+### Guardare i casi dubbi
+
+Lo fa chi prepara l’aggiornamento successivo, di solito un agente, non chi cura il gioco:
+
+```sh
+npm run raccolta               # che cosa è arrivato, che cosa resta in dubbio, il prossimo fronte
+npm run raccolta -- rivedi     # prepara i fogli con le foto dubbie
+npm run raccolta -- salva      # registra le risposte e cancella le foto scaricate
+npm run raccolta -- pronti     # i fronti su cui lavorare, dal più utile
+npm run raccolta -- pronti 1   # scarica le foto del primo fronte
+npm run raccolta -- serie C3D-XXXXXXXX   # scarica le foto di una serie
+```
+
+1. `rivedi` scarica in `.cache/raccolta/rivedi/` le foto con un palazzo fra il 30 e il 90% e le mette in fogli da otto. Ogni palazzo in dubbio ha una lettera, un contorno sulla foto e lo stesso colore sulla pianta, orientata come lo scatto. Confronta l’ordine dei palazzi sulla pianta con quello nella foto: il contorno può essere spostato.
+2. In `risposte.json` scrivi accanto a ogni lettera `si`, `no`, la vista giusta (`frontale`, `scorcio`, `dettaglio`, `alto`) oppure `?` se non si capisce. Lascia vuote quelle che non hai guardato.
+3. `salva` controlla le risposte e le aggiunge a `revisioni.json`. Metti il file nella pull request dell’aggiornamento. Contiene solo codici di serie, numeri degli scatti e sagome.
+
+Una serie senza posizione o senza bussola non ha palazzi calcolati, quindi non si accoglie da sola: il primo comando ne mostra il codice. Scarica le foto con `serie` e, se riconosci un palazzo, aggiungi a mano la riga in `revisioni.json`.
+
+Un `no` resta come vista `assente`: non si conta, ma serve a misurare il calcolo. Con `rivedi --tutti` guardi anche i palazzi sopra il 90%. Le foto sono private: restano su questo computer e si cancellano a lavoro finito.
+
+**Prima revisione, 1 gennaio 2027.** Nelle 137 foto ricevute i casi dubbi erano 143: 86 palazzi c’erano, 8 no, 49 non si distinguono. Sei degli otto errori riguardano la stessa casa, nascosta dietro il Foor Nada. Fra il 50 e il 70% di fiducia i palazzi giusti erano 35 su 39, perciò la soglia è scesa dal 70 al 50%. Le risposte sono state date guardando i contorni calcolati, quindi la misura può essere un po’ ottimista.
+
+### Il permesso di leggere le foto
+
+Il workflow non ha password. GitHub gli rilascia un permesso firmato di pochi minuti e la funzione Edge [`decisioni`](../supabase/functions/decisioni/gestore.ts) lo accetta solo da `decidi.yml` sul ramo `main` di questo repository. La funzione gli consegna posizione, direzione e misure di ogni scatto, non l’immagine né l’autore. I log riportano solo totali. Una copia rinominata del workflow, un fork o una pull request ricevono un rifiuto.
+
+Per attivarlo applica la [migrazione delle decisioni](../supabase/migrations/20270101170000_decisioni.sql) e pubblica la funzione prima del merge:
+
+```sh
+npx supabase@3.8.0 functions deploy decisioni --project-ref epttyqtylxahxhyhyhxu --use-api
+```
+
 ## Aggiornare la copertura dell’atlante
 
-La [Regia](regia.md#classificare-le-viste) salva l’approvazione e le viste nella stessa operazione. **Ogni foto conta per tutti i palazzi e i luoghi che mostra**, ciascuno con la propria vista: può essere frontale per uno e di scorcio per quello accanto. **Fotografa la città** e la graduatoria delle vie leggono i conteggi pubblici da `viste_raccolta()` e li uniscono al catalogo web. Alla lettura successiva si vedono anche correzioni, revoche e cancellazioni. Non occorre pubblicare di nuovo il sito.
+Le viste arrivano dalle [decisioni automatiche](#decidere-che-cosa-mostra-una-foto), comprese quelle delle serie usate in un aggiornamento. **Ogni foto conta per tutti i palazzi e i luoghi che mostra**, ciascuno con la propria vista: può essere frontale per uno e di scorcio per quello accanto. **Fotografa la città** e la graduatoria delle vie leggono i conteggi pubblici da `viste_raccolta()` e li uniscono al catalogo web. Alla lettura successiva si vedono anche correzioni, revoche e cancellazioni. Non occorre pubblicare di nuovo il sito.
 
-**Quando un contributo entra nel gioco** la funzione `avvisi` lo registra anche qui, pure se non è mai passato dalla Regia. Prende soggetto e viste dal campo [`mappa`](#avvisare-chi-ha-contribuito) dell’elenco. Senza quel campo usa il palazzo o il riferimento dell’invio e segna gli scatti come `incerta`. Se almeno una vista è già stata scelta in Regia non cambia nulla, e nemmeno se lì la serie ha un soggetto ma nessuna foto lo mostra. Se manca un soggetto il job **avvisa** mostra un avvertimento con il codice: indicalo in `mappa` o dalla Regia.
-
-La chiave è la sagoma scelta in Regia, altrimenti un luogo o un settore riconosciuto nell’atlante. Una serie senza un riferimento riconosciuto resta nel catalogo privato finché si individua il soggetto. Le viste assegnate al solo settore aggiornano il totale della zona. Le posizioni indicative restano da verificare. Nel totale di una zona ogni foto entra una volta sola, con il suo soggetto principale. Se più sagome appartengono alla stessa scheda dell’atlante, il totale del palazzo è quello della sagoma più fotografata: così una foto non vale due volte. Sono escluse le passeggiate di verifica, le singole foto di verifica e gli invii in attesa o respinti.
+La chiave è la sagoma riconosciuta, altrimenti un luogo o un settore riconosciuto nell’atlante. Una serie senza un riferimento riconosciuto resta nel catalogo privato finché si individua il soggetto. Le viste assegnate al solo settore aggiornano il totale della zona. Le posizioni indicative restano da verificare. Nel totale di una zona ogni foto entra una volta sola, con il suo soggetto principale. Se più sagome appartengono alla stessa scheda dell’atlante, il totale del palazzo è quello della sagoma più fotografata: così una foto non vale due volte. Sono escluse le passeggiate di verifica, le singole foto di verifica e gli invii in attesa o respinti.
 
 La risposta pubblica contiene solo chiavi della mappa e conteggi per vista. In `soggetti` una foto compare sotto ogni soggetto che mostra, in `principali` una volta sola. Per esempio, una foto con due palazzi:
 
@@ -194,9 +234,9 @@ La risposta pubblica contiene solo chiavi della mappa e conteggi per vista. In `
 
 `catalogo_raccolta()` restituisce solo `principali`, per le pagine aperte prima dell’aggiornamento.
 
-La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. Per ogni foto riceve fino a 12 coppie `{ "soggetto", "vista" }`, con il principale al primo posto. Un elenco vuoto lascia la foto fuori dalla mappa. Accetta ancora una vista sola, come testo, e la assegna al soggetto della serie. La classificazione fatta in Regia resta privata. I numeri degli scatti scritti in `mappa` sono pubblici come il resto dell’elenco. Per pubblicare immagini nell’app servirà preparare e controllare copie pubbliche delle sole foto idonee secondo le [condizioni dell’invio](#condizioni-dellinvio).
+La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. Per ogni foto riceve fino a 24 coppie `{ "soggetto", "vista" }`, con il principale al primo posto. La vista `assente` segna un palazzo proposto che non c’è. Un elenco vuoto lascia la foto fuori dalla mappa. Accetta ancora una vista sola, come testo, e la assegna al soggetto della serie. La classificazione fatta in Regia resta privata. I numeri degli scatti in `revisioni.json` sono pubblici. Per pubblicare immagini nell’app servirà preparare e controllare copie pubbliche delle sole foto idonee secondo le [condizioni dell’invio](#condizioni-dellinvio).
 
-Per attivare il catalogo applica le migrazioni [del catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e [dei palazzi per foto](../supabase/migrations/20270101150000_palazzi_per_foto.sql) prima di aggiornare la Regia e il sito. La seconda copia in `viste` le classificazioni già fatte e non cancella nulla: la colonna `foto.vista_catalogo` resta ma non si usa più. Le funzioni Edge non vanno ripubblicate. Alla prima apertura della Regia collegata, gli invii già approvati vengono registrati come `incerta` senza dedurre le viste dall’ordine. La funzione Edge `contributi` già inoltra i nuovi campi dell’elenco di revisione.
+Per attivare il catalogo applica, prima di aggiornare la Regia e il sito, le migrazioni [del catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql), [dei palazzi per foto](../supabase/migrations/20270101150000_palazzi_per_foto.sql) e [delle decisioni](../supabase/migrations/20270101170000_decisioni.sql). Copiano le classificazioni già fatte in `viste` e non cancellano nulla: la colonna `foto.vista_catalogo` resta ma non si usa più. La funzione Edge `contributi` già inoltra i nuovi campi dell’elenco di revisione.
 
 Senza servizio la mappa usa le fonti web e gli eventuali vecchi conteggi di `docs/riferimenti/atlante/raccolta.json`. Questi totali non classificati lasciano invariati i colori. Quando la lettura riesce, il riepilogo in linea sostituisce per intero quello statico, anche quando è vuoto.
 
@@ -278,7 +318,7 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 6. Pubblica la funzione.
 
    ```sh
-   npx supabase@3.8.0 functions deploy contributi avvisi --use-api
+   npx supabase@3.8.0 functions deploy contributi avvisi decisioni --use-api
    ```
 7. Per gli [avvisi](#avvisare-chi-ha-contribuito) salva allo stesso modo i segreti `SITO_URL`, cioè l’indirizzo pubblico del sito con la barra finale, `SMTP_UTENTE` e `SMTP_PASSWORD`, una password per app dedicata. La funzione usa `smtp.gmail.com` sulla porta 465, perché [Supabase blocca la 25 e la 587](https://supabase.com/docs/guides/functions/limits). Per un altro servizio aggiungi `SMTP_SERVER` e `SMTP_PORTA`.
 

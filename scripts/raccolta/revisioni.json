@@ -1,0 +1,136 @@
+{
+  "C3D-0E06E8B8": {
+    "1": {"edificio-705a0de128ac411e-0:3":"scorcio","edificio-705a0de128ac411e-0:2":"?"},
+    "2": {"edificio-bdc4decee2184dd2-0":"assente"},
+    "3": {"edificio-bdc4decee2184dd2-0":"frontale"},
+    "4": {"edificio-bdc4decee2184dd2-0":"frontale"},
+    "6": {"edificio-bdc4decee2184dd2-0":"scorcio"}
+  },
+  "C3D-15467C16": {
+    "1": {"edificio-68e82d9e88794b87-0":"scorcio","edificio-647adeab7ef740e6-0":"assente","edificio-52d24b4bf94f47a7-0:3":"?","edificio-52d24b4bf94f47a7-0:2":"?"},
+    "2": {"edificio-68e82d9e88794b87-0":"scorcio","edificio-647adeab7ef740e6-0":"assente","edificio-52d24b4bf94f47a7-0:3":"?"},
+    "3": {"edificio-68e82d9e88794b87-0":"scorcio","edificio-647adeab7ef740e6-0":"assente","edificio-52d24b4bf94f47a7-0:3":"?"},
+    "4": {"edificio-68e82d9e88794b87-0":"frontale","edificio-647adeab7ef740e6-0":"assente"},
+    "5": {"edificio-68e82d9e88794b87-0":"frontale","edificio-647adeab7ef740e6-0":"assente"},
+    "6": {"edificio-68e82d9e88794b87-0":"frontale","edificio-647adeab7ef740e6-0":"assente"},
+    "7": {"edificio-647adeab7ef740e6-0":"assente"},
+    "9": {"edificio-b01695212f0742fc-0:2":"dettaglio","edificio-7263632c52d54272-0:5":"?"}
+  },
+  "C3D-3DE0B9FF": {
+    "1": {"edificio-15631668e3cd47be-0:2":"scorcio","edificio-487df541545040e8-0":"?"},
+    "2": {"edificio-15631668e3cd47be-0:2":"scorcio","edificio-487df541545040e8-0":"?","edificio-3cfdf275bb764e0b-0":"?"},
+    "3": {"edificio-03b191005f8c4d18-0:19":"frontale"},
+    "4": {"edificio-03b191005f8c4d18-0:19":"frontale"},
+    "5": {"edificio-03b191005f8c4d18-0:19":"scorcio"},
+    "6": {"edificio-03b191005f8c4d18-0:19":"scorcio"},
+    "9": {"edificio-15631668e3cd47be-0:2":"scorcio"},
+    "10": {"edificio-875bb39074504646-0":"scorcio"},
+    "11": {"edificio-osm-863188104":"frontale","edificio-7a4bf6c105e84c04-0:2":"?"}
+  },
+  "C3D-3EE0F3FE": {
+    "1": {"edificio-f0028e0c67944e99-0:1":"scorcio"},
+    "2": {"edificio-f0028e0c67944e99-0:1":"scorcio"},
+    "3": {"edificio-f0028e0c67944e99-0:1":"frontale"},
+    "4": {"edificio-780f36f8e3614382-0:3":"scorcio","edificio-f0028e0c67944e99-0:1":"?"},
+    "5": {"edificio-780f36f8e3614382-0:3":"frontale","edificio-780f36f8e3614382-0:2":"?"},
+    "6": {"edificio-780f36f8e3614382-0:3":"scorcio"},
+    "7": {"edificio-a7a43e1eb5c84b5f-1:7":"?"},
+    "9": {"edificio-780f36f8e3614382-0:2":"scorcio","edificio-780f36f8e3614382-0:3":"?"},
+    "10": {"edificio-5f0433231ecd418c-0:3":"scorcio","edificio-780f36f8e3614382-0:2":"scorcio"},
+    "11": {"edificio-a7a43e1eb5c84b5f-1:7":"scorcio"},
+    "12": {"edificio-a7a43e1eb5c84b5f-1:7":"frontale","edificio-a7a43e1eb5c84b5f-1:9":"?"},
+    "13": {"edificio-a7a43e1eb5c84b5f-1:7":"frontale","edificio-a7a43e1eb5c84b5f-1:6":"?"},
+    "14": {"edificio-a7a43e1eb5c84b5f-1:7":"scorcio","edificio-a7a43e1eb5c84b5f-1:6":"?","edificio-a7a43e1eb5c84b5f-1:5":"?"},
+    "15": {"edificio-a7a43e1eb5c84b5f-1:7":"scorcio"},
+    "18": {"edificio-5f0433231ecd418c-0:3":"scorcio"},
+    "19": {"edificio-5f0433231ecd418c-0:3":"scorcio"},
+    "20": {"edificio-5f0433231ecd418c-0:3":"scorcio"}
+  },
+  "C3D-434BA73C": {
+    "1": {"edificio-24325a491bd340c6-0:23":"scorcio","edificio-d44196e710f3487c-0:1":"?"},
+    "2": {"edificio-24325a491bd340c6-0:23":"scorcio","edificio-d44196e710f3487c-0:1":"scorcio"},
+    "3": {"edificio-4cda378322e742ba-0:6":"scorcio"},
+    "4": {"edificio-4cda378322e742ba-0:6":"scorcio","edificio-4cda378322e742ba-0:5":"scorcio","edificio-4cda378322e742ba-0:2":"?"},
+    "5": {"edificio-d44196e710f3487c-0:1":"scorcio"},
+    "6": {"edificio-d44196e710f3487c-0:3":"scorcio","edificio-d44196e710f3487c-0:1":"?","edificio-597de044388f43ac-0:1":"?"},
+    "7": {"edificio-ac8309f132d9413b-0:9":"scorcio","edificio-705ca52cd8b745ab-0:12":"scorcio","edificio-ac8309f132d9413b-0:8":"?"},
+    "10": {"edificio-ac8309f132d9413b-0:8":"scorcio","edificio-705ca52cd8b745ab-0:12":"scorcio"},
+    "11": {"edificio-705ca52cd8b745ab-0:11":"frontale"},
+    "12": {"edificio-932e837f3d2b4010-0:4":"scorcio","edificio-932e837f3d2b4010-0:3":"scorcio"},
+    "13": {"edificio-705ca52cd8b745ab-0:11":"scorcio","edificio-932e837f3d2b4010-0:3":"?"},
+    "14": {"edificio-932e837f3d2b4010-0:3":"?"},
+    "15": {"edificio-4cda378322e742ba-0:1":"?"},
+    "17": {"edificio-932e837f3d2b4010-0:4":"scorcio","edificio-76666e360e0a4477-0:1":"scorcio"}
+  },
+  "C3D-6E04C968": {
+    "4": {"edificio-faaff079c2864a60-0:14":"?"},
+    "5": {"edificio-470b837a11d6473f-0:5":"?"}
+  },
+  "C3D-71F8A555": {
+    "2": {"edificio-a7a43e1eb5c84b5f-1:18":"scorcio"},
+    "3": {"edificio-a7a43e1eb5c84b5f-1:18":"frontale"},
+    "4": {"edificio-a7a43e1eb5c84b5f-1:18":"scorcio","edificio-a7a43e1eb5c84b5f-1:17":"scorcio"},
+    "5": {"edificio-a7a43e1eb5c84b5f-1:18":"scorcio"},
+    "6": {"edificio-a7a43e1eb5c84b5f-1:17":"scorcio"},
+    "7": {"edificio-136d2468336b4a59-0:1":"?"},
+    "9": {"edificio-136d2468336b4a59-0:4":"scorcio","edificio-136d2468336b4a59-0:1":"?","edificio-e7a459e503894d88-0:2":"?"},
+    "10": {"edificio-e7a459e503894d88-0:2":"scorcio"}
+  },
+  "C3D-78B7D206": {
+    "1": {"edificio-705a0de128ac411e-0:4":"?","edificio-24325a491bd340c6-0:7":"?","edificio-faaff079c2864a60-0:11":"?"},
+    "2": {"edificio-24325a491bd340c6-0:9":"scorcio","edificio-24325a491bd340c6-0:10":"scorcio"},
+    "3": {"edificio-ac8309f132d9413b-0:12":"scorcio","edificio-ac8309f132d9413b-0:10":"?"},
+    "4": {"edificio-ac8309f132d9413b-0:12":"frontale","edificio-ac8309f132d9413b-0:11":"?"},
+    "5": {"edificio-ac8309f132d9413b-0:1":"scorcio"}
+  },
+  "C3D-8B803D54": {
+    "1": {"edificio-71ed074ebcb84efe-0:18":"scorcio","edificio-607ad54da4cb4bee-0:8":"?"},
+    "2": {"edificio-71ed074ebcb84efe-0:18":"scorcio","edificio-71ed074ebcb84efe-0:17":"scorcio"},
+    "3": {"edificio-71ed074ebcb84efe-0:18":"scorcio","edificio-71ed074ebcb84efe-0:17":"scorcio","edificio-71ed074ebcb84efe-0:11":"?"},
+    "4": {"edificio-e71efdf57b554892-0:1":"scorcio","edificio-e71efdf57b554892-0:2":"scorcio"},
+    "5": {"edificio-e71efdf57b554892-0:2":"scorcio"},
+    "6": {"edificio-e71efdf57b554892-0:5":"?"},
+    "9": {"edificio-705ca52cd8b745ab-0:9":"?"},
+    "10": {"edificio-705ca52cd8b745ab-0:10":"scorcio","edificio-705ca52cd8b745ab-0:9":"scorcio","edificio-ac8309f132d9413b-0:3":"?"},
+    "12": {"edificio-607ad54da4cb4bee-0:8":"scorcio"},
+    "14": {"edificio-705ca52cd8b745ab-0:9":"scorcio","edificio-ac8309f132d9413b-0:3":"scorcio"},
+    "15": {"edificio-ac8309f132d9413b-0:3":"scorcio","edificio-ac8309f132d9413b-0:2":"scorcio","edificio-705ca52cd8b745ab-0:9":"?"},
+    "17": {"edificio-ac8309f132d9413b-0:3":"scorcio","edificio-ac8309f132d9413b-0:2":"scorcio","edificio-705a0de128ac411e-0:4":"scorcio"},
+    "18": {"edificio-deccb0e7a2e24c46-0:10":"scorcio","edificio-faaff079c2864a60-0:11":"scorcio","edificio-deccb0e7a2e24c46-0:9":"?"},
+    "19": {"edificio-deccb0e7a2e24c46-0:9":"scorcio","edificio-deccb0e7a2e24c46-0:10":"scorcio","edificio-faaff079c2864a60-0:11":"?"},
+    "20": {"edificio-deccb0e7a2e24c46-0:9":"frontale"},
+    "22": {"edificio-faaff079c2864a60-0:9":"scorcio","edificio-faaff079c2864a60-0:11":"?"},
+    "23": {"edificio-ac8309f132d9413b-0:2":"scorcio","edificio-705a0de128ac411e-0:4":"scorcio","edificio-24325a491bd340c6-0:7":"scorcio"}
+  },
+  "C3D-91C30C91": {
+    "1": {"edificio-414f37c8f84940e1-0:1":"?"},
+    "11": {"edificio-64e9ba0a72c64523-0:1":"scorcio","edificio-4bb88819894240af-0:1":"?","edificio-933427e3c79d46f3-0:3":"?"}
+  },
+  "C3D-EBC330D3": {
+    "1": {"edificio-c5f4c687eef74738-0:17":"scorcio","edificio-c5f4c687eef74738-0:16":"scorcio"},
+    "2": {"edificio-c5f4c687eef74738-0:17":"frontale"},
+    "3": {"edificio-c5f4c687eef74738-0:14":"scorcio","edificio-3c60e7544a9242a1-0:1":"frontale","edificio-c5f4c687eef74738-0:16":"?"},
+    "4": {"edificio-3c60e7544a9242a1-0:1":"scorcio"},
+    "5": {"edificio-3c60e7544a9242a1-0:1":"scorcio"},
+    "7": {"edificio-958439d334a140ae-0:13":"scorcio"},
+    "9": {"edificio-958439d334a140ae-0:13":"scorcio"},
+    "10": {"edificio-958439d334a140ae-0:13":"frontale"},
+    "11": {"edificio-3f1d9f09a4f64ef9-0:3":"frontale"},
+    "12": {"edificio-3f1d9f09a4f64ef9-0:3":"frontale"},
+    "13": {"edificio-3f1d9f09a4f64ef9-0:3":"frontale"},
+    "14": {"edificio-c5f4c687eef74738-0:2":"scorcio"}
+  },
+  "C3D-FD1F71F3": {
+    "1": {"edificio-398077861a54458e-0:9":"scorcio"},
+    "2": {"edificio-71ed074ebcb84efe-0:10":"scorcio","edificio-398077861a54458e-0:9":"scorcio"},
+    "3": {"edificio-71ed074ebcb84efe-0:10":"frontale"},
+    "6": {"edificio-71ed074ebcb84efe-0:10":"frontale","edificio-398077861a54458e-0:9":"assente"},
+    "9": {"edificio-bb1d84c32fb24e2d-1:7":"scorcio"},
+    "10": {"edificio-cb2f143a23c14b60-0:4":"scorcio"},
+    "11": {"edificio-bb1d84c32fb24e2d-1:7":"frontale"},
+    "12": {"edificio-bb1d84c32fb24e2d-1:4":"scorcio"},
+    "13": {"edificio-bb1d84c32fb24e2d-1:4":"scorcio"},
+    "14": {"edificio-bb1d84c32fb24e2d-1:5":"scorcio"},
+    "15": {"edificio-cb2f143a23c14b60-0:4":"scorcio","edificio-398077861a54458e-0:9":"scorcio"}
+  }
+}

@@ -323,7 +323,7 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   await denied(as('authenticated', anna, 'update contributi set solo_verifica = false where id = $1', [reserved.id]))
 
   const [{ usi }] = await server('select registra_usi($1) as usi', [[{ codice: registered.codice, elementi: ['facciata'] }]])
-  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [], senza_mappa: [] })
+  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [] })
   assert.deepEqual(await server('select stato from contributi where id = $1', [reserved.id]), [{ stato: 'ricevuto' }])
   assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
   await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
@@ -369,7 +369,7 @@ test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche
   assert.deepEqual(await approva(), [{ decisione: { id: c.id, stato: 'approvato' } }])
   assert.deepEqual(await pubblico(), { [soggetto]: { frontale: 1, scorcio: 7 } })
   const voce = await listed(c.id)
-  const righe = Object.fromEntries(Object.entries(viste).map(([id, vista]) => [id, [{ soggetto, vista }]]))
+  const righe = Object.fromEntries(Object.entries(viste).map(([id, vista]) => [id, [{ soggetto, vista, origine: 'persona' }]]))
   assert.deepEqual([voce.viste, voce.soggetto, voce.riservate], [righe, soggetto, [c.foto[7].id]])
   await approva({ ...viste, [c.foto[0].id]: 'incerta' }, 'settore-d1', 'approvato')
   await approva(viste, soggetto, 'approvato', true)
@@ -397,7 +397,7 @@ test('una foto conta per ogni palazzo che mostra e una sola volta per la zona', 
   assert.equal(prima, null)
   assert.deepEqual(scatti, Object.fromEntries(c.foto.map(f => [f.id, { larghezza: f.larghezza, altezza: f.altezza, latitudine: f.latitudine,
     longitudine: f.longitudine, gps_precisione: f.gps_precisione, direzione: null, nord: null, inclinazione: f.inclinazione }])))
-  for (const errata of [[a, { ...a, vista: 'alto' }], Array.from({ length: 13 }, (_, i) => ({ ...a, soggetto: 'edificio-' + i })), [[a]], ['frontale'],
+  for (const errata of [[a, { ...a, vista: 'alto' }], Array.from({ length: 25 }, (_, i) => ({ ...a, soggetto: 'edificio-' + i })), [[a]], ['frontale'],
     [{ soggetto: a.soggetto }], [{ ...a, soggetto: null }], [{ ...a, vista: 1 }], [{ ...a, nota: '' }], a, null])
     await assert.rejects(approva({ ...viste, [due]: errata }), { code: '22023' }, JSON.stringify(errata))
   for (const errata of [{ ...a, soggetto: 'Palazzo' }, { ...a, vista: 'altro' }]) await invalid(approva({ ...viste, [due]: [errata] }))
@@ -408,7 +408,7 @@ test('una foto conta per ogni palazzo che mostra e una sola volta per la zona', 
     soggetti: { [a.soggetto]: { frontale: 1, scorcio: 1 }, [b.soggetto]: { scorcio: 1 }, [luogo.soggetto]: { dettaglio: 1 } },
     principali: { [a.soggetto]: { scorcio: 1 }, [b.soggetto]: { scorcio: 1 } },
   })
-  assert.deepEqual((await listed(c.id)).viste, { [due]: [b, a, luogo], [una]: [{ soggetto: a.soggetto, vista: 'scorcio' }] })
+  assert.deepEqual((await listed(c.id)).viste, { [due]: [b, a, luogo].map(v => ({ ...v, origine: 'calcolo' })), [una]: [{ soggetto: a.soggetto, vista: 'scorcio', origine: 'calcolo' }] })
   for (const [role, user] of [['anon', null], ['authenticated', anna], ['authenticated', bruno]])
     for (const query of ['select * from viste', 'delete from viste', "update viste set vista = 'alto'", 'insert into viste (foto, soggetto, vista) select foto, soggetto, vista from viste'])
       await denied(as(role, user, query))
@@ -444,7 +444,7 @@ test('le viste già classificate passano alla nuova tabella senza perdere nulla'
     const [dati] = await old.as('anon', null, 'select viste_raccolta() as viste, catalogo_raccolta() as prima')
     assert.deepEqual(dati, { viste: { soggetti: conteggi, principali: conteggi }, prima: conteggi })
     assert.deepEqual((await listed(c.id, old.server)).viste,
-      { [prima]: [{ soggetto: 'settore-d1', vista: 'frontale' }], [seconda]: [{ soggetto: 'settore-d1', vista: 'incerta' }] })
+      { [prima]: [{ soggetto: 'settore-d1', vista: 'frontale', origine: 'revisione' }], [seconda]: [{ soggetto: 'settore-d1', vista: 'incerta', origine: 'calcolo' }] })
     assert.equal((await listed(senza.id, old.server)).viste, null)
     assert.deepEqual(await snapshot(), colonne)
   } finally { await old.db.close() }

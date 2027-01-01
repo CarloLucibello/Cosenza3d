@@ -1,6 +1,6 @@
 # Regia
 
-La Regia è la pagina di chi cura Cosenza3d: rivede le foto ricevute, controlla i muri letti dalle foto e decide in quali vie chiederne altre. Gira solo sul computer che la avvia. Il gioco cambia quando unisci la pull request che la Regia apre.
+La Regia è la pagina ausiliaria di chi cura Cosenza3d. Le foto ricevute [si accolgono e si classificano da sole](raccolta.md#decidere-che-cosa-mostra-una-foto): aprila solo quando serve, per correggere o respingere un invio, controllare i muri letti dalle foto o scegliere in quali vie chiederne altre. Gira solo sul computer che la avvia. Il gioco cambia quando unisci la pull request che la Regia apre.
 
 Al primo avvio in una nuova copia del progetto, o quando cambiano le dipendenze, esegui `npm ci` nella stessa cartella da cui avvii la Regia.
 
@@ -16,7 +16,7 @@ Premi **Aiuto** o `?` per aprire la guida della sezione in uso. Le domande accan
 
 | Sezione | Che cosa vedi | Che cosa decidi |
 |---|---|---|
-| **Foto** | Un invio alla volta, con luogo, note e i palazzi riconosciuti in ogni foto | Togli i palazzi sbagliati, aggiungi quelli che mancano, poi **Approva** o **Respingi** |
+| **Foto** | Un invio alla volta, con luogo, note e i palazzi riconosciuti in ogni foto | Di solito niente. Puoi correggere i palazzi, **Approvare** o **Respingere** |
 | **Muri** | Un muro alla volta: contorno e aperture sulla foto, schema di come sarà nel gioco | **Va bene** o **Scarta**. Le correzioni sono facoltative |
 | **Pronti** | I fronti ancora generici che le foto ricevute mostrano bene | Da quale strada fare il [prossimo aggiornamento](#pronti-da-rifare) |
 | **Raccolta** | Le vie con più facciate da documentare | **Scegli le 10 più utili**, oppure accendi e spegni le singole vie |
@@ -27,15 +27,17 @@ Al primo avvio collega la raccolta con l’email di un [account abilitato](racco
 
 ### Classificare le viste
 
+Di solito non serve: le foto [si classificano da sole](raccolta.md#decidere-che-cosa-mostra-una-foto), e chi lavora al gioco guarda i casi dubbi con `npm run raccolta`. Usa questa pagina per correggere un errore che hai notato o respingere un invio. Ciò che correggi qui ha la precedenza: nessun calcolo lo cambia. Il resto resta aperto a un calcolo migliore.
+
 Una foto conta per tutti i palazzi che mostra, ciascuno con la propria vista. La Regia li ricava dalla posizione, dalla bussola e dall’inclinazione del telefono, senza guardare l’immagine. Ogni palazzo ha una lettera e un colore, uguali sul contorno nella foto, nell’elenco **Palazzi in questa foto** e sulla mappa.
 
-1. **Controlla quelli già spuntati.** Sono quasi certi e hanno il contorno continuo. Se uno non si vede, toccalo nell’elenco per togliere la spunta.
-2. **Guarda sotto Da confermare.** Sono quelli possibili, con il contorno tratteggiato. Spunta solo quelli che riconosci.
+1. **Controlla quelli già spuntati.** Hanno il contorno continuo. Se uno non si vede, toccalo nell’elenco per togliere la spunta.
+2. **Guarda sotto Possibili.** Sono quelli incerti, con il contorno tratteggiato. Spunta solo quelli che riconosci.
 3. **Aggiungi quelli che mancano** toccandoli sulla mappa. Un altro tocco li toglie.
 4. **Scegli la vista di ogni palazzo:** **Frontale** se la facciata è quasi dritta, **Scorcio** se è di lato, **Dettaglio** se se ne vede una piccola parte, **Dall’alto** per una veduta aerea. La Regia ne propone una. Se hai dubbi lascia **Da classificare**.
 5. **Sfoglia le altre miniature**, poi premi **Approva**. La decisione vale per tutto l’invio.
 
-![Una foto simulata con due palazzi: il primo è già spuntato, il secondo è da confermare](volo/regia/palazzi.png)
+![Una foto simulata con due palazzi: il primo è già spuntato, il secondo è possibile](volo/regia/palazzi.png)
 
 Il contorno è una stima. La bussola di un telefono sbaglia spesso di qualche grado e il GPS di qualche metro, perciò può essere spostato rispetto ai muri: confronta la forma e l’ordine dei palazzi vicini. **Nascondi contorni**, o il tasto `C`, libera la foto.
 
@@ -43,7 +45,7 @@ Se nessun palazzo è spuntato compare **Vista della foto**, e la foto conta per 
 
 La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo e la Regia non ne calcola i palazzi.
 
-Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. La scritta **Nuovi palazzi da confermare** segnala le serie in cui la Regia è quasi certa di altri palazzi, non ancora registrati: aprile e salva. I palazzi che togli non tornano spuntati. Prima ogni serie aveva un palazzo solo, assegnato a tutte le foto: dove la foto non lo inquadra e la vista è rimasta **Da classificare**, lo trovi fra quelli da confermare. Gli invii approvati prima della classificazione delle viste entrano come **Da classificare** alla prima lettura della Regia collegata, con il solo palazzo indicato nell’invio.
+Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. Un palazzo che togli resta registrato come assente: non torna spuntato, e serve a controllare il calcolo.
 
 ### Trovare il palazzo in Foto
 
@@ -159,13 +161,13 @@ Per una lettura completa la Regia stima separatamente le pose di due scatti dist
 
 ### Pronti da rifare
 
-Una foto conta per tutti i palazzi che mostra, non solo per quello indicato nell’invio. In **Pronti** la Regia mette insieme le foto di tutte le serie approvate e propone i **fronti** su cui lavorare. Un fronte raccoglie muri vicini e rivolti dalla stessa parte, anche di sagome diverse, lungo la stessa strada o dove la strada non ha nome. Così un solo aggiornamento rifà più palazzi con un aspetto coerente.
+Una foto conta per tutti i palazzi che mostra, non solo per quello indicato nell’invio. In **Pronti** la Regia mette insieme le foto di tutte le serie approvate e propone i **fronti** su cui lavorare. Chi fa l’aggiornamento ottiene lo stesso elenco con [`npm run raccolta -- pronti`](raccolta.md#guardare-i-casi-dubbi), senza aprire la pagina. Un fronte raccoglie muri vicini e rivolti dalla stessa parte, anche di sagome diverse, lungo la stessa strada o dove la strada non ha nome. Così un solo aggiornamento rifà più palazzi con un aspetto coerente.
 
 1. Scegli un fronte dall’elenco o toccane un palazzo sulla mappa. Il più utile è in cima.
 2. Guarda le miniature, una per muro, da sinistra a destra visto dalla strada. La stima dei palazzi inquadrati può sbagliare: controlla che il muro sia davvero nella foto.
 3. Premi **Copia l’elenco** e dallo a chi fa l’aggiornamento. Contiene sagome, lati, codici delle serie e numeri degli scatti, al massimo tre per muro.
 
-Un muro entra in elenco se almeno il 70% delle posizioni plausibili del telefono lo vede, con un angolo fino a 55° dal fronte, almeno 24 celle su 60 e il 2% del fotogramma. Accanto a un muro così ne basta uno visto dal 50%. Restano fuori i muri con un modello dedicato e quelli già letti o approvati. Due muri appartengono allo stesso fronte se distano al massimo 18 m, quanto una traversa, sono allineati entro 6 m e guardano nella stessa direzione entro 30°. L’ordine dipende dai metri, dalla resa della foto migliore e dalla presenza di un secondo angolo.
+Un muro entra in elenco se almeno il 70% delle posizioni plausibili del telefono lo vede, con un angolo fino a 55° dal fronte, almeno 24 celle su 60 e il 2% del fotogramma. Accanto a un muro così ne basta uno visto dal 50%. Un palazzo che qualcuno ha riconosciuto guardando la foto vale come certo, uno segnato assente resta fuori. Un muro già fatto, a mano o da una lettura, torna in elenco come **già fatto, con foto nuove** se lo mostrano serie non ancora usate nel gioco, e pesa la metà. Due muri appartengono allo stesso fronte se distano al massimo 18 m, quanto una traversa, sono allineati entro 6 m e guardano nella stessa direzione entro 30°. L’ordine dipende dai metri, dalla resa della foto migliore e dalla presenza di un secondo angolo.
 
 ### Preparare una passeggiata
 
@@ -226,7 +228,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 | `scripts/regia/muro.mjs` | Dai quattro angoli al prospetto. Lo usano sia il server sia la pagina |
 | `scripts/regia/vie.mjs` | Classifica le vie di `public/data/vie.json`, che `uv run --script scripts/vie.py` ricava da OpenStreetMap e dallo stradario ufficiale. I nomi incerti sono fra le [vie da verificare](vie-da-verificare.md) |
 | `scripts/regia/raccolta.mjs`, `deposito.mjs`, `pubblica.mjs` | Servizio della raccolta, stato locale, pull request |
-| `scripts/regia/palazzi.mjs` | Calcola in processi leggeri i palazzi di ogni foto, prima per gli invii in attesa, e propone quali spuntare |
+| `scripts/raccolta/palazzi.mjs`, `decisioni.mjs` | Calcolano in processi leggeri i palazzi di ogni foto e decidono quali registrare, con le stesse regole del compito automatico |
 | `scripts/regia/pronti.mjs` | Unisce in fronti i muri generici visti bene nelle foto ricevute |
 | `scripts/regia/rapporto.mjs` | Prima lettura, tempi, esiti e conteggi dei due tratti di prova |
 | `scripts/regia/app/` | La pagina, senza librerie |

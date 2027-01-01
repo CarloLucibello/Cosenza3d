@@ -1,0 +1,34 @@
+name: Decide che cosa mostrano le foto ricevute
+
+# Lo chiamano la pubblicazione e il controllo ogni sei ore. La funzione «decisioni» accetta solo questo file, e solo da main.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: decisioni
+  cancel-in-progress: false
+
+jobs:
+  decidi:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Decide e rivede
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/raccolta/decidi.mjs

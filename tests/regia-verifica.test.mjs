@@ -69,13 +69,10 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   contributi.push(serie)
   await api('stato?aggiorna')
   assert.equal(await metri(), prima)
-  serie.stato = 'approvato'
-  const [a, b] = serie.foto
-  const { catalogo } = await api('stato?aggiorna')
-  const suo = vista => [{ soggetto: 'edificio-' + edificio, vista }]
-  assert.deepEqual(catalogo.map(c => c.viste), [{ [a]: suo('incerta'), [b]: suo('incerta') }])
+  const [a, b] = serie.foto, suo = vista => [{ soggetto: 'edificio-' + edificio, vista }]
+  Object.assign(serie, { stato: 'approvato', soggetto: 'edificio-' + edificio, viste: { [a]: suo('incerta'), [b]: suo('incerta') } })
+  await api('stato?aggiorna')
   assert.equal(await metri(), prima)
-  assert.equal(serie.soggetto, 'edificio-' + edificio)
   await api('contributi/' + serie.id, { stato: 'approvato', viste: { [a]: suo('frontale'), [b]: suo('scorcio') } })
   assert.ok(await metri() < prima)
   await api('contributi/' + serie.id, { stato: 'ricevuto' })

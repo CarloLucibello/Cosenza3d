@@ -1,15 +1,6 @@
 import { api, avvisa, conta, h, prova } from './base.js'
+import { metri, misure, testo, titolo } from './fronte.js'
 import { creaMappa } from './mappa.js'
-
-const metri = n => n.toLocaleString('it-IT') + ' m'
-const titolo = f => f.via ?? (f.vicino ? 'Vicino a ' + f.vicino : 'Strada senza nome')
-const misure = f => [metri(f.metri), conta(f.palazzi, 'palazzo', 'palazzi'), `${f.serie.length} serie`].join(' · ')
-
-/** What whoever rebuilds the front needs: footprints, sides, and the shots to look at, best first. */
-function testo(f) {
-  const scatti = foto => [...Map.groupBy(foto, v => v.codice)].map(([codice, v]) => `${codice} ${v.length > 1 ? 'scatti' : 'scatto'} ${v.map(x => x.ordine).join(', ')}`).join('; ')
-  return [`${titolo(f)} · ${misure(f)}`, ...f.muri.map(m => `- sagoma ${m.sagoma}, lato ${m.lato}, ${metri(m.metri)}: ${scatti(m.foto)}`)].join('\n') + '\n'
-}
 
 function provino({ sagoma, lato, metri: lungo, foto: [migliore] }) {
   const src = `/api/contributi/${migliore.contributo}/foto/${migliore.foto}`
