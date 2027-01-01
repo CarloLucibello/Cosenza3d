@@ -106,9 +106,13 @@ Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luog
 
 Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 
-Sotto i comandi per le foto, in **Mappatura fotografica**, trovi la mappa e la scheda dell’edificio scelto. Tocca **Come leggere la mappa** per capire i colori. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
+Sotto i comandi per le foto, in **Mappatura fotografica**, trovi la mappa e la scheda dell’edificio scelto. Tocca **Come leggere la mappa** per capire i colori.
+
+Se una serie è senza posizione, premi **Scegli il palazzo sulla mappa** e tocca la sagoma di un edificio visibile nelle foto. Se più serie mostrano lo stesso edificio, dopo la prima scelta puoi usare **Stesso palazzo per tutte**. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
 
 Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
+
+La bozza resta nel browser per sette giorni. Se hai iniziato dalla schermata Home dell’iPhone, riapri la stessa app web per ritrovarla. In navigazione privata, completa l’invio prima di chiudere le schede private. In **I miei contributi** segui la revisione delle serie inviate.
 
 Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 

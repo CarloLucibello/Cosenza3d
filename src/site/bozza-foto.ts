@@ -2,20 +2,34 @@ import type { PreparedPhoto } from './foto.ts'
 
 type Draft = { id: string; owner: string | null; started: number | null }
 type SavedDraft<D> = { expires: number; draft: D }
-type SavedShot = { id: string; photo: PreparedPhoto }
+export type NewShot = { id: string; photo: PreparedPhoto; originalBytes: ArrayBuffer }
+type SavedPhoto = Omit<PreparedPhoto, 'original' | 'review' | 'preview'> & {
+  original: File | { bytes: ArrayBuffer; name: string; type: string; lastModified: number }
+  review?: Blob | ArrayBuffer
+  preview?: Blob | ArrayBuffer
+}
 
 const database = 'cosenza3d-serie'
 const storageKey = 'cosenza3d-bozza-serie'
 const week = 7 * 86_400_000
 const lockName = (id: string) => 'cosenza3d-bozza-' + id
 
-// A live shot is a single file: `review` mirrors `original` in memory and is not stored again.
-function slim({ id, photo }: SavedShot): SavedShot {
-  if (photo.review !== photo.original) return { id, photo }
-  const { review, ...rest } = photo
-  return { id, photo: rest as PreparedPhoto }
+// WebKit can leave the transaction pending when storing a Blob or File. Read the bytes before opening it.
+async function pack({ photo: { original, review, preview, ...metadata }, originalBytes }: NewShot): Promise<SavedPhoto> {
+  const { name, type, lastModified } = original
+  return {
+    ...metadata, original: { bytes: originalBytes, name, type, lastModified },
+    review: review === original ? undefined : await review.arrayBuffer(),
+    preview: await preview?.arrayBuffer(),
+  }
 }
-const whole = ({ photo }: SavedShot): PreparedPhoto => ({ ...photo, review: photo.review ?? photo.original })
+
+function unpack({ original, review, preview, ...metadata }: SavedPhoto): PreparedPhoto {
+  // Earlier drafts stored files directly. Live shots share one file for the original and review.
+  const file = original instanceof File ? original : new File([original.bytes], original.name, original)
+  const jpeg = (data?: Blob | ArrayBuffer) => data instanceof ArrayBuffer ? new Blob([data], { type: 'image/jpeg' }) : data
+  return { ...metadata, original: file, review: jpeg(review) ?? file, preview: jpeg(preview) }
+}
 
 function draftId() {
   try { return sessionStorage.getItem(storageKey) } catch { return null }
@@ -120,23 +134,34 @@ export function photoDraftStore<D extends Draft>() {
     }
     const restored = selected && await transaction((_, shots) => {
       const draft = selected!.draft
-      const images: IDBRequest<SavedShot[]> | undefined = !draft.owner || draft.owner === owner
-        ? shots.getAll(shotKeys(draft.id)) : undefined
-      return () => ({ draft, photos: new Map(images?.result.map(shot => [shot.id, whole(shot)]) ?? []) })
+      const photos = new Map<string, PreparedPhoto>()
+      if (!draft.owner || draft.owner === owner) {
+        // A draft can reach 600 MB. Release each buffer as we rebuild the files.
+        const images = shots.openCursor(shotKeys(draft.id))
+        images.onsuccess = () => {
+          const cursor = images.result
+          if (!cursor) return
+          const { id, photo } = cursor.value
+          photos.set(id, unpack(photo))
+          cursor.continue()
+        }
+      }
+      return () => ({ draft, photos })
     })
     if (restored) sessionStorage.setItem(storageKey, restored.draft.id)
     else if (id) sessionStorage.removeItem(storageKey)
     return restored ?? null
   }
 
-  async function save(draft: D, image?: SavedShot | string) {
+  async function save(draft: D, image?: NewShot | string) {
     await claim(draft.id)
+    const shot = typeof image === 'object' && { id: image.id, photo: await pack(image) }
     sessionStorage.setItem(storageKey, draft.id)
     await transaction((drafts, shots) => {
       const expires = (draft.started ?? Date.now()) + week
       drafts.put({ expires, draft } satisfies Row, draft.id)
       if (typeof image === 'string') shots.delete([draft.id, image])
-      else if (image) shots.put(slim(image), [draft.id, image.id])
+      else if (shot) shots.put(shot, [draft.id, shot.id])
       return () => undefined
     })
   }
