@@ -74,9 +74,24 @@ function disegnaScatto(ctx, { da, a, vista }, scala) {
   linea(da, a, '#0c6b58', 5)
 }
 
-/** A map to drag and zoom. `scegli(id)` picks a building, `scegliVia(nome)` a street. */
-export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
-  const ctx = tela.getContext('2d'), acceso = { edificio, vie: new Set(), via: null }, dita = new Map()
+/** The walls of the fronts to rebuild, those of the chosen one on top. */
+function disegnaMuri(ctx, muri, scala) {
+  for (const { da, a, scelto } of muri.toSorted((m, n) => !!m.scelto - !!n.scelto)) {
+    ctx.beginPath(); ctx.moveTo(...da); ctx.lineTo(...a)
+    for (const [colore, spessore] of scelto ? [['#14201e', 11], ['#ffc93c', 7]] : [['#0c6b58', 5]]) { ctx.lineWidth = spessore / scala; ctx.strokeStyle = colore; ctx.stroke() }
+  }
+}
+
+const mostra = (p, { id }) => id === p.id || id.split(':')[0] === p.id
+/** Colour of the nth building of a photo, the same as its outline and its row. */
+const tinta = i => getComputedStyle(document.documentElement).getPropertyValue('--tinta-' + i % 8)
+
+/**
+ * A map to drag and zoom. `scegli(id)` picks a building, `scegliVia(nome)` a street. `palazzi` are the buildings of the photo,
+ * `{ id, segno, numero, scelto }`: coloured when they are chosen, outlined when they are only proposed.
+ */
+export function creaMappa(tela, { punto, palazzi = [], scegli, scegliVia }) {
+  const ctx = tela.getContext('2d'), acceso = { palazzi, vie: new Set(), via: null }, dita = new Map()
   const origine = punto ?? [-550, -1300], scalaIniziale = punto ? 1.6 : scegliVia ? .32 : .25
   let mappa, centro = origine, scala = scalaIniziale, chiesto, mosso = 0, chiusa = false
   const ridisegna = () => { chiesto ??= requestAnimationFrame(() => { chiesto = undefined; disegna() }) }
@@ -92,20 +107,24 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
     ctx.lineCap = ctx.lineJoin = 'round'
     for (const [lista, colore] of [[mappa.fiumi, '#a5cbd6'], [mappa.strade, '#fff']]) for (const l of lista) { ctx.strokeStyle = colore; ctx.lineWidth = Math.max(l.width, 1 / scala); ctx.stroke(l.path) }
     for (const via of acceso.vie) { ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = Math.max(9, 5 / scala); ctx.stroke(mappa.vie.get(via)?.path ?? new Path2D()) }
-    const scritte = [], usati = new Set()
+    const scritte = [], segni = [], usati = new Set()
     for (const b of mappa.edifici) {
       if (b.box[2] < x0 || b.box[0] > x1 || b.box[3] < z0 || b.box[1] > z1) continue
-      const mio = acceso.edificio && (b.id === acceso.edificio || b.id.split(':')[0] === acceso.edificio)
-      ctx.fillStyle = mio ? '#0c6b58' : '#bfcac4'
+      const mio = acceso.palazzi.find(p => mostra(p, b))
+      ctx.fillStyle = mio?.scelto ? tinta(mio.numero) : '#bfcac4'
       ctx.fill(b.path, 'evenodd')
-      if (mio) scritte.push({ x: ((b.box[0] + b.box[2]) / 2 - x0) * scala, y: ((b.box[1] + b.box[3]) / 2 - z0) * scala, dx: 6, dy: 6 })
-      if (scala > .8) { ctx.lineWidth = .8 / scala; ctx.strokeStyle = '#96a49d'; ctx.stroke(b.path) }
+      if (mio) {
+        segni.push({ ...mio, x: ((b.box[0] + b.box[2]) / 2 - x0) * scala, y: ((b.box[1] + b.box[3]) / 2 - z0) * scala })
+        scritte.push({ ...segni.at(-1), dx: 10, dy: 10 })
+        ctx.lineWidth = 2 / scala; ctx.strokeStyle = '#14201e'; ctx.setLineDash(mio.scelto ? [] : [4 / scala, 3 / scala]); ctx.stroke(b.path); ctx.setLineDash([])
+      } else if (scala > .8) { ctx.lineWidth = .8 / scala; ctx.strokeStyle = '#96a49d'; ctx.stroke(b.path) }
     }
     if (acceso.via && mappa.vie.has(acceso.via)) {
       ctx.strokeStyle = scegliVia ? '#0c6b58' : '#ffc93c'
       ctx.lineWidth = scegliVia ? Math.max(6, 5 / scala) : 6 / scala
       ctx.stroke(mappa.vie.get(acceso.via).path)
     }
+    if (acceso.muri) disegnaMuri(ctx, acceso.muri, scala)
     const scatto = acceso.scatto
     if (scatto) {
       disegnaScatto(ctx, scatto, scala)
@@ -151,6 +170,11 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
       }
     }
     if (scala > .5) for (const luogo of mappa.luoghi) scrivi(...luogo)
+    for (const { x, y, segno, numero, scelto } of segni) {
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, 7)
+      ctx.fillStyle = scelto ? tinta(numero) : '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#14201e'; ctx.stroke()
+      ctx.fillStyle = '#14201e'; ctx.fillText(segno, x, y + .5)
+    }
     if (scegli) tela.setAttribute('aria-description', [...usati].join(', '))
   }
   const mezzo = ({ tratti }) => { const lungo = tratti.reduce((a, b) => b.length > a.length ? b : a); return lungo[lungo.length >> 1] }
@@ -192,14 +216,14 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
   const misura = new ResizeObserver(ridisegna)
   misura.observe(tela)
   function ricentra() {
-    const id = acceso.edificio
-    const b = id && mappa?.edifici.find(b => b.id === id || b.id.split(':')[0] === id)
-    if (b) inquadra(b.box, 1.4)
+    const scelti = acceso.palazzi.filter(p => p.scelto), suoi = scelti.length ? scelti : acceso.palazzi
+    const box = suoi.length ? mappa?.edifici.filter(b => suoi.some(p => mostra(p, b))).map(b => b.box) : []
+    if (box?.length) inquadra([0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...box.map(b => b[i]))), 1.4)
     else { centro = origine; scala = scalaIniziale; ridisegna() }
   }
   const nomi = carica().then(m => {
     mappa = m
-    if (edificio && !punto) ricentra()
+    if (acceso.palazzi.length) ricentra()
     else ridisegna()
     return [...m.vie.keys()]
   }, () => [])
@@ -214,6 +238,10 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
       const v = mappa?.vie.get(nome)
       const contesto = Math.min(tela.clientWidth, tela.clientHeight) / 220
       if (v) inquadra(v.box, scegliVia ? 1 : Math.min(2, contesto))
+    },
+    inquadraMuri(muri) {
+      const punti = muri.flatMap(m => [m.da, m.a]), x = punti.map(p => p[0]), z = punti.map(p => p[1])
+      if (punti.length) inquadra([Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)], 3)
     },
     zoom: fattore => zoom(null, fattore),
     ricentra,

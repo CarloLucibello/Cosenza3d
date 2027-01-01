@@ -16,6 +16,7 @@
     <nav aria-label="Sezioni">
       <a href="#foto">Foto<b data-conto="foto" hidden></b></a>
       <a href="#muri">Muri<b data-conto="muri" hidden></b></a>
+      <a href="#pronti">Pronti</a>
       <a href="#raccolta">Raccolta<b data-conto="raccolta" hidden></b></a>
     </nav>
     <div class="fianco">
@@ -33,6 +34,7 @@
     <div class="argomenti" role="group" aria-label="Argomenti della guida">
       <button type="button" data-guida="foto">Foto</button>
       <button type="button" data-guida="muri">Muri</button>
+      <button type="button" data-guida="pronti">Pronti</button>
       <button type="button" data-guida="raccolta">Raccolta</button>
       <button type="button" data-guida="pubblica">Pubblica</button>
     </div>
@@ -41,15 +43,28 @@
   <template id="guida-foto">
     <h3 id="tema-guida">Come valuto un invio?</h3>
     <p>Sfoglia le miniature e leggi le note. La decisione vale per <strong>tutto l’invio</strong>. Con <strong>Originale</strong> scarichi la foto che stai guardando.</p>
-    <p>Controlla <strong>Vista della foto</strong> per ogni scatto. In modalità Palazzo la Regia propone le viste in base all’ordine di ripresa. Se hai dubbi lascia <strong>Da classificare</strong>. Puoi correggere le viste anche dopo l’approvazione dal <strong>Catalogo dei contributi</strong>.</p>
+    <p>Per ogni foto controlla <strong>Palazzi in questa foto</strong>. Ogni palazzo ha una lettera e un colore, uguali sulla foto, nell’elenco e sulla mappa. Togli la spunta a quelli sbagliati e aggiungi quelli che mancano.</p>
     <p>Se le foto sono utili, scegli <strong>Approva</strong>. La Regia cerca le facciate e ti propone quelle leggibili in <strong>Muri</strong>. Se le foto sono inutilizzabili o fuori zona, scegli <strong>Respingi</strong>.</p>
+    <details id="guida-palazzi">
+      <summary>Come scelgo i palazzi di una foto?</summary>
+      <p>La Regia li ricava dalla posizione, dalla bussola e dall’inclinazione del telefono, senza guardare la foto. Il contorno è una stima e può essere spostato: confronta la forma e i palazzi vicini.</p>
+      <ol>
+        <li>I palazzi quasi certi sono già spuntati. Se uno non si vede, toccalo per togliere la spunta.</li>
+        <li>Sotto <strong>Da confermare</strong> trovi quelli possibili. Spunta solo quelli che riconosci.</li>
+        <li>Se manca un palazzo, toccalo sulla mappa. Toccalo di nuovo per toglierlo.</li>
+        <li>Accanto a ogni palazzo scegli la vista: <strong>Frontale</strong> se la facciata è quasi dritta, <strong>Scorcio</strong> se è di lato, <strong>Dettaglio</strong> se ne vedi una piccola parte. Se hai dubbi lascia <strong>Da classificare</strong>.</li>
+      </ol>
+      <p>Se nessun palazzo è spuntato, scegli <strong>Vista della foto</strong>: la foto conta per la zona in cui è stata scattata. <strong>Nascondi contorni</strong> libera la foto. Lo fa anche il tasto <kbd>C</kbd>.</p>
+      <p>Nel <strong>Catalogo dei contributi</strong> la scritta «Nuovi palazzi da confermare» indica le serie approvate in cui la Regia ha riconosciuto altri palazzi. Aprile, controlla e premi <strong>Salva palazzi e viste</strong>. Quelli che togli non tornano spuntati.</p>
+    </details>
     <details id="guida-mappa">
       <summary>Come trovo il palazzo?</summary>
       <ol>
         <li>Cerca una via, per esempio «via Misasi». Scegli un risultato per vedere il tracciato in giallo.</li>
         <li>Confronta incroci e palazzi vicini. Trascina la mappa e ingrandisci con <strong>+</strong>, la rotella o due dita. Sul computer puoi allargarla trascinando il divisore.</li>
-        <li>Tocca il palazzo fotografato. Solo la sagoma in verde sarà associata all’invio. Per correggerla, tocca un’altra sagoma o usa <strong>Annulla scelta</strong>. Con <strong>◎</strong> torni alla selezione o alla vista iniziale.</li>
+        <li>Tocca il palazzo che vedi nella foto: si colora e compare nell’elenco. Toccalo di nuovo per toglierlo. Con <strong>◎</strong> torni ai palazzi della foto o alla vista iniziale.</li>
       </ol>
+      <p>La scelta vale per la foto che stai guardando. Se le foto dell’invio non hanno una posizione, la prima scelta passa anche alle altre ancora vuote.</p>
       <p>Se hai dubbi, lascia la scelta vuota e approva le foto utili. Se manca la posizione, la scheda torna qui. Per riprendere la lettura, indica il palazzo e scegli <strong>Leggi i muri</strong>.</p>
     </details>
     <details id="guida-verifica">
@@ -66,7 +81,7 @@
       <p>Controlla in alto se la lettura è ancora in corso. La Regia salta le facciate già modellate e le foto da cui ricava troppo pochi dettagli.</p>
       <p>Se leggi <strong>Cannot find package</strong>, manca un pacchetto come <code>@napi-rs/canvas</code>. In un terminale esegui <code>npm ci</code> dalla stessa cartella in cui hai avviato la Regia. La Regia riprova a leggere gli invii approvati.</p>
     </details>
-    <p class="tasti"><span><kbd>←</kbd> <kbd>→</kbd> Sfoglia</span><span><kbd>A</kbd> Approva</span><span><kbd>R</kbd> Respingi</span></p>
+    <p class="tasti"><span><kbd>←</kbd> <kbd>→</kbd> Sfoglia</span><span><kbd>A</kbd> Approva</span><span><kbd>R</kbd> Respingi</span><span><kbd>C</kbd> Contorni</span></p>
   </template>
   <template id="guida-muri">
     <h3 id="tema-guida">Come controllo una facciata?</h3>
@@ -108,6 +123,23 @@
     <details>
       <summary>Scorciatoie da tastiera</summary>
       <p class="tasti"><span><kbd>A</kbd> o <kbd>Invio</kbd> Approva</span><span><kbd>S</kbd> Salta</span><span><kbd>X</kbd> Scarta</span><span><kbd>Z</kbd> Annulla ritocco</span><span><kbd>0</kbd> Foto intera</span><span><kbd>1</kbd>–<kbd>5</kbd> Tipo di apertura</span><span><kbd>Canc</kbd> Togli</span><span><kbd>Esc</kbd> Annulla selezione o marcatura</span></p>
+    </details>
+  </template>
+  <template id="guida-pronti">
+    <h3 id="tema-guida">Da quale strada continuo?</h3>
+    <p>Ogni voce è un <strong>fronte</strong>: muri vicini, rivolti dalla stessa parte, che nel gioco sono ancora generici e che le foto ricevute mostrano bene. In cima trovi quelli che rendono di più, per lunghezza, qualità della foto migliore e presenza di una seconda angolazione.</p>
+    <ol>
+      <li>Scegli un fronte dall’elenco o tocca uno dei suoi palazzi. Sulla mappa diventa giallo.</li>
+      <li>Guarda le miniature: sono la foto migliore di ogni muro, da sinistra a destra visto dalla strada. Toccane una per aprirla.</li>
+      <li>Con <strong>Copia l’elenco</strong> prendi sagome, lati, serie e numeri degli scatti da dare a chi fa l’aggiornamento.</li>
+    </ol>
+    <details>
+      <summary>Perché tutto il fronte insieme?</summary>
+      <p>Una serie di foto mostra spesso più palazzi, e uno stesso palazzo compare in serie diverse. Rifare insieme i vicini richiede un solo lavoro e dà alla strada un aspetto coerente.</p>
+    </details>
+    <details>
+      <summary>Perché manca un palazzo che ho fotografato?</summary>
+      <p>La Regia ricava i palazzi da posizione, bussola e inclinazione del telefono. Restano fuori quelli troppo lontani, di taglio, già ricostruiti o approvati in <strong>Muri</strong>. La stima può sbagliare: controlla le miniature prima di iniziare.</p>
     </details>
   </template>
   <template id="guida-raccolta">

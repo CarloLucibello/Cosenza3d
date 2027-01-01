@@ -7,12 +7,16 @@ import { createCanvas } from '@napi-rs/canvas'
 import { launch } from '../scripts/browser.mjs'
 import { publicSite } from '../src/site/indirizzo.ts'
 import { radice } from '../scripts/facciate/archivio.mjs'
-import { muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
+import { citta, muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
+import { scattoDi } from '../scripts/regia/palazzi.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
+import { cameraTelefono } from '../scripts/serie/inquadrati.mjs'
+import { muriVisti } from '../scripts/serie/viste.mjs'
 import { provaPianoTerra } from './regia-bassi-browser.mjs'
-import { lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
-import { CODICE, servizioFinto } from './regia-servizio.mjs'
+import { provaPronti } from './regia-pronti-browser.mjs'
+import { LATO, lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
+import { CODICE, scattoVerso, servizioFinto } from './regia-servizio.mjs'
 
 const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, catture = process.env.REGIA_CATTURE
 if (catture) mkdirSync(catture, { recursive: true })
@@ -24,17 +28,38 @@ function facciata() {
   for (const { contorno } of oggetti) area(contorno, '#4c5f66')
   return c.toBuffer('image/jpeg')
 }
+/** The street that a phone would photograph, with its compass off by a few degrees. */
+function strada(scatto, errore = 3) {
+  const s = scattoDi(scatto), camera = cameraTelefono({ ...s, direzione: s.direzione + errore }, citta().ground), { pixel } = ottica(camera, camera.size), [w, h] = camera.size
+  const c = createCanvas(w, h), g = c.getContext('2d'), area = (punti, colore) => { if (!punti.every(Boolean)) return; g.fillStyle = colore; g.beginPath(); punti.forEach(p => g.lineTo(...p)); g.fill() }
+  g.fillStyle = '#a9c4d6'; g.fillRect(0, 0, w, h)
+  g.fillStyle = '#7d7f80'; g.fillRect(0, h * .78, w, h)
+  const perId = new Map(citta().edifici.map(b => [b.id, b])), muri = muriVisti(camera, { ...citta(), muroDi }).map(m => ({ ...m, lontano: parete(muroDi(perId.get(m.id), m.lato)).coordinate(camera.pose).out }))
+  for (const { id, lato, lunghezza, basso, alto } of muri.sort((a, b) => b.lontano - a.lontano)) {
+    const { punto } = parete(muroDi(perId.get(id), lato)), riquadro = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map(p => pixel(punto(p))), n = Math.round(lunghezza / 3)
+    area(riquadro(0, basso, lunghezza, alto), ['#d8c39c', '#cfa98a', '#c9cdbd'][lato % 3])
+    for (let y = basso + 1.2; y + 1.6 < alto; y += 3.2) for (let i = 0; i < n; i++) area(riquadro((i + .3) * lunghezza / n, y, (i + .7) * lunghezza / n, y + 1.5), '#4c5f66')
+  }
+  return c.toBuffer('image/jpeg')
+}
+// The neighbour that the phone may have framed too.
+const VICINO = '1f7415110ebd4a4e-0:4', davanti = scattoVerso(SAGOMA, LATO), via = strada(davanti)
 
 const browser = await launch()
 async function prova(nome, opzioni) {
-  const dir = mkdtempSync(join(tmpdir(), 'regia-')), tocca = l => opzioni.hasTouch ? l.tap() : l.click(), comune = { fonte: null, riferimento: null, edificio: null, vista: null, a_piedi: false, usate: 0, stato: 'ricevuto' }
+  const dir = mkdtempSync(join(tmpdir(), 'regia-')), tocca = l => opzioni.hasTouch ? l.tap() : l.click(), comune = { fonte: null, riferimento: null, edificio: null, vista: null, a_piedi: false, usate: 0, stato: 'ricevuto', riservate: [], viste: null, soggetto: null }
   symlinkSync(resolve(radice, 'public'), join(dir, 'public'))
   const contributi = [
     { ...comune, id: uuid(1), codice: 'C3D-00000001', tipo: 'foto', luogo: 'Via Prova', descrizione: '<b>Dal marciapiede</b>', modo: 'palazzo', edificio: SAGOMA, credito: 'Autrice fittizia', foto: [uuid(10), uuid(11)], creato_il: '2026-12-28T14:03:00Z' },
     { ...comune, id: uuid(2), codice: 'C3D-00000002', tipo: 'errore', luogo: 'Piazza Prova', descrizione: 'Manca un lampione.', modo: null, credito: null, foto: [], creato_il: '2026-12-27T09:00:00Z' },
   ]
   contributi.unshift({ ...comune, id: uuid(4), codice: 'C3D-00000004', tipo: 'foto', luogo: 'Via Riservata', modo: 'strada', solo_verifica: true, foto: [uuid(12)], creato_il: '2026-12-29T11:00:00Z' })
-  const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()], [uuid(12), facciata()]]) })
+  // Already used: their walls are not read again.
+  contributi.splice(2, 0, { ...comune, id: uuid(5), codice: 'C3D-00000005', tipo: 'foto', luogo: 'Via Bussola', modo: 'libera', usate: 1, foto: [uuid(13)], scatti: { [uuid(13)]: davanti }, creato_il: '2026-12-27T12:00:00Z' })
+  contributi.push({ ...comune, id: uuid(6), codice: 'C3D-00000006', tipo: 'foto', luogo: 'Via Antica', modo: 'libera', usate: 1, stato: 'approvato', edificio: VICINO, soggetto: 'edificio-' + VICINO,
+    foto: [uuid(14)], viste: { [uuid(14)]: [{ soggetto: 'edificio-' + VICINO, vista: 'scorcio' }] }, scatti: { [uuid(14)]: davanti }, creato_il: '2026-12-20T12:00:00Z' })
+  const diServizio = id => contributi.find(c => c.id === id), edificioScelto = () => JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio
+  const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()], [uuid(12), facciata()], [uuid(13), via], [uuid(14), via]]) })
   const inviate = [], app = await avvia({ porta: 0, radice: dir, servizio, leggiSubito: false, lettore: resolve(radice, 'tests/regia-lettore.mjs'), pubblica: async (_, b) => { inviate.push(b); return { url: 'https://example.org/pull/1' } } })
   const contesto = await browser.newContext(opzioni), page = await contesto.newPage(), errori = []
   page.on('pageerror', e => errori.push(e.message))
@@ -60,15 +85,22 @@ async function prova(nome, opzioni) {
       Object.assign(c, { edificio: null, senzaPosto: !opzioni.hasTouch })
       await route.fulfill({ json: stato })
     }, { times: 1 })
+    await page.route('**/palazzi', async route => {
+      const serie = await (await route.fetch()).json()
+      for (const f of Object.values(serie.foto)) f.palazzi = []
+      await route.fulfill({ json: serie })
+    }, { times: 1 })
     await tocca(bottone('Collega'))
     await tocca(bottone('Errore di lettura'))
     await controllaGuida('Foto', 'lettura')
     assert.match(await guida.locator('.errore').textContent(), /@napi-rs\/canvas/)
     await tocca(bottone('Chiudi'))
     if (opzioni.hasTouch) {
+      await page.getByText('Puoi approvare anche senza indicare il palazzo.').waitFor()
       assert.ok(await bottone('Approva').isEnabled())
-      assert.ok(await page.getByText('Puoi approvare anche senza indicare il palazzo.').isVisible())
+      assert.ok(await page.getByText('Senza un palazzo la foto resta fuori dalla mappa.').isVisible())
     } else {
+      await page.getByText('Scegli una sagoma per attivare «Leggi i muri».').waitFor()
       assert.ok(await bottone('Leggi i muri').isDisabled())
       await page.getByLabel('Cerca una via').fill('Loreto')
       await tocca(bottone('Piazza Loreto'))
@@ -82,7 +114,12 @@ async function prova(nome, opzioni) {
     assert.equal(await page.locator('.pellicola button').count(), 2)
     await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
     await page.getByText('pieno al 92%').waitFor()
-    const vista = page.getByRole('combobox', { name: 'Vista della foto' })
+    const vista = page.getByRole('combobox', { name: 'Vista del palazzo A' }), vistaFoto = page.getByRole('combobox', { name: 'Vista della foto' })
+    const palazzi = page.getByRole('checkbox'), spuntati = page.getByRole('checkbox', { checked: true }), sagomaDi = l => l.getAttribute('title')
+    await vista.waitFor()
+    assert.deepEqual([await palazzi.count(), await sagomaDi(palazzi)], [1, SAGOMA])
+    assert.match(await palazzi.textContent(), /^AVia .+ \d+/)
+    assert.equal(await vistaFoto.count(), 0)
     assert.equal(await vista.inputValue(), 'scorcio')
     await vista.selectOption('dettaglio')
     await tocca(bottone('Foto 2'))
@@ -136,24 +173,82 @@ async function prova(nome, opzioni) {
     await tocca(bottone('Ricentra la mappa'))
     await page.locator('canvas[aria-description*="Via Popilia"]').waitFor()
     assert.equal(await cercaVia.inputValue(), '')
-    // A building touched on the map stays chosen when another contribution arrives.
+    // A building touched on the map is added to the photo, a second touch takes it away. It stays when another contribution arrives.
     const { width, height } = await pianta.boundingBox(), vicino = { position: { x: width / 2 + 45, y: height / 2 } }
-    await (opzioni.hasTouch ? pianta.tap(vicino) : pianta.click(vicino))
-    await tocca(bottone('Annulla scelta'))
-    assert.ok(await bottone('Annulla scelta').isHidden())
-    await (opzioni.hasTouch ? pianta.tap(vicino) : pianta.click(vicino))
+    const toccaMappa = () => opzioni.hasTouch ? pianta.tap(vicino) : pianta.click(vicino)
+    await toccaMappa()
+    assert.deepEqual([await palazzi.count(), await spuntati.count()], [2, 2])
+    const altro = await sagomaDi(palazzi.last())
+    assert.ok(![null, SAGOMA].includes(altro))
+    await page.waitForFunction(() => document.querySelector('.palazzi li:last-child span').textContent.startsWith('Via '))
+    await toccaMappa()
+    assert.equal(await spuntati.count(), 1)
+    await toccaMappa()
     await cercaVia.fill('isonzo')
-    contributi.push({ ...contributi[2], id: uuid(3), codice: 'C3D-00000003', creato_il: '2026-12-26T09:00:00Z' })
+    contributi.push({ ...diServizio(uuid(2)), id: uuid(3), codice: 'C3D-00000003', creato_il: '2026-12-26T09:00:00Z' })
     await page.evaluate(async () => { await fetch('/api/stato?aggiorna'); document.dispatchEvent(new Event('visibilitychange')) })
-    await page.getByText('3 altri in attesa').waitFor()
+    await page.getByText('4 altri in attesa').waitFor()
     assert.equal(await cercaVia.inputValue(), 'isonzo')
     assert.equal((await pianta.boundingBox()).width, width)
     contributi.pop()
+    await tocca(palazzi.first())
+    await tocca(bottone('Foto 2'))
+    assert.deepEqual([await palazzi.count(), await spuntati.count()], [1, 1], 'ogni foto ha i suoi palazzi')
+    await tocca(palazzi.first())
+    await vistaFoto.waitFor()
+    assert.equal(await vistaFoto.inputValue(), 'frontale')
+    await tocca(bottone('Foto 1'))
+    assert.deepEqual([await sagomaDi(spuntati), await spuntati.count()], [altro, 1])
     await tocca(bottone('Approva'))
+    await page.getByRole('heading', { name: 'Via Bussola' }).waitFor()
+    assert.deepEqual(diServizio(uuid(1)).viste, { [uuid(10)]: [{ soggetto: 'edificio-' + altro, vista: 'scorcio' }] })
+    assert.equal(diServizio(uuid(1)).soggetto, 'edificio-' + altro)
+    assert.equal(edificioScelto(), altro, 'i muri si leggono sul palazzo corretto')
+
+    // Position and compass are enough to propose the buildings of a photo and to outline them.
+    await vista.waitFor()
+    const contorni = page.locator('.contorni g'), scelto = contorni.and(page.locator('[data-scelto]'))
+    assert.deepEqual([await sagomaDi(palazzi.first()), await sagomaDi(palazzi.nth(1)), await spuntati.count(), await vista.inputValue()], [SAGOMA, VICINO, 1, 'frontale'])
+    assert.ok(await page.getByRole('heading', { name: 'Da confermare' }).isVisible())
+    await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
+    assert.deepEqual([await contorni.count(), await scelto.count(), await scelto.getAttribute('data-sagoma')], [2, 1, SAGOMA])
+    // The outline keeps to the picture, whatever the shape of the panel around it.
+    async function allineato() {
+      const [quadro, muro, naturale] = await page.evaluate(() => [document.querySelector('.scena > img'), document.querySelector('.contorni [data-scelto] polygon')].map(e => e.getBoundingClientRect().toJSON()).concat([[document.querySelector('.scena > img').naturalWidth, document.querySelector('.scena > img').naturalHeight]]))
+      const scala = Math.min(quadro.width / naturale[0], quadro.height / naturale[1]), sinistra = quadro.x + (quadro.width - naturale[0] * scala) / 2, alto = quadro.y + (quadro.height - naturale[1] * scala) / 2
+      const { foto } = await (await page.request.get(new URL('/api/contributi/' + uuid(5) + '/palazzi', page.url()).href)).json(), punti = foto[uuid(13)].contorni[SAGOMA].flat()
+      const atteso = [0, 1].map(k => Math.max(0, Math.min(...punti.map(p => p[k]))) * naturale[k] * scala + [sinistra, alto][k])
+      assert.ok(Math.abs(muro.x - atteso[0]) < 4 && Math.abs(muro.y - atteso[1]) < 4, JSON.stringify([muro.x, muro.y, atteso]))
+    }
+    await allineato()
+    await cattura('palazzi')
+    const nascondi = bottone('Nascondi contorni')
+    await tocca(nascondi)
+    assert.equal(await contorni.count(), 0)
+    await page.keyboard.press('c')
+    assert.equal(await contorni.count(), 2)
+    await tocca(palazzi.nth(1))
+    assert.equal(await scelto.count(), 2)
+    await page.getByRole('combobox', { name: 'Vista del palazzo B' }).selectOption('scorcio')
+    await cattura('palazzi-confermati')
+    await tocca(bottone('Come li scelgo?'))
+    await controllaGuida('Foto', 'palazzi')
+    await cattura('guida-palazzi')
+    await tocca(bottone('Chiudi'))
+    if (opzioni.hasTouch) {
+      for (const viewport of [{ width: 844, height: 390 }, { width: 320, height: 640 }]) {
+        await page.setViewportSize(viewport)
+        await page.waitForTimeout(100)
+        await allineato()
+        await cattura('palazzi-' + viewport.width)
+      }
+      await page.locator('.palazzi').first().scrollIntoViewIfNeeded()
+      await cattura('palazzi-320-elenco')
+      await page.setViewportSize(opzioni.viewport)
+    }
+    await page.keyboard.press('a')
     await page.getByText('Manca un lampione.').waitFor()
-    assert.deepEqual(contributi[1].viste, { [uuid(10)]: 'dettaglio', [uuid(11)]: 'frontale' })
-    assert.equal(contributi[1].soggetto, 'edificio-' + JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio)
-    assert.ok(![undefined, SAGOMA].includes(JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio))
+    assert.deepEqual(diServizio(uuid(5)).viste, { [uuid(13)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale' }, { soggetto: 'edificio-' + VICINO, vista: 'scorcio' }] })
     await tocca(bottone('Respingi'))
     const verifiche = page.getByRole('heading', { name: 'Passeggiate di verifica' })
     await verifiche.waitFor()
@@ -178,12 +273,32 @@ async function prova(nome, opzioni) {
     await tocca(mostra)
     await tocca(bottone('Approva'))
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
-    await page.getByRole('combobox', { name: 'Catalogo dei contributi' }).selectOption(uuid(1))
-    assert.equal(await vista.inputValue(), 'dettaglio')
-    await vista.selectOption('scorcio')
-    await tocca(bottone('Salva viste'))
+    const catalogo = page.getByRole('combobox', { name: 'Catalogo dei contributi' }), voce = id => catalogo.locator(`option[value="${id}"]`)
+    await catalogo.selectOption(uuid(1))
+    await vista.waitFor()
+    assert.equal(await vista.inputValue(), 'scorcio')
+    await vista.selectOption('dettaglio')
+    await tocca(bottone('Salva palazzi e viste'))
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
-    assert.equal(contributi[1].viste[uuid(10)], 'scorcio')
+    assert.equal(diServizio(uuid(1)).viste[uuid(10)][0].vista, 'dettaglio')
+
+    // A series approved before keeps its mark until it is saved. What is taken away here does not come back.
+    assert.match(await voce(uuid(6)).textContent(), /Nuovi palazzi da confermare/)
+    assert.doesNotMatch(await voce(uuid(5)).textContent(), /Nuovi palazzi/)
+    await catalogo.selectOption(uuid(6))
+    await vista.waitFor()
+    assert.deepEqual((await Promise.all([0, 1].map(i => sagomaDi(spuntati.nth(i))))).sort(), [SAGOMA, VICINO].sort())
+    await cattura('serie-approvata')
+    await tocca(page.locator(`[role=checkbox][title="${VICINO}"]`))
+    await tocca(bottone('Salva palazzi e viste'))
+    await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
+    assert.deepEqual(diServizio(uuid(6)).viste, { [uuid(14)]: [{ soggetto: 'edificio-' + SAGOMA, vista: 'frontale' }] })
+    assert.doesNotMatch(await voce(uuid(6)).textContent(), /Nuovi palazzi/)
+    await catalogo.selectOption(uuid(6))
+    await vista.waitFor()
+    assert.deepEqual([await sagomaDi(spuntati), await spuntati.count(), await palazzi.count()], [SAGOMA, 1, 2])
+    await tocca(bottone('Indietro'))
+    await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
 
     await page.locator('[data-conto=muri]:not([hidden])').waitFor()
     await page.route('**/api/muri/muro-*', async route => {
@@ -294,6 +409,7 @@ async function prova(nome, opzioni) {
     await tocca(bottone('Va bene'))
     await page.getByRole('heading', { name: 'Nessun muro da rivedere' }).waitFor()
 
+    if (!opzioni.hasTouch) await provaPronti(page, catture)
     await tocca(page.getByRole('link', { name: 'Raccolta' }))
     const cerca = page.getByLabel('Cerca una via')
     await page.getByRole('switch').first().waitFor()
@@ -422,7 +538,7 @@ async function prova(nome, opzioni) {
     assert.equal(inviate[0].muri[0].prospetto.rows.join('').replaceAll('W', ''), 'B')
     assert.equal(Object.keys(inviate[0].vie).length, 9)
     assert.deepEqual(servizio.chiamate.filter(c => c.path === '/revisione/stato').map(c => c.corpo.stato), ['respinto', 'approvato'])
-    assert.equal(servizio.chiamate.filter(c => c.path === '/rest/v1/rpc/approva_catalogo').length, 2)
+    assert.equal(servizio.chiamate.filter(c => c.path === '/rest/v1/rpc/approva_catalogo').length, 4)
     assert.deepEqual(errori, [])
     console.log('Regia · ' + nome + ' OK')
   } finally {

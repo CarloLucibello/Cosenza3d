@@ -68,7 +68,7 @@ Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il 
 Prima di una modifica che si vede nel gioco leggi [Rendere realistica una modifica](docs/realismo.md). In breve:
 
 - **Studia prima di modellare.** Raccogli misure e spessori con la fonte e foto da lontano, a media distanza e da vicino. Segna ciò che è stimato e controlla che le foto mostrino lo stato di oggi.
-- **Prima tutto semplice, poi i dettagli.** Completa l'intero fronte o l'intera piazza, parti dalle superfici grandi (pavimento, tetti, intonaci) e rifinisci solo ciò che si vede da vicino.
+- **Prima tutto semplice, poi i dettagli.** Completa l'intero fronte o l'intera piazza, anche quando parti dalle foto ricevute: un aggiornamento riguarda un [fronte](docs/regia.md#pronti-da-rifare), non una serie. Parti dalle superfici grandi (pavimento, tetti, intonaci) e rifinisci solo ciò che si vede da vicino.
 - **Metti usura e sporco dove si formano**: sotto davanzali e gronde, alla base dei muri, lungo i pluviali. Le macchie casuali da sole sembrano finte. Usa solo luci che esistono sul posto.
 - **Fai criticare le catture a chi non ha fatto la modifica.** Prima di aprire la PR passa foto e catture, senza spiegazioni, a un subagente o a una sessione nuova con il [testo pronto](docs/realismo.md#critica-indipendente). Basta una volta per PR.
 - **Correggi da una lista precisa**, dal difetto più grande, scrivendo anche che cosa deve restare uguale.
@@ -123,7 +123,7 @@ Chi cura il gioco rivede foto e muri e sceglie le vie da fotografare soltanto da
 
 Per i dati aggiornati esegui `node scripts/raccolta/consulta.mjs` per i totali, oppure aggiungi `account` o `contributi` per gli elenchi. Il comando interroga la produzione in sola lettura con la CLI Supabase già autenticata, anche da un worktree appena creato. Se il sandbox blocca la rete, ripeti lo stesso comando con l’accesso a Supabase autorizzato. [Filtri e conteggi](docs/raccolta.md#consultare-account-e-contributi)
 
-Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json`, con soggetto e viste in `mappa`, e carica il confronto privato: dopo la pubblicazione la mappa di **Fotografa la città** si aggiorna e chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
+Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato. Se le sue viste non sono state scelte in Regia indica soggetto e viste in `mappa`. Così dopo la pubblicazione la mappa di **Fotografa la città** si aggiorna e chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
 
 Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md) · [Demo, backup e apertura](docs/apertura.md)
 

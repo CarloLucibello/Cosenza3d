@@ -42,7 +42,7 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   await api('accesso', { email, codice: CODICE })
   assert.ok((await api('stato')).contributi[0].solo_verifica)
   assert.deepEqual((await api('rapporto')).foto.verifica, [])
-  await api('contributi/' + id, { stato: 'approvato', edificio }, 422)
+  await api('contributi/' + id, { stato: 'approvato', viste: Object.fromEntries(c.foto.map(f => [f, [{ soggetto: 'edificio-' + edificio, vista: 'frontale' }]])) }, 422)
   await api('contributi/' + id, { stato: 'approvato' })
   const lettura = async () => {
     for (let i = 0; i < 200; i++) {
@@ -72,10 +72,11 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   serie.stato = 'approvato'
   const [a, b] = serie.foto
   const { catalogo } = await api('stato?aggiorna')
-  assert.deepEqual(catalogo.map(c => c.viste), [{ [a]: 'incerta', [b]: 'incerta' }])
+  const suo = vista => [{ soggetto: 'edificio-' + edificio, vista }]
+  assert.deepEqual(catalogo.map(c => c.viste), [{ [a]: suo('incerta'), [b]: suo('incerta') }])
   assert.equal(await metri(), prima)
   assert.equal(serie.soggetto, 'edificio-' + edificio)
-  await api('contributi/' + serie.id, { stato: 'approvato', viste: { [a]: 'frontale', [b]: 'scorcio' } })
+  await api('contributi/' + serie.id, { stato: 'approvato', viste: { [a]: suo('frontale'), [b]: suo('scorcio') } })
   assert.ok(await metri() < prima)
   await api('contributi/' + serie.id, { stato: 'ricevuto' })
   assert.equal(await metri(), prima)
