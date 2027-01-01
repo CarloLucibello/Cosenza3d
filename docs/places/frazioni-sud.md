@@ -20,7 +20,7 @@ Il rilievo LiDAR del Ministero dell'Ambiente copre tutti i nodi delle tre grigli
 | Borgo Partenope | [Vista](../volo/frazioni-sud/borgo-partenope-prima.jpg) | [Vista](../volo/frazioni-sud/borgo-partenope-dopo.jpg) |
 | Donnici Inferiore | [Vista](../volo/frazioni-sud/donnici-inferiore-prima.jpg) | [Vista](../volo/frazioni-sud/donnici-inferiore-dopo.jpg) |
 
-A Donnici Inferiore la griglia a 5 m restituisce il pendio che regge il borgo. I bordi dei terrazzamenti e l'alternanza di roccia esposta, terra e macchia bassa sono approssimati. Colori delle coperture e delle facciate, pietra a vista e composizione del selciato di Donnici Superiore restano stime della generazione automatica.
+A Donnici Inferiore la griglia a 5 m restituisce il pendio che regge il borgo. I bordi dei terrazzamenti e l'alternanza di roccia esposta, terra e macchia bassa sono approssimati. Nei tre fogli l’ortofoto AGEA 2024 fornisce i colori di 1.424 coperture. Tinte delle facciate, pietra a vista e composizione del selciato di Donnici Superiore restano stime. [Case, suolo e vegetazione](realismo-estensioni.md)
 
 ## Rigenerare i fogli
 
@@ -28,5 +28,7 @@ Servono il [parquet EUBUCCO della Calabria](../edifici.md#rigenerazione) e i pro
 
 ```sh
 uv run --script scripts/frazioni-sud.py
+uv run --script scripts/profili.py --estensioni
+uv run --script scripts/suolo-classi.py --estensioni diodato santippolito-partenope donnici
 uv run --script scripts/ortofoto-telefono.py diodato santippolito-partenope donnici
 ```

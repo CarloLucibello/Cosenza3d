@@ -8,7 +8,8 @@ import { unpack } from '../src/prospetto.ts'
 import { panelUV, parapet, railing, solidPanel } from '../src/parapetti.ts'
 
 const json=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)))
-const zones=['buildings','ovest','nord','est','rende','collegamento']
+const extensions=json('src/estensioni').map(d=>d.id)
+const zones=['buildings','ovest','nord','est','rende','collegamento',...extensions]
 
 test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la divide',()=>{
   const homes=new Map(), facades=new Map(), sections=new Set()
@@ -17,10 +18,20 @@ test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la div
   const walls=json('scripts/colori_muri')
   for (const zone of zones) {
     const data=json('public/data/'+zone), parts=data.buildings??data
-    let roofs=0
+    let roofs=0, cubes=0
     for (const b of parts) {
       const {id,profile:p}=b, key=id.split(':')[0], edit=edits[key]??{}
       assert.ok(p,'Esegui scripts/profili.py per '+id)
+      if (p.campus) {
+        assert.equal(zone,'quattromiglia-unical')
+        assert.ok(p.hold && p.use==='public' && p.cover===b.cover && p.wall===b.wall,id)
+        cubes++
+        continue
+      }
+      if (extensions.includes(zone)) {
+        assert.ok(['storico','est','ovest','nord'].includes(p.zone),id)
+        assert.equal(p.zone==='storico',p.era<=9,id)
+      }
       assert.ok(Number.isInteger(p.section) && p.section>0,id)
       sections.add(p.section)
       assert.ok(Number.isInteger(p.era) && p.era>=8 && p.era<=16,id)
@@ -50,10 +61,21 @@ test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la div
       if (facades.has(facade)) assert.equal(p.floors,facades.get(facade),id)
       else facades.set(facade,p.floors)
     }
-    assert.ok(roofs>parts.length*.85,zone)
+    assert.ok(roofs>(parts.length-cubes)*.85,zone)
   }
   for (const id of Object.keys(edits)) assert.ok(homes.has(id),id)
   assert.ok(sections.size>500 && [...sections].some(s=>!String(s).startsWith('78045')))
+})
+
+test('Un Cubo e la sua ala possono avere la stessa gronda e facciate distinte',()=>{
+  const parts=json('public/data/quattromiglia-unical').buildings
+  const cube=parts.find(b=>b.profile.campus && parts.some(a=>a.id.split(':')[0]===b.id.split(':')[0] &&
+    a.look===b.look && !a.profile.campus))
+  assert.ok(cube)
+  const wing=parts.find(a=>a.id.split(':')[0]===cube.id.split(':')[0] && a.look===cube.look && !a.profile.campus)
+  const looks=buildingLooks([cube,wing])
+  assert.equal(looks.size,2)
+  for (const b of [cube,wing]) assert.equal(looks.get(houseKey(b)).floors,b.profile.floors)
 })
 
 test('La facciata segue la scheda anche cambiando ID. Il tetto segue la singola falda',()=>{

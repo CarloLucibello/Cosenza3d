@@ -82,6 +82,7 @@ export function sources() {
   // The places come from import.meta.glob, which leaves no import to follow.
   for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts','src/blocchi/volta.ts',...folder('src/places')]) visit(path)
   for (const path of folder('public/data')) if (/\.(json|bin)$/.test(path)) found.add(path)
+  for (const {id} of JSON.parse(readFileSync(root+'src/estensioni.json','utf8'))) found.add('public/data/suolo-'+id+'.webp')
   return [...found].sort()
 }
 

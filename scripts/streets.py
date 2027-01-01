@@ -64,6 +64,17 @@ def local(p):
     return round(x - 608550, 1), round(4349660 - y, 1)
 
 
+def local_path(way):
+    points = [local(p) for p in way["geometry"]]
+    # SP241 at Portapiana. The straight chord crosses the bank. Follow the road bed on the DTM and AGEA 2024.
+    if way["id"] == 487022646:
+        for i, (a, b) in enumerate(zip(points, points[1:])):
+            if a == (145.5, 752.7) and b == (187.9, 872.5):
+                points[i+1:i+1] = [(151.2, 772), (157.4, 800), (167.1, 830), (176.4, 855), (183.1, 867)]
+                break
+    return points
+
+
 def square(radius):
     return box(-radius, -radius, radius, radius)
 
@@ -114,7 +125,7 @@ def extract(ways):
         t = way["tags"]
         if t.get("tunnel", "no") != "no" or t.get("covered") == "yes":
             continue
-        p = [local(n) for n in way["geometry"]]
+        p = local_path(way)
         name = t.get("name", "")
         if t.get("waterway") == "river" and name in ("Busento", "Crati"):
             for path in clipped(p, square(2150), 0.1):

@@ -5,7 +5,8 @@ import { gunzipSync } from 'node:zlib'
 import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
-import extensions from '../src/estensioni.json' with {type:'json'}
+import { extensions } from '../src/areas.ts'
+import { gridOf } from '../src/classi.ts'
 import { readTrees } from './alberi-dati.mjs'
 import { readSurroundings } from './dintorni-dati.mjs'
 import { readClasses } from './suolo-leggi.mjs'
@@ -43,6 +44,7 @@ export async function openSite(mobile) {
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
   async function city(choose=data=>data) {
     const data=survey()
+    for (const [i,{id,tile}] of extensions.entries()) data.extensions[i].classes=await readClasses('suolo-'+id,gridOf(tile))
     const {identifica}=await load('/src/edifici.ts')
     const registro=JSON.parse(readFileSync(root+'dati/edifici.json','utf8'))
     const edifici=identifica(registro,data)

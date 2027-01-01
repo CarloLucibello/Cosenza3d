@@ -49,8 +49,10 @@
     "riquadro": [-7560, -5670, -2160, -3960],
     "volo": [[-5700, -5440, -2390, -4670], [-7100, -5150, -5450, -4210]],
     "luoghi": [
-      {"nome": "Piazza degli Eroi", "x": -6714, "z": -4565},
-      {"nome": "Castello Normanno", "x": -6770, "z": -4598}
+      {"nome": "Piazza degli Eroi", "x": -6706.8, "z": -4567.6, "walk": {"heading": 319, "pitch": 16},
+        "pose": {"x": -6702.2, "y": 516.4, "z": -4537.1, "heading": 301, "pitch": -15}},
+      {"nome": "Castello Normanno", "x": -6733, "z": -4549.7, "walk": {"heading": 331, "pitch": 23},
+        "pose": {"x": -6738, "y": 521, "z": -4533, "heading": 348, "pitch": -28}}
     ]
   },
   {

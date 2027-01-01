@@ -33,6 +33,8 @@ Scegli **Quattromiglia e Arcavacata** per partire dalla stazione di Castiglione 
 
 A ovest scegli **Andreotta e Castrolibero** per partire da Andreotta o da Piazza Pandosia, e **Rende centro storico** per partire da Piazza degli Eroi o vicino al Castello Normanno. In volo libero puoi proseguire da via degli Stadi verso Castrolibero e da Commenda verso il borgo di Rende. [Borghi a ovest](places/borghi-ovest.md)
 
+Per vedere il castello dal basso, parti a piedi da **Piazza degli Eroi**. Dal sagrato del Rosario passa accanto al monumento e sali fino al belvedere. In cima ai gradoni curvi ti trovi davanti alle logge e alla torre dell’orologio. Puoi tornare in piazza dalla scala opposta. [Il castello e il Rosario](places/rende-piazza.md)
+
 Dalla mappa raggiungi anche **Diodato e Cozzo San Lorenzo**, **Sant’Ippolito e Borgo Partenope** e **Donnici**. Scegli un luogo per partire in volo o a piedi nell’area della frazione. A Donnici puoi seguire la provinciale del Lago Arvo fra i due borghi. [Frazioni a sud](places/frazioni-sud.md)
 
 Sotto l’elenco dei luoghi leggi l’indirizzo e le coordinate GPS (WGS 84) di dove sei. Per un altro punto tieni premuta la mappa. Tocca una delle due righe per copiarla. Al computer la minimappa mostra la via più vicina.
@@ -100,5 +102,7 @@ Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publi
 Se hai ricevuto il link [Seconda passeggiata](riprese.md#seconda-passeggiata), controlla che appaia **Verifica privata**. Tutte le foto scattate da quel link restano private e servono solo a confrontare il gioco con la strada.
 
 ## Che cosa è reale
+
+Nei [borghi e nelle frazioni](places/realismo-estensioni.md) guarda dall’alto i colori dei tetti e i confini fra cortili, campi e boschi. Li abbiamo ricavati dalle foto aeree del 2024. Avvicinandoti alle case troverai anche alberi più piccoli individuati dal laser. Il materiale di un ingresso, la disposizione di porte e balconi e la specie degli alberi restano stime.
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](rilievo.md). Le [facciate generate](places/facciate-per-epoca.md) seguono epoca, uso e numero di piani, che per la singola casa possono essere imprecisi. Le strade seguono il rilievo, i [marciapiedi](marciapiedi.md) OpenStreetMap o una regola. Alcune botteghe di Corso Telesio sono ricostruite dalle foto, le altre e gli arredi sono indicativi. Gli interni sono chiusi, e le strade sono senza auto né persone. [Luce e materiali](materiali.md)

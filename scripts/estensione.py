@@ -8,9 +8,11 @@ import numpy as np
 import shapely
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt, map_coordinates
+from scipy.spatial import cKDTree
 from shapely.geometry import Polygon
 
 import canopy
+import colori
 import collegamento as link
 import lidar
 import terrain
@@ -82,6 +84,50 @@ def road_style(tags, kind, width):
     return "base"
 
 
+def verde(xz):
+    """Conferma visiva intorno ai massimi LiDAR, con un margine per lo scarto fra i due rilievi."""
+    green = np.zeros(len(xz))
+    blocks, index = np.unique(np.floor(xz / 500).astype(int), axis=0, return_inverse=True)
+    offsets = np.arange(-5, 6)
+    for i, (x, z) in enumerate(blocks * 500):
+        chosen = np.flatnonzero(index == i)
+        rgb = colori.orthophoto(x-4, z-4, x+504, z+504)
+        col, row = ((xz[chosen] - [x-4, z-4]) / colori.STEP).astype(int).T
+        samples = rgb[row[:, None, None] + offsets[:, None], col[:, None, None] + offsets] * colori.HAZE
+        r, g, b = np.moveaxis(samples, -1, 0)
+        green[chosen] = ((g > 1.10*r) & (g > 1.08*b)).mean((1, 2))
+    return green
+
+
+def alberi_vicini(trees, candidates, buildings, roads, bounds):
+    """Integra i boschi con le chiome minori attorno alle case, una per cella di 12 m."""
+    limit = len(trees) // 4
+    if not limit or not candidates or not buildings:
+        return []
+    x0, z0, x1, z1 = bounds
+    road = canopy.channel_mask([(p, w+3) for p, w in roads], (z1-z0, x1-x0), (x0, z0))
+    xz = np.array([t[:2] for t in candidates])
+    col, row = (xz - [x0, z0]).astype(int).T
+    houses = cKDTree([point for b in buildings for point in b["ring"]])
+    distance = houses.query(xz)[0]
+    nearest = cKDTree([t[:2] for t in trees])
+    keep = (distance < 85) & (nearest.query(xz)[0] > 4)
+    keep &= ~road[row.clip(0, z1-z0-1), col.clip(0, x1-x0-1)]
+    selected = np.flatnonzero(keep)
+    green = verde(xz[selected])
+    radius = np.array([t[3] for t in candidates])[selected] / 10
+    score = np.minimum(radius, 4) * np.sqrt(green) / (20 + distance[selected])
+    cells = {}
+    for j in np.argsort(-score, kind="stable"):
+        if green[j] < .25:
+            continue
+        i = selected[j]
+        cells.setdefault(tuple(xz[i] // 12), candidates[i])
+        if len(cells) >= limit:
+            break
+    return list(cells.values())
+
+
 def genera(id: str, riquadro: Bounds, volo: Sequence[Bounds], *, precedenti: dict[str, Bounds] | None = None,
            fallback: Path | None = None, alberi: int = 5500, stile=road_style, base=link.valley_colors,
            raccorda=None):
@@ -114,7 +160,10 @@ def genera(id: str, riquadro: Bounds, volo: Sequence[Bounds], *, precedenti: dic
     waters = [*rivers, *read("network")["rivers"], *(r for district in earlier for r in district["network"]["rivers"])]
     nearby = buildings + neighbours
     cover = link.survey_cover(sheet, nearby, roads, waters, areas)
-    network["trees"] = canopy.plants(cover, lambda x, z: shapely.contains_xy(tile, x, z) & ~shapely.contains_xy(taken, x, z), alberi)
+    inside = lambda x, z: shapely.contains_xy(tile, x, z) & ~shapely.contains_xy(taken, x, z)
+    trees = canopy.plants(cover, inside, alberi)
+    candidates = canopy.plants(cover, lambda x, z: inside(x, z) & shapely.contains_xy(flight, x, z))
+    network["trees"] = trees + alberi_vicini(trees, candidates, buildings, network["roads"], riquadro)
     link.texture(sheet, nearby, roads, waters, areas, dem, cover, sheets=(*sheets, sheet), base=base)
     terrain.save(dem, link.STEP, DATA / f"{id}.bin")
     out = {"buildings": buildings, "context": context, "styles": network.pop("styles"), "network": network}
