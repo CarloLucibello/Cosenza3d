@@ -81,6 +81,11 @@
           <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent" autocomplete="off"> Accetto queste condizioni per l’invio</label>
           <div class="send-settings"><label class="check" id="wifi-label"><input type="checkbox" id="wifi"> Solo con il Wi-Fi</label><a id="credit" href="./account.html" hidden></a></div>
           <button id="send" class="button primary" type="button" aria-describedby="photo-consent">Accedi per inviare</button>
+          <div id="sending" hidden>
+            <label for="sent" role="status"></label>
+            <progress id="sent"></progress>
+            <p>Lascia la pagina in primo piano e non bloccare lo schermo.</p>
+          </div>
         </div>
         <section id="thanks" tabindex="-1" aria-labelledby="thanks-title" hidden>
           <h2 id="thanks-title"></h2>
