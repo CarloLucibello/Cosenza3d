@@ -6,7 +6,6 @@
 """Fogli di Andreotta, Castrolibero e del centro storico di Rende."""
 
 import argparse
-import gzip
 import json
 from pathlib import Path
 
@@ -18,6 +17,7 @@ import lidar
 from collegamento import DATA, STEP, valley_colors
 from colori import covers
 from estensione import genera
+from orizzonte_maglia import leggi_orizzonte
 from terrain import VALLEY
 
 
@@ -39,11 +39,7 @@ def raccorda_orizzonte(bounds, dem):
     if not need.any():
         return dem
 
-    data = gzip.decompress((DATA / "orizzonte.bin").read_bytes())
-    vertices, houses = np.frombuffer(data, dtype="<u4", count=2).astype(int)
-    size = 3*vertices + 4*houses
-    points = np.frombuffer(data, dtype="<i2", count=3*vertices, offset=24).reshape(-1, 3) * (10., .1, 10.)
-    triangles = np.frombuffer(data, dtype="<u2", offset=24+2*(size+(size&1))).reshape(-1, 3)
+    _, _, points, triangles = leggi_orizzonte(DATA / "orizzonte.bin")
     heights = np.full(dem.shape, np.nan, np.float32)
     for tri in points[triangles]:
         lo, hi = tri.min(axis=0), tri.max(axis=0)

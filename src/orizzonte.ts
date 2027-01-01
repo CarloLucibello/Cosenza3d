@@ -64,8 +64,11 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture,shee
   group.name='Orizzonte'
   const position=new THREE.BufferAttribute(ring.positions,3)
   const outside=sheets.filter(({x,z,width,depth})=> !contains(valleyTile,x-width/2,z-depth/2) || !contains(valleyTile,x+width/2,z+depth/2))
-  const float=(n:number)=>n.toFixed(1), underSheet=outside.map(({x,z,width,depth})=>
-    `all(lessThanEqual(abs(vPlace.xz-vec2(${float(x)},${float(z)})),vec2(${float(width/2)},${float(depth/2)})))`).join(' || ')
+  // The detailed and distant meshes simplify the shared border differently.
+  const float=(n:number)=>n.toFixed(1), underSheet=outside.map(({x,z,width,depth})=>{
+    const overlap=Math.min(20,width/8,depth/8)
+    return `all(lessThanEqual(abs(vPlace.xz-vec2(${float(x)},${float(z)})),vec2(${float(width/2-overlap)},${float(depth/2-overlap)})))`
+  }).join(' || ')
   function paint(fading:boolean) {
     const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide})
     Object.assign(material,{defines:{LAND_BLUR:(5+level).toFixed(1),VALLEY_BLUR:(5.5+level).toFixed(1),RELIEF_SOUTH:compressed?'lean.a':'lean.g',...fading?{FADING:1}:{}}})

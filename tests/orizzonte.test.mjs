@@ -141,5 +141,5 @@ test('Un foglio oltre la valle copre i monti e le case di sfondo dentro il suo p
   assert.equal(points.getX(0),-7100)
   const shader={uniforms:{},vertexShader:'',fragmentShader:'#include <map_fragment>'}
   group.children.find(child=>child.isMesh).material.onBeforeCompile(shader)
-  assert.match(shader.fragmentShader,/vPlace\.xz-vec2\(-6500\.0,-4500\.0\)\),vec2\(500\.0,400\.0\)/)
+  assert.match(shader.fragmentShader,/vPlace\.xz-vec2\(-6500\.0,-4500\.0\)\),vec2\(480\.0,380\.0\)/)
 })

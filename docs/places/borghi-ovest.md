@@ -13,6 +13,11 @@ La superficie navigabile cresce di circa 7,1 km². I bordi dei fogli continuano 
 
 Il LiDAR MASE copre tutte le celle della griglia da 5 m. Le sagome vengono da EUBUCCO, strade, piazze e ponti dagli estratti OpenStreetMap del 1º gennaio 2027. Nei due fogli ci sono 3.740 parti di edificio, 3.661 con tetto misurato e 79 con altezza stimata. Il terreno è procedurale e le chiome vengono dal rilievo. Il colore di 441 coperture dei due borghi è letto dall’ortofoto AGEA 2024. Le facciate e le pietre delle strade sono stime. [Fonti del rilievo](../rilievo.md) · [Lettura dei tetti](../edifici.md)
 
+| Scarto medio assoluto dal LiDAR nell’area di volo | Castrolibero | Rende centro storico |
+|---|---:|---:|
+| Suolo fuori dagli edifici | 0,18 m | 0,16 m |
+| Superficie delle case misurate | 0,45 m | 0,46 m |
+
 Le vedute aeree aiutano a controllare la forma del colle e le file di case di Rende. Le foto da terra mostrano il Castello Normanno e i prospetti delle chiese. [Panoramica di Fernando Santopaolo, 2022](https://commons.wikimedia.org/wiki/File:Panoramica_centro_storico_Rende.jpg) · [Volo di Air Drone Calabria, 2024](https://www.youtube.com/watch?v=dwTCCDBXuyE) · [Portale del centro storico](https://www.rendecentrostorico.it/chiese/)
 
 A Castrolibero la guida del borgo documenta la successione di piazze e vicoli, dal Palazzotto alla Torre dell’Orologio. [Itinerario](https://www.laportacastrolibero.it/itinerari.aspx)
