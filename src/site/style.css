@@ -153,8 +153,14 @@ summary { cursor: pointer; font-weight: 750 }
 .credit-list code { font: 500 .85em var(--mono) }
 .draft-notice { padding: 12px 14px; background: #f9f0d8; border-radius: 8px; font-size: .88rem; color: #645028; line-height: 1.6 }
 .photo-note { font-size: .83rem; line-height: 1.55 }
-.account-login button:disabled { opacity: .6 }
-.account-login .button { justify-self: start }
+.report-layout { display: grid; grid-template-columns: minmax(0,1.36fr) minmax(260px,.78fr); align-items: start; gap: 25px }
+.report-form { display: grid; gap: 7px }
+.report-layout .report-form { background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(17px,2.1vw,25px) }
+.report-form label { font-weight: 750; margin-top: 6px }
+.report-form label span { font-size: .8rem; font-weight: 600 }
+.report-form .button { margin-top: 7px }
+.report-form button:disabled, .account-login button:disabled { opacity: .6 }
+.report-form .button, .account-login .button { justify-self: start }
 .site-status, #profile-credit { overflow-wrap: anywhere }
 .site-status { font-size: .89rem; color: #2e6551 }
 .site-status[data-error="true"] { color: var(--red) }
@@ -162,6 +168,8 @@ summary { cursor: pointer; font-weight: 750 }
 .account-login { display: grid; max-width: 470px; gap: 14px }
 .login-providers { display: grid; gap: 10px }
 .login-providers .button { justify-self: stretch; border-radius: 23px }
+.login-divider { display: flex; align-items: center; gap: 14px; margin-block: 6px; color: var(--muted); font-size: .9rem }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; border-top: 1px solid #b9c4c0 }
 /* Colori, carattere e logo richiesti da Google: developers.google.com/identity/branding-guidelines */
 .button.google { gap: 12px; border-color: #747775; background: #fff; color: #1f1f1f; font: 500 1rem/1.43 Google Sans, Manrope, sans-serif; transition: box-shadow .15s }
 .button.google:hover:enabled { box-shadow: 0 1px 2px #3c40434d, 0 2px 6px 1px #3c404326 }
@@ -184,7 +192,7 @@ summary { cursor: pointer; font-weight: 750 }
 @media (max-width: 850px) {
   .hero { min-height: 475px }
   .hero::before { background: linear-gradient(90deg,#112532e8,#142d39a1 65%,#142a3655),linear-gradient(0deg,#11273466,transparent 65%) }
-  .contribution-grid { grid-template-columns: 1fr; gap: 22px }
+  .contribution-grid, .report-layout { grid-template-columns: 1fr; gap: 22px }
   .destination-body { padding: 14px }
 }
 @media (max-width: 599px) {
