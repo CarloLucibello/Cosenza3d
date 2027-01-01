@@ -68,7 +68,7 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 
 ## Segnalare un problema
 
-Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è successo e premi **Invia segnalazione**. Il gioco allega la cattura della visuale corrente e mostra un codice di conferma. Puoi inviare senza account. [Informativa](../privacy.html)
+Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è successo e premi **Invia segnalazione**. Il gioco allega la cattura della visuale corrente. A invio riuscito il pannello si chiude, torni dov’eri e compare per qualche secondo la conferma. Puoi inviare senza account. [Informativa](../privacy.html)
 
 ## Fotografare la città
 
