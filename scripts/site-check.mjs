@@ -184,6 +184,7 @@ async function cityMap(page, options, press) {
   await duomo.waitFor()
   assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
   if (options.hasTouch) {
+    await pause(page)
     await mapTouches(page, back)
     await press(page.locator('#map-centre'))
     await pause(page)
