@@ -130,7 +130,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   // Only its shadow counts: the light itself is black.
   const close=new THREE.DirectionalLight(0)
   sharpen()
-  if (mobile) compareInHardware()
+  compareInHardware()
   sun.shadow.autoUpdate=close.shadow.autoUpdate=false
   close.castShadow=true
   close.shadow.mapSize.setScalar(mobile?1024:2048)
