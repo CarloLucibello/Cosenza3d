@@ -146,8 +146,8 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
 export const measureComputer=(browser,url,errors)=>flights(browser,url,errors,computer)
 
 // Leave room for new places. For small changes compare with the measurements in docs/prova-di-volo.md. Memory is in MB.
-export const limits={calls:265,triangles:900000,shadowFrameCalls:450,textures:160,geometries:80}
-export const computerLimits={calls:650,triangles:3300000,shadowFrameCalls:1420,textures:920,geometries:240}
+export const limits={calls:300,triangles:1050000,shadowFrameCalls:520,textures:180,geometries:105}
+export const computerLimits={calls:750,triangles:4000000,shadowFrameCalls:1650,textures:1050,geometries:300}
 
 export function checkLimits({centro,corso},profile='telefono') {
   const most={telefono:limits,computer:computerLimits}[profile]

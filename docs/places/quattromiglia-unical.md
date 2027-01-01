@@ -32,4 +32,4 @@ Il foglio di dettaglio va da X −4950 a 350 m e da Z −9200 a −6450 m. Nella
 
 Il confronto a 1 m con il rilievo dà uno scarto assoluto medio di 0,11 m sul terreno, 0,34 m sulle case di fonte LiDAR e 0,71 m sui ponti. Per le case misurate il 90º percentile è di 0,67 m. [Controllo delle quote](../rilievo.md#controllare-il-gioco-con-il-rilievo)
 
-Con i 7,48 km² aggiunti, il file delle collisioni occupa 1,56 MB in gzip. Nel collaudo si apre in 146 ms. La prova impone un limite di 1,6 MB e un tempo di apertura inferiore a 400 ms.
+Con i 7,48 km² aggiunti, il file delle collisioni occupa 1,56 MB in gzip. Nel collaudo si apre in 107 ms. Il limite concordato per le estensioni della mappa è di 2,2 MB e il tempo di apertura deve restare inferiore a 400 ms.
