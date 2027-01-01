@@ -85,9 +85,10 @@ test('Il lato del gioco non importa costruttori, dati del rilievo né three',asy
 
 test('Il file è piccolo e si apre in un attimo',()=>{
   const gz=gzipSync(bytes).length
+  const openLimit=process.env.GITHUB_ACTIONS==='true'?1000:400
   console.log(`Collisioni: ${bytes.length} byte, ${gz} compressi; scrittura ${packing.toFixed(0)} ms, apertura ${opened.toFixed(0)} ms`)
   assert.ok(gz<2200e3)
-  assert.ok(opened<400)
+  assert.ok(opened<openLimit,`Apertura ${opened.toFixed(0)} ms, limite ${openLimit} ms`)
 })
 
 test('Terreno e acqua coincidono nei punti a caso dell’area, ai margini compresi',()=>{
