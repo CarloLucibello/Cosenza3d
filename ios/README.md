@@ -34,7 +34,7 @@ Con `npm run check:ios-web` si può provare il pacchetto anche in Chromium dopo 
 
 ## Prima build su TestFlight
 
-1. In [Identifiers](https://developer.apple.com/account/resources/identifiers/list) registra un App ID esplicito con Bundle ID `io.github.carlolucibello.cosenza3d`. In [App Store Connect](https://appstoreconnect.apple.com/apps) crea **Cosenza3d** per iOS, in italiano, con quel Bundle ID e SKU `cosenza3d-ios`.
+1. In [Identifiers](https://developer.apple.com/account/resources/identifiers/list) registra un App ID esplicito con Bundle ID `it.cosenza3d`. In [App Store Connect](https://appstoreconnect.apple.com/apps) crea **Cosenza3d** per iOS, in italiano, con quel Bundle ID e SKU `cosenza3d-ios`.
 2. In [Utenti e accessi → Integrazioni](https://appstoreconnect.apple.com/access/integrations/api) attiva l’accesso all’API se richiesto. Crea una **chiave di team** per Cosenza3d. Il ruolo Admin consente la [firma gestita da Apple](https://developer.apple.com/videos/play/wwdc2021/10204/). Scarica il file `.p8` dalla pagina della chiave. [Gestione delle chiavi](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)
 3. In [Settings → Environments → testflight](https://github.com/CarloLucibello/Cosenza3d/settings/environments) aggiungi queste credenziali. Il file `.p8` va nel secret dell’ambiente, fuori dal repository.
 
