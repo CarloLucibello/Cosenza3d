@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { cityTile, valleyTile, type Area } from './areas.ts'
 import { squareNormal, squareShader } from './duomo/selciato.ts'
-import { classGrid } from './classi.ts'
+import { classGrid, woodlandWallOffset, woodlandWallStart } from './classi.ts'
 import { patch, uniform } from './ricette.ts'
 import { streetShader } from './roadShader.ts'
 import { laneShader } from './stradeLontane.ts'
@@ -72,6 +72,10 @@ vec3 groundPatches(int k, vec3 c, float a, float b) {
   }
   return c;
 }
+vec3 woodlandPatches(float a, float b) {
+  vec3 litter=mix(vec3(.122,.091,.058),vec3(.150,.118,.074),a);
+  return mix(litter,vec3(.082,.111,.047),smoothstep(.42,.75,b)*smoothstep(.25,.55,a));
+}
 vec3 groundCorner(float kind, vec4 d, float a, float b, vec2 p, out float relief, out float luma) {
   int k=int(kind+.5);
   float gr=groundGrain(k,d);
@@ -123,7 +127,8 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
   vec2 f=g-vec2(i);
   vec4 raw=vec4(groundByte(i),groundByte(i+ivec2(1,0)),groundByte(i+ivec2(0,1)),groundByte(i+ivec2(1,1)));
   vec4 kind=mod(raw,8.);
-  vec4 coded=mod(floor(raw/8.),16.);
+  vec4 coded=mod(floor(raw/8.),16.), wooded=step(${woodlandWallStart-.5},coded);
+  coded-=wooded*${woodlandWallOffset}.;
   vec4 flag=step(128.,raw);
   vec4 wall=mix(-.2-.4*(4.-coded),(min(coded,8.)-5.)*.25,step(4.5,coded));
   float closeUp=1.-smoothstep(4.,15.,dist);
@@ -154,6 +159,13 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
     color+=s*groundCorner(kind[m],d,na,nb,p,r,l);
     relief+=s*r;
     luma+=s*l;
+  }
+  float woodland=mix(mix(wooded.x,wooded.y,f.x),mix(wooded.z,wooded.w,f.x),f.y)*(1.-smoothstep(12.,38.,dist));
+  if (woodland>0.) {
+    float grain=d.g*1.35+d.b*.65;
+    color=mix(color,woodlandPatches(na,nb)*max(.25,1.+grain*.9),woodland);
+    relief=mix(relief,grain,woodland);
+    luma=mix(luma,.16,woodland);
   }
   gHeight=relief;
   gTurf=dot(share,flag);

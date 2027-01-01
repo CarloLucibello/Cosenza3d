@@ -111,7 +111,9 @@ Attorno alla camera: fino a 22 m e circa 15.000 ciuffi sul computer (a passi di 
 
 Che cosa cresce lo dice la classe del suolo (`public/data/suolo.webp`, `src/classi.ts`): sull'erba prato di 4-9 cm con poche altre cose; sull'incolto erba secca di 22-45 cm, prato giallo e steli; sulla terra qualche stelo e rosetta; sulla ghiaia quasi niente. Lungo i bordi pavimentati e ai piedi dei muri crescono erbacce, rosette soprattutto. Il colore dipinto è quello dell'erba verde; il tono dato dalla classe lo porta a paglia o a polvere dove il suolo è secco.
 
-Dove non cresce nulla: asfalto, lastre, cemento e case secondo la classe; entro 0,9 m da una strada o da un sentiero delle tavole di `src/roadSurface.ts`; sotto ostacoli (case, auto, lampioni) e masse di arbusti; sui marciapiedi rialzati vicino alle strade (altezza del cammino sopra il terreno). Ai bordi pavimentati le erbacce restano a mezzo metro. Il lettore delle classi occupa 3,4 MB e si legge una volta, in blocchi di righe.
+Nel sottobosco le rosette e gli steli sono più radi e lasciano visibile la lettiera. Dopo una modifica a posizione o raggio delle chiome, `uv run --script scripts/suolo-classi.py --sottobosco` rifà questa copertura. [Suolo del sottobosco](suolo.md#il-sottobosco)
+
+Dove non cresce nulla: asfalto, lastre, cemento e case secondo la classe; entro 0,9 m da una strada o da un sentiero delle tavole di `src/roadSurface.ts`; sotto ostacoli (case, auto, lampioni) e masse di arbusti; sui marciapiedi rialzati vicino alle strade (altezza del cammino sopra il terreno). Ai bordi pavimentati le erbacce restano a mezzo metro. Il lettore delle classi occupa circa 5 MB e si legge una volta, in blocchi di righe.
 
 ## Misure (28 dicembre 2026)
 

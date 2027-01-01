@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Scene } from 'three'
-import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
+import { classGrid, groundKinds, groundReader, isWoodland, wallDistance } from '../src/classi.ts'
 import { coverReader, coveredGround, coverCourts, coverPolygons } from '../src/coperto.ts'
 import { pack, unpack } from '../src/blocchi/formato.ts'
 import { pavingReader } from '../src/piazzali.ts'
@@ -105,15 +105,27 @@ test('La distanza dal muro si legge dai bit 3-6 senza toccare la classe', () => 
   assert.equal(wallDistance(5<<3|6),0)
   assert.equal(wallDistance(8<<3),.75)
   assert.equal(groundKinds[(8<<3|6|128)&7],'erba')
+  assert.equal(wallDistance(9<<3|6),0)
+  assert.equal(wallDistance(12<<3|7),.75)
 })
 
 test('Le classi coprono la città con le quote attese e ogni byte è valido', () => {
   const share=Object.fromEntries(groundKinds.map(k=>[k,0]))
-  for (const byte of classes) share[groundKinds[byte&7]]++
+  let woodland=0, invalid=0
+  for (const byte of classes) {
+    const kind=byte&7
+    share[groundKinds[kind]]++
+    if (isWoodland(byte)) {
+      woodland++
+      if (kind<5 || (byte&128) || ((byte>>3)&15)>12) invalid++
+    }
+  }
   for (const k of groundKinds) share[k]/=classes.length
   assert.ok(share.ignoto>.05 && share.ignoto<.15,'case '+share.ignoto)
   assert.ok(share.erba>.2 && share.incolto>.1 && share.asfalto>.1,JSON.stringify(share))
   assert.ok(share.lastre<.05 && share.ghiaia<.05)
+  assert.ok(woodland>0)
+  assert.equal(invalid,0,'sottobosco fuori dal suolo naturale')
 })
 
 test('Al centro delle case grandi il quadrato è fuori vista, sulle strade larghe è pavimentato', () => {

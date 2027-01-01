@@ -4,12 +4,12 @@ Ogni quadrato di 2 m attorno a chi gioca ha una classe che dà al terreno colore
 
 ## Le classi
 
-Il file `public/data/suolo.webp` (938 kB, senza perdita) ha un byte per quadrato di 2 m su `cityTile`, righe da nord a sud. Si legge con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
+Il file `public/data/suolo.webp` (990 kB, senza perdita) ha un byte per quadrato di 2 m su `cityTile`, righe da nord a sud. Si legge con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
 
 | Bit | Contenuto |
 |---|---|
 | 0–2 | classe: `ignoto` (centro del quadrato dentro una casa), `asfalto`, `lastre`, `cemento`, `ghiaia`, `terra`, `erba`, `incolto` |
-| 3–6 | distanza con segno dal muro più vicino, `wallDistance()`: dentro a passi di 40 cm, fuori a passi di 25 cm fino a 75 cm |
+| 3–6 | distanza con segno dal muro più vicino, `wallDistance()`: dentro a passi di 40 cm, fuori a passi di 25 cm fino a 75 cm. I codici da 9 a 12 indicano le stesse distanze da 5 a 8 nel sottobosco |
 | 7 | grande campo sportivo (oltre 400 m², da OpenStreetMap): tiene il verde saturo del foglio |
 
 Fonti, nell'ordine in cui pesano: strade, marciapiedi, fiumi e case del gioco; ortofoto AGEA 2024 (0,46 m/px) letta per colore e texture su pixel di 1 m, con le stesse correzioni dell'alone di `scripts/colori.py`; aree di OpenStreetMap (parcheggi, campi, piazze, parchi, cantieri, ferrovia) da `.cache/osm`. Il colore dell'ortofoto si confronta con 32 prototipi trovati con k-means e battezzati a occhio su ritagli di tutta l'area. Sotto alberi e ombre vale la classe del terreno più vicino, entro 14 m; il resto è terra all'aperto e cemento fra le case. Fra le case l'erba secca diventa cemento, e l'asfalto lontano dalle strade o troppo scuro (ombra) viene riletto dai vicini. Asfalto, lastre e cemento non stanno su più di 18° (pendenza su 6 m del terreno del gioco, letto con `scripts/suolo.mjs`): sulla scarpata vale la classe del terreno vegetale o nudo più vicino entro 20 m, altrimenti «incolto». Sopra i 40°, a meno di 6 m da una strada o da una casa, è un muro di sostegno: resta cemento, con le strisce dell'acqua che scola. Le strade disegnate non cambiano. Su 1,46 milioni di quadrati oltre 18°, la quota pavimentata passa dal 7,3 % al 2,1 % (resta sotto le strade e sui muri); 120 mila quadrati (48 ha, 1,7 % dell'area) cambiano classe. Le isole sotto 80 m² spariscono.
@@ -18,7 +18,7 @@ Per rigenerarlo: `uv run --script scripts/suolo-classi.py` (un minuto, scarica d
 
 ## Il materiale
 
-Sui fogli vicini `src/suolo.ts` interpola i colori dei quattro quadrati adiacenti del raster a 8 bit (6,9 MB). Se hanno tutti la stessa classe, calcola il materiale una volta sola. Da vicino la grana e il rumore rendono irregolari i confini. Lo spostamento dei pesi di interpolazione si annulla ai bordi della cella e si attenua fra 12 e 100 m dalla camera. In volo si conservano le quattro letture anche oltre i 450 m, così il passaggio a un solo quadrato non disegna scalini sulle colline.
+Sui fogli vicini `src/suolo.ts` interpola i colori dei quattro quadrati adiacenti del raster a 8 bit. Se hanno tutti la stessa classe, calcola il materiale una volta sola. Da vicino la grana e il rumore rendono irregolari i confini. Lo spostamento dei pesi di interpolazione si annulla ai bordi della cella e si attenua fra 12 e 100 m dalla camera. In volo si conservano le quattro letture anche oltre i 450 m, così il passaggio a un solo quadrato non disegna scalini sulle colline.
 
 - Il colore parte dall’albedo lineare della classe, con chiazze larghe qualche metro. Il foglio regola la luminosità rispetto alla media della classe. Il suo colore torna gradualmente dallo 0 al 20 % fra 40 e 170 m, fino al 55 % a 600 m.
 - Nei passaggi aperti entro sagome di edifici la classe `ignoto` riceve un fondo minerale neutro. È una stima per coprire il colore del tetto, verificata a vista all’[ingresso del cimitero](riferimenti/cimitero.json) con `cimitero-ingresso-2026` del 3 aprile 2026.
@@ -28,6 +28,18 @@ Sui fogli vicini `src/suolo.ts` interpola i colori dei quattro quadrati adiacent
 - Dove un muro tocca il suolo: fascia di terra e erbacce nei primi 12–60 cm, da `wallDistance`.
 - I campi sportivi segnati nel bit 7 tengono il colore del foglio.
 - Le strade appiattiscono la normale: i triangoli di 5 m del terreno non fanno più gradini nella luce.
+
+### Il sottobosco
+
+I dischi delle chiome in `alberi.bin` vengono riportati su una griglia da 1 m. Dove coprono almeno il 46% dei 25 × 25 m attorno a un punto, terra, erba e incolto prendono il materiale del sottobosco. La soglia è stimata. Il raster indica 261 ettari di suolo sotto chiome fitte. [Dati degli alberi](alberi.md)
+
+Lettiera bruna, chiazze verdi e gruppi radi di rosette da 10–22 cm e steli da 16–34 cm riusano la grana del suolo e l’atlante dei ciuffi. Il materiale sfuma ai margini e fra 12 e 38 m dalla camera. Il colore e le altezze sono stime.
+
+La foto di viale Magna Grecia pubblicata l’8 ottobre 2024 distingue la fascia sotto gli alberi dal prato dello spartitraffico. La veduta del cimitero del 1º maggio 2022 mostra da lontano lo stacco fra chiome continue e terreno aperto. [Viale Magna Grecia](riferimenti/strade.json) · [Cimitero](riferimenti/cimitero.json)
+
+Dopo una modifica a posizione o dimensioni delle chiome, `uv run --script scripts/suolo-classi.py --sottobosco` aggiorna la copertura sul raster già presente.
+
+Sul pendio del centro storico la prima revisione ha preferito il terreno bruno vicino ai tronchi e ha segnalato una chiazza troppo netta vista in volo. Nella versione finale la vista in volo al Castello coincide con la base. Nelle 24 pose fotografiche del [metro](strati/README.md), 21 catture coincidono pixel per pixel. La differenza più estesa riguarda lo 0,45% dei pixel al civico 140 di via degli Stadi, oltre 6 livelli su 255 di scarto medio sui tre canali. [Pendio a piedi](volo/sottobosco/pendio.jpg) · [Telefono emulato](volo/sottobosco/telefono.jpg)
 
 ### Il margine della carreggiata
 
@@ -148,7 +160,7 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 
 ## Limiti
 
-- Il suolo sotto un bosco fitto è «erba»: si vede solo fra i tronchi, ma è più chiaro del vero.
+- L’ortofoto mostra le chiome. La lettiera e la vegetazione sotto di esse sono stimate.
 - Strade sterrate non segnate in OpenStreetMap e campi in terra battuta (tennis) restano asfalto. L'asfalto chiaro e il cemento si confondono: i cortili hanno chiazze dell'uno e dell'altro.
 - La registrazione dell'ortofoto sulle sagome è lasciata a zero: le strade coincidono entro 1–2 m, e il raster ha comunque quadrati da 2 m.
 - Le [righe dei parcheggi](stalli.md) si vedono solo dove almeno tre auto osservate permettono di stimarne il passo e l'orientamento.
@@ -161,4 +173,4 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 
 Un controllo a occhio su 60 ritagli (10 per zona: centro storico, Corso, collegamento, ovest, nord, est), ortofoto accanto alle classi: circa 8 su 60 hanno un errore in parte della scena (bosco letto come prato, sterrato come asfalto, campo di tennis come asfalto, piazzale chiaro come asfalto), nessuno è del tutto sbagliato. Otto punti dove i prati inventati dal vecchio foglio sono diventati cortili sono stati ricontrollati sull'ortofoto 2024: le classi erano giuste.
 
-Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 938 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Con i profili dei margini il file stradale passa da 283 a 348 kB compressi e usa 0,26 MB di texture in più. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).
+Il raster da 2.550 × 3.905 quadrati occupa circa 10 MB non compressi. Il download comprende 990 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Con i profili dei margini il file stradale passa da 283 a 348 kB compressi e usa 0,26 MB di texture in più. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).
