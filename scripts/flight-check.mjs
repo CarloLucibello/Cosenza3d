@@ -615,13 +615,13 @@ async function reportProblem(page) {
   await page.getByLabel('Descrivi il problema').fill('Prova di invio')
   await submit.click()
   await page.locator('#panel').waitFor({state:'hidden'})
-  await page.locator('#notice').filter({hasText:'Segnalazione ricevuta · C3D-COLLAUDO'}).waitFor()
+  await page.locator('#notice').filter({hasText:'Segnalazione ricevuta. Grazie!'}).waitFor()
   assert.deepEqual(sent.map(({descrizione})=>descrizione),['Prova di invio'])
   await page.click('#pause')
   assert.equal(await page.locator('#title').textContent(),'Volo in pausa')
   assert.ok(await page.locator('#close').isEnabled())
   await page.click('#resume')
-  console.log('Segnalazione OK · il pannello si chiude e il codice compare sopra la scena')
+  console.log('Segnalazione OK · il pannello si chiude e la conferma compare sopra la scena')
 }
 
 async function mobileResults(page) {

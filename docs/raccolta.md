@@ -53,7 +53,7 @@ Il codice è in [supabase/functions/contributi](../supabase/functions/contributi
 1. `POST /functions/v1/contributi` registra la segnalazione e restituisce il codice di conferma. La scheda risulta subito `ricevuto`.
 2. Le foto non passano di qui. **Fotografa la città** le invia con le [serie fotografiche](#serie-fotografiche): una scheda con un unico codice e da 1 a 60 foto, caricate una alla volta direttamente su R2.
 
-Il sito mostra il codice a invio completato. Se la risposta si perde, si può riprovare dalla stessa scheda: un nuovo tentativo con gli stessi dati usa lo stesso identificativo e non crea doppioni. Per le pagine già aperte la funzione accetta ancora l’invio di una foto singola, con `POST /functions/v1/contributi/conferma`, e il rilievo manuale con il consenso `2026-12-28-rilievi`.
+Per le foto il sito mostra il codice a invio completato, per le segnalazioni il gioco conferma solo la ricezione. Se la risposta si perde, si può riprovare dalla stessa scheda: un nuovo tentativo con gli stessi dati usa lo stesso identificativo e non crea doppioni. Per le pagine già aperte la funzione accetta ancora l’invio di una foto singola, con `POST /functions/v1/contributi/conferma`, e il rilievo manuale con il consenso `2026-12-28-rilievi`.
 
 Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account, 5 segnalazioni per rete e 200 in tutto per gli ospiti. Si cambiano nella funzione SQL `registra_contributo`, con una nuova migrazione. Se l’archivio è pieno ([tetto complessivo](#registrazione-e-archivio)), la scheda con foto riceve una risposta 503.
 

@@ -20,7 +20,7 @@ export function captureFrame(source: HTMLCanvasElement) {
 type ViewDetails = { vista: View, a_piedi: boolean, luogo: string }
 
 export function showReport(body: HTMLElement, view: ViewDetails, capture: string | null,
-  busy: (sending: boolean) => void, received: (code: string) => void) {
+  busy: (sending: boolean) => void, received: () => void) {
   const template = document.querySelector<HTMLTemplateElement>('#report-template')!
   const form = template.content.querySelector('form')!.cloneNode(true) as HTMLFormElement
   const preview = form.querySelector('figure')!, description = form.querySelector('textarea')!
@@ -49,9 +49,9 @@ export function showReport(body: HTMLElement, view: ViewDetails, capture: string
     try {
       if (submission?.descrizione !== text) submission = { id: crypto.randomUUID(), descrizione: text }
       const fields = { ...submission, ...view }
-      const { codice } = capture ? await postContribution<{ codice: string }>({ ...fields, jpeg: capture.slice(jpegPrefix.length) }, null, '/segnalazione')
-        : await postContribution<{ codice: string }>({ ...fields, tipo: 'tecnico' }, null)
-      received(codice)
+      await (capture ? postContribution({ ...fields, jpeg: capture.slice(jpegPrefix.length) }, null, '/segnalazione')
+        : postContribution({ ...fields, tipo: 'tecnico' }, null))
+      received()
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Invio non riuscito. Riprova tra poco.'
       submit.disabled = description.readOnly = false
