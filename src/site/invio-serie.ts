@@ -17,6 +17,18 @@ export async function creditName(user: string, proposed: string, create = false)
   return nome
 }
 
+export async function acceptedTerms(user: string): Promise<string[]> {
+  const client = await collectionClient()
+  const { data } = await client.from('accettazioni').select('versione').eq('utente', user)
+  return data?.map(row => row.versione) ?? []
+}
+
+export async function acceptTerms(versione: string) {
+  const client = await collectionClient()
+  const { error } = await client.from('accettazioni').insert({ versione })
+  return !error || error.code === '23505'
+}
+
 function metadata(group: Series) {
   return {
     id: group.id, modo: group.mode, edificio: group.building, misure: group.measures || undefined,

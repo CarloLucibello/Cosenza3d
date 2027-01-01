@@ -109,7 +109,7 @@ async function open(options) {
     opened.setDefaultTimeout(12_000)
     opened.on('pageerror', error => errors.push(error.message))
   })
-  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, failAt: 0 }
+  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, accepted: [], failAt: 0 }
   const headers = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'POST, PUT, GET, OPTIONS',
@@ -129,6 +129,12 @@ async function open(options) {
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
+    }
+    if (url.pathname === '/rest/v1/accettazioni') {
+      const user = request.headers().authorization.replace('Bearer ', '')
+      if (state.acceptanceDown) return route.fulfill({ status: 503, headers, json: {} })
+      if (request.method() === 'POST') state.accepted.push({ user, ...request.postDataJSON() })
+      return route.fulfill({ status: 200, headers, json: state.accepted.filter(row => row.user === user).map(({ versione }) => ({ versione })) })
     }
     if (url.pathname === '/rest/v1/contributi' && request.method() === 'GET') return route.fulfill({ headers, json: [] })
     if (url.pathname === '/rest/v1/foto' && request.method() === 'HEAD') return route.fulfill({ headers: { ...headers, 'content-range': '*/0' } })
@@ -528,13 +534,24 @@ async function thanks(page, count, code, checkOnly = false) {
 
 async function acceptPhotos(page, reserved = false) {
   const consent = page.locator('#photo-consent p:visible')
-  assert.equal(await consent.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2026-12-30-serie')
+  assert.equal(await consent.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2027-01-01-serie')
   assert.equal((await consent.innerText()).includes('CC0'), !reserved)
-  assert.doesNotMatch(await consent.innerText(), /ottavo scatto/)
+  assert.doesNotMatch(await consent.innerText(), /ottavo scatto|riservat/)
   const check = page.locator('#accept-photos')
   assert.ok(!await check.isChecked() && await page.locator('#send').isDisabled())
   await check.check()
   assert.ok(await page.locator('#send').isEnabled())
+}
+
+async function alreadyAccepted(page, reserved = false) {
+  await page.locator('#send:enabled').waitFor()
+  assert.ok(await page.locator('#accept-terms').isHidden())
+  const summary = page.locator('#photo-consent summary'), full = page.locator('#photo-consent p:visible')
+  assert.match(await summary.innerText(), /scattate da te.*già accettato/)
+  assert.equal(await full.count(), 0)
+  await summary.click()
+  assert.equal(await full.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2027-01-01-serie')
+  await summary.click()
 }
 
 async function sending(options) {
@@ -573,7 +590,7 @@ async function sending(options) {
     await page.locator('#send').click()
     await thanks(page, 3, 'C3D-TEST0001')
     const [series] = state.manifests
-    assert.equal(series.consenso, '2026-12-30-serie')
+    assert.equal(series.consenso, '2027-01-01-serie')
     assert.equal(series.riferimento, wanted.id)
     assert.equal(series.luogo, wanted.nome.slice(0, 160))
     assert.ok(series.edificio && !series.luogo.includes(series.edificio))
@@ -597,7 +614,7 @@ async function sending(options) {
     await page.locator('#zoom-out').click({ clickCount: 2 })
     await tapBuilding(page, options)
     await waitText(page, '#tip', 'Palazzo selezionato')
-    await acceptPhotos(page)
+    await alreadyAccepted(page)
     await page.locator('#send').click()
     await thanks(page, 2, 'C3D-TEST0002')
     const liveSeries = state.manifests.at(-1)
@@ -613,12 +630,45 @@ async function sending(options) {
     await waitText(page, '#send', 'Invia 1 foto')
     await page.route('**/data/mappa-foto.json', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.continue() })
     await page.reload()
-    await page.locator('#accept-photos:enabled').waitFor()
-    await acceptPhotos(page)
-    await page.locator('#send:enabled').click()
+    await alreadyAccepted(page)
+    await page.locator('#send').click()
     assert.equal(await page.locator('#photo-map[data-ready]').count(), 0)
     await thanks(page, 1, 'C3D-TEST0003')
     assert.equal(state.manifests.at(-1).riferimento, wanted.id)
+    assert.ok(state.manifests.every(m => m.consenso === '2027-01-01-serie'))
+    assert.deepEqual(state.accepted, [{ user: owner, versione: '2027-01-01-serie' }])
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+// Each account accepts for itself, and an acceptance that was not saved is asked again.
+async function acceptance(options) {
+  const { context, errors, page, state } = await open(options)
+  const prepare = async count => {
+    await ready(page, '?riferimento=' + wanted.id)
+    await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
+    await waitText(page, '#send', 'Invia ' + count + ' foto')
+  }
+  try {
+    state.accepted.push({ user: other, versione: '2027-01-01-serie' }, { user: owner, versione: '2026-12-30-verifica' })
+    state.acceptanceDown = true
+    await ready(page)
+    await login(page, owner)
+    await prepare(2)
+    await acceptPhotos(page)
+    await page.locator('#strip button').first().click()
+    await waitText(page, '#send', 'Invia 1 foto')
+    assert.ok(await page.locator('#accept-photos').isChecked(), 'La scelta resta se cambiano le foto')
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0001')
+    state.acceptanceDown = false
+    await prepare(1)
+    await acceptPhotos(page)
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0002')
+    await prepare(1)
+    await alreadyAccepted(page)
+    assert.equal(state.accepted.length, 3)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -773,7 +823,7 @@ async function screenDuringUpload() {
       await ready(page, '?riferimento=' + wanted.id)
       await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
       await waitText(page, '#send', 'Invia ' + count + ' foto')
-      await acceptPhotos(page)
+      await (state.accepted.length ? alreadyAccepted(page) : acceptPhotos(page))
       assert.equal((await wake()).held, 0)
     }
 
@@ -852,7 +902,7 @@ async function resuming() {
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await waitText(page, '#send', 'Riprendi invio')
     assert.ok(await page.locator('#accept-photos').isHidden())
-    assert.equal((await database(page)).drafts[0].draft.consent, '2026-12-30-serie')
+    assert.equal((await database(page)).drafts[0].draft.consent, '2027-01-01-serie')
     assert.equal(state.uploads.length, 4)
     state.failUpload = undefined
     // Another account sees a private draft and the service is not asked anything.
@@ -1011,13 +1061,13 @@ async function legacyReservedWalk(options) {
   } finally { await context.close() }
 }
 
-async function legacyDraft(options, started = false) {
+async function legacyDraft(options, started = false, consent = undefined) {
   const { context, errors, page, state } = await open(options)
   try {
     await ready(page)
     // A draft as the previous version stored it: a live shot with a re-encoded copy of its own.
     const building = atlas.buildings[0][0]
-    await page.evaluate(async ({ building, started, owner }) => {
+    await page.evaluate(async ({ building, started, owner, consent }) => {
       const jpeg = async color => {
         const canvas = document.createElement('canvas')
         canvas.width = 320
@@ -1037,7 +1087,7 @@ async function legacyDraft(options, started = false) {
         extension: 'jpg', width: 320, height: 240, date: '2026-12-20', direction: null, north: '', gps: null,
       }
       const series = { id: crypto.randomUUID(), mode: 'rilievo', measures: 'Ingresso largo 2 m', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }
-      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, credit: started ? 'Prova' : '', wifi: false, groups: [series] }
+      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, consent, credit: started ? 'Prova' : '', wifi: false, groups: [series] }
       await new Promise(resolve => {
         const tx = db.transaction(['bozze', 'scatti'], 'readwrite')
         tx.objectStore('bozze').put({ expires: Date.now() + 86_400_000, draft }, id)
@@ -1045,20 +1095,20 @@ async function legacyDraft(options, started = false) {
         tx.oncomplete = resolve
       })
       db.close()
-    }, { building, started, owner })
+    }, { building, started, owner, consent })
     await login(page, owner)
     if (started) await page.reload()
     else await ready(page)
     await waitText(page, '#send', started ? 'Riprendi invio' : 'Invia 1 foto')
     if (started) {
       assert.ok(await page.locator('#accept-photos').isHidden())
-      assert.equal(await page.locator('#photo-consent p:visible').getAttribute('data-consent'), '2026-12-28-serie')
+      assert.equal(await page.locator('#photo-consent p:visible').getAttribute('data-consent'), consent ?? '2026-12-28-serie')
     } else await acceptPhotos(page)
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth === 320 }))
     await page.locator('#send').click()
     await thanks(page, 1, 'C3D-TEST0001')
     const [series] = state.manifests
-    assert.equal(series.consenso, started ? '2026-12-28-serie' : '2026-12-30-serie')
+    assert.equal(series.consenso, started ? consent ?? '2026-12-28-serie' : '2027-01-01-serie')
     assert.equal(series.modo, 'rilievo')
     assert.equal(series.misure, 'Ingresso largo 2 m')
     assert.ok(series.foto[0].byte_revisione > 0)
@@ -1082,11 +1132,13 @@ try {
   }
   await screenDuringUpload()
   await resuming()
+  await acceptance(phone)
   await legacyDraft(desktop)
   await legacyDraft(desktop, true)
+  await legacyDraft(desktop, true, '2026-12-30-serie')
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio, condizioni accettate una volta e conferma')
 } finally {
   await browser.close()
   await server.close()

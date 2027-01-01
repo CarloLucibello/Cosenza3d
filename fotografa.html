@@ -72,13 +72,15 @@
           <input type="file" id="gallery" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden>
         </div>
         <div id="submission" hidden>
-          <div id="photo-consent">
+          <details id="photo-consent" open>
+            <summary hidden>Invia solo foto scattate da te. Valgono le condizioni che hai già accettato.</summary>
+            <p data-consent="2027-01-01-serie" hidden>Ho almeno 18 anni, ho scattato queste foto e le condivido tutte con licenza <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
             <p data-consent="2026-12-30-serie" hidden>Ho almeno 18 anni e ho scattato queste foto. <a href="./privacy.html#scatti-riservati" target="_blank" rel="noopener noreferrer">Alcuni scatti restano riservati alla verifica privata.</a> Per le altre foto autorizzo l’analisi e la pubblicazione, anche nell’app. Con <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a> rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.</p>
             <p data-consent="2026-12-30-verifica" hidden>Ho almeno 18 anni e ho scattato queste foto. Autorizzo Cosenza3d a conservare e usare l’intera passeggiata solo per il confronto privato con il gioco.</p>
             <p data-consent="2026-12-28-serie" hidden>Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
             <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.</p>
-          </div>
-          <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent" autocomplete="off"> Accetto queste condizioni per l’invio</label>
+          </details>
+          <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent" autocomplete="off"> Accetto queste condizioni per questo invio e per i prossimi</label>
           <div class="send-settings"><label class="check" id="wifi-label"><input type="checkbox" id="wifi"> Solo con il Wi-Fi</label><a id="credit" href="./account.html" hidden></a></div>
           <button id="send" class="button primary" type="button" aria-describedby="photo-consent">Accedi per inviare</button>
           <div id="sending" hidden>

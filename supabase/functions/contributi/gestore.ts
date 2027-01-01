@@ -117,6 +117,7 @@ async function copyFiles(expected: ReturnType<typeof files>, received: Upload[],
 }
 
 const expired = () => refuse(410, 'Il rilievo è scaduto. Avvia un nuovo invio.')
+const seriesTerms = ['2026-12-28-serie', '2026-12-30-serie', '2027-01-01-serie', '2026-12-30-verifica']
 const surveySent = ({ codice, stato, foto }: Survey) => ({ codice, stato, foto })
 
 async function survey(id: string, data: Record<string, unknown>, action: string, context: Context) {
@@ -126,13 +127,13 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
   if (action === 'registra') {
     const rawShots = data.foto
     const shots = Array.isArray(rawShots) ? rawShots.map(shot => isObject(shot) ? clean(shot) : shot) : rawShots
-    const serie = data.consenso === '2026-12-28-serie' || data.consenso === '2026-12-30-serie' || data.consenso === '2026-12-30-verifica'
+    const serie = seriesTerms.includes(data.consenso as string)
     const validRoles = !serie && Array.isArray(shots) && shots.some(shot => isObject(shot) && shot.ruolo === 'rilievo') &&
       shots.some(shot => isObject(shot) && shot.ruolo === 'verifica')
     if (!Array.isArray(shots) || shots.length < (serie ? 1 : 2) || shots.length > 60 ||
       (checkOnly !== undefined && (!serie || typeof checkOnly !== 'boolean' || checkOnly && data.modo !== 'strada')) ||
       (data.consenso === '2026-12-30-verifica' && checkOnly !== true) ||
-      (data.consenso === '2026-12-30-serie' && checkOnly === true) ||
+      ((data.consenso === '2026-12-30-serie' || data.consenso === '2027-01-01-serie') && checkOnly === true) ||
       (serie && (!modes.includes(data.modo as string) || data.edificio !== undefined &&
         (typeof data.edificio !== 'string' || data.edificio.trim().length < 1 || data.edificio.trim().length > 80))) ||
       (!serie && data.consenso !== '2026-12-28-rilievi') ||

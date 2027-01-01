@@ -44,6 +44,18 @@ test('ognuno crea e modifica soltanto il proprio profilo', async () => {
   await invalid(as('authenticated', anna, `update profili set link = 'javascript:alert(1)'`))
 })
 
+test('ognuno accetta le condizioni una volta per versione e legge soltanto le proprie', async () => {
+  const accept = (user, versione) => as('authenticated', user, 'insert into accettazioni (versione) values ($1)', [versione])
+  await accept(anna, '2026-12-30-serie')
+  await assert.rejects(accept(anna, '2026-12-30-serie'), { code: '23505' })
+  await assert.rejects(accept(anna, 'mai pubblicato'), { code: '23503' })
+  await accept(bruno, '2026-12-30-verifica')
+  assert.deepEqual(await as('authenticated', anna, 'select utente, versione from accettazioni'), [{ utente: anna, versione: '2026-12-30-serie' }])
+  await denied(as('authenticated', anna, `insert into accettazioni (utente, versione) values ('${bruno}', '2026-12-30-serie')`))
+  await denied(as('authenticated', anna, `insert into accettazioni (versione, accettata_il) values ('2026-12-30-verifica', '2020-01-01')`))
+  await denied(as('authenticated', anna, `update accettazioni set versione = '2026-12-30-verifica'`))
+})
+
 test('chi contribuisce legge le proprie schede e non quelle altrui, le note interne o i percorsi in archivio', async () => {
   const { id, codice } = await contribution(anna)
   assert.match(codice, /^C3D-[0-9A-F]{8}$/)
@@ -95,22 +107,25 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   await db.query('insert into auth.users values ($1)', [user])
   const text = await contribution(user), shot = await contribution(user)
   await photo(shot.id, user)
+  await as('authenticated', user, `insert into accettazioni (versione) values ('2026-12-30-serie')`)
   await assert.rejects(db.query('delete from auth.users where id = $1', [user]), { code: '23503' })
   await server('delete from contributi where id = $1', [shot.id])
   await db.query('delete from auth.users where id = $1', [user])
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
+  assert.deepEqual(await server('select versione from accettazioni where utente = $1', [user]), [])
 })
 
 test('ciascuna versione del consenso coincide con il testo della pagina e dell’informativa collegata', async () => {
   const html = readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8')
   const privacy = readFileSync(new URL('../privacy.html', import.meta.url), 'utf8')
   const reserved = privacy.split('id="scatti-riservati">')[1].split('</span>')[0]
-  for (const version of ['2026-12-28-serie', '2026-12-30-serie', '2026-12-30-verifica']) {
+  for (const version of ['2026-12-28-serie', '2026-12-30-serie', '2027-01-01-serie', '2026-12-30-verifica']) {
     const [{ testo }] = await server('select testo from testi_consenso where versione = $1', [version])
     const p = html.split('data-consent="' + version + '" hidden>')[1].split('</p>')[0]
     const terms = p.replace(/<a href="\.\/privacy\.html#scatti-riservati"[^>]*>[^<]+<\/a>/, reserved)
     assert.equal(terms.replace(/<[^>]*>/g, ''), testo)
-    assert.equal(testo.includes('CC0'), version === '2026-12-30-serie')
+    assert.equal(testo.includes('CC0'), ['2026-12-30-serie', '2027-01-01-serie'].includes(version))
+    assert.equal(/riservat/.test(testo), version === '2026-12-30-serie')
   }
 })
 
@@ -256,10 +271,11 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
 
 test('il consenso resta quello del primo invio, anche con una pagina precedente o una ripresa', async () => {
   const nuova = { ...series(1000, 8), consenso: '2026-12-30-serie' }
+  const tutte = { ...series(1000, 8), consenso: '2027-01-01-serie' }
   const vecchia = series(1000, 1)
   const verifica = { ...series(1000, 1), consenso: '2026-12-30-verifica', solo_verifica: true }
   verifica.foto[0].ruolo = 'verifica'
-  for (const c of [nuova, verifica, vecchia]) {
+  for (const c of [nuova, tutte, verifica, vecchia]) {
     for (const f of c.foto) delete f.byte_revisione
     const invio = await registerSurvey(c, anna)
     assert.equal(invio.stato, 'in_attesa')
@@ -271,6 +287,7 @@ test('il consenso resta quello del primo invio, anche con una pagina precedente 
   }
   await assert.rejects(registerSurvey({ ...nuova, consenso: verifica.consenso }, anna), { code: '22023' })
   await assert.rejects(registerSurvey({ ...verifica, consenso: nuova.consenso }, anna), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...tutte, consenso: nuova.consenso }, anna), { code: '22023' })
   await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [nuova.foto[7].id]))
   await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [verifica.foto[0].id]))
   await server('delete from contributi where rilievo')
