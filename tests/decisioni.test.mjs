@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import fs, { readdirSync, readFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { after, before, beforeEach, test } from 'node:test'
 import { atlante, esegui, leggiRevisioni, racconta } from '../scripts/raccolta/decidi.mjs'
-import { controllaRevisioni, decidi, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
+import { controllaRevisioni, decidi, fileMetodo, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
 import { dubbi, scriviRevisioni, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
-import { apriPalazzi } from '../scripts/raccolta/palazzi.mjs'
 import { allowed, handle } from '../supabase/functions/decisioni/gestore.ts'
 import { LATO, SAGOMA } from './regia-lettore.mjs'
 import { scattoVerso } from './regia-servizio.mjs'
@@ -179,8 +179,14 @@ test('una serie nuova si accoglie da sola e un secondo giro non rifà nulla', as
   assert.equal((await viste(s.foto[0])).find(v => v.soggetto === 'edificio-' + SAGOMA).vista, 'assente', 'un calcolo rotto non cancella nulla')
 })
 
-test('l’impronta del metodo copre i file da cui dipende il calcolo', () => {
+test('l’impronta del metodo copre i file da cui dipende il calcolo', async t => {
   assert.match(improntaMetodo(), /^[0-9a-f]{64}$/)
   assert.equal(improntaMetodo(), improntaMetodo())
-  assert.equal(typeof apriPalazzi, 'function')
+  const letture = t.mock.method(fs, 'readFileSync')
+  syncBuiltinESMExports()
+  try { (await import('../scripts/facciate/citta.mjs?letture')).citta() }
+  finally { letture.mock.restore(); syncBuiltinESMExports() }
+  const letti = letture.mock.calls.map(c => String(c.arguments[0])).filter(x => x.includes('/public/data/')).map(x => x.slice(x.indexOf('public/data/')))
+  assert.ok(letti.length > 10)
+  assert.deepEqual(letti.filter(x => !fileMetodo().includes(x)), [])
 })

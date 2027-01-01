@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { extensions } from '../../src/areas.ts'
 import { cityPosition } from '../../src/geo.ts'
 import { whereIs } from '../../src/site/luogo.ts'
 import { radice } from '../facciate/archivio.mjs'
@@ -19,14 +20,16 @@ export const scattoDi = s => ({
   direzione: s?.direzione, nord: s?.nord, inclinazione: s?.inclinazione, size: [s?.larghezza, s?.altezza],
 })
 
-/** Changes with the city and with the code that reads it: an older answer is to be given again. */
+/** What a calculation depends on: the city and the code that reads it. */
+export const fileMetodo = () => [
+  'src/estensioni.json', ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo'].map(x => 'src/' + x + '.ts'),
+  ...['buildings.json', 'network.json', 'terrain.bin', 'valley.bin', ...['ovest', 'nord', 'est', 'rende', 'collegamento', ...extensions.map(e => e.id)].flatMap(x => [x + '.json', x + '.bin'])].map(x => 'public/data/' + x),
+  ...['facciate/citta', 'facciate/geometria', 'facciate/spigoli', 'serie/inquadrati', 'serie/viste', 'serie/analisi', 'raccolta/decisioni'].map(x => 'scripts/' + x + '.mjs'),
+]
+/** When it changes, an older answer is to be given again. */
 export function improntaMetodo() {
   const hash = createHash('sha256')
-  for (const file of [
-    ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo'].map(x => 'src/' + x + '.ts'),
-    ...['buildings.json', 'network.json', 'terrain.bin', 'valley.bin', ...['ovest', 'nord', 'est', 'rende', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])].map(x => 'public/data/' + x),
-    ...['facciate/citta', 'facciate/geometria', 'facciate/spigoli', 'serie/inquadrati', 'serie/viste', 'serie/analisi', 'raccolta/decisioni'].map(x => 'scripts/' + x + '.mjs'),
-  ]) hash.update(readFileSync(join(radice, file)))
+  for (const file of fileMetodo()) hash.update(readFileSync(join(radice, file)))
   return hash.digest('hex')
 }
 
