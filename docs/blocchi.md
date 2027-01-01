@@ -26,7 +26,7 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 
 ## Aggiornamenti nelle app
 
-La build pubblica `citta/telefono-v1.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
+La build pubblica `citta/telefono-v2.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
 
 Quando il gioco è pronto e c’è connessione, l’app legge il manifesto dal sito pubblico. Riusa i file inclusi nel pacchetto e quelli già salvati sul dispositivo. Verifica e salva in IndexedDB i file che mancano. Attiva il nuovo insieme solo dopo averli salvati tutti. Il gioco in corso continua a usare la versione con cui è partito. Al prossimo avvio, anche offline, l’app usa la nuova città. Se il download si interrompe, i file già salvati si riusano al prossimo tentativo.
 
@@ -58,7 +58,7 @@ Durante il passaggio [sfuma.ts](../src/blocchi/sfuma.ts) riusa copie dei materia
 
 La mappa larga copre 1,5 km con pixel da un metro, quella nitida 80 m attorno a chi sta sotto i 9 m di quota. `userData.shadow` dice in quale delle due entra una mesh: `'sharp'` solo nella nitida, `'wide'` solo nella larga, niente in entrambe. La build lo assegna da sola: ciò che si vede entro 600 m va nella nitida, e al suo posto la larga prende la versione lontana. Un blocco resta in memoria finché la luce lo raggiunge soltanto se serve alla mappa larga. Le mesh con `solid: true` fanno eccezione, perché contengono muri veri anche se si vedono solo da vicino. Il terreno ha una versione apposta, abbassata di 1,75 m, che non si vede mai.
 
-[ombre.ts](../src/ombre.ts) disegna le mappe su un palco a parte, con la sola luce interessata. Dopo un salto la mappa larga si rifà subito. In volo si prepara a gruppi di al massimo 32 mesh per fotogramma, accanto a quella in uso, e le due si scambiano alla fine: finché `shade.busy` è vero la luce non si sposta. Le mappe del telefono sono texture di profondità a 16 bit, confrontate dalla GPU. Per provare un cambiamento usa `ombre:` in `scripts/views.mjs` e `scripts/continuita-check.mjs`.
+[ombre.ts](../src/ombre.ts) disegna le mappe su un palco a parte, con la sola luce interessata. Dopo un salto la mappa larga si rifà subito. In volo si prepara a gruppi di al massimo 32 mesh per fotogramma, accanto a quella in uso, e le due si scambiano alla fine: finché `shade.busy` è vero la luce non si sposta. Le mappe sono texture di profondità confrontate dalla GPU, a 16 bit sul telefono e a 24 sul computer. Il colore che WebGL chiede accanto alla profondità non serve a nessuno: le due mappe larghe condividono lo stesso. Per provare un cambiamento usa `ombre:` in `scripts/views.mjs` e `scripts/continuita-check.mjs`.
 
 ## Materiali e shader
 

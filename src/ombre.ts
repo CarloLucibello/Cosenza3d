@@ -9,7 +9,7 @@ export type Shade={
 }
 
 /**
- * Phones: the map is a depth texture that the GPU compares and blends by itself. Four reads give the same weights as the sixteen
+ * The map is a depth texture that the GPU compares and blends by itself. Four reads give the same weights as the sixteen
  * of PCFSoftShadowMap: along each axis the four texels around a point count 1-f, 1, 1 and f.
  */
 export function compareInHardware() {
@@ -32,12 +32,17 @@ export function compareInHardware() {
   chunks.shadowmap_pars_fragment+='\n#define getShadow comparedShadow\n'
 }
 
-/** The only colour written goes unread: one byte, and sixteen bits of depth, steps of three centimetres in the wide map. */
-function depthMap(size:number) {
-  const depth=new THREE.DepthTexture(size,size,THREE.UnsignedShortType)
+/**
+ * The only colour written goes unread: one byte, which maps of the same size can share as `colour`. Phones keep sixteen bits of depth, steps of
+ * three centimetres in the wide map.
+ */
+function depthMap(size:number,mobile:boolean,colour?:THREE.Texture) {
+  const depth=new THREE.DepthTexture(size,size,mobile?THREE.UnsignedShortType:THREE.UnsignedIntType)
   depth.compareFunction=THREE.LessEqualCompare
   depth.minFilter=depth.magFilter=THREE.LinearFilter
-  return new THREE.WebGLRenderTarget(size,size,{format:THREE.RedFormat,depthTexture:depth})
+  const target=new THREE.WebGLRenderTarget(size,size,{format:THREE.RedFormat,depthTexture:depth})
+  if (colour) target.texture=colour
+  return target
 }
 
 const weight=(mesh:THREE.Mesh)=>{
@@ -80,10 +85,9 @@ export function shadows(renderer:THREE.WebGLRenderer,mobile:boolean) {
     stage.children=[]
   }
 
-  /** On phones `map` is the target while it is drawn, and the depth texture for the shaders that read it. */
+  /** `map` is the target while it is drawn, and the depth texture for the shaders that read it. */
   function into(scene:THREE.Scene,shadow:THREE.DirectionalLightShadow,target:THREE.WebGLRenderTarget|undefined,casters:THREE.Mesh[],plants:boolean,first=true) {
-    if (!mobile) { put(scene,shadow,casters,plants); return }
-    target??=depthMap(shadow.mapSize.x)
+    target??=depthMap(shadow.mapSize.x,mobile,targets.get(shadow)?.texture)
     shadow.map=target
     put(scene,shadow,casters,plants,first)
     read(shadow,target)
@@ -111,8 +115,8 @@ export function shadows(renderer:THREE.WebGLRenderer,mobile:boolean) {
     renderer.shadowMap.needsUpdate=false
     blind.position.copy(eye)
     // A shader that compares needs a depth texture, even where the sharp map is off.
-    if (mobile && !targets.size) for (const shadow of [wide,close]) {
-      const target=depthMap(shadow.mapSize.x)
+    if (!targets.size) for (const shadow of [wide,close]) {
+      const target=depthMap(shadow.mapSize.x,mobile)
       renderer.initRenderTarget(target)
       read(shadow,target)
     }
@@ -134,7 +138,7 @@ export function shadows(renderer:THREE.WebGLRenderer,mobile:boolean) {
       if (lot) {
         const front=targets.get(wide)!
         // A block may have been dropped since the list was made.
-        spare=into(scene,wide,spare,lot==='plants'?[]:lot.filter(mesh=>mesh.parent),lot==='plants',fresh)!
+        spare=into(scene,wide,spare,lot==='plants'?[]:lot.filter(mesh=>mesh.parent),lot==='plants',fresh)
         fresh=false
         if (queue.length) read(wide,front)
         else {
