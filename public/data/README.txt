@@ -271,7 +271,8 @@ https://polyhaven.com/a/grass_path_2
 
 suolo.webp — classi del suolo su tutta la città: un byte per quadrato di 2 m, con la
 classe (asfalto, lastre, cemento, ghiaia, terra, erba, incolto), la distanza dal muro più
-vicino e i grandi campi sportivi. Ricavate con scripts/suolo-classi.py dall'ortofoto
+vicino, il sottobosco sotto le chiome di alberi.bin e i grandi campi sportivi.
+Ricavate con scripts/suolo-classi.py dall'ortofoto
 AGEA 2024, voli del 23 e 29 giugno 2024, © AGEA, https://geoportale.agea.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; dalle strade, i marciapiedi,
 i fiumi e le case di questa cartella; dalle aree (parcheggi, campi, piazze, parchi,

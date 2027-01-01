@@ -5,11 +5,12 @@
 # ///
 """Classes of the ground over `cityTile`: public/data/suolo.webp, read by src/classi.ts and src/suolo.ts.
 
-uv run --script scripts/suolo-classi.py [--debug | --piazzali | --rilievi]
+uv run --script scripts/suolo-classi.py [--debug | --piazzali | --rilievi | --sottobosco]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
-Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`: between two corners of a straight
-wall the bilinear reading of it is exact to a few centimetres. Bit 7: a large pitch of grass or artificial turf (over 400 m², from OpenStreetMap), which keeps the colour of the sheet.
+Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`.
+Codes 9–12 carry the same distances as 5–8, on the ground of dense woodland. Bit 7: a large pitch of grass or artificial turf
+(over 400 m², from OpenStreetMap), which keeps the colour of the sheet.
 
 Evidence: the AGEA 2024 orthophoto (0.46 m/px, CC BY 4.0), reduced to colour and texture on 1 m and read against
 prototypes found by k-means and named by eye on crops of the whole area; the roads, pavements, rivers and houses of the game;
@@ -18,8 +19,10 @@ the nearest ground is used. The orthophoto has a blue cast from the haze: the sa
 """
 
 import json
+import subprocess
 import sys
 import time
+from math import ceil, floor
 from pathlib import Path
 
 import numpy as np
@@ -276,7 +279,6 @@ def nearest(valid, values, reach=None):
 
 def terrain_slope():
     """Slope of the game's ground over 6 m in degrees, on the grid of 1 m of the sheet; flat outside `city`, where the survey is not read."""
-    import subprocess
     path = CACHE / "quote1m.f32"
     layout = subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(path)], cwd=ROOT,
                             check=True, capture_output=True, text=True).stdout
@@ -415,18 +417,43 @@ def wall_code(sdf):
     return np.where(sdf < 0, inside, outside).astype(np.uint8)
 
 
+def woodland(packed):
+    """Mark earth and grass under dense canopy, from the footprints of the crowns of AGEA 2024."""
+    trees = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/alberi-dati.mjs")], cwd=ROOT))
+    canvas = Image.new("L", (COLUMNS * CELL, ROWS * CELL))
+    draw = ImageDraw.Draw(canvas)
+    for x, z, _, radius_dm in trees:
+        if not radius_dm:
+            continue
+        x, z, r = x - X0 - .5, z - Z0 - .5, radius_dm / 10
+        left, top, right, bottom = ceil(x - r), ceil(z - r), floor(x + r), floor(z + r)
+        if left <= right and top <= bottom:
+            draw.ellipse((left, top, right, bottom), fill=1)
+    cover = ndi.uniform_filter(np.asarray(canvas, np.float32), size=25, mode="constant")
+    dense = cover.reshape(ROWS, CELL, COLUMNS, CELL).mean((1, 3)) >= .46
+
+    wall = (packed >> 3) & 15
+    offset = 4 << 3
+    packed = packed - (wall >= 9).astype(np.uint8) * offset
+    marked = dense & (wall >= 5) & ((packed & 7) >= TERRA) & (packed < 128)
+    clock(f"sottobosco: {np.count_nonzero(marked) * CELL**2 / 1e4:.1f} ha")
+    return packed + marked.astype(np.uint8) * offset
+
+
 def save(path, packed):
     Image.fromarray(packed.astype(np.uint8), "L").save(path, lossless=True, quality=100, method=6, exact=True)
 
 
 def main():
     debug = "--debug" in sys.argv
-    if "--rilievi" in sys.argv:
-        path = DATA / "suolo.webp"
+    path = DATA / "suolo.webp"
+    if "--rilievi" in sys.argv or "--sottobosco" in sys.argv:
         packed = np.asarray(Image.open(path).convert("L"))
-        cells = surveyed(packed & 7)
-        print(f"{(cells != packed & 7).sum()} quadrati cambiati")
-        save(path, np.where(cells == packed & 7, packed, cells | (packed & 0x78)))
+        if "--rilievi" in sys.argv:
+            cells = surveyed(packed & 7)
+            print(f"{(cells != packed & 7).sum()} quadrati cambiati")
+            packed = np.where(cells == packed & 7, packed, cells | (packed & 0x78))
+        save(path, woodland(packed))
         return
     extra = ("nord", "est", "rende")
     required = ("collegamento", "cosenza", "ovest-esteso", *extra)
@@ -462,8 +489,7 @@ def main():
     turf = osm["turf"].reshape(ROWS, CELL, COLUMNS, CELL).mean((1, 3)) > .5
     flag = (turf & (cells == ERBA)).astype(np.uint8)
     packed = (cells | (steps << 3) | (flag << 7)).astype(np.uint8)
-    path = DATA / "suolo.webp"
-    save(path, packed)
+    save(path, woodland(packed))
     clock(f"{path.name}: {path.stat().st_size / 1024:.0f} kB, {COLUMNS}×{ROWS}")
     share = np.bincount(cells.ravel(), minlength=8) / cells.size
     print("  ".join(f"{k} {100 * s:.1f}%" for k, s in zip(KINDS, share)))
