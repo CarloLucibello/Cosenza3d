@@ -17,6 +17,12 @@ const noOverflow = async page => assert.ok(await page.evaluate(() => document.do
 const mapBelowCapture = async page => assert.ok(await page.locator('.capture-panel').evaluate(panel =>
   panel.getBoundingClientRect().bottom <= document.querySelector('.photo-map-panel').getBoundingClientRect().top
 ), 'La mappa è sotto i comandi per le foto')
+const mapSection = async page => {
+  const section = page.getByRole('region', { name: 'Mappatura fotografica', exact: true })
+  assert.equal(await section.locator('#photo-map, #place-card').count(), 2, 'Mappa e scheda dell’edificio sono nella stessa sezione')
+  const { width, height } = await section.locator('#photo-map').boundingBox()
+  assert.ok(width / height < 2, 'La mappa non è una striscia: ' + width + '×' + height)
+}
 const link = (page, name) => page.getByRole('link', { name, exact: true })
 async function open(options) {
   const page = await browser.newPage(options)
@@ -219,6 +225,7 @@ async function photoWalk(page, mobile) {
   await page.goto(new URL('fotografa.html', url).href)
   await page.locator('#photo-map[data-ready]').waitFor()
   await mapBelowCapture(page)
+  await mapSection(page)
   assert.equal(await link(page, 'Gioca').getAttribute('href'), './gioca.html')
   assert.equal(await page.getByRole('group', { name: 'Modo di scatto' }).count(), 0)
   const tips = await page.locator('#photo-tips').innerText()
@@ -308,6 +315,7 @@ async function photoWalk(page, mobile) {
   if (mobile) {
     await page.setViewportSize({ width: 844, height: 390 })
     await mapBelowCapture(page)
+    await mapSection(page)
     await noOverflow(page)
     await page.setViewportSize({ width: 390, height: 844 })
   }
