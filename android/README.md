@@ -1,6 +1,6 @@
 # Cosenza3d per Android
 
-L’app apre il gioco in orizzontale e a schermo intero. Il pacchetto contiene il profilo telefono della città, le texture e il codice del gioco. Volo, passeggiata, mappa e tutorial funzionano con i file inclusi e l’app non chiede permessi, nemmeno l’accesso alla rete. Account, foto e segnalazioni si usano sul sito.
+L’app apre il gioco in orizzontale e a schermo intero. Il pacchetto contiene il profilo telefono della città, le texture e il codice del gioco. Volo, passeggiata, mappa e tutorial funzionano anche senza connessione. Account, foto e segnalazioni si usano sul sito.
 
 Il gesto Indietro chiude la mappa o il pannello aperto, poi mette in pausa. Dalla pausa lascia il gioco. Serve Android 8 o successivo con OpenGL ES 3 e Android System WebView 108 o successivo. Se il componente è più vecchio, l’app spiega come aggiornarlo.
 
@@ -31,7 +31,7 @@ La stessa prova gira da terminale con un telefono collegato in debug USB o un em
 bash android/collauda.sh android/native/app/build/outputs/apk .cache/android-collaudo
 ```
 
-Con `npm run check:android-web` si può provare il pacchetto anche in Chromium dopo `npm run build:android`. Il controllo carica la scena dalle risorse locali e prova la mappa, il passaggio a piedi, la rotazione e il gesto Indietro.
+Con `npm run check:android-web` si può provare il pacchetto anche in Chromium dopo `npm run build:android`. Il controllo prova mappa, passeggiata, rotazione, gesto Indietro e l’aggiornamento della città, anche con una versione incompatibile o un download interrotto.
 
 ## Firmare per Google Play
 
@@ -56,10 +56,10 @@ Il file da caricare è `android/native/app/build/outputs/bundle/release/app-rele
 
 - Aprire un account Google Play Console e registrare `io.github.carlolucibello.cosenza3d` con la firma dell’app gestita da Google. Un account personale creato dopo il 13 novembre 2023 richiede prima un [test chiuso con almeno 12 persone per 14 giorni consecutivi](https://support.google.com/googleplay/android-developer/answer/14151465).
 - Su un telefono Android fisico, provare le due leve insieme, volo e passeggiata, avvio in modalità aereo, ritorno al gioco dopo il blocco schermo e fluidità per dieci minuti.
-- Preparare la scheda italiana con icona da 512 × 512 pixel, immagine in evidenza da 1024 × 500, screenshot dell’app e classificazione dei contenuti. In Sicurezza dei dati dichiarare che l’app non raccoglie né condivide dati. L’informativa dell’app è su [Privacy](../privacy.html#app-android).
+- Preparare la scheda italiana con icona da 512 × 512 pixel, immagine in evidenza da 1024 × 500, screenshot dell’app e classificazione dei contenuti. Compilare Sicurezza dei dati per la build firmata, che contatta il sito per aggiornare la città. L’informativa dell’app è su [Privacy](../privacy.html#app-android).
 - Inviare in revisione e inserire il collegamento a Google Play nella home pubblica dopo l’approvazione.
 
-La build Android porta con sé una versione coerente di codice e città. Le nuove versioni dell’app vengono distribuite tramite Google Play.
+L’app scarica dal sito i [file della città che sono cambiati](../docs/blocchi.md#aggiornamenti-nelle-app) e usa la nuova città dal prossimo avvio. La copia inclusa è disponibile fin dal primo avvio offline. Le nuove versioni del codice del gioco si distribuiscono tramite Google Play.
 
 ## Testi per Google Play
 

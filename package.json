@@ -26,8 +26,8 @@
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",
-    "check:ios-web": "node scripts/app-check.mjs ios",
-    "check:android-web": "node scripts/app-check.mjs android",
+    "check:ios-web": "node --experimental-strip-types scripts/app-check.mjs ios",
+    "check:android-web": "node --experimental-strip-types scripts/app-check.mjs android",
     "check:site": "node scripts/site-check.mjs && node --experimental-strip-types tests/fotografa-browser.mjs && node --experimental-strip-types tests/regia-browser.mjs",
     "check:collection": "node scripts/collection-check.mjs"
   },

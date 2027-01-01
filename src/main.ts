@@ -71,22 +71,16 @@ function step(percent:number) {
   return nextTask()
 }
 
-async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
-  assets.itemStart(file)
+async function data<T>(url:string,read:(response:Response)=>Promise<T>) {
+  assets.itemStart(url)
   try {
-    const response=await fetch(import.meta.env.BASE_URL+file)
-    if (!response.ok) throw new Error('Dati mancanti · '+file)
+    const response=await fetch(url)
+    if (!response.ok) throw new Error('Dati mancanti · '+url)
     return await read(response)
   } finally {
-    assets.itemEnd(file)
+    assets.itemEnd(url)
   }
 }
-
-function picture(name:string,halve=false) {
-  return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets,halve)
-}
-/** For a worker, which has no page to complete it. */
-const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
 
 /** The drone from outside, for who opens the game for the first time and starts from the usual place. */
 async function introduce(scene:THREE.Scene) {
@@ -178,11 +172,15 @@ async function start() {
   const seconds=uniform<number>('secondi')
   seconds.value=0
   const draw=photograph(renderer,camera,mobile,seconds)
+  const root=new URL(import.meta.env.BASE_URL,location.href)
+  const appCity=inApp?await import('./blocchi/citta-app.ts').then(({openPhoneCity})=>openPhoneCity(root)):undefined
+  const locate=appCity?.url ?? ((file:string)=>new URL(file,root).href)
+  const pictureUrl=(name:string)=>locate('data/'+name+'.webp')
+  const folder='citta/', blockUrl=(file:string)=>locate(folder+file), worker=reader(blockUrl)
   // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
-  const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','rende','valley'] as const
+  const sheets=photos(renderer,assets,mobile,locate), names=['city','corso','collegamento','nord','est','rende','valley'] as const
   const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
-  const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
   // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
   const far=Promise.all([worker.plain('../data/orizzonte.bin'),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
   far.catch(()=>{})
@@ -191,7 +189,7 @@ async function start() {
     assets.itemStart(file)
     try { return await read(file) } finally { assets.itemEnd(file) }
   }
-  const index=await data(folder+(mobile?telefono:computer),response=>response.json() as Promise<Index>), {files}=index
+  const index=await data(locate(appCity?.index ?? folder+(mobile?telefono:computer)),response=>response.json() as Promise<Index>), {files}=index
   const details=!mobile && index.pages?.length ? import('./blocchi/pagine.ts').catch(error=>{
     console.warn('Uso le anteprime per i dettagli locali',error)
   }) : undefined
@@ -199,10 +197,10 @@ async function start() {
   everywhere.catch(()=>{})
   // The map can wait: it does not hold up the start.
   let play=()=>{}
-  const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
+  const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(blockUrl(files.mappa))).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
     counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
-    readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
+    readTextures(index.textures,name=>loadTexture(pictureUrl(name),assets),name=>loadTexture(blockUrl(name),assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,file=>worker.read<LaneHeader>(file)),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
@@ -228,7 +226,7 @@ async function start() {
     const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
     const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
     if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
-      const west=photos(renderer,new THREE.LoadingManager(),mobile)
+      const west=photos(renderer,new THREE.LoadingManager(),mobile,locate)
       return west.load('ovest').finally(west.dispose)
     })().then(async texture=>{
       texture.colorSpace=THREE.SRGBColorSpace
@@ -265,7 +263,7 @@ async function start() {
         }
       } else if (distance<photoApproach && now>=photo.retry) {
         photo.loading??=(()=>{
-          const loader=photos(renderer,new THREE.LoadingManager(),mobile)
+          const loader=photos(renderer,new THREE.LoadingManager(),mobile,locate)
           return loader.load(id).finally(loader.dispose)
         })().then(async texture=>{
           texture.colorSpace=THREE.SRGBColorSpace
@@ -323,7 +321,7 @@ async function start() {
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
-    if (module) blocks.pages=new module.Pages(index,materials,module.pageSource(renderer,base),texture=>renderer.initTexture(texture))
+    if (module) blocks.pages=new module.Pages(index,materials,module.pageSource(renderer,locate(folder)),texture=>renderer.initTexture(texture))
   })
   await blocks.open(everywhere)
   // Not worth waiting for, except where captures must be repeatable.
@@ -349,7 +347,7 @@ async function start() {
       return captureFrame(canvas)
     } catch { return null }
   }
-  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView,day)
+  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView,day,locate)
   const view=query.get('view')?.split(',').map(Number)
   const at=query.has('t')?Number(query.get('t')):NaN
   const place=query.get('luogo')
@@ -395,7 +393,7 @@ async function start() {
     renderer.shadowMap.needsUpdate=true
   }
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,blocks,downloaded:()=>worker.total.bytes,visit,settle,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),
-    waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westOpacity.value}})
+    waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westOpacity.value,appCity}})
   clearInput=instruments.input.clear
   if (import.meta.env.MODE==='android') Object.assign(window,{indietro:instruments.back})
   // The rest arrives while the game is on: until then the versions for the distance show.
@@ -403,10 +401,15 @@ async function start() {
   await stage(94,'Preparazione della vista…')
   await compiled
   await step(98)
+  const lookForCity=()=>{ if (document.body.dataset.ready && !document.hidden && navigator.onLine) void appCity?.refresh() }
+  if (appCity) window.addEventListener('online',lookForCity)
   document.addEventListener('visibilitychange',()=>{
     instruments.input.clear()
     last=0
-    if (!document.hidden) void lookForUpdate()
+    if (!document.hidden) {
+      if (appCity) lookForCity()
+      else void lookForUpdate()
+    }
   })
   let lastWalker=flight.walker, asked=-Infinity, warned=false, outside=!!opening
   instruments.introduce(outside)
@@ -476,6 +479,7 @@ async function start() {
       if (appIos) forgetAppStart()
       performance.mark('flight-ready')
       play()
+      if (appCity) setTimeout(lookForCity,0)
       if (!shaded) void shadeSky()
       last=0
     }

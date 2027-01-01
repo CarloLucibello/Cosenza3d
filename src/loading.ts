@@ -88,11 +88,11 @@ const large=new Set(['valley'])
  * in a worker to a format the GPU keeps compressed, and fall back to the WebP file at half the side
  * when that fails: no WebAssembly, no compressed format, a missing file, a transcoder that never answers.
  */
-export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean):Photos {
-  const base=import.meta.env.BASE_URL+'data/'
+export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean,
+  locate=(path:string)=>import.meta.env.BASE_URL+path):Photos {
   let compressed=phone?transcoder(renderer,manager):undefined
   async function ktx2(name:string,support:NonNullable<Awaited<typeof compressed>>) {
-    const url=base+(phone?'telefono/':'computer/')+name+'.ktx2'
+    const url=locate('data/'+(phone?'telefono/':'computer/')+name+'.ktx2')
     manager.itemStart(url)
     let buffer:ArrayBuffer
     try {
@@ -111,7 +111,7 @@ export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager
           console.warn('Uso l’immagine WebP al posto della texture compressa · '+name+' · '+(error instanceof Error?error.message:error))
         }
       }
-      return loadTexture(base+name+'.webp',manager,phone && halve)
+      return loadTexture(locate('data/'+name+'.webp'),manager,phone && halve)
     },
     dispose() {
       compressed?.then(support=>support?.loader.dispose())

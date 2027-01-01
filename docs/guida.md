@@ -59,7 +59,8 @@ Il gioco si carica anche in verticale, ma si gioca in orizzontale. Se giri il te
 
 - Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
 - Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
-- La **versione** in uso è in **Pausa**. All’avvio il gioco carica da solo quella più recente. Se ne esce una mentre giochi, **Aggiorna** lo riapre dallo stesso punto.
+- La **versione** in uso è in **Pausa**. Sul sito il gioco carica da solo quella più recente all’avvio. Se ne esce una mentre giochi, **Aggiorna** lo riapre dallo stesso punto.
+- Nelle app per iPhone e Android puoi giocare offline fin dal primo avvio. Quando hai una connessione, l’app scarica i file della città che sono cambiati. Dopo averli salvati tutti, usa la nuova città dal prossimo avvio.
 - **Pausa → Prova prestazioni** misura la fluidità in un volo di 90 secondi. Con **Copia risultati** puoi incollarla nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
 
 ## Partire da un punto scelto

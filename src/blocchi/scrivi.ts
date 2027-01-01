@@ -4,6 +4,9 @@ import { uniformNames, uniformValues } from '../ricette.ts'
 import { firstEqual } from './codice.ts'
 import { packPoses } from './posa.ts'
 import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, SHARP_ONLY, WIDE_ONLY, type BlockHeader, type BlockRecord, type Gate, type Casting, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type Reach, type TextureRecord } from './formato.ts'
+import { digest } from './impronta.ts'
+
+export { digest } from './impronta.ts'
 
 type Painted=(texture:THREE.Texture)=>{bytes:Uint8Array,extension:string}
 type Detail=(texture:THREE.Texture)=>Promise<{bytes:Uint8Array,preview:Uint8Array,width:number,height:number}>
@@ -184,15 +187,6 @@ export function trim(scene:THREE.Scene) {
 const casting=(mesh:Drawn)=>{ const only=mesh.userData.shadow as Casting; return mesh.castShadow && only?only==='sharp'?SHARP_ONLY:WIDE_ONLY:0 }
 const tightest=(sides:number[],gates:Gate[])=>sides.filter(s=>s>0).map(s=>s-1).sort((a,b)=>gates[a].at-gates[b].at)[0]
 
-/** A name that changes with the content, so that a cache never mixes two versions. */
-export function digest(bytes:Uint8Array) {
-  let a=0x811c9dc5, b=0x1000193
-  for (const v of bytes) {
-    a=Math.imul(a^v,0x01000193)
-    b=Math.imul(b^v,0x5bd1e995)^(b>>>15)
-  }
-  return (a>>>0).toString(36).padStart(7,'0')+(b>>>0).toString(36).padStart(7,'0')
-}
 
 function ball(o:Drawn) {
   if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere()

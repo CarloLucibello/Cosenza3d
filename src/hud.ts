@@ -72,7 +72,7 @@ const credits=`
 type Page='pause'|'help'|'map'|'info'|'results'|'report'
 
 export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
-  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day?:string) {
+  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day?:string,locate?:(path:string)=>string) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const close=el<HTMLButtonElement>('close')
@@ -90,7 +90,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   const roomy=matchMedia('(min-width:981px) and (pointer:fine)')
   async function addresses() {
     asked=true
-    try { book=await openAddresses() } catch { asked=false }
+    try { book=await openAddresses(locate) } catch { asked=false }
     return book
   }
   const sizes=new Map<string,number>()

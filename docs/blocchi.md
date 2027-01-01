@@ -24,6 +24,14 @@ Per vedere un solo tratto in pochi secondi usa [`npm run tratto`](foto-citta/REA
 
 Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal contenuto: due versioni del sito non si mescolano nella cache, e un edificio nuovo cambia solo il proprio blocco e il primo.
 
+## Aggiornamenti nelle app
+
+La build pubblica `citta/telefono-v1.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
+
+Quando il gioco è pronto e c’è connessione, l’app legge il manifesto dal sito pubblico. Riusa i file inclusi nel pacchetto e quelli già salvati sul dispositivo. Verifica e salva in IndexedDB i file che mancano. Attiva il nuovo insieme solo dopo averli salvati tutti. Il gioco in corso continua a usare la versione con cui è partito. Al prossimo avvio, anche offline, l’app usa la nuova città. Se il download si interrompe, i file già salvati si riusano al prossimo tentativo.
+
+Per pubblicare una modifica ai modelli basta la normale pubblicazione del sito. Se cambi in modo incompatibile il formato dei dati, le coordinate di gioco o gli argomenti delle ricette dei materiali, incrementa `cityFormat` in `src/blocchi/manifesto.ts` e distribuisci una nuova app. Le app precedenti continuano a usare l’ultima città compatibile salvata o quella inclusa.
+
 ## Come si dividono le mesh
 
 - Una mesh con `userData.range` va nel blocco del quadrato in cui si trova: 250 m di lato per ciò che si vede entro 500 m, 500 m o 1 km per le distanze maggiori.

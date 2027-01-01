@@ -1,10 +1,38 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { preview } from 'vite'
+import { digest } from '../src/blocchi/impronta.ts'
+import { isCityManifest, phoneManifest } from '../src/blocchi/manifesto.ts'
 import { launch } from './browser.mjs'
 
-// Tries in Chromium the package of a phone app: node scripts/app-check.mjs ios|android
+// Uses the packaged city and serves a changed index, collision file and road names from a simulated release.
 const mode = process.argv[2]
 assert.ok(['ios', 'android'].includes(mode), 'Indica ios o android')
+const local = file => readFile(`.cache/${mode}-web/${file}`)
+const bundled = JSON.parse(await local(phoneManifest))
+assert.ok(isCityManifest(bundled))
+const index = JSON.parse(await local(bundled.index))
+const oldSolids = 'citta/' + index.files.collisioni
+const solids = await local(oldSolids)
+solids[4] ^= 1 // Changes the gzip timestamp while preserving the geometry.
+index.files.collisioni = 'collisioni-' + digest(solids) + '.bin'
+const nextSolids = 'citta/' + index.files.collisioni
+const nextIndex = Buffer.from(JSON.stringify(index))
+const indexName = 'citta/indice-' + createHash('sha256').update(nextIndex).digest('hex').slice(0, 14) + '.json'
+const names = 'data/vie.json'
+const changed = new Map([
+  [indexName, nextIndex],
+  [nextSolids, solids],
+  [names, Buffer.concat([await local(names), Buffer.from('\n')])],
+])
+const published = { ...bundled, revision: bundled.revision + 1, index: indexName, files: { ...bundled.files } }
+delete published.files[bundled.index]
+delete published.files[oldSolids]
+for (const [file, bytes] of changed) published.files[file] = { size: bytes.length, hash: digest(bytes) }
+published.id = digest(Buffer.from(JSON.stringify(published.files)))
+assert.ok(isCityManifest(published))
+
 const server = await preview({
   mode,
   preview: { host: '127.0.0.1', port: 4193, strictPort: false, open: false },
@@ -15,8 +43,21 @@ try {
   try {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })
     const failures = []
+    const downloads = []
+    const headers = { 'access-control-allow-origin': '*' }
+    let remote
+    let interrupted = false
     await page.context().route('**/*', route => {
-      if (new URL(route.request().url()).origin === url.origin) return route.continue()
+      const request = new URL(route.request().url())
+      if (request.origin === url.origin) return route.continue()
+      if (request.origin === 'https://www.cosenza3d.it') {
+        const file = request.pathname.slice(1)
+        if (file === phoneManifest) return remote ? route.fulfill({ json: remote, headers }) : route.abort('internetdisconnected')
+        downloads.push(file)
+        if (interrupted && file === names) return route.abort('internetdisconnected')
+        const body = changed.get(file)
+        if (body) return route.fulfill({ body, headers })
+      }
       failures.push(route.request().url())
       return route.abort()
     })
@@ -26,6 +67,7 @@ try {
     page.on('pageerror', error => failures.push(error.message))
     await page.goto(url.href)
     await page.waitForFunction(() => document.body.dataset.ready === 'true')
+    assert.equal(await page.evaluate(() => window.sim.appCity.id), bundled.id)
 
     assert.ok(await page.locator('#full').isHidden())
     await page.locator('#mini').tap()
@@ -82,8 +124,39 @@ try {
       assert.ok(await panel.getByText('in pausa').isVisible())
       assert.equal(await back(), false)
     }
+
+    const refresh = () => page.evaluate(() => window.sim.appCity.refresh())
+    await refresh()
+    if (mode === 'android') {
+      remote = { ...published, format: published.format + 1 }
+      assert.equal(await refresh(), undefined)
+      assert.deepEqual(downloads, [])
+
+      remote = published
+      interrupted = true
+      assert.equal(await refresh(), undefined)
+      assert.deepEqual(downloads.sort(), [...changed.keys()].sort())
+      remote = undefined
+      await page.reload()
+      await page.waitForFunction(() => document.body.dataset.ready === 'true')
+      assert.equal(await page.evaluate(() => window.sim.appCity.id), bundled.id)
+      await refresh()
+      downloads.length = 0
+    }
+
+    remote = published
+    interrupted = false
+    assert.equal(await refresh(), published.id)
+    assert.deepEqual(downloads.sort(), mode === 'android' ? [names] : [...changed.keys()].sort())
+    assert.equal(await page.evaluate(() => window.sim.appCity.id), bundled.id)
+    remote = undefined
+    await page.reload()
+    await page.waitForFunction(() => document.body.dataset.ready === 'true')
+    assert.equal(await page.evaluate(() => window.sim.appCity.id), published.id)
+    assert.ok(await page.evaluate(file => window.sim.appCity.url(file).startsWith('blob:'), nextSolids))
+    assert.equal(await page.evaluate(file => fetch(window.sim.appCity.url(file)).then(response => response.text()).then(text => text.endsWith('\n')), names), true)
     assert.deepEqual(failures, [])
-    console.log(`Pacchetto ${mode} OK · avvio locale, mappa, passeggiata, rotazione e ritorno dalle foto`)
+    console.log(`Pacchetto ${mode} OK · avvio offline, mappa, passeggiata, rotazione, foto e aggiornamento della città`)
   } finally {
     await browser.close()
   }

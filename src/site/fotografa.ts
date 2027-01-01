@@ -20,7 +20,7 @@ const strip = el('strip')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
 const fragment = new URLSearchParams(location.hash.slice(1))
 const fromApp = fragment.get('ios') === '1'
-const address = fromApp ? fragment : new URLSearchParams(location.search)
+const address = fromApp || fragment.has('view') ? fragment : new URLSearchParams(location.search)
 const view = readView(address)
 const invitation = address.get('verifica')?.slice(0, 140)
 

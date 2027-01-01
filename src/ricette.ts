@@ -39,3 +39,5 @@ export function cook<M extends THREE.Material>(material:M,recipe:Recipe):M {
   material.userData.recipe=recipe
   return material
 }
+
+export const supportsRecipe=(recipe:Recipe)=>recipe.every(([name])=>patches.has(name))
