@@ -8,6 +8,8 @@ Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade
 
 La mappa copre circa 46,3 km². Dal centro storico e da Portapiana puoi volare fino a Quattromiglia e al campus UniCal, ad Andreotta, Castrolibero e Rende centro storico, a Cozzo Piscopani e alle piscine di Casali. Dalla mappa di gioco raggiungi anche Diodato, Cozzo San Lorenzo, Sant’Ippolito, Borgo Partenope e Donnici. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi soprattutto da OpenStreetMap, i palazzi più noti dalle foto. Per le facciate di molte case usiamo stime. [Borghi a ovest](docs/places/borghi-ovest.md) · [Frazioni a sud](docs/places/frazioni-sud.md)
 
+Per vedere il [Castello Normanno e il Rosario](docs/places/rende-piazza.md), apri la mappa, scegli **Rende centro storico** e parti da **Piazza degli Eroi**. A piedi puoi salire dal sagrato al belvedere e fino al portale.
+
 ## Comandi
 
 | Azione | Computer | Telefono, in orizzontale |

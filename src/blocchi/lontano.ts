@@ -300,7 +300,7 @@ function loose(scene:THREE.Object3D):THREE.Object3D[] {
 }
 
 type Horizon={from:number, to:number, at:number, side:number, error:number, houses?:number}
-const horizons:Horizon[]=[{from:200,to:420,at:600,side:1500,error:.7},{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
+const horizons:Horizon[]=[{from:200,to:420,at:600,side:1500,error:.7},{from:0,to:1000,at:855,side:1500,error:.95},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
   {from:0,to:1000,at:2200,side:4500,error:2},{from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
 /**
  * Phones: beyond `at` metres the versions for the distance of a square of `side` become one mesh, simplified again. The single ones

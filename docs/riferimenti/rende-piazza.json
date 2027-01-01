@@ -1,0 +1,156 @@
+{
+  "zona": "Rende · Piazza degli Eroi",
+  "scheda": "rende-piazza",
+  "verifica": "2027-01-01",
+  "luoghi": {
+    "castello": {
+      "nome": "Castello Normanno di Rende",
+      "tipo": "isolato",
+      "edificio": "E010728",
+      "gioco": [
+        -6702.2,
+        516.4,
+        -4537.1,
+        301,
+        -15
+      ],
+      "sopralluogo": "Documentare il cortile, le terrazze laterali e il prospetto a monte."
+    },
+    "rosario": {
+      "nome": "Chiesa di Santa Maria del Rosario a Rende",
+      "tipo": "isolato",
+      "edificio": "E008964",
+      "gioco": [
+        -6706.8,
+        487.14,
+        -4567.6,
+        319,
+        16
+      ],
+      "sopralluogo": "Fotografare il fianco nel vicolo, la sacrestia e il tamburo."
+    },
+    "eroi": {
+      "nome": "Piazza degli Eroi, gradinate e case",
+      "tipo": "luogo",
+      "sagome": [
+        "628f9be131c84e2f-1:14",
+        "628f9be131c84e2f-1:15",
+        "628f9be131c84e2f-1:16",
+        "7006d74cb5584841-0:2",
+        "ab007215880747f5-0:1"
+      ],
+      "gioco": [
+        -6717.3,
+        491.9,
+        -4561.94,
+        60,
+        -11
+      ],
+      "sopralluogo": "Inquadrare per intero le scale, il bordo del belvedere e il lato di fronte al Rosario."
+    }
+  },
+  "foto": [
+    {
+      "id": "rende-castello-drone",
+      "viste": {
+        "castello": "alto",
+        "eroi": "alto",
+        "rosario": "scorcio"
+      },
+      "direzione": "Da sud-est, verso la torre.",
+      "data": "2022-05-10",
+      "tipoData": "scatto",
+      "autore": "Fernando Santopaolo",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_di_Rende.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Castello_di_Rende.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Due logge arretrate, falde in coppi, scala curva, disegno della terrazza e tiburio ottagonale del Rosario.",
+      "sha256": "1619bce58013bfe33063d800fc887a3dd48615fc48d18914386aa18c7e1eb1ec"
+    },
+    {
+      "id": "rende-castello-parapetto",
+      "viste": {
+        "castello": "frontale",
+        "eroi": "dettaglio"
+      },
+      "direzione": "Da sotto il belvedere verso il fronte del castello.",
+      "data": "2025-10-23",
+      "tipoData": "scatto",
+      "autore": "Pierpaoloeffe005",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno_di_Rende_(CS).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Castello_Normanno_di_Rende_(CS).jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo del coronamento della torre e parapetto in laterizio su pietrame.",
+      "sha256": "55c2b18222734ad08863e268317c631f52911f93728925514d9255c5383476a8"
+    },
+    {
+      "id": "rende-castello-orologio",
+      "viste": {
+        "castello": "dettaglio",
+        "eroi": "scorcio"
+      },
+      "direzione": "Dal basso verso la facciata principale.",
+      "data": "2021-08-14",
+      "tipoData": "scatto",
+      "autore": "Francesco Stuppello",
+      "fonte": "Calabria Portal",
+      "url": "https://www.calabriaportal.com/rende/1959-rende.html",
+      "immagine": "https://www.calabriaportal.com/images/borghi/cosenza/rende/castello/rende-cs-calabria-castello-2021-08-14.jpg",
+      "licenza": null,
+      "nota": "Campane, quadrante, archetti su mensole e fanali presso la loggia.",
+      "sha256": "87aa1681fc5fd0d035efdfa6d7687522c47e840009950cffd14e0aff52d23a94"
+    },
+    {
+      "id": "rende-rosario-facciata",
+      "viste": {
+        "rosario": "frontale",
+        "eroi": "scorcio"
+      },
+      "direzione": "Dalla piazza verso nord-ovest.",
+      "data": "2021-08-14",
+      "tipoData": "scatto",
+      "autore": "Francesco Stuppello",
+      "fonte": "Calabria Portal",
+      "url": "https://www.calabriaportal.com/rende/1959-rende.html",
+      "immagine": "https://www.calabriaportal.com/images/borghi/cosenza/rende/chiesa-rosario/rende-cs-calabria-chiesa-rosario-facciata-2021-08-14.jpg",
+      "licenza": null,
+      "nota": "Facciata su due ordini, quattro nicchie a conchiglia, finestra e portone di legno intagliato.",
+      "sha256": "b0beff42efac06b2ac9cdc6ee3ad12cc1c0663a97cb273d2dcfc6b9af8c15859"
+    },
+    {
+      "id": "rende-eroi-lapide",
+      "viste": {
+        "eroi": "dettaglio",
+        "rosario": "scorcio"
+      },
+      "direzione": "Verso il muro a sinistra del Rosario.",
+      "data": "2021-08-14",
+      "tipoData": "scatto",
+      "autore": "Francesco Stuppello",
+      "fonte": "Calabria Portal",
+      "url": "https://www.calabriaportal.com/rende/1959-rende.html",
+      "immagine": "https://www.calabriaportal.com/images/borghi/cosenza/rende/monumento-caduti-patria/rende-cs-calabria-monumento-caduti-patria-2021-08-14.jpg",
+      "licenza": null,
+      "nota": "Monumento ai caduti con targa centrale, mensole e ghirlanda perimetrale.",
+      "sha256": "5c9ac64fc1b4a4f651daa6a564544ae1ac000f6b56c1d3c1d231bb091cf583ce"
+    },
+    {
+      "id": "rende-eroi-scala",
+      "viste": {
+        "eroi": "alto"
+      },
+      "direzione": "Dalla scalinata del castello verso la piazza.",
+      "data": "2015-10-20",
+      "tipoData": "pubblicazione",
+      "autore": "Valeria Napoli",
+      "fonte": "minube",
+      "url": "https://www.minube.it/posto-preferito/piazza-degli-eroi-a3649403",
+      "immagine": "https://images.mnstatic.com/b6/b7/b6b768f4878dd1af93014ce92ad7dc8a.jpg",
+      "licenza": null,
+      "nota": "Selciato a ventagli, portoni nel bugnato, lesene e cornici delle case, balconata lungo la scala.",
+      "sha256": "095642570c8d4433d2d66a147e3fb613be826fe2008fac07316ccdeb827ba463"
+    }
+  ]
+}

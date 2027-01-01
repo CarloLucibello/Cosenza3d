@@ -51,13 +51,16 @@ export function within<T>(ms:number,promise:Promise<T>) {
 }
 
 /** The KTX2 loader, if this browser can run its WASM transcoder and keep some compressed format in the GPU. */
-export async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,workers=3) {
+export async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,workers=3,phone=false) {
   try {
     if (typeof WebAssembly!=='object') throw new Error('WebAssembly non disponibile')
     const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js')
     // The start waits for these textures; each worker holds a copy of the transcoder in memory until they are ready.
     const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(workers).detectSupport(renderer)
     const {astcHDRSupported,...formats}=loader.workerConfig
+    // Keep opaque ETC1S sheets at 4 bits per texel on phones without ETC2 too. BC7 would double them.
+    if (phone && !formats.etc2Supported && formats.dxtSupported && renderer.extensions.has('WEBGL_compressed_texture_s3tc_srgb'))
+      loader.workerConfig.bptcSupported=false
     // Without a compressed format the textures would come out as RGBA8, as heavy as before.
     if (!Object.values(formats).some(Boolean)) throw new Error('Nessun formato di texture compressa supportato')
     // Starts the download of the transcoder now, so that the progress bar counts it from the beginning.
@@ -90,7 +93,7 @@ const large=new Set(['valley'])
  */
 export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean,
   locate=(path:string)=>import.meta.env.BASE_URL+path):Photos {
-  let compressed=phone?transcoder(renderer,manager):undefined
+  let compressed=phone?transcoder(renderer,manager,3,true):undefined
   async function ktx2(name:string,support:NonNullable<Awaited<typeof compressed>>) {
     const url=locate('data/'+(phone?'telefono/':'computer/')+name+'.ktx2')
     manager.itemStart(url)

@@ -40,7 +40,7 @@ dei locali convenzionati per i buoni pasto pubblicato dalla FAILP.
 https://failp.it/wp-content/uploads/2026/06/Buoni-Pasto-domande-frequenti-sul-servizio.pdf
 
 Schede degli edifici in buildings.json, collegamento.json, ovest.json,
-nord.json ed est.json
+nord.json, est.json, rende.json e negli otto fogli di src/estensioni.json
 © ISTAT, 15° Censimento generale della popolazione e delle abitazioni,
 2011. Basi territoriali della Calabria e variabili censuarie per sezione
 E8–E20. Sezioni riproiettate e associate alle sagome. Distribuzioni
@@ -53,6 +53,9 @@ integrati con le altezze LiDAR. Colori delle coperture da ortofoto
 Allineamento locale, esclusione dei bordi e filtro delle ombre.
 Epoca e aspetto di ogni singola casa sono ricostruzioni del progetto.
 Metodo e correzioni in docs/edifici.md e scripts/profili_correzioni.json.
+Negli otto fogli aggiunti le chiome vicine alle case sono massimi del
+LiDAR MASE selezionati anche in base alla vegetazione nell'ortofoto AGEA
+2024. Criteri e limiti in docs/places/realismo-estensioni.md.
 
 Controllo delle sagome in pianta
 Cartografia catastale © Agenzia delle Entrate, CC BY 4.0.
@@ -131,6 +134,18 @@ il dato laser le altezze sono stimate, salvo le misure di fonte indicata.
 Planetario Giovan Battista Amico, altezza di 19,95 m e riferimenti per il
 modello realizzato a mano dal progetto dello Studio Monestiroli.
 https://monestiroli.it/071-2/
+
+Rende, centro storico — Piazza degli Eroi
+Fotografie consultate per le forme e i colori. Le superfici sono disegnate dal
+progetto. Date, impronte dei file e dettagli in docs/riferimenti/rende-piazza.json.
+Castello Normanno, Fernando Santopaolo (2022) e Pierpaoloeffe005 (2025),
+Wikimedia Commons, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Castello_di_Rende.jpg
+https://commons.wikimedia.org/wiki/File:Castello_Normanno_di_Rende_%28CS%29.jpg
+Rosario, lapide e orologio, Francesco Stuppello, Calabria Portal (2021)
+https://www.calabriaportal.com/rende/1959-rende.html
+Piazza dalla scalinata, Valeria Napoli, minube (2015)
+https://www.minube.it/posto-preferito/piazza-degli-eroi-a3649403
 Metodo, fonti ed eccezioni in docs/edifici.md.
 
 nord.json, nord.webp e nord.bin
@@ -201,7 +216,7 @@ telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.kt
 rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,
 caricate sui telefoni, con le stesse fonti e licenze. Sono KTX2 con Basis Universal ETC1S,
-mipmap e trasferimento sRGB: il telefono li trascodifica in un worker in ETC2 o ASTC e li
+mipmap e trasferimento sRGB. Il telefono li trascodifica in un worker in ETC2, BC1 o ASTC e li
 tiene compressi nella memoria della scheda grafica. Preparazione con
 scripts/ortofoto-telefono.py, da ripetere quando cambiano gli originali; il
 codificatore è Basis Universal © Binomial LLC, Apache 2.0, scaricato in .cache/basisu/.
@@ -305,7 +320,8 @@ soil.webp — Grass Path 2, Rob Tuytel.
 Colore ricampionato per il prato della corte del Castello.
 https://polyhaven.com/a/grass_path_2
 
-suolo.webp — classi del suolo su tutta la città: un byte per quadrato di 2 m, con la
+suolo.webp e suolo-<id>.webp per i riquadri aggiunti
+Classi del suolo su tutta la città. Un byte per quadrato di 2 m, con la
 classe (asfalto, lastre, cemento, ghiaia, terra, erba, incolto), la distanza dal muro più
 vicino, il sottobosco sotto le chiome di alberi.bin e i grandi campi sportivi.
 Ricavate con scripts/suolo-classi.py dall'ortofoto
@@ -315,6 +331,9 @@ i fiumi e le case di questa cartella; dalle aree (parcheggi, campi, piazze, parc
 cantieri) di © OpenStreetMap contributors, ODbL 1.0. Le classi sono una lettura
 dell'ortofoto riga per riga, non una copia: non contengono immagini.
 Le pendenze tengono conto delle correzioni di src/sedeStradale.ts.
+Nei riquadri aggiunti il sottobosco segue le chiome del rispettivo JSON.
+L'opzione --estensioni genera anche il colore del terreno in <id>.webp
+dalle classi e dalle variazioni di vegetazione lette sulla stessa ortofoto.
 
 piazzali.json — contorni, materiale e direzione delle aree pavimentate.
 © OpenStreetMap contributors, ODbL 1.0, estratti Overpass della città;

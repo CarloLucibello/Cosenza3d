@@ -331,9 +331,8 @@ def exclusions(ways, networks, ground):
             add(p)
         if t.get("railway") in ("rail", "narrow_gauge") and t.get("tunnel", "no") == "no":
             out.append(LineString(p).buffer(2.2))
-    for name in ("BASE", "KENNEDY"):
-        for area in ts_value("src/corso/pavimento.ts", name):
-            add(area["ring"])
+    for area in ts_value("src/corso/pavimento.ts", "BASE"):
+        add(area["ring"])
     for name in ("deck", "sail", "apron"):
         add(ts_value("src/corso/bilotti.ts", name))
     for name in ("corso", "square", "garden"):

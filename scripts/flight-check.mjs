@@ -430,6 +430,7 @@ async function connectedCity(page) {
     await page.locator('#locations button').filter({hasText:first.nome}).first().click()
     const p=await pose(page)
     assert.ok(Math.hypot(p.x-first.x,p.z-first.z)<140,first.nome)
+    if (first.pose) assert.deepEqual(p,first.pose,first.nome)
   }
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
@@ -507,6 +508,14 @@ async function walking(page) {
   await page.locator('#areas button').filter({hasText:'Città 2000'}).click()
   await page.locator('#locations button').filter({hasText:'Marulla'}).click()
   assert.ok(await page.evaluate(()=>window.sim.flight.pose.x===-2430.62 && !!window.sim.flight.walker))
+  for (const {nome,luoghi} of extensions) for (const place of luoghi) if (place.walk) {
+    await page.click('#mini')
+    await page.locator('#areas').getByRole('button',{name:nome,exact:true}).click()
+    await page.locator('#locations button').filter({hasText:place.nome}).first().click()
+    const {x,z,heading,pitch}=await pose(page)
+    assert.ok(Math.hypot(x-place.x,z-place.z)<.1,place.nome)
+    assert.deepEqual({heading,pitch},place.walk,place.nome)
+  }
   await page.keyboard.press('t')
   await page.keyboard.press('r')
   const direct=await open('&piedi=telesio&tour')
