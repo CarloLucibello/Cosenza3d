@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { after, before, beforeEach, test } from 'node:test'
 import { atlante, esegui, leggiRevisioni, racconta } from '../scripts/raccolta/decidi.mjs'
 import { controllaRevisioni, decidi, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
@@ -130,6 +130,11 @@ test('solo il workflow su main legge gli scatti e registra le decisioni', async 
   const { scatti } = await (await chiama({})).json()
   assert.deepEqual(scatti.map(s => [s.foto, s.codice, s.viste]), [[buona.foto[0], buona.codice, []]])
   assert.ok(!('autore' in scatti[0]))
+})
+
+test('il gateway lascia passare le chiamate a ogni funzione, che controlla da sé chi chiama', () => {
+  const { functions } = JSON.parse(readFileSync('supabase/config.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''))
+  for (const nome of readdirSync('supabase/functions')) assert.equal(functions[nome]?.verify_jwt, false, nome)
 })
 
 test('le decisioni si registrano, si rifanno, e quelle di una persona restano', async () => {
