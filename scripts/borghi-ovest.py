@@ -120,8 +120,8 @@ def main():
         west, north, east, south = (-7680, -5790, -2040, -1060)
         lidar.CITY = (lidar.ORIGIN_E+west, lidar.ORIGIN_N-south, lidar.ORIGIN_E+east, lidar.ORIGIN_N-north)
         lidar.download()
-    genera("castrolibero", CASTROLIBERO, VOLO_CASTROLIBERO, fallback=args.riserva, alberi=4300)
-    genera("rende-borgo", RENDE, VOLO_RENDE, fallback=args.riserva, alberi=4500,
+    genera("castrolibero", CASTROLIBERO, VOLO_CASTROLIBERO, fallback=args.riserva, alberi=7000)
+    genera("rende-borgo", RENDE, VOLO_RENDE, fallback=args.riserva, alberi=8000,
            precedenti={"castrolibero": CASTROLIBERO}, base=colori_orizzonte, raccorda=raccorda_orizzonte)
     coperture("castrolibero", (-5840, -2280, -5360, -1650))
     coperture("rende-borgo", (-6980, -4990, -6300, -4280))
