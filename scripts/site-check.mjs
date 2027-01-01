@@ -14,6 +14,9 @@ const browser = await launch()
 const errors = []
 
 const noOverflow = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'La pagina entra in larghezza')
+const mapBelowCapture = async page => assert.ok(await page.locator('.capture-panel').evaluate(panel =>
+  panel.getBoundingClientRect().bottom <= document.querySelector('.photo-map-panel').getBoundingClientRect().top
+), 'La mappa è sotto i comandi per le foto')
 const link = (page, name) => page.getByRole('link', { name, exact: true })
 async function open(options) {
   const page = await browser.newPage(options)
@@ -215,6 +218,7 @@ async function photoWalk(page, mobile) {
   await page.context().clearPermissions()
   await page.goto(new URL('fotografa.html', url).href)
   await page.locator('#photo-map[data-ready]').waitFor()
+  await mapBelowCapture(page)
   assert.equal(await link(page, 'Gioca').getAttribute('href'), './gioca.html')
   assert.equal(await page.getByRole('group', { name: 'Modo di scatto' }).count(), 0)
   const tips = await page.locator('#photo-tips').innerText()
@@ -285,7 +289,9 @@ async function photoWalk(page, mobile) {
   await page.reload()
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.locator('#next').click()
-  const [x, y] = await page.locator('#photo-map').evaluate(canvas => {
+  const map = page.locator('#photo-map')
+  await map.scrollIntoViewIfNeeded()
+  const [x, y] = await map.evaluate(canvas => {
     const r = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d')
     for (let y = canvas.height * .4; y < canvas.height * .7; y += 6) {
       for (let x = canvas.width * .3; x < canvas.width * .7; x += 6) {
@@ -301,6 +307,7 @@ async function photoWalk(page, mobile) {
   await noOverflow(page)
   if (mobile) {
     await page.setViewportSize({ width: 844, height: 390 })
+    await mapBelowCapture(page)
     await noOverflow(page)
     await page.setViewportSize({ width: 390, height: 844 })
   }

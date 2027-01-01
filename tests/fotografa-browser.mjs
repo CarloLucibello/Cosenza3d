@@ -209,19 +209,23 @@ async function ready(page, query = '') {
   await page.waitForFunction(() => !document.querySelector('#pick-photos').disabled)
 }
 
-// On a phone the map shrinks as the panel grows with the thumbnails: wait until it stays put.
-const settled = page => page.locator('#photo-map').evaluate(canvas => new Promise(resolve => {
-  const box = () => JSON.stringify(canvas.getBoundingClientRect())
-  let last = box(), frames = 0
-  const check = () => {
-    const now = box()
-    frames = now === last ? frames + 1 : 0
-    last = now
-    if (frames >= 20) resolve()
-    else requestAnimationFrame(check)
-  }
-  check()
-}))
+// The map moves as the capture panel grows with the thumbnails.
+async function settled(page) {
+  const map = page.locator('#photo-map')
+  await map.scrollIntoViewIfNeeded()
+  await map.evaluate(canvas => new Promise(resolve => {
+    const box = () => JSON.stringify(canvas.getBoundingClientRect())
+    let last = box(), frames = 0
+    const check = () => {
+      const now = box()
+      frames = now === last ? frames + 1 : 0
+      last = now
+      if (frames >= 20) resolve()
+      else requestAnimationFrame(check)
+    }
+    check()
+  }))
+}
 
 async function findBuilding(page, from = .15, offsets = [0]) {
   await settled(page)
