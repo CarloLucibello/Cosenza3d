@@ -1,7 +1,11 @@
 import type { Archive } from '../contributi/archivio.ts'
 
 /** A contribution used in the game, as listed in `public/data/contributi-usati.json`. */
-export type Used = { codice: string, elementi: string[], novita: string, vista?: number[], a_piedi?: boolean, confronto?: false }
+export type Used = {
+  codice: string, elementi: string[], novita: string, vista?: number[], a_piedi?: boolean, confronto?: false
+  /** The subject on the photo map, and the numbers of the shots for each kind of view. */
+  mappa?: { soggetto?: string, viste?: Partial<Record<typeof views[number], number[]>> }
+}
 export type Message = { to: string, subject: string, text: string, attachment: Uint8Array | null }
 export type Context = {
   site: string
@@ -9,23 +13,35 @@ export type Context = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>
   send: (message: Message) => Promise<void>
 }
-type Pending = { avvisi: { contributo: string, codice: string, foto: number }[], sconosciuti: string[] }
+type Pending = { avvisi: { contributo: string, codice: string, foto: number }[], sconosciuti: string[], senza_mappa?: string[] }
 
 export const list = 'data/contributi-usati.json'
 export const comparison = (code: string) => `confronti/${code}.jpg`
 const batch = 10
 const maxImage = 8_000_000
+const views = ['frontale', 'scorcio', 'dettaglio', 'alto'] as const
+const mapKey = /^(edificio-[a-z0-9_-]+(:\d+)?|settore-[a-z]\d+|[a-z0-9-]+_[a-z0-9_-]+)$/
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isText = (value: unknown, max: number) => typeof value === 'string' && value === value.trim() && value.length > 0 && value.length <= max
 
+function isOnMap(value: unknown) {
+  if (!isObject(value)) return false
+  const { soggetto, viste = {}, ...rest } = value
+  if (Object.keys(rest).length || !isObject(viste) || soggetto !== undefined && !(isText(soggetto, 140) && mapKey.test(soggetto as string))) return false
+  const shots = Object.values(viste).flat()
+  return Object.entries(viste).every(([kind, list]) => views.some(view => view === kind) && Array.isArray(list)) &&
+    shots.every(n => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 60) && new Set(shots).size === shots.length
+}
+
 function isUsed(value: unknown): value is Used {
   if (!isObject(value)) return false
-  const { codice, elementi, novita, vista, a_piedi, confronto } = value
+  const { codice, elementi, novita, vista, a_piedi, confronto, mappa } = value
   return typeof codice === 'string' && /^C3D-[0-9A-F]{8}$/.test(codice) && isText(novita, 600) &&
     Array.isArray(elementi) && elementi.length > 0 && elementi.length <= 10 && elementi.every(name => isText(name, 200)) &&
     (vista === undefined || Array.isArray(vista) && vista.length === 5 && vista.every(Number.isFinite)) &&
-    (a_piedi === undefined || typeof a_piedi === 'boolean') && (confronto === undefined || confronto === false)
+    (a_piedi === undefined || typeof a_piedi === 'boolean') && (confronto === undefined || confronto === false) &&
+    (mappa === undefined || isOnMap(mappa))
 }
 
 export function readList(value: unknown): Used[] {
@@ -67,7 +83,7 @@ export async function handle(request: Request, context: Context) {
     const response = await fetch(new URL(`${list}?t=${Date.now()}`, context.site), { signal: AbortSignal.timeout(15_000) })
     if (!response.ok) throw new Error('Elenco dei contributi usati: ' + response.status)
     const items = readList(await response.json())
-    const { avvisi, sconosciuti } = await context.rpc('registra_usi', { voci: items }) as Pending
+    const { avvisi, sconosciuti, senza_mappa = [] } = await context.rpc('registra_usi', { voci: items }) as Pending
     const inviati: string[] = [], senza_confronto: string[] = [], non_riusciti: string[] = []
     for (const { contributo, codice, foto } of avvisi.slice(0, batch)) {
       const item = items.find(used => used.codice === codice)!
@@ -90,7 +106,7 @@ export async function handle(request: Request, context: Context) {
       // The comparison is only needed for the email.
       if (attachment) await context.archive().remove(comparison(codice)).catch(() => console.error('avvisi:', codice, 'confronto non cancellato'))
     }
-    return reply(200, { inviati, senza_confronto, non_riusciti, sconosciuti, rimasti: Math.max(0, avvisi.length - batch) })
+    return reply(200, { inviati, senza_confronto, non_riusciti, sconosciuti, senza_mappa, rimasti: Math.max(0, avvisi.length - batch) })
   } catch (error) {
     console.error('avvisi:', (error as { code?: unknown }).code ?? '', error instanceof Error ? error.message : 'errore del database')
     return reply(500, { errore: 'Avvisi non inviati.' })

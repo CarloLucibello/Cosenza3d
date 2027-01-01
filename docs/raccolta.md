@@ -153,6 +153,13 @@ Nella PR che usa il contributo:
    | `novita` | Che cosa è cambiato. Completa la frase «Con il tuo aiuto abbiamo potuto…» |
    | `vista`, `a_piedi` | Facoltativi: posizione, direzione e inclinazione da cui guardare il risultato |
    | `confronto` | `false` se non c’è un’immagine da allegare |
+   | `mappa` | Facoltativo: soggetto e viste per [Fotografa la città](#aggiornare-la-copertura-dellatlante) |
+
+   Con `mappa` cambiano anche i colori dei palazzi, non solo i totali. Indica il soggetto principale della serie e, per ogni vista, il numero degli scatti (`foto.ordine`, da 1). Le viste sono `frontale`, `scorcio`, `dettaglio` e `alto`. Gli scatti non elencati restano da classificare.
+
+   ```json
+   "mappa": { "soggetto": "edificio-71ed074ebcb84efe-0:10", "viste": { "frontale": [4], "scorcio": [1, 7] } }
+   ```
 
 2. Prima del merge carica nell’archivio privato il confronto, un JPEG fino a 8 MB senza metadati. Non aggiungerlo al repository.
 
@@ -161,7 +168,7 @@ Nella PR che usa il contributo:
      --file <confronto.jpg> --content-type image/jpeg --jurisdiction eu --remote
    ```
 
-Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
+Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, [lo conta sulla mappa](#aggiornare-la-copertura-dellatlante), spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
 
 - **Una sola email per contributo**, anche se in seguito viene usato altrove. Non riceve nulla chi ha disattivato gli avvisi nel profilo o ha scritto da ospite.
 - **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore. I log del job sono pubblici e non riportano i codici: per vederli esegui `node scripts/raccolta/avvisa.mjs` in locale, con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
@@ -171,9 +178,11 @@ Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENT
 
 La [Regia](regia.md#classificare-le-viste) salva l’approvazione, il soggetto e le viste nella stessa operazione. **Fotografa la città** e la graduatoria delle vie leggono i conteggi pubblici da `catalogo_raccolta()` e li uniscono al catalogo web. Alla lettura successiva si vedono anche correzioni, revoche e cancellazioni. Non occorre pubblicare di nuovo il sito.
 
+**Quando un contributo entra nel gioco** la funzione `avvisi` lo registra anche qui, pure se non è mai passato dalla Regia. Prende soggetto e viste dal campo [`mappa`](#avvisare-chi-ha-contribuito) dell’elenco. Senza quel campo usa il palazzo o il riferimento dell’invio e segna gli scatti come `incerta`. Se almeno una vista è già stata scelta in Regia non cambia nulla. Se manca un soggetto il job **avvisa** mostra un avvertimento con il codice: indicalo in `mappa` o dalla Regia.
+
 La chiave è la sagoma scelta in Regia, altrimenti un luogo o un settore riconosciuto nell’atlante. Una serie senza un riferimento riconosciuto resta nel catalogo privato finché si individua il soggetto. Le viste assegnate al solo settore aggiornano il totale della zona. Le posizioni indicative restano da verificare. Ogni foto entra una volta sola. Sono escluse le passeggiate di verifica, le singole foto di verifica e gli invii in attesa o respinti.
 
-La risposta pubblica contiene solo chiavi della mappa e conteggi per vista, per esempio `{"settore-d1":{"frontale":2,"incerta":1}}`. La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. La classificazione per foto resta privata. Per pubblicare immagini nell’app servirà preparare e controllare copie pubbliche delle sole foto idonee secondo le [condizioni dell’invio](#condizioni-dellinvio).
+La risposta pubblica contiene solo chiavi della mappa e conteggi per vista, per esempio `{"settore-d1":{"frontale":2,"incerta":1}}`. La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. La classificazione fatta in Regia resta privata. I numeri degli scatti scritti in `mappa` sono pubblici come il resto dell’elenco. Per pubblicare immagini nell’app servirà preparare e controllare copie pubbliche delle sole foto idonee secondo le [condizioni dell’invio](#condizioni-dellinvio).
 
 Per attivare il catalogo applica [la migrazione](../supabase/migrations/20261230160000_catalogo_foto.sql) prima di aggiornare la Regia e il sito. Alla prima apertura della Regia collegata, gli invii già approvati vengono registrati come `incerta` senza dedurre le viste dall’ordine. La funzione Edge `contributi` già inoltra i nuovi campi dell’elenco di revisione.
 

@@ -53,35 +53,40 @@
     "elementi": ["stazione-mancini", "parco-benessere"],
     "novita": "ridisegnare la casa con la targa COSENZA e i balconcini in ferro, le fasce di mattoni sul piazzale e la torre con le terrazze",
     "vista": [-202, 229.45, -862.7, 300, 5],
-    "a_piedi": true
+    "a_piedi": true,
+    "mappa": { "soggetto": "settore-g5", "viste": { "scorcio": [6, 9, 11] } }
   },
   {
     "codice": "C3D-EBC330D3",
     "elementi": ["parco-benessere"],
     "novita": "ricostruire i quattro timpani della carrozzeria, le terrazze del condominio accanto e le finestre del fabbricato color ocra di fronte",
     "vista": [-223, 228.65, -1019.5, 283, 7],
-    "a_piedi": true
+    "a_piedi": true,
+    "mappa": { "soggetto": "edificio-c5f4c687eef74738-0:17", "viste": { "frontale": [2], "scorcio": [1] } }
   },
   {
     "codice": "C3D-3DE0B9FF",
     "elementi": ["parco-benessere"],
     "novita": "ricostruire la vetrata curva e gli archi sulla terrazza, le logge sopra i negozi e il fronte degli uffici lungo il Parco del Benessere",
     "vista": [-249, 228.46, -1137.6, 276, 14],
-    "a_piedi": true
+    "a_piedi": true,
+    "mappa": { "soggetto": "edificio-03b191005f8c4d18-0:19", "viste": { "frontale": [3, 4], "scorcio": [5, 6] } }
   },
   {
     "codice": "C3D-71F8A555",
     "elementi": ["officine-mancini"],
     "novita": "ridisegnare il fronte delle ex officine sul viale, con i finestroni a griglia, le aperture murate e i pluviali",
     "vista": [-256, 227.8, -1281.3, 88, -9.5],
-    "a_piedi": true
+    "a_piedi": true,
+    "mappa": { "soggetto": "edificio-a7a43e1eb5c84b5f-1:18", "viste": { "frontale": [3], "scorcio": [2, 4] } }
   },
   {
     "codice": "C3D-3EE0F3FE",
     "elementi": ["officine-mancini"],
     "novita": "ricostruire il cortile delle ex officine, le scale esterne, i pannelli colorati e i muri dipinti",
     "vista": [-225.1, 225.15, -1355.8, 234, 1],
-    "a_piedi": true
+    "a_piedi": true,
+    "mappa": { "soggetto": "edificio-a7a43e1eb5c84b5f-1:7", "viste": { "frontale": [12, 13], "scorcio": [11, 14] } }
   },
   {
     "codice": "C3D-DE2D8446",
