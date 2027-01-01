@@ -294,7 +294,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       else action('info','Torna al sito',()=>location.assign('./index.html?sito'))
     } else if (page==='report') {
       const pose=flight.pose, walking=!!flight.walker
-      showReport(body,{vista:poseView(pose),a_piedi:walking,luogo:locationName(pose,walking)},capture(),sending=>{ close.disabled=sending })
+      showReport(body,{vista:poseView(pose),a_piedi:walking,luogo:locationName(pose,walking)},capture(),sending=>{ close.disabled=sending },code=>{
+        if (dialog.classList.contains('report')) dialog.close()
+        notify('Segnalazione ricevuta · '+code,8000)
+      })
       close.focus({preventScroll:true})
     } else if (page==='results' && samples?.length) {
       showResults(body,samples,sizes,duration)

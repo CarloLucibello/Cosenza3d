@@ -601,6 +601,29 @@ async function photographHere(page) {
   console.log('Invia foto OK · ritorno in volo e a piedi con vista, ora, etichette e distanza')
 }
 
+async function reportProblem(page) {
+  const sent=[]
+  await page.route('**/functions/v1/contributi/segnalazione',route=>{
+    sent.push(route.request().postDataJSON())
+    return route.fulfill({json:{codice:'C3D-COLLAUDO'}})
+  })
+  await page.click('#pause')
+  await page.getByRole('button',{name:'Segnala un problema'}).click()
+  const submit=page.getByRole('button',{name:'Invia segnalazione'})
+  // A local build has no collection service and keeps the button disabled.
+  await submit.evaluate(button=>{button.disabled=false})
+  await page.getByLabel('Descrivi il problema').fill('Prova di invio')
+  await submit.click()
+  await page.locator('#panel').waitFor({state:'hidden'})
+  await page.locator('#notice').filter({hasText:'Segnalazione ricevuta · C3D-COLLAUDO'}).waitFor()
+  assert.deepEqual(sent.map(({descrizione})=>descrizione),['Prova di invio'])
+  await page.click('#pause')
+  assert.equal(await page.locator('#title').textContent(),'Volo in pausa')
+  assert.ok(await page.locator('#close').isEnabled())
+  await page.click('#resume')
+  console.log('Segnalazione OK · il pannello si chiude e il codice compare sopra la scena')
+}
+
 async function mobileResults(page) {
   await page.evaluate(()=>{
     Object.defineProperty(navigator,'userAgentData',{value:{
@@ -1007,6 +1030,7 @@ async function desktop() {
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
     await photographHere(page)
+    await reportProblem(page)
     await introduction()
     await practice()
     await updates()
