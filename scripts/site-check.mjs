@@ -183,8 +183,8 @@ async function cityMap(page, options, press) {
   const back = page.getByRole('button', { name: 'Torna alla mappa' })
   await duomo.waitFor()
   assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
+  await pause(page)
   if (options.hasTouch) {
-    await pause(page)
     await mapTouches(page, back)
     await press(page.locator('#map-centre'))
     await pause(page)
