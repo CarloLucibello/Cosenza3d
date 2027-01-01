@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import { digest } from '../src/blocchi/impronta.ts'
 import { isCityManifest, phoneManifest } from '../src/blocchi/manifesto.ts'
+import extensions from '../src/estensioni.json' with {type:'json'}
 import { launch } from './browser.mjs'
 
 // Uses the packaged city and serves a changed index, collision file and road names from a simulated release.
@@ -12,6 +13,10 @@ assert.ok(['ios', 'android'].includes(mode), 'Indica ios o android')
 const local = file => readFile(`.cache/${mode}-web/${file}`)
 const bundled = JSON.parse(await local(phoneManifest))
 assert.ok(isCityManifest(bundled))
+for (const { id } of extensions) {
+  for (const file of [`data/telefono/${id}.ktx2`, `data/suolo-${id}.webp`])
+    assert.ok(bundled.files[file]?.size > 0, file)
+}
 const index = JSON.parse(await local(bundled.index))
 const oldSolids = 'citta/' + index.files.collisioni
 const solids = await local(oldSolids)
@@ -155,6 +160,12 @@ try {
     assert.equal(await page.evaluate(() => window.sim.appCity.id), published.id)
     assert.ok(await page.evaluate(file => window.sim.appCity.url(file).startsWith('blob:'), nextSolids))
     assert.equal(await page.evaluate(file => fetch(window.sim.appCity.url(file)).then(response => response.text()).then(text => text.endsWith('\n')), names), true)
+    await page.locator('#mini').tap()
+    await page.getByRole('button', { name: 'Rende centro storico', exact: true }).tap()
+    const sheet = page.waitForResponse('**/data/suolo-rende-borgo.webp')
+    await page.getByRole('button', { name: /Piazza degli Eroi/ }).tap()
+    assert.ok((await sheet).ok())
+    await page.waitForFunction(() => document.querySelector('#location').textContent === 'Piazza degli Eroi')
     assert.deepEqual(failures, [])
     console.log(`Pacchetto ${mode} OK · avvio offline, mappa, passeggiata, rotazione, foto e aggiornamento della città`)
   } finally {
