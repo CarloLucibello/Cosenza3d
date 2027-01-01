@@ -1,0 +1,134 @@
+name: Pubblica il gioco
+
+# Mai aggiungere pull_request o pull_request_target: il codice di una PR non ancora unita finirebbe online.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# Se arrivano più commit durante una pubblicazione, la successiva parte solo per l'ultimo.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  versione:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      versione: ${{ steps.scegli.outputs.versione }}
+    steps:
+      - name: Sceglie il numero dopo l'ultima etichetta
+        id: scegli
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHIAVE_PUBBLICABILE: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          ultima=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.0." --jq '.[].ref' |
+            sed -nE 's#^refs/tags/v0\.0\.([0-9]+)$#\1#p' | sort -n | tail -n 1)
+          # Un numero più basso di quello online non farebbe aggiornare il gioco già aperto. Senza la chiave il sito perderebbe la raccolta delle foto.
+          if [[ -z $ultima || -z $CHIAVE_PUBBLICABILE ]]; then
+            echo '::warning::Mancano le etichette v0.0.N o le variabili VITE_*: non pubblico (vedi AGENTS.md).'
+          else
+            echo "versione=0.0.$((ultima + 1))" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+  costruisci:
+    needs: versione
+    if: needs.versione.outputs.versione != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Calcola l'impronta della città
+        id: citta
+        run: |
+          impronta=$(node scripts/citta.mjs --impronta)
+          echo "impronta=$impronta" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: .cache/citta
+          key: citta-${{ runner.os }}-${{ steps.citta.outputs.impronta }}
+      - name: Costruisce il gioco
+        env:
+          VITE_VERSION: ${{ needs.versione.outputs.versione }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROVIDERS: ${{ vars.VITE_SUPABASE_PROVIDERS }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_PRIVACY_BASI: ${{ vars.VITE_PRIVACY_BASI }}
+          VITE_PRIVACY_CONSERVAZIONE: ${{ vars.VITE_PRIVACY_CONSERVAZIONE }}
+          VITE_PRIVACY_FORNITORI: ${{ vars.VITE_PRIVACY_FORNITORI }}
+          VITE_PRIVACY_TRASFERIMENTI: ${{ vars.VITE_PRIVACY_TRASFERIMENTI }}
+        run: |
+          npm run build
+          cp LICENSE dist/LICENSE
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  pubblica:
+    needs: [versione, costruisci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Prima della pubblicazione: se questa fallisce si salta un numero, ma nessun numero indica due versioni diverse.
+      - name: Etichetta il commit con la versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETICHETTA: tags/v${{ needs.versione.outputs.versione }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/$ETICHETTA" -f "sha=$GITHUB_SHA" --silent ||
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/git/ref/$ETICHETTA" --jq .object.sha) == "$GITHUB_SHA" ]]
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  avvisa:
+    needs: pubblica
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/raccolta/
+            /public/data/contributi-usati.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Avvisa chi ha contribuito
+        env:
+          SITO: https://www.cosenza3d.it/
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/raccolta/avvisa.mjs

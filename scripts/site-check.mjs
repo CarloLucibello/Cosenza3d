@@ -35,7 +35,7 @@ async function home(page) {
   assert.ok(!(await page.locator('#view').count()))
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
   assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
-  assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/cosenza3d-play/issues')
+  assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/Cosenza3d/issues')
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
 }
@@ -93,7 +93,7 @@ async function legacyAddresses(page) {
   assert.equal((await target('segnala.html?rilievo&riferimento=NON%20VALIDO&view=1,2,3')).size, 0)
   assert.equal((await target('segnala.html?tipo=foto&view=99999,0,0,0,0')).size, 0)
 
-  const issues = 'https://github.com/CarloLucibello/cosenza3d-play/issues'
+  const issues = 'https://github.com/CarloLucibello/Cosenza3d/issues'
   await page.route(issues, route => route.fulfill({ contentType: 'text/html', body: '<title>Issue pubbliche</title>' }))
   await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
   await page.waitForURL(issues)

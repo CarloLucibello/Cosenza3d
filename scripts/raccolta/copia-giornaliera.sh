@@ -50,6 +50,6 @@ if (( foto )); then
   done
 fi
 
-gh variable set RACCOLTA_ULTIMO_BACKUP --repo CarloLucibello/cosenza3d-play --body "$(date -u +%FT%TZ)"
+gh variable set RACCOLTA_ULTIMO_BACKUP --repo CarloLucibello/Cosenza3d --body "$(date -u +%FT%TZ)"
 echo 'Copia del database completata e registrata.'
 if (( foto )); then echo "Copia delle foto completata: $(find foto -type f | wc -l) file."; fi

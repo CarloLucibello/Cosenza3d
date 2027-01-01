@@ -129,30 +129,21 @@ Lo schema del database è in `supabase/migrations/`, le regole del bucket fotogr
 
 ## Pubblicazione
 
-Il gioco si pubblica dal repository pubblico `cosenza3d-play`, dove le Actions sono gratuite: qui non c’è un workflow di pubblicazione. Il suo [`pubblica.yml`](https://github.com/CarloLucibello/cosenza3d-play/blob/main/.github/workflows/pubblica.yml) confronta `main` con l’ultima pubblicazione, lo scarica con una chiave di deploy in sola lettura, lo costruisce, lo pubblica su GitHub Pages e avvisa chi ha contribuito. Il [README di quel repository](https://github.com/CarloLucibello/cosenza3d-play#readme) elenca il secret e le variabili che servono. Il workflow usa `npm ci`, `scripts/citta.mjs --impronta`, `npm run build`, `LICENSE` e `scripts/raccolta/avvisa.mjs`: se uno cambia nome o modo d’uso, va aggiornato anche lì.
+**Ciò che entra in `main` va online da solo e fa partire gli avvisi a chi ha contribuito.** Se una PR richiede modifiche al database o all’archivio delle foto, applicale prima di unirla: nessun passo lo controlla.
 
-`0.0.N` è il commit N di `cosenza3d-play`, un commit vuoto con l’etichetta `v0.0.N`. La versione arriva alla build in `VITE_VERSION`, senza il quale il gioco mostra «Versione di sviluppo». `src/aggiornamento.ts` la confronta con `versione.json` del sito per superare i dieci minuti di cache di GitHub Pages. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
+A ogni commit su `main` [`pubblica.yml`](.github/workflows/pubblica.yml) costruisce il sito, lo pubblica su GitHub Pages e avvisa chi ha contribuito. Se arrivano più commit durante una pubblicazione, la successiva riguarda solo l’ultimo. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
 
-**Ciò che entra in `main` va online da solo in circa 20 minuti e fa partire gli avvisi a chi ha contribuito.** Se una PR richiede modifiche al database o all’archivio delle foto, applicale prima di unirla: nessun passo lo controlla.
+Ogni commit pubblicato riceve l’etichetta `v0.0.N`, con N successivo all’ultima etichetta: non cancellarle, o la numerazione torna indietro. La versione arriva alla build in `VITE_VERSION`, senza il quale il gioco mostra «Versione di sviluppo». `src/aggiornamento.ts` la confronta con `versione.json` del sito per superare i dieci minuti di cache di GitHub Pages.
 
-Lo avvia un timer su arrakis, perché GitHub finora non ha mai fatto scattare l’orario scritto nel workflow (31 dicembre 2026). Ogni 15 minuti `~/.local/bin/cosenza3d-pubblica gioco` confronta `main` con l’ultima pubblicazione e lancia il workflow se c’è qualcosa di nuovo. Con arrakis spento non si pubblica. Se l’orario di GitHub riparte i due possono convivere.
-
-```sh
-journalctl --user -u cosenza3d-gioco -n 20               # gli ultimi giri
-PROVA=1 cosenza3d-pubblica gioco                         # che cosa farebbe adesso
-systemctl --user disable --now cosenza3d-gioco.timer     # ferma le pubblicazioni automatiche, enable --now le riprende
-```
-
-Per pubblicare subito, senza aspettare il timer, esegui il primo comando. Il secondo ripubblica anche se `main` non è cambiato, per esempio dopo aver modificato una variabile, e ritenta un commit che non si è costruito.
+La build legge dalle variabili del repository `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROVIDERS`, le quattro `VITE_PRIVACY_*` e, se c’è, `VITE_TURNSTILE_SITE_KEY`. Se mancano la chiave pubblicabile o le etichette, il workflow non pubblica. Per ripubblicare senza un nuovo commit, per esempio dopo aver cambiato una variabile:
 
 ```sh
-gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play
-gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
+gh workflow run pubblica.yml -R CarloLucibello/Cosenza3d
 ```
 
-I log del workflow sono pubblici e dicono solo quale passo è fallito. Un commit che non si costruisce riceve in `cosenza3d-play` l’etichetta `fallito-<commit>` e non viene ritentato. Per indagare riproduci il passo in un clone pulito di quel commit:
+Se una pubblicazione fallisce, resta online la versione precedente. I log sono pubblici e riportano l’errore: non stampare dati personali o credenziali.
 
-- **`npm ci`, impronta della città o `npm run build`:** esegui `npm ci`, `node scripts/citta.mjs --impronta` e `npm run build` con Node 24, la versione del workflow. Per la build servono anche le variabili `VITE_*` di `cosenza3d-play` (`gh variable list -R CarloLucibello/cosenza3d-play`), nell’ambiente o in `.env.local`.
+- **`npm ci`, impronta della città o `npm run build`:** riproduci il passo in un clone pulito di quel commit con Node 24, la versione del workflow. Le variabili `VITE_*` (`gh variable list -R CarloLucibello/Cosenza3d`) vanno nell’ambiente o in `.env.local`.
 - **Avvisi:** esegui `node scripts/raccolta/avvisa.mjs` con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Spedisce solo le email non ancora partite e stampa i codici con un problema.
 
 ## Pull request
