@@ -82,6 +82,8 @@ Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di
 
 Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
 
+Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
+
 Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 
 Se hai ricevuto il link [Seconda passeggiata](riprese.md#seconda-passeggiata), controlla che appaia **Verifica privata**. Tutte le foto scattate da quel link restano private e servono solo a confrontare il gioco con la strada.

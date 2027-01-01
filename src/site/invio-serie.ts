@@ -26,18 +26,18 @@ function metadata(group: Series) {
 
 export async function sendCollection(
   draft: Collection, photos: Map<string, PreparedPhoto>, session: () => Session,
-  progress: (text: string) => void, where: (series: Series) => { riferimento?: string; luogo: string },
+  progress: (confirmed: number) => void, where: (series: Series) => { riferimento?: string; luogo: string },
 ) {
   const codes: string[] = []
-  for (const [i, group] of draft.groups.entries()) {
+  let previous = 0
+  for (const group of draft.groups) {
     const payload = {
       ...metadata(group), ...where(group), credito: draft.credit, consenso: consentFor(draft),
       foto: shotMetadata(group, photos).map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
     }
-    const result = await sendSurvey(payload, photos, session, () => {}, index => {
-      progress('Serie ' + (i + 1) + ' di ' + draft.groups.length + ' · Caricamento foto ' + (index + 1) + ' di ' + group.shots.length + '…')
-    })
+    const result = await sendSurvey(payload, photos, session, count => progress(previous + count))
     codes.push(result.codice)
+    previous += group.shots.length
   }
   return codes
 }

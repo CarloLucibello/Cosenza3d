@@ -12,6 +12,7 @@ import { bytes, consentFor, drafts, maxBytes, maxShots, newConsent, regroup, typ
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
+const sending = el('sending'), sent = el<HTMLProgressElement>('sent')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
 const accept = el<HTMLInputElement>('accept-photos')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
@@ -484,10 +485,29 @@ async function take() {
   }
 }
 
+function keepScreenOn() {
+  let request: Promise<WakeLockSentinel | undefined> | undefined
+  function release() {
+    void request?.then(lock => lock?.release()).catch(() => {})
+    request = undefined
+  }
+  function update() {
+    if (document.hidden) release()
+    else request ??= navigator.wakeLock?.request('screen').catch(() => undefined)
+  }
+  document.addEventListener('visibilitychange', update)
+  update()
+  return () => {
+    document.removeEventListener('visibilitychange', update)
+    release()
+  }
+}
+
 async function importPhotos(files: File[]) {
   if (!mutable() || !files.length || gallery.hidden) return
   busy = true
   const errors: string[] = []
+  const release = keepScreenOn()
   render()
   try {
     for (const [i, file] of files.entries()) {
@@ -496,6 +516,7 @@ async function importPhotos(files: File[]) {
       try { await add(file) } catch (error) { errors.push((error as Error).message) }
     }
   } finally {
+    release()
     busy = false
     input.value = ''
     showGroup(Math.max(0, draft.groups.findIndex(unlocated)))
@@ -532,6 +553,7 @@ async function submit() {
   }
   busy = true
   render()
+  let release: (() => void) | undefined
   try {
     await pending
     if (!collectionEnabled) {
@@ -548,6 +570,15 @@ async function submit() {
     }
     draft.owner = session.user.id
     const current = signedIn()
+    release = keepScreenOn()
+    message()
+    send.hidden = true
+    sending.hidden = false
+    const count = total()
+    sent.max = count
+    sent.removeAttribute('value')
+    const label = sending.querySelector('label')!
+    label.textContent = 'Preparazione dell’invio…'
     if (!draft.started) {
       draft.credit = await creditName(current.user.id, draft.credit, true)
       signedIn()
@@ -556,11 +587,12 @@ async function submit() {
       try { await save() } catch (error) { draft.started = null; delete draft.consent; throw error }
     }
     render()
-    message('Preparazione dell’invio…')
     // The place of each series comes from the map, which may still be loading after the login.
     await Promise.race([mapLoading, new Promise(resolve => setTimeout(resolve, 20_000))])
-    const count = total()
-    const codes = await sendCollection(draft, photos, signedIn, message, where)
+    const codes = await sendCollection(draft, photos, signedIn, confirmed => {
+      sent.value = confirmed
+      label.textContent = 'Invio in corso · ' + confirmed + ' di ' + count + ' foto'
+    }, where)
     const checkOnly = draft.groups.every(series => series.checkOnly)
     await clear()
     message()
@@ -568,6 +600,9 @@ async function submit() {
     thank(count, codes, checkOnly)
   } catch (error) { failure(error) }
   finally {
+    release?.()
+    sending.hidden = true
+    send.hidden = false
     busy = false
     render()
     if (receipt) el('thanks').focus()

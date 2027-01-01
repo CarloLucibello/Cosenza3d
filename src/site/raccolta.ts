@@ -58,7 +58,7 @@ export async function postContribution<T>(body: object, session: Session | null,
   const response = await fetch(api + '/functions/v1/contributi' + route, {
     method: 'POST', headers, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   }).catch(() => {
-    throw new Error('Impossibile contattare il servizio di raccolta. Riprova tra poco.')
+    throw new RequestError('Impossibile contattare il servizio di raccolta. Riprova tra poco.', 0)
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {

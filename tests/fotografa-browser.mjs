@@ -144,18 +144,20 @@ async function open(options) {
       if (!state.series.has(data.id)) state.series.set(data.id, { payload: data, confirmed: new Set(), code: 'C3D-TEST' + String(state.series.size + 1).padStart(4, '0') })
     }
     const record = state.series.get(data.id)
+    if (action === 'conferma') record.confirmed.add(data.foto_id)
+    const foto = record.payload.foto.map((shot, index) => ({
+      id: shot.id, ordine: index + 1, ruolo: shot.ruolo, caricata_il: record.confirmed.has(shot.id) ? '2026-12-28T07:00:00Z' : null,
+    }))
+    const result = { codice: record.code, stato: foto.every(photo => photo.caricata_il) ? 'ricevuto' : 'in_attesa', foto }
     if (action === 'conferma') {
-      record.confirmed.add(data.foto_id)
+      await state.beforeConfirmation?.(result)
       if (state.failAt && record.confirmed.size === state.failAt) {
         state.failAt = 0
         return route.abort('failed')
       }
     }
-    const foto = record.payload.foto.map((shot, index) => ({
-      id: shot.id, ordine: index + 1, ruolo: shot.ruolo, caricata_il: record.confirmed.has(shot.id) ? '2026-12-28T07:00:00Z' : null,
-    }))
-    const result = { codice: record.code, stato: foto.every(photo => photo.caricata_il) ? 'ricevuto' : 'in_attesa', foto }
-    if (action === 'carica') {
+    if (action === 'carica' && !record.confirmed.has(data.foto_id)) {
+      if (state.failUpload === data.foto_id) return route.abort('failed')
       const shot = record.payload.foto.find(photo => photo.id === data.foto_id)
       const target = part => ({ url: api + '/oggetto/' + data.foto_id + '/' + part, tipo: 'image/jpeg' })
       result.caricamenti = { originale: target('originale'), ...shot.byte_revisione !== undefined && { revisione: target('revisione') } }
@@ -491,7 +493,10 @@ async function zoomGestures() {
 // Without Web Locks nothing is held, and the drafts are still found.
 async function withoutLocks() {
   const { context, errors, page } = await open(desktop)
-  await context.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }))
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'locks', { value: undefined })
+    Object.defineProperty(navigator, 'wakeLock', { value: undefined })
+  })
   try {
     await ready(page)
     await page.locator('#gallery').setInputFiles(await pictures(page, [at(20, 0)]))
@@ -599,7 +604,7 @@ async function sending(options) {
     assert.equal(liveSeries.modo, 'libera')
     assert.ok(liveSeries.foto.every(f => !('byte_revisione' in f) && f.formato === 'jpg'))
     assert.deepEqual(state.uploads.map(u => u.part), ['originale', 'originale'])
-    assert.deepEqual(state.uploads.map(u => u.bytes), liveSeries.foto.map(f => f.byte_originale))
+    for (const shot of liveSeries.foto) assert.equal(state.uploads.find(u => u.id === shot.id)?.bytes, shot.byte_originale)
     assert.ok(accepted(liveSeries.riferimento) && !/[0-9a-f]{16}-\d/.test(liveSeries.luogo), liveSeries.riferimento + ' · ' + liveSeries.luogo)
 
     // Back from the login on a slow connection, the photos are sent before the map has loaded.
@@ -741,9 +746,92 @@ async function coverage(options) {
   } finally { await context.close() }
 }
 
+async function screenDuringUpload() {
+  const { context, errors, page, state } = await open(phone)
+  await context.addInitScript(() => {
+    const wake = window.__wake = { held: 0, requests: 0 }
+    Object.defineProperty(navigator, 'wakeLock', { value: {
+      async request(type) {
+        if (type !== 'screen' || document.hidden) throw new Error('Schermo non disponibile')
+        wake.held++
+        wake.requests++
+        return { async release() { wake.held-- } }
+      },
+    } })
+  })
+  const visible = value => page.evaluate(value => {
+    Object.defineProperty(document, 'hidden', { value: !value, configurable: true })
+    Object.defineProperty(document, 'visibilityState', { value: value ? 'visible' : 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, value)
+  const wake = () => page.evaluate(() => window.__wake)
+  const first = Promise.withResolvers()
+  try {
+    await ready(page)
+    await login(page, owner)
+    const prepare = async count => {
+      await ready(page, '?riferimento=' + wanted.id)
+      await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
+      await waitText(page, '#send', 'Invia ' + count + ' foto')
+      await acceptPhotos(page)
+      assert.equal((await wake()).held, 0)
+    }
+
+    // The second shot must finish even while the reply for the first one is still on its way.
+    await prepare(2)
+    state.beforeConfirmation = result => result.stato === 'in_attesa' ? first.promise : undefined
+    await page.locator('#send').tap()
+    await waitText(page, '#sending', '2 di 2 foto')
+    assert.equal(await page.locator('#sent').evaluate(bar => bar.position), 1)
+    assert.equal((await wake()).held, 1)
+    await visible(false)
+    assert.equal((await wake()).held, 0)
+    await visible(true)
+    assert.equal((await wake()).held, 1)
+    first.resolve()
+    await page.locator('#thanks').waitFor()
+    assert.equal((await wake()).held, 0)
+    assert.equal(state.uploads.length, 4)
+
+    // The phone locked after the PUTs. The server kept the photo but its reply was lost.
+    await prepare(1)
+    state.failAt = 1
+    state.beforeConfirmation = () => visible(false)
+    const dropped = page.waitForEvent('requestfailed', r => r.url().endsWith('/rilievo/conferma'))
+    await page.locator('#send').tap()
+    await dropped
+    const asleep = await wake()
+    assert.equal(asleep.held, 0)
+    await visible(true)
+    await page.locator('#thanks').waitFor()
+    assert.equal(state.uploads.length, 6)
+    assert.deepEqual((await database(page)).drafts, [])
+    await visible(false)
+    await visible(true)
+    assert.deepEqual(await wake(), { requests: asleep.requests + 1, held: 0 })
+
+    // The failed transfer is reported after unlocking. Keep the original that arrived.
+    await prepare(1)
+    state.beforeConfirmation = undefined
+    await page.route('**/oggetto/*/revisione', async route => {
+      await visible(false)
+      await visible(true)
+      await route.abort('failed')
+    }, { times: 1 })
+    await page.locator('#send').tap()
+    await page.locator('#thanks').waitFor()
+    assert.deepEqual(state.uploads.slice(6).map(u => u.part), ['originale', 'revisione'])
+    assert.equal((await wake()).held, 0)
+    assert.deepEqual(errors, [])
+  } finally { first.resolve(); await context.close() }
+}
+
 async function resuming() {
   const { context, errors, page, state } = await open(desktop)
-  await context.addInitScript(() => Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true }))
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true })
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { throw new DOMException('Risparmio energetico', 'NotAllowedError') } } })
+  })
   try {
     await ready(page)
     await login(page, owner)
@@ -757,14 +845,16 @@ async function resuming() {
     await waitText(page, '#capture-status', 'Collegati al Wi-Fi')
     assert.deepEqual([state.manifests.length, state.uploads.length], [0, 0])
     await page.locator('#wifi').uncheck()
-    // The link drops after two photos are archived.
-    state.failAt = 2
+    // The third photo fails while the first two can finish in either order.
+    const third = (await database(page)).drafts[0].draft.groups[0].shots[2].id
+    state.failUpload = third
     await page.locator('#send').click()
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await waitText(page, '#send', 'Riprendi invio')
     assert.ok(await page.locator('#accept-photos').isHidden())
     assert.equal((await database(page)).drafts[0].draft.consent, '2026-12-30-serie')
     assert.equal(state.uploads.length, 4)
+    state.failUpload = undefined
     // Another account sees a private draft and the service is not asked anything.
     const asked = state.manifests.length
     await login(page, other)
@@ -779,6 +869,7 @@ async function resuming() {
     assert.deepEqual(state.manifests.at(-1), state.manifests[0])
     assert.equal(state.manifests.length, asked + 1)
     assert.equal(state.uploads.length, 6)
+    assert.ok(state.uploads.slice(4).every(u => u.id === third))
     assert.deepEqual((await database(page)).drafts, [])
     assert.deepEqual(errors, [])
   } finally { await context.close() }
@@ -915,7 +1006,7 @@ async function legacyReservedWalk(options) {
     assert.equal(sent.solo_verifica, true)
     assert.equal(sent.consenso, '2026-12-30-verifica')
     assert.deepEqual(sent.foto.map(f => [f.id, f.ruolo]), saved.foto.map(f => [f.id, f.ruolo]))
-    assert.deepEqual(state.uploads.map(u => u.id), saved.foto.map(f => f.id))
+    assert.deepEqual(state.uploads.map(u => u.id).sort(), saved.foto.map(f => f.id).sort())
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -989,6 +1080,7 @@ try {
     await invitedWalk(options)
     await legacyReservedWalk(options)
   }
+  await screenDuringUpload()
   await resuming()
   await legacyDraft(desktop)
   await legacyDraft(desktop, true)

@@ -92,7 +92,9 @@ La destinazione della serie si conserva nella bozza, nello ZIP e nell’invio. G
 
 La bozza locale contiene al massimo 60 foto e 600 MB in totale. Senza account si ritrova anche in una nuova scheda dello stesso browser, se non è già aperta altrove. Il browser prepara gli scatti uno per volta. Per mostrare l’elenco usa miniature con lato lungo fino a 320 pixel, conservate solo nella bozza locale in IndexedDB. Per le foto della galleria l’invio comprende l’originale e la copia di revisione fino a 4096 pixel, per gli scatti dal vivo un solo file. Il conto dei byte si riferisce ai file da inviare.
 
-**Solo con il Wi-Fi** compare quando il browser indica il tipo di connessione. L’app lo controlla prima dei trasferimenti. Un trasferimento già iniziato può finire su un’altra rete. Finché resta aperta, la pagina segue il progresso. Se la chiudi, riaprila e premi **Riprendi invio**. La bozza con invio iniziato mantiene la sequenza e il consenso iniziali.
+Le serie partono in ordine. All’interno di una serie il sito invia fino a tre scatti dal vivo in parallelo, oppure due foto della galleria con originali e copie insieme. La barra conta le foto confermate dal servizio in tutta la bozza, anche quando le risposte arrivano fuori ordine. **Solo con il Wi-Fi** compare quando il browser indica il tipo di connessione. L’app lo controlla prima dei trasferimenti. Un trasferimento già iniziato può finire su un’altra rete.
+
+Durante la preparazione dalla galleria e l’invio, la pagina chiede al browser di tenere acceso lo schermo finché è visibile. Il telefono può rifiutare la richiesta o sospendere la pagina quando lo blocchi. Se la connessione si interrompe durante la sospensione, al ritorno la pagina riprova una volta con gli stessi identificativi e chiede nuovi indirizzi per i file ancora da inviare. Se chiudi la pagina o il problema persiste, premi **Riprendi invio** nello stesso browser. La bozza mantiene la sequenza e il consenso iniziali.
 
 #### Registrazione e archivio
 
