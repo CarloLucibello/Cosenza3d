@@ -35,13 +35,15 @@ Una foto conta per tutti i palazzi che mostra, ciascuno con la propria vista. La
 4. **Scegli la vista di ogni palazzo:** **Frontale** se la facciata è quasi dritta, **Scorcio** se è di lato, **Dettaglio** se se ne vede una piccola parte, **Dall’alto** per una veduta aerea. La Regia ne propone una. Se hai dubbi lascia **Da classificare**.
 5. **Sfoglia le altre miniature**, poi premi **Approva**. La decisione vale per tutto l’invio.
 
+![Una foto simulata con due palazzi: il primo è già spuntato, il secondo è da confermare](volo/regia/palazzi.png)
+
 Il contorno è una stima. La bussola di un telefono sbaglia spesso di qualche grado e il GPS di qualche metro, perciò può essere spostato rispetto ai muri: confronta la forma e l’ordine dei palazzi vicini. **Nascondi contorni**, o il tasto `C`, libera la foto.
 
 Se nessun palazzo è spuntato compare **Vista della foto**, e la foto conta per la piazza o la zona da cui è stata scattata. Se manca anche la posizione resta fuori dalla mappa, a meno che l’invio indichi già un luogo. Alle foto senza posizione o senza bussola la Regia non può dare contorni: parte dal palazzo indicato nell’invio, se c’è. Per le serie **Palazzo** senza questi dati propone, nell’ordine, scorcio, frontale, scorcio e dettaglio. Correggi la proposta se l’autore ha seguito un altro percorso.
 
 La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo e la Regia non ne calcola i palazzi.
 
-Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. La scritta **Nuovi palazzi da confermare** segnala le serie in cui la Regia è quasi certa di altri palazzi, non ancora registrati: aprile e salva. I palazzi che togli non tornano spuntati. Gli invii approvati prima della classificazione delle viste entrano come **Da classificare** alla prima lettura della Regia collegata, con il solo palazzo indicato nell’invio.
+Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. La scritta **Nuovi palazzi da confermare** segnala le serie in cui la Regia è quasi certa di altri palazzi, non ancora registrati: aprile e salva. I palazzi che togli non tornano spuntati. Prima ogni serie aveva un palazzo solo, assegnato a tutte le foto: dove la foto non lo inquadra e la vista è rimasta **Da classificare**, lo trovi fra quelli da confermare. Gli invii approvati prima della classificazione delle viste entrano come **Da classificare** alla prima lettura della Regia collegata, con il solo palazzo indicato nell’invio.
 
 ### Trovare il palazzo in Foto
 
