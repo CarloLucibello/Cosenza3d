@@ -26,7 +26,7 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 
 ## Aggiornamenti nelle app
 
-La build pubblica `citta/telefono-v1.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
+La build pubblica `citta/telefono-v2.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
 
 Quando il gioco è pronto e c’è connessione, l’app legge il manifesto dal sito pubblico. Riusa i file inclusi nel pacchetto e quelli già salvati sul dispositivo. Verifica e salva in IndexedDB i file che mancano. Attiva il nuovo insieme solo dopo averli salvati tutti. Il gioco in corso continua a usare la versione con cui è partito. Al prossimo avvio, anche offline, l’app usa la nuova città. Se il download si interrompe, i file già salvati si riusano al prossimo tentativo.
 
