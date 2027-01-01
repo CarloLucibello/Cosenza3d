@@ -23,6 +23,10 @@ test('Via San Tommaso ha una sola rampa fino al piano della terrazza e le serran
     const p=a.map((v,k)=>v+(b[k]-v)*t)
     assert.ok(deck.top-ground(...p)>4.5)
   }
+  const [left,right]=json('buildings').find(b=>b.id==='ee4e04b3f5dc4d81-0:2').ring
+  for (const p of [left,centro([left,right]),right]) {
+    assert.ok(Math.abs(ground(...p)-240)<.3,'La piazzetta arriva ai due ingressi a fianco delle serrande')
+  }
 })
 
 test('Le salite di un profilo ignorano le gobbe e si dividono a una vera discesa',()=>{

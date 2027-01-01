@@ -507,5 +507,26 @@
    "brick": false,
    "plinth": "nessuno"
   }
+ },
+ "ee4e04b3f5dc4d81-0:2": {
+  "0": {
+   "wall": "#d4b481",
+   "floors": 2,
+   "ground": "SP",
+   "rows": [
+    "DB",
+    "WB"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 6,
+   "bands": false,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1,
+   "plinth": "nessuno"
+  }
  }
 }
