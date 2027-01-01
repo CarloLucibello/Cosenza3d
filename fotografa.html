@@ -18,23 +18,6 @@
     </div>
   </header>
   <main>
-    <section class="photo-map-panel" aria-label="Copertura fotografica">
-      <div class="street-map">
-        <canvas id="photo-map" tabindex="0" aria-describedby="photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
-        <span class="reticle" aria-hidden="true"></span>
-        <div class="map-north" aria-hidden="true">N<br>▲</div>
-        <button id="locate" class="button secondary" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
-          <span>La mia posizione</span>
-        </button>
-        <div class="zoom"><button id="zoom-in" type="button" aria-label="Ingrandisci">+</button><button id="zoom-out" type="button" aria-label="Riduci">−</button></div>
-        <span id="photo-scale"></span>
-        <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
-      </div>
-      <button id="photo-legend" type="button" aria-haspopup="dialog" aria-controls="legend-guide" aria-labelledby="legend-action" hidden>
-        <span id="legend-action">Come leggere la mappa</span>
-      </button>
-    </section>
     <section class="capture-panel" aria-labelledby="capture-title">
       <div class="capture-controls" id="controls">
         <p id="kicker" class="eyebrow">Cosenza · Raccolta fotografica</p>
@@ -100,6 +83,23 @@
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a>
         </div>
       </div>
+    </section>
+    <section class="shell photo-map-panel" aria-label="Copertura fotografica">
+      <div class="street-map">
+        <canvas id="photo-map" tabindex="0" aria-describedby="photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
+        <span class="reticle" aria-hidden="true"></span>
+        <div class="map-north" aria-hidden="true">N<br>▲</div>
+        <button id="locate" class="button secondary" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+          <span>La mia posizione</span>
+        </button>
+        <div class="zoom"><button id="zoom-in" type="button" aria-label="Ingrandisci">+</button><button id="zoom-out" type="button" aria-label="Riduci">−</button></div>
+        <span id="photo-scale"></span>
+        <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
+      </div>
+      <button id="photo-legend" type="button" aria-haspopup="dialog" aria-controls="legend-guide" aria-labelledby="legend-action" hidden>
+        <span id="legend-action">Come leggere la mappa</span>
+      </button>
     </section>
   </main>
   <dialog id="legend-guide" aria-labelledby="legend-title">

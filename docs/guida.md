@@ -82,7 +82,7 @@ Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luog
 
 Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 
-Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
+La mappa è sotto i comandi per le foto. Tocca **Come leggere la mappa** per capire i colori. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
 
 Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
 
