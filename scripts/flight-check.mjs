@@ -408,7 +408,7 @@ async function connectedCity(page) {
   }
   for (const name of ['Via Pietro Mascagni','Municipio di Rende','PalaPirossigeno','Stadio Marco Lorenzon']) {
     await page.click('#mini')
-    await tabs.filter({hasText:'Rende'}).click()
+    await tabs.filter({hasText:/^Rende$/}).click()
     await page.locator('#locations button').filter({hasText:name}).click()
     assert.ok((await pose(page)).z< -4300)
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
@@ -416,11 +416,18 @@ async function connectedCity(page) {
   }
   for (const name of ['Cimitero di Cosenza','Palasport di Casali','Stazione di Casali']) {
     await page.click('#mini')
-    await tabs.filter({hasText:'Casali'}).click()
+    await tabs.filter({hasText:/^Casali e cimitero$/}).click()
     await page.locator('#locations button').filter({hasText:name}).click()
     assert.ok((await pose(page)).x>500)
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
     if (name==='Cimitero di Cosenza') await shot(page,'cimitero')
+  }
+  for (const {nome,luoghi:[first]} of extensions) {
+    await page.click('#mini')
+    await page.locator('#areas').getByRole('button',{name:nome,exact:true}).click()
+    await page.locator('#locations').getByRole('button',{name:first.nome,exact:true}).click()
+    const p=await pose(page)
+    assert.ok(Math.hypot(p.x-first.x,p.z-first.z)<140,first.nome)
   }
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
