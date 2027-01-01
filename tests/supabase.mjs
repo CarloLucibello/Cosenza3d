@@ -17,15 +17,20 @@ const supabase = `
   alter default privileges in schema public grant all on functions to anon, authenticated;
   insert into auth.users values ('${anna}', 'anna@example.org'), ('${bruno}', 'bruno@example.org');`
 
-export async function database() {
+/** With `before`, stops ahead of that migration: `migrate()` applies the rest. */
+export async function database(before) {
   const db = await PGlite.create()
   await db.exec(supabase)
   const folder = new URL('../supabase/migrations/', import.meta.url)
-  for (const file of readdirSync(folder).sort()) await db.exec(readFileSync(new URL(file, folder), 'utf8'))
+  const files = readdirSync(folder).sort()
+  const migrate = async until => {
+    while (files.length && !(until && files[0] >= until)) await db.exec(readFileSync(new URL(files.shift(), folder), 'utf8'))
+  }
+  await migrate(before)
   const as = (role, user, sql, params) => db.transaction(async tx => {
     await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [user ?? ''])
     await tx.exec('set local role ' + role)
     return (await tx.query(sql, params)).rows
   })
-  return { db, as, server: (sql, params) => as('service_role', null, sql, params) }
+  return { db, as, migrate, server: (sql, params) => as('service_role', null, sql, params) }
 }

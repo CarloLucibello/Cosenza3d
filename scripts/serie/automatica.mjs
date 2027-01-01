@@ -92,7 +92,8 @@ function prova(scatti, coppie, base, dati, posa, vani) {
   const { livello, margine, prove } = posa
   const tentativo = { riferimento: base.id, livello, margine, prove }
   const [camera] = posa.candidate
-  const lato = camera && latoInquadrato(dati.sagome, camera, dati.size)
+  // A shot of a series may frame only the neighbours of its building: they are read all the same.
+  const lato = camera && [dati.sagome, base.candidati.map(b => b.id)].reduce((trovato, ids) => trovato ?? latoInquadrato(ids, camera, dati.size), null)
   if (!lato) return { ...tentativo, motivi: ['Nessun lato riconosciuto'] }
   const { muro, sagoma } = lato
   if (vani < minimoOrdinario && !muroBasso(muro)) return { ...tentativo, motivi: ['Aperture leggibili insufficienti'] }

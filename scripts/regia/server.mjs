@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { setPriority } from 'node:os'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import ricognizioni from '../../docs/foto-citta/loreto-misasi.json' with { type: 'json' }
 import { mappaFoto } from '../mappa-foto.mjs'
 import { radice as radiceProgetto } from '../facciate/archivio.mjs'
@@ -16,11 +17,15 @@ import { catalogo, scatto } from '../riferimenti.mjs'
 import { fetchPhotoCounts, photoCatalogue } from '../../src/site/catalogo-foto.ts'
 import { publicSite } from '../../src/site/indirizzo.ts'
 import { verificationHref } from '../../src/site/links.ts'
-import { photoCoverage } from '../../src/site/luogo.ts'
+import { photoCoverage, sectorName } from '../../src/site/luogo.ts'
+import { addressBook } from '../../src/indirizzi.ts'
+import { ASSENTE, decidi as decidiFoto, edificioDi, ripiegoDi, scattoDi, VISTE, vedute } from '../raccolta/decisioni.mjs'
+import { apriPalazzi, ordinarie } from '../raccolta/palazzi.mjs'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
 import { conservaLettura, impedimento, prospettoDi } from './muro.mjs'
 import { posaDocumentata } from './pose-documentate.mjs'
+import { pronti } from './pronti.mjs'
 import { rapporto, registraDecisione, registraEsito } from './rapporto.mjs'
 import { cameraValida, haGronda, impedimentoRiscontri, osservazioniValide, riscontriDi } from './riscontri.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
@@ -34,7 +39,7 @@ const JS = 'text/javascript; charset=utf-8'
 const STATICI = {
   '/': ['app/index.html', 'text/html; charset=utf-8'], '/stile.css': ['app/stile.css', 'text/css; charset=utf-8'], '/icona.svg': ['../../public/drone.svg', 'image/svg+xml'],
   '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/sezioni.js': ['app/sezioni.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
-  '/app/scatti.js': ['app/scatti.js', JS],
+  '/app/scatti.js': ['app/scatti.js', JS], '/app/pronti.js': ['app/pronti.js', JS], '/app/fronte.js': ['app/fronte.js', JS],
   '/app/rapporto.js': ['app/rapporto.js', JS],
   '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
   '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
@@ -42,6 +47,8 @@ const STATICI = {
 }
 const IMMAGINI = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' }
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+/** As many as the service accepts for one photo. */
+const MASSIMO = 24
 
 export class Errore extends Error { constructor(stato, message) { super(message); this.stato = stato } }
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -59,7 +66,7 @@ async function corpo(req) {
  * `lettore` and `pubblica` are replaced in the tests.
  */
 export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = configurazione(radice), leggiSubito = true, lettore = resolve(qui, 'leggi.mjs'), pubblica = pubblicaRamo } = {}) {
-  const deposito = apriDeposito(radice), { stato } = deposito, raccolta = servizio && apriRaccolta(servizio, deposito)
+  const deposito = apriDeposito(radice), { stato } = deposito, raccolta = servizio && apriRaccolta(servizio, deposito), palazzi = apriPalazzi(deposito)
   const { edifici, ground } = citta(), destinazione = await destinazioniMuri(), perId = new Map(edifici.map(b => [b.id, b]))
   const vie = json(resolve(radice, 'public/data/vie.json')), trovaVia = indiceVie(vie), dati = (nome, vuoto) => { const f = resolve(radice, FILE[nome]); return existsSync(f) ? json(f) : vuoto }
   const zone = catalogo(), foto = zone.flatMap(z => z.foto), riservate = fotoRiservate(radiceProgetto, foto)
@@ -72,7 +79,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   deposito.scriviFile('chiave.json', chiave)
   // Kept until now so that a discarded wall could be reopened.
   for (const [id, c] of Object.entries(stato.contributi)) if (c.letto && !c.senzaPosto) deposito.pulisci(id)
-  let elenco = null, letto = 0, errore = null, inPubblicazione = false, mappa = null, graduatoria = null, chiuso = false, corrente = null
+  let elenco = null, letto = 0, errore = null, inPubblicazione = false, mappa = null, graduatoria = null, chiuso = false, corrente = null, indirizzi = null
 
   // ---- Reading, one job at a time. Contributions go before the catalogue, which takes up from where it stopped.
   const coda = []
@@ -139,6 +146,11 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   function viaDi({ sagoma, lato, muro }) {
     const b = perId.get(sagoma), l = b && lati(b).find(l => l.lato === lato), centro = [(muro.da[0] + muro.a[0]) / 2, (muro.da[1] + muro.a[1]) / 2]
     return (trovaVia(centro, l?.normale) ?? trovaVia(centro))?.nome ?? null
+  }
+  /** A wall with nothing left to read: approved here or already in the game. */
+  function giaFatti() {
+    const prospetti = dati('prospetti', {}), approvati = new Set(Object.values(stato.muri).filter(m => ['approvato', 'pubblicato'].includes(m.stato)).map(chiaveLato))
+    return (id, lato) => approvati.has(id + '/' + lato) || presente(id, lato, prospetti)
   }
   const muro = id => { const m = Object.hasOwn(stato.muri, id) && stato.muri[id]; if (!m) throw new Errore(404, 'Muro sconosciuto'); return m }
   const riscontri = m => riscontriDi(m, id => perId.get(id), posaDocumentata(m))
@@ -212,15 +224,64 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   }
 
   // ---- Contributions
-  function soggetto(c, edificio) {
-    if (perId.has(edificio)) return 'edificio-' + edificio
-    return riferimenti.has(c.riferimento) ? c.riferimento : null
+  const atlante = () => mappa ??= mappaFoto()
+  const noto = soggetto => typeof soggetto === 'string' && (riferimenti.has(soggetto) || perId.has(edificioDi(soggetto)))
+  const soggetto = c => perId.has(c.edificio) ? 'edificio-' + c.edificio : riferimenti.has(c.riferimento) ? c.riferimento : null
+  const posizione = (c, foto) => scattoDi(c.scatti?.[foto]).posizione
+  const conPosizione = c => ordinarie(c).some(foto => posizione(c, foto))
+  const ripiego = (c, foto) => ripiegoDi({ ...c, posizione: posizione(c, foto), ordine: c.foto.indexOf(foto) + 1 }, atlante(), { has: noto })
+  const nomePosto = id => atlante().places.find(p => p.id === id)?.nome ?? atlante().sectors.filter(s => 'settore-' + s.key === id).map(sectorName)[0] ?? null
+  /** What the service has decided for each photo. Until it gets to a new series, the same decision is made here. */
+  const visteDi = c => Object.fromEntries(ordinarie(c).map(foto => {
+    if (c.viste || c.soggetto) return [foto, c.viste?.[foto] ?? []]
+    return [foto, decidiFoto({ esito: palazzi.di(foto), ripiego: ripiego(c, foto) }).soggetti.map(({ soggetto, vista }) => ({ soggetto, vista }))]
+  }))
+  const inOrdine = viste => Object.fromEntries(Object.entries(viste).map(([foto, lista]) => [foto, lista.map(v => v.soggetto + ' ' + v.vista).sort()]))
+  const presenti = viste => Object.entries(viste).flatMap(([foto, lista]) => lista.filter(v => v.vista !== ASSENTE).map(v => ({ ...v, foto })))
+  const quadro = (foto, soggetto) => palazzi.di(foto)?.palazzi.find(p => p.sagoma === edificioDi(soggetto))?.quadro ?? 0
+  /** The subject of the series: its own building while some photo shows it, otherwise the one that fills the photos most. */
+  function principale(c, viste) {
+    const pesi = new Map(), voci = presenti(viste).map(v => [v.soggetto, quadro(v.foto, v.soggetto)])
+    for (const [s, q] of voci) if (edificioDi(s)) pesi.set(s, (pesi.get(s) ?? 0) + q)
+    if (perId.has(c.edificio) && pesi.has('edificio-' + c.edificio)) return 'edificio-' + c.edificio
+    // Without views it still tells that the series was classified.
+    return [...pesi].sort((a, b) => b[1] - a[1])[0]?.[0] ?? voci[0]?.[0] ?? soggetto(c)
   }
-  function visteDi(c) {
-    if (c.solo_verifica) return {}
-    if (c.viste) return c.viste
-    const passi = c.modo === 'palazzo' && c.stato !== 'approvato' ? ['scorcio', 'frontale', 'scorcio', 'dettaglio'] : []
-    return Object.fromEntries(c.foto.flatMap((id, i) => c.riservate?.includes(id) ? [] : [[id, passi[i] ?? 'incerta']]))
+  /** The choice of the person for every photo: subjects with their view, `assente` for a building that is not there, and a view without subject for a photo of no building. */
+  function controllaViste(c, viste) {
+    const foto = ordinarie(c), sbagliate = new Errore(422, 'Controlla le viste della serie.')
+    if (!viste || typeof viste !== 'object' || Array.isArray(viste) || Object.keys(viste).length !== foto.length) throw sbagliate
+    return Object.fromEntries(foto.map(id => {
+      const voci = Object.hasOwn(viste, id) && viste[id]
+      if (!Array.isArray(voci) || voci.some(v => ![...VISTE, ASSENTE].includes(v?.vista) || v.vista === ASSENTE && !edificioDi(v.soggetto))) throw sbagliate
+      if (voci.length > MASSIMO) throw new Errore(422, `Scegli al massimo ${MASSIMO} palazzi per foto.`)
+      const detti = new Set(voci.map(v => v.soggetto)), suo = ripiego(c, id)?.soggetto
+      // The building named by the author is no fallback for a photo that does not show it.
+      const lista = voci.map(({ soggetto, vista }) => ({ soggetto: soggetto ?? (detti.has(suo) ? null : suo), vista })).filter(v => v.soggetto)
+      if (lista.some(v => !noto(v.soggetto)) || new Set(lista.map(v => v.soggetto)).size < lista.length) throw sbagliate
+      return [id, lista.sort((a, b) => (a.vista === ASSENTE) - (b.vista === ASSENTE) || quadro(id, b.soggetto) - quadro(id, a.soggetto))]
+    }))
+  }
+  function indirizzo(sagoma, lato) {
+    indirizzi ??= addressBook(vie, json(resolve(radice, 'public/data/civici.json')))
+    const { ring } = perId.get(sagoma), punti = lato === undefined ? ring : [ring[lato], ring[(lato + 1) % ring.length]]
+    return indirizzi(...[0, 1].map(i => punti.reduce((s, p) => s + p[i], 0) / punti.length)) ?? 'Palazzo senza indirizzo'
+  }
+  /** The buildings of every photo of a series as the page shows them, with their outlines and addresses. */
+  async function palazziDi(id) {
+    const c = contributo(id), foto = ordinarie(c), fronti = new Map()
+    await palazzi.serie(foto)
+    const decise = visteDi(c)
+    const perFoto = Object.fromEntries(foto.map(f => {
+      const esito = palazzi.di(f) ?? null, luogo = ripiego(c, f), senza = decise[f].find(v => !edificioDi(v.soggetto))
+      for (const { sagoma, lati } of esito?.palazzi ?? []) for (const l of lati) if (!(fronti.get(sagoma)?.quadro >= l.quadro)) fronti.set(sagoma, l)
+      const sue = new Map(decise[f].map(v => [edificioDi(v.soggetto), v.vista])), stime = new Map(esito?.palazzi.map(p => [p.sagoma, p.vista]))
+      const lista = [...new Set([...sue.keys(), ...stime.keys()])].filter(s => perId.has(s))
+        .map(s => ({ sagoma: s, deciso: sue.has(s), scelto: sue.has(s) && sue.get(s) !== ASSENTE, vista: sue.get(s) && sue.get(s) !== ASSENTE ? sue.get(s) : stime.get(s) ?? 'incerta' }))
+      return [f, { palazzi: lista.sort((a, b) => b.scelto - a.scelto), contorni: esito?.contorni ?? {}, vista: senza?.vista ?? luogo?.vista ?? 'incerta', luogo: luogo && nomePosto(luogo.soggetto), posizione: !!posizione(c, f), calcolata: !!esito }]
+    }))
+    const sagome = new Set(Object.values(perFoto).flatMap(f => f.palazzi.map(p => p.sagoma)))
+    return { foto: perFoto, nomi: Object.fromEntries([...sagome].map(s => [s, indirizzo(s, fronti.get(s)?.lato)])) }
   }
   async function aggiorna(forza) {
     if (!raccolta?.collegata) { elenco = null; return }
@@ -228,16 +289,12 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     try {
       const { contributi, archivio } = await raccolta.elenco(['ricevuto', 'in_revisione', 'approvato'])
       for (const c of contributi) {
-        if (c.soggetto?.startsWith('edificio-')) c.edificio = c.soggetto.slice('edificio-'.length)
-        else c.edificio = stato.contributi[c.id]?.edificio ?? c.edificio
-        if (c.stato === 'approvato' && c.viste === null) {
-          const viste = visteDi(c), chiave = soggetto(c, c.edificio)
-          if (!Object.keys(viste).length) continue
-          const risultato = await raccolta.approvaCatalogo(c, chiave, viste, true)
-          if (risultato.stato === 'approvato') Object.assign(c, { soggetto: chiave, viste })
-        }
+        // The building of a series guides the reading of its walls: photos with a position and no building are read from there.
+        const suo = stato.contributi[c.id]?.edificio ?? c.edificio, corretto = edificioDi(c.soggetto)
+        c.edificio = corretto && (suo || !conPosizione(c)) ? corretto : suo
       }
       elenco = Object.assign(contributi, { archivio })
+      palazzi.aggiorna(elenco)
       letto = Date.now()
       errore = null
       graduatoria = null
@@ -245,24 +302,24 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     } catch (e) { errore = e.message; if (e.stato === 401) elenco = null }
   }
   const contributo = id => { const c = elenco?.find(c => c.id === id); if (!c) throw new Errore(404, 'Contributo non trovato: aggiorna la pagina.'); return c }
-  async function valuta(id, { stato: nuovo, edificio, viste }) {
+  async function valuta(id, { stato: nuovo, viste }) {
     const c = contributo(id)
     if (!['approvato', 'respinto', 'ricevuto'].includes(nuovo)) throw new Errore(400, 'Stato non valido')
-    if (edificio !== undefined && c.solo_verifica) throw new Errore(422, 'Le passeggiate di verifica non si usano per leggere i muri.')
-    if (edificio !== undefined && !perId.has(edificio)) throw new Errore(422, 'Edificio sconosciuto')
-    const previste = visteDi(c)
-    if (viste !== undefined && (!viste || typeof viste !== 'object' || Array.isArray(viste)
-      || Object.keys(viste).length !== Object.keys(previste).length
-      || Object.entries(viste).some(([id, tipo]) => !Object.hasOwn(previste, id) || !['incerta', 'frontale', 'scorcio', 'dettaglio', 'alto'].includes(tipo))))
-      throw new Errore(422, 'Controlla le viste della serie.')
-    if (nuovo === 'approvato' && Object.keys(previste).length) {
-      const chiave = soggetto(c, edificio ?? c.edificio)
-      const risultato = await raccolta.approvaCatalogo(c, chiave, viste ?? previste)
+    if (viste !== undefined && c.solo_verifica) throw new Errore(422, 'Le passeggiate di verifica restano fuori dal catalogo.')
+    const scheda = stato.contributi[id] ??= {}
+    let edificio
+    const scelte = nuovo === 'approvato' && viste !== undefined && controllaViste(c, viste)
+    // What nobody corrected stays with the calculation, which may still improve it.
+    if (scelte && !isDeepStrictEqual(inOrdine(scelte), inOrdine(visteDi(c)))) {
+      const scelti = new Set(presenti(scelte).map(v => edificioDi(v.soggetto)).filter(Boolean))
+      const chiave = principale(c, scelte)
+      // The walls are read on another building when the one of the series is in no photo, or when nothing else says where the photos were taken.
+      if (scelti.size && (scheda.senzaPosto || (perId.has(c.edificio) ? !scelti.has(c.edificio) : !conPosizione(c)))) edificio = edificioDi(chiave)
+      const risultato = await raccolta.approvaCatalogo(c, chiave, scelte)
       if (risultato.stato !== nuovo) throw new Errore(409, 'Serie cambiata. Aggiorna la pagina.')
-      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: viste ?? previste, edificio: edificio ?? c.edificio })
+      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: scelte, edificio: edificio ?? c.edificio })
     } else if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
     graduatoria = null
-    const scheda = stato.contributi[id] ??= {}
     if (edificio) Object.assign(scheda, { edificio, letto: false, nota: null, senzaPosto: false })
     if (nuovo === 'approvato') { if (c.foto.length && !c.usate && !scheda.letto) accoda({ tipo: 'contributo', id }) }
     else {
@@ -287,12 +344,10 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   async function vieDaFotografare() {
     if (!graduatoria) {
       const conteggi = servizio ? await fetchPhotoCounts(servizio.url, servizio.chiave) : null
-      const { byBuilding } = photoCatalogue(mappa ??= mappaFoto(), conteggi)
-      const prospetti = dati('prospetti', {})
-      const approvati = new Set(Object.values(stato.muri).filter(m => ['approvato', 'pubblicato'].includes(m.stato)).map(chiaveLato))
+      const { byBuilding } = photoCatalogue(atlante(), conteggi)
+      const fatti = giaFatti()
       graduatoria = classifica({ vie, edifici,
-        fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || approvati.has(id + '/' + lato)
-          || presente(id, lato, prospetti),
+        fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || fatti(id, lato),
         copertura: id => photoCoverage(byBuilding.get(id)),
       })
     }
@@ -302,6 +357,19 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       const scheda = schede.get(v.nome)
       return { ...v, chiesta: chieste.has(v.nome), scheda: scheda && { ...scheda, tratto: sezioni.get(v.nome) } }
     })
+  }
+  async function frontiPronti() {
+    await aggiorna()
+    if (!elenco && errore) throw new Errore(502, errore)
+    const fatti = giaFatti(), usati = new Set(dati('usati', []).map(u => u.codice))
+    const scatti = (elenco ?? []).filter(c => c.stato === 'approvato').flatMap(c => ordinarie(c).map(foto => {
+      const esito = palazzi.di(foto)
+      return { contributo: c.id, codice: c.codice, foto, ordine: c.foto.indexOf(foto) + 1, palazzi: esito && vedute(esito.palazzi, c.viste?.[foto] ?? []) }
+    }))
+    return {
+      fronti: pronti({ scatti: scatti.filter(s => s.palazzi), edifici, generico: (id, lato) => destinazione(id, lato).tipo === 'generico', fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || fatti(id, lato), usata: codice => usati.has(codice), trovaVia, muroDi }),
+      mancano: scatti.filter(s => s.palazzi === undefined).length,
+    }
   }
   let pianifica, escluse
   async function scatti(nome) {
@@ -346,11 +414,12 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   async function situazione(forza) {
     await aggiorna(forza)
     const b = bozza(), { byte, limite } = elenco?.archivio ?? {}, spazio = Math.floor(100 * byte / limite)
-    const schede = (elenco ?? []).map(c => ({ ...c, viste: visteDi(c), nota: stato.contributi[c.id]?.nota ?? null, senzaPosto: !!stato.contributi[c.id]?.senzaPosto }))
+    // The positions of the phones stay here.
+    const schede = (elenco ?? []).map(({ scatti, ...c }) => ({ ...c, viste: visteDi({ ...c, scatti }), nota: stato.contributi[c.id]?.nota ?? null, senzaPosto: !!stato.contributi[c.id]?.senzaPosto }))
     return {
       raccolta: { disponibile: !!raccolta, collegata: !!raccolta?.collegata, errore, archivio: spazio > 80 ? spazio : null },
       contributi: schede.filter(c => c.stato !== 'approvato' || c.senzaPosto),
-      catalogo: schede.filter(c => c.stato === 'approvato' && !c.senzaPosto && Object.keys(c.viste).length),
+      catalogo: schede.filter(c => c.stato === 'approvato' && !c.senzaPosto && ordinarie(c).length),
       muri: Object.values(stato.muri).map(riassunto),
       lettura: { attiva: !!attivo, fase, coda: coda.length, errore: erroreLettura },
       bozza: { muri: b.muri.length, vie: Object.keys(b.vie).length, avvisi: b.avvisi.length }, ultima: stato.ultima ?? null,
@@ -379,8 +448,9 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   const immagine = (res, file) => { if (!existsSync(file)) throw new Errore(404, 'Foto non disponibile'); rispondi(res, 200, IMMAGINI[extname(file).toLowerCase()] ?? 'application/octet-stream', readFileSync(file), { 'Cache-Control': 'private, max-age=3600' }) }
   const rotte = [
     ['GET', /^\/api\/stato$/, (_, __, url) => situazione(url.searchParams.has('aggiorna'))],
-    ['GET', /^\/api\/mappa$/, () => { const { buildings, roads, rivers, labels } = mappa ??= mappaFoto(); return { buildings, roads, rivers, labels, vie } }],
+    ['GET', /^\/api\/mappa$/, () => { const { buildings, roads, rivers, labels } = atlante(); return { buildings, roads, rivers, labels, vie } }],
     ['GET', /^\/api\/vie$/, () => vieDaFotografare()],
+    ['GET', /^\/api\/pronti$/, () => frontiPronti()],
     ['GET', /^\/api\/rapporto$/, () => provaStrada()],
     ['POST', /^\/api\/rapporto$/, (_, dati) => provaStrada(dati)],
     ['GET', /^\/api\/scatti$/, (_, __, url) => scatti(url.searchParams.get('via'))],
@@ -399,6 +469,8 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       return Object.values(stato.muri).filter(approvabileInGruppo).flatMap(m => { try { return [decidi(m.id, { azione: 'approva' })] } catch { return [] } })
     }],
     ['POST', new RegExp(`^/api/contributi/(${UUID})$`), ([id], corpo) => valuta(id, corpo)],
+    ['GET', new RegExp(`^/api/contributi/(${UUID})/palazzi$`), ([id]) => palazziDi(id)],
+    ['GET', /^\/api\/palazzi\/([\w:-]+)$/, ([id]) => { if (!perId.has(id)) throw new Errore(404, 'Palazzo sconosciuto'); return { nome: indirizzo(id) } }],
     ['POST', /^\/api\/accesso$/, async (_, { email, codice }) => {
       if (!raccolta) throw new Errore(409, 'La raccolta non è configurata.')
       if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+$/.test(email)) throw new Errore(422, 'Scrivi un indirizzo email valido.')
@@ -456,5 +528,5 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   const { port } = server.address()
   host = [`127.0.0.1:${port}`, `localhost:${port}`]
   if (leggiSubito) { coda.push({ tipo: 'catalogo' }); void aggiorna(true).finally(prossimo) }
-  return { indirizzo: `http://localhost:${port}/?chiave=${chiave}`, chiudi: async () => { chiuso = true; figlio?.kill(); server.closeAllConnections(); await Promise.all([corrente, new Promise(ok => server.close(ok))]) } }
+  return { indirizzo: `http://localhost:${port}/?chiave=${chiave}`, chiudi: async () => { chiuso = true; figlio?.kill(); server.closeAllConnections(); await Promise.all([corrente, palazzi.chiudi(), new Promise(ok => server.close(ok))]) } }
 }

@@ -121,10 +121,10 @@ async function open(options) {
     if (url.origin === site.origin) return route.continue()
     assert.equal(url.origin, api, 'Il collaudo usa solo servizi fittizi su loopback')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    if (url.pathname === '/rest/v1/rpc/catalogo_raccolta') {
+    if (url.pathname === '/rest/v1/rpc/viste_raccolta') {
       assert.equal(request.headers().authorization, undefined)
       assert.deepEqual(request.postDataJSON(), {})
-      return route.fulfill({ status: state.counts === null ? 503 : 200, headers, json: state.counts ?? {} })
+      return route.fulfill({ status: state.counts === null ? 503 : 200, headers, json: state.counts ?? { soggetti: {}, principali: {} } })
     }
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
@@ -776,7 +776,9 @@ async function coverage(options) {
     assert.ok(await guide.isHidden())
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-legend')
     assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
-    state.counts = { 'edificio-prima': { frontale: 1 }, 'edificio-parziale': { scorcio: 2 }, 'edificio-vuota': { dettaglio: 1 } }
+    // The detail of the last building comes from the front of the first one.
+    const principali = { 'edificio-prima': { frontale: 1 }, 'edificio-parziale': { scorcio: 2 } }
+    state.counts = { soggetti: { ...principali, 'edificio-vuota': { dettaglio: 1 } }, principali }
     if (options.hasTouch) await page.setViewportSize(options.viewport)
     await ready(page)
     assert.ok(await page.locator('#photo-counts-offline').evaluate(el => el.hidden))

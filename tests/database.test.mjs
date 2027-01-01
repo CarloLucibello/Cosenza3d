@@ -323,7 +323,7 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   await denied(as('authenticated', anna, 'update contributi set solo_verifica = false where id = $1', [reserved.id]))
 
   const [{ usi }] = await server('select registra_usi($1) as usi', [[{ codice: registered.codice, elementi: ['facciata'] }]])
-  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [], senza_mappa: [] })
+  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [] })
   assert.deepEqual(await server('select stato from contributi where id = $1', [reserved.id]), [{ stato: 'ricevuto' }])
   assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
   await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
@@ -333,6 +333,17 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   await server('delete from contributi where id = any($1::uuid[])', [ids])
 })
 
+const empty = { soggetti: {}, principali: {} }
+const publicViews = async () => {
+  const [{ viste, prima }] = await as('anon', null, 'select viste_raccolta() as viste, catalogo_raccolta() as prima')
+  assert.deepEqual(prima, viste.principali)
+  return viste
+}
+const listed = async (id, from = server) => {
+  const [{ pagina }] = await from("select elenco_revisione($1, array['ricevuto', 'approvato'], null) as pagina", [bruno])
+  return pagina.contributi.find(c => c.id === id)
+}
+
 test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche dopo modifiche e revoche', async () => {
   const c = { ...series(), riferimento: 'dato-non-verificato' }
   await registerSurvey(c, anna)
@@ -340,7 +351,7 @@ test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche
   const viste = Object.fromEntries(c.foto.filter(f => f.ruolo !== 'verifica').map((f, i) => [f.id, i ? 'scorcio' : 'frontale']))
   const approva = (v = viste, s = soggetto, atteso = 'ricevuto', recupera = false, user = bruno) =>
     as(user ? 'authenticated' : 'anon', user, 'select approva_catalogo($1,$2,$3,$4,$5) as decisione', [c.id, s, v, atteso, recupera])
-  const pubblico = async () => (await as('anon', null, 'select catalogo_raccolta() as dati'))[0].dati
+  const pubblico = async () => (await publicViews()).soggetti
   await denied(approva(viste, soggetto, 'ricevuto', false, null))
   await denied(approva(viste, soggetto, 'ricevuto', false, anna))
   await denied(as('authenticated', anna, "update foto set vista_catalogo = 'frontale'"))
@@ -357,9 +368,9 @@ test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche
   assert.deepEqual(await pubblico(), {})
   assert.deepEqual(await approva(), [{ decisione: { id: c.id, stato: 'approvato' } }])
   assert.deepEqual(await pubblico(), { [soggetto]: { frontale: 1, scorcio: 7 } })
-  const [{ pagina }] = await server("select elenco_revisione($1, array['approvato'], null) as pagina", [bruno])
-  const voce = pagina.contributi.find(p => p.id === c.id)
-  assert.deepEqual([voce.viste, voce.soggetto, voce.riservate], [viste, soggetto, [c.foto[7].id]])
+  const voce = await listed(c.id)
+  const righe = Object.fromEntries(Object.entries(viste).map(([id, vista]) => [id, [{ soggetto, vista, origine: 'persona' }]]))
+  assert.deepEqual([voce.viste, voce.soggetto, voce.riservate], [righe, soggetto, [c.foto[7].id]])
   await approva({ ...viste, [c.foto[0].id]: 'incerta' }, 'settore-d1', 'approvato')
   await approva(viste, soggetto, 'approvato', true)
   assert.deepEqual(await pubblico(), { 'settore-d1': { incerta: 1, scorcio: 7 } })
@@ -369,6 +380,74 @@ test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche
   await approva()
   await server('delete from contributi where id = $1', [c.id])
   assert.deepEqual(await pubblico(), {})
+  assert.deepEqual((await db.query('select * from viste')).rows, [])
+})
+
+test('una foto conta per ogni palazzo che mostra e una sola volta per la zona', async () => {
+  const c = series(1000, 3), [due, nessuno, una] = c.foto.map(f => f.id)
+  await registerSurvey(c, anna)
+  await server('update foto set caricata_il = now() where contributo = $1', [c.id])
+  await server("update contributi set stato = 'approvato' where id = $1", [c.id])
+  const a = { soggetto: 'edificio-a:1', vista: 'frontale' }, b = { soggetto: 'edificio-b', vista: 'scorcio' }, luogo = { soggetto: 'mancini_parco', vista: 'dettaglio' }
+  const approva = async (viste, recupera = false, soggetto = a.soggetto) =>
+    (await as('authenticated', bruno, "select approva_catalogo($1,$2,$3,'approvato',$4) as decisione", [c.id, soggetto, viste, recupera]))[0].decisione
+  const viste = { [due]: [b, luogo, a], [nessuno]: [], [una]: 'scorcio' }
+
+  const { viste: prima, scatti } = await listed(c.id)
+  assert.equal(prima, null)
+  assert.deepEqual(scatti, Object.fromEntries(c.foto.map(f => [f.id, { larghezza: f.larghezza, altezza: f.altezza, latitudine: f.latitudine,
+    longitudine: f.longitudine, gps_precisione: f.gps_precisione, direzione: null, nord: null, inclinazione: f.inclinazione }])))
+  for (const errata of [[a, { ...a, vista: 'alto' }], Array.from({ length: 25 }, (_, i) => ({ ...a, soggetto: 'edificio-' + i })), [[a]], ['frontale'],
+    [{ soggetto: a.soggetto }], [{ ...a, soggetto: null }], [{ ...a, vista: 1 }], [{ ...a, nota: '' }], a, null])
+    await assert.rejects(approva({ ...viste, [due]: errata }), { code: '22023' }, JSON.stringify(errata))
+  for (const errata of [{ ...a, soggetto: 'Palazzo' }, { ...a, vista: 'altro' }]) await invalid(approva({ ...viste, [due]: [errata] }))
+  assert.deepEqual(await publicViews(), empty)
+
+  assert.deepEqual(await approva(viste, true), { id: c.id, stato: 'approvato' })
+  assert.deepEqual(await publicViews(), {
+    soggetti: { [a.soggetto]: { frontale: 1, scorcio: 1 }, [b.soggetto]: { scorcio: 1 }, [luogo.soggetto]: { dettaglio: 1 } },
+    principali: { [a.soggetto]: { scorcio: 1 }, [b.soggetto]: { scorcio: 1 } },
+  })
+  assert.deepEqual((await listed(c.id)).viste, { [due]: [b, a, luogo].map(v => ({ ...v, origine: 'calcolo' })), [una]: [{ soggetto: a.soggetto, vista: 'scorcio', origine: 'calcolo' }] })
+  for (const [role, user] of [['anon', null], ['authenticated', anna], ['authenticated', bruno]])
+    for (const query of ['select * from viste', 'delete from viste', "update viste set vista = 'alto'", 'insert into viste (foto, soggetto, vista) select foto, soggetto, vista from viste'])
+      await denied(as(role, user, query))
+  await assert.rejects(db.query('update viste set principale = true'), { code: '23505' })
+
+  const nessuna = Object.fromEntries(c.foto.map(f => [f.id, []]))
+  await approva(nessuna)
+  assert.equal(await approva(viste, true), null)
+  await server('select registra_usi($1)', [[{ codice: (await listed(c.id)).codice, elementi: [] }]])
+  assert.deepEqual([(await listed(c.id)).viste, await publicViews()], [null, empty])
+  await approva(Object.fromEntries(c.foto.map(f => [f.id, 'incerta'])), false, null)
+  assert.deepEqual(await publicViews(), empty)
+  await server('delete from contributi where id = $1', [c.id])
+})
+
+test('le viste già classificate passano alla nuova tabella senza perdere nulla', async () => {
+  const old = await database('20270101150000')
+  try {
+    await old.db.query('insert into revisori (utente) values ($1)', [bruno])
+    const classify = async (c, soggetto, viste) => {
+      await old.server('select registra_rilievo($1, $2)', [c, anna])
+      await old.server('update foto set caricata_il = now() where contributo = $1', [c.id])
+      await old.server("update contributi set stato = 'ricevuto' where id = $1", [c.id])
+      await old.as('authenticated', bruno, "select approva_catalogo($1,$2,$3,'ricevuto')", [c.id, soggetto, viste])
+    }
+    const c = series(1000, 2), senza = series(1000, 1), [prima, seconda] = c.foto.map(f => f.id)
+    await classify(c, 'settore-d1', { [prima]: 'frontale', [seconda]: 'incerta' })
+    await classify(senza, null, { [senza.foto[0].id]: 'incerta' })
+    const snapshot = async () => (await old.server('select id, vista_catalogo from foto order by id'))
+    const colonne = await snapshot()
+    await old.migrate()
+    const conteggi = { 'settore-d1': { frontale: 1, incerta: 1 } }
+    const [dati] = await old.as('anon', null, 'select viste_raccolta() as viste, catalogo_raccolta() as prima')
+    assert.deepEqual(dati, { viste: { soggetti: conteggi, principali: conteggi }, prima: conteggi })
+    assert.deepEqual((await listed(c.id, old.server)).viste,
+      { [prima]: [{ soggetto: 'settore-d1', vista: 'frontale', origine: 'revisione' }], [seconda]: [{ soggetto: 'settore-d1', vista: 'incerta', origine: 'calcolo' }] })
+    assert.equal((await listed(senza.id, old.server)).viste, null)
+    assert.deepEqual(await snapshot(), colonne)
+  } finally { await old.db.close() }
 })
 
 test('le serie hanno tetti distinti di 60 invii e due gigabyte nelle 24 ore', async () => {

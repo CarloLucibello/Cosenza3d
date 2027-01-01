@@ -132,3 +132,12 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: node scripts/raccolta/avvisa.mjs
+
+  # Dopo ogni versione: il metodo o i dati della città possono essere cambiati.
+  decidi:
+    needs: avvisa
+    if: ${{ !cancelled() && needs.avvisa.result != 'skipped' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/decidi.yml

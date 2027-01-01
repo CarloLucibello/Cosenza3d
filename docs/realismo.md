@@ -12,7 +12,7 @@ Metodo per le modifiche che si vedono nel gioco: studiare il luogo vero, costrui
 
 ## Mentre modelli
 
-- Completa prima tutto il fronte o tutta la piazza in forma semplice, poi rifinisci. Un solo palazzo perfetto accanto a volumi vuoti non rende credibile la strada.
+- Completa prima tutto il fronte o tutta la piazza in forma semplice, poi rifinisci. Un solo palazzo perfetto accanto a volumi vuoti non rende credibile la strada. Un aggiornamento dalle foto ricevute riguarda un fronte intero, non una serie: scegli con [`npm run raccolta -- pronti`](raccolta.md#guardare-i-casi-dubbi).
 - Parti dalle superfici grandi. Un pavimento o un tetto del colore sbagliato si nota prima di qualunque particolare.
 - Metti usura e sporco dove si formano: sotto davanzali e gronde, alla base dei muri, lungo i pluviali, negli angoli. Le macchie casuali servono solo a variare la tinta.
 - Schiarisci appena gli spigoli consumati. Se una superficie ha riflessi strani, guarda separatamente colore e normali: sugli spigoli vivi della pietra servono normali piatte.

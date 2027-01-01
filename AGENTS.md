@@ -14,7 +14,8 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 |---|---|
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
-| `npm run regia` | Apre la pagina di chi cura il gioco: foto ricevute, muri letti dalle foto, vie da fotografare, pubblicazione. [Guida](docs/regia.md) |
+| `npm run raccolta` | Dice che cosa è arrivato, quali foto restano in dubbio e quale fronte fare dopo. [Guida](docs/raccolta.md#guardare-i-casi-dubbi) |
+| `npm run regia` | Apre la pagina ausiliaria di chi cura il gioco, per le eccezioni: correggere o respingere un invio, rivedere i muri letti dalle foto, scegliere le vie da fotografare. [Guida](docs/regia.md) |
 | `npm run ciclo -- <coppie> --nota "…"` | Costruisce solo il tratto delle foto indicate, affianca foto e gioco dalla stessa camera e misura gli scarti. [Guida](docs/foto-citta/README.md#un-giro) |
 | `npm run ciclo -- <coppie> --misure-suolo <file.json>` | Confronta i punti annotati sulle foto con le sezioni della strada e stima l’incertezza in metri. [Guida](docs/foto-citta/README.md#misurare-uno-scarto-al-suolo) |
 | `npm run posa -- <caso>` | Trova da dove è stata scattata una foto a partire da punti segnati sui muri. [Guida](docs/foto-citta/README.md#misurare-una-posa) |
@@ -68,7 +69,7 @@ Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il 
 Prima di una modifica che si vede nel gioco leggi [Rendere realistica una modifica](docs/realismo.md). In breve:
 
 - **Studia prima di modellare.** Raccogli misure e spessori con la fonte e foto da lontano, a media distanza e da vicino. Segna ciò che è stimato e controlla che le foto mostrino lo stato di oggi.
-- **Prima tutto semplice, poi i dettagli.** Completa l'intero fronte o l'intera piazza, parti dalle superfici grandi (pavimento, tetti, intonaci) e rifinisci solo ciò che si vede da vicino.
+- **Prima tutto semplice, poi i dettagli.** Completa l'intero fronte o l'intera piazza, anche quando parti dalle foto ricevute: un aggiornamento riguarda un [fronte](docs/raccolta.md#guardare-i-casi-dubbi), non una serie. Parti dalle superfici grandi (pavimento, tetti, intonaci) e rifinisci solo ciò che si vede da vicino.
 - **Metti usura e sporco dove si formano**: sotto davanzali e gronde, alla base dei muri, lungo i pluviali. Le macchie casuali da sole sembrano finte. Usa solo luci che esistono sul posto.
 - **Fai criticare le catture a chi non ha fatto la modifica.** Prima di aprire la PR passa foto e catture, senza spiegazioni, a un subagente o a una sessione nuova con il [testo pronto](docs/realismo.md#critica-indipendente). Basta una volta per PR.
 - **Correggi da una lista precisa**, dal difetto più grande, scrivendo anche che cosa deve restare uguale.
@@ -119,11 +120,19 @@ Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node
 
 ## Raccolta delle foto
 
-Chi cura il gioco rivede foto e muri e sceglie le vie da fotografare soltanto dalla [Regia](docs/regia.md): non aggiungere altre pagine o comandi per questi compiti. `public/data/richieste-foto.json` elenca le vie in cui il sito chiede foto.
+Il flusso è automatico e non aspetta conferme da chi cura il gioco. Dopo ogni pubblicazione e ogni sei ore `decidi.yml` riconosce i palazzi di ogni foto, accoglie le serie e rivede le decisioni precedenti quando cambiano il metodo o i dati. [Come decide](docs/raccolta.md#decidere-che-cosa-mostra-una-foto)
+
+Quando lavori sulle foto ricevute:
+
+1. Parti da `npm run raccolta`. Se ci sono casi dubbi guardali tu con `npm run raccolta -- rivedi`, poi `salva`, e metti `scripts/raccolta/revisioni.json` nella PR. Scrivi `?` dove non si capisce: le risposte misurano anche il metodo.
+2. Scegli il fronte più utile con `npm run raccolta -- pronti` e rifallo per intero. Vi tornano anche i muri già fatti di cui sono arrivate foto nuove.
+3. Cancella le foto scaricate a lavoro finito.
+
+La [Regia](docs/regia.md) serve solo in caso di necessità: non aggiungere passaggi che la richiedono. `public/data/richieste-foto.json` elenca le vie in cui il sito chiede foto.
 
 Per i dati aggiornati esegui `node scripts/raccolta/consulta.mjs` per i totali, oppure aggiungi `account` o `contributi` per gli elenchi. Il comando interroga la produzione in sola lettura con la CLI Supabase già autenticata, anche da un worktree appena creato. Se il sandbox blocca la rete, ripeti lo stesso comando con l’accesso a Supabase autorizzato. [Filtri e conteggi](docs/raccolta.md#consultare-account-e-contributi)
 
-Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json`, con soggetto e viste in `mappa`, e carica il confronto privato: dopo la pubblicazione la mappa di **Fotografa la città** si aggiorna e chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
+Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato. Dopo la pubblicazione chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
 
 Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md) · [Demo, backup e apertura](docs/apertura.md)
 
@@ -131,7 +140,7 @@ Lo schema del database è in `supabase/migrations/`, le regole del bucket fotogr
 
 **Ciò che entra in `main` va online da solo e fa partire gli avvisi a chi ha contribuito.** Se una PR richiede modifiche al database o all’archivio delle foto, applicale prima di unirla: nessun passo lo controlla.
 
-A ogni commit su `main` [`pubblica.yml`](.github/workflows/pubblica.yml) costruisce il sito, lo pubblica su GitHub Pages e avvisa chi ha contribuito. Se arrivano più commit durante una pubblicazione, la successiva riguarda solo l’ultimo. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
+A ogni commit su `main` [`pubblica.yml`](.github/workflows/pubblica.yml) costruisce il sito, lo pubblica su GitHub Pages, avvisa chi ha contribuito e [decide che cosa mostrano le foto](docs/raccolta.md#decidere-che-cosa-mostra-una-foto). Se arrivano più commit durante una pubblicazione, la successiva riguarda solo l’ultimo. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
 
 Ogni commit pubblicato riceve l’etichetta `v0.0.N`, con N successivo all’ultima etichetta: non cancellarle, o la numerazione torna indietro. La versione arriva alla build in `VITE_VERSION`, senza il quale il gioco mostra «Versione di sviluppo». `src/aggiornamento.ts` la confronta con `versione.json` del sito per superare i dieci minuti di cache di GitHub Pages.
 

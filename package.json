@@ -20,6 +20,7 @@
     "ciclo": "node --experimental-strip-types --no-warnings scripts/ciclo.mjs",
     "prima-dopo": "node --experimental-strip-types --no-warnings scripts/prima-dopo.mjs",
     "metro": "node --experimental-strip-types scripts/metro.mjs",
+    "raccolta": "node --experimental-strip-types --no-warnings scripts/raccolta/lavoro.mjs",
     "regia": "node --experimental-strip-types --no-warnings scripts/regia.mjs",
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",

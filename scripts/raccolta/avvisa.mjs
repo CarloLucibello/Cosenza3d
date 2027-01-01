@@ -34,7 +34,6 @@ const result = await response.json().catch(() => null)
 if (!response.ok || !result) fail('risposta ' + response.status)
 if (result.inviati.length) console.log('Avvisi inviati: ' + result.inviati.join(', '))
 if (result.rimasti) console.log(`Altri ${result.rimasti} avvisi al prossimo controllo.`)
-if (result.senza_mappa?.length) console.log(`::warning::${result.senza_mappa.join(', ')}: manca il soggetto, la mappa delle foto non li conta. Indicalo in «mappa» o dalla Regia.`)
 const problems = [
   [result.senza_confronto, 'manca il confronto nell’archivio'], [result.non_riusciti, 'invio non riuscito'], [result.sconosciuti, 'contributo non trovato, incompleto o respinto'],
 ].filter(([codes]) => codes.length)

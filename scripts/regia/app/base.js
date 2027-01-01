@@ -36,7 +36,7 @@ export function avvisa(testo, { annulla, errore = false, link } = {}) {
 }
 export const prova = async azione => { try { return await azione() } catch (e) { avvisa(e.message, { errore: true }) } }
 
-export const conta = (n, uno, molti) => `${n.toLocaleString('it-IT')} ${n === 1 ? uno : molti}`
+export { conta } from './fronte.js'
 export const vuoto = (titolo, ...resto) => h('section', { class: 'vuoto' }, h('h1', {}, titolo), ...resto)
 /** Letters act only when nobody is typing. */
 export function tasti(mappa) {

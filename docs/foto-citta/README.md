@@ -4,7 +4,7 @@ La [#156](https://github.com/CarloLucibello/Cosenza3d/issues/156) dice che cosa 
 
 ## Con quale strumento
 
-Foto ricevute, muri letti e vie da fotografare si gestiscono dalla [Regia](../regia.md). Le [prove](prova.md) sono state fatte con strumenti precedenti, che si leggono nel [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0/docs/foto-citta).
+Le foto ricevute [si classificano da sole](../raccolta.md#decidere-che-cosa-mostra-una-foto) e `npm run raccolta` dice su quale fronte lavorare. La [Regia](../regia.md) serve per correggere un invio, rivedere i muri letti e scegliere le vie da fotografare. Le [prove](prova.md) sono state fatte con strumenti precedenti, che si leggono nel [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0/docs/foto-citta).
 
 **Un buon punteggio non basta.** A San Gaetano la ricerca della fotocamera si dichiarava «sicura», ma gli estremi della chiesa cadevano a 79 px dal loro posto. Fidati di una posa quando la focale è nota, i punti stanno a distanze diverse, lo stesso dettaglio visto da due foto cade nello stesso punto del muro e la gronda di un secondo edificio torna con il [rilievo](../rilievo.md).
 

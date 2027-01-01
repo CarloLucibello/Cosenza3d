@@ -1,9 +1,10 @@
 import { api, avvisa, conta, h, prova, tasti } from './base.js'
 import { paginaFoto } from './foto.js'
 import { paginaMuri } from './muri.js'
+import { paginaPronti } from './pronti.js'
 import { paginaRaccolta } from './raccolta.js'
 
-const pagine = { foto: paginaFoto, muri: paginaMuri, raccolta: paginaRaccolta }
+const pagine = { foto: paginaFoto, muri: paginaMuri, pronti: paginaPronti, raccolta: paginaRaccolta }
 const main = document.getElementById('pagina'), pubblica = document.getElementById('pubblica'), lettura = document.getElementById('lettura'), finestra = document.getElementById('conferma')
 const guida = document.getElementById('guida'), istruzioni = guida.querySelector('.istruzioni')
 const argomenti = guida.querySelectorAll('[data-guida]')

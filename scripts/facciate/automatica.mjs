@@ -4,7 +4,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { citta } from './citta.mjs'
 import { fiducia, giri, prepara } from './posa.mjs'
 
-const STRADA = [1.6, 2.6], ALTO = [4.5, 7, 10, 14]
+const STRADA = [1.6, 2.6], A_PIEDI = [1.6], ALTO = [4.5, 7, 10, 14]
 
 if (!isMainThread && workerData?.posa) {
   const p = prepara({ ...workerData.posa, ...citta() }), passi = giri(p)
@@ -47,7 +47,7 @@ export async function trovaCamera(posa, { processi = Math.min(16, Math.max(1, av
   for (const prova of prove) {
     avviso({ strada: 'dalla strada', alto: 'dall’alto', specchiata: 'foto specchiata' }[prova])
     const alto = prova === 'alto', specchiata = prova === 'specchiata'
-    const found = await tentativo({ ...specchiata ? specchio(posa, posa.size) : posa, altezze: alto ? ALTO : STRADA }, processi)
+    const found = await tentativo({ ...specchiata ? specchio(posa, posa.size) : posa, altezze: alto ? ALTO : posa.noti ? A_PIEDI : STRADA }, processi)
     // Heights and mirrors are the exception: they must explain the photo clearly better.
     tutte = [...tutte, ...found.map(c => ({ ...c, specchiata, punteggio: c.punteggio - (alto ? 2 : specchiata ? 4 : 0) }))].sort((a, b) => b.punteggio - a.punteggio)
     if (fiducia(tutte, posa.muro, posa.size).livello === 'sicura') break

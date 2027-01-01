@@ -4,6 +4,8 @@ import { colline, occupato, spigoli, visibili } from './spigoli.mjs'
 
 const rad = Math.PI / 180, CANALI = 12, LATO = 300
 const FOCALI = [24, 31, 38, 45, 52, 59, 66, 73]
+// How far the compass and the tilt of a phone are usually off, in degrees, and how far from the compass to look.
+const BUSSOLA = 12, GRAVITA = 1.8, VENTAGLIO = 24, SMENTITA = 2.5
 
 /** One score per orientation and pixel: how much more likely an edge of the city is to fall there than anywhere else in this photo. */
 function mappa(segmenti, [w, h], lato, sigma) {
@@ -169,7 +171,7 @@ function risolvi(A, b) {
 }
 
 /** Moves a camera until the edges of the model lie on the nearest lines of the photo and its skyline on the edge of the sky. */
-export function affina(start, { modello, monti, segmenti, size, orizzonte, ground, giri = 10 }) {
+export function affina(start, { modello, monti, segmenti, size, orizzonte, ground, giri = 10, scartoFov = 5 }) {
   const [w, h] = size, px = Math.max(w, h) / 1000, cols = orizzonte.y.length
   const lines = segmenti.map(([a, b, c, d]) => { const l = Math.hypot(c - a, d - b); return { m: [(a + c) / 2, (b + d) / 2], u: [(c - a) / l, (d - b) / l], l } })
   let q = [...start.pose, start.roll, start.fov]
@@ -210,7 +212,7 @@ export function affina(start, { modello, monti, segmenti, size, orizzonte, groun
         const a = [(m[0] - w / 2) / f, -(m[1] - h / 2) / f, -1], d = [u[0], -u[1], 0], n = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]], l = Math.hypot(...n), e = Math.asin((n[0] * up[0] + n[1] * up[1] + n[2] * up[2]) / l) / rad
         out.push(Math.max(-3, Math.min(3, e / .8)) * .7)
       }
-      out.push((q[1] - ground(q[0], q[2]) - eye) / .25, q[5] / 2, (q[6] - start.fov) / 5, (q[0] - start.pose[0]) / 4, (q[2] - start.pose[2]) / 4)
+      out.push((q[1] - ground(q[0], q[2]) - eye) / .25, q[5] / 2, (q[6] - start.fov) / scartoFov, (q[0] - start.pose[0]) / 4, (q[2] - start.pose[2]) / 4)
       return out
     }
     const r = residui(q), step = [.02, .02, .02, .01, .01, .01, .02], J = step.map((e, i) => { const p = [...q]; p[i] += e; return residui(p).map((v, k) => (v - r[k]) / e) })
@@ -223,7 +225,13 @@ export function affina(start, { modello, monti, segmenti, size, orizzonte, groun
   return camera(q)
 }
 
-const scarto = (a, b) => [Math.hypot(a.pose[0] - b.pose[0], a.pose[2] - b.pose[2]), Math.abs(((a.pose[3] - b.pose[3] + 540) % 360) - 180)]
+const svolta = (a, b) => ((a - b + 540) % 360) - 180
+/** How many usual errors a camera is from each thing the phone recorded: place, heading, tilt and lens. */
+export function dissensi({ pose: [x, , z, azimut, inclinazione], fov }, { centro, azimutBussola, noti }) {
+  return [Math.hypot(x - centro[0], z - centro[1]) / Math.max(3, noti.precisione / 1.5), svolta(azimut, azimutBussola) / BUSSOLA, (inclinazione - noti.inclinazione) / GRAVITA, (fov - noti.fov) / (noti.scarto / 1.5)].map(Math.abs)
+}
+
+const scarto = (a, b) => [Math.hypot(a.pose[0] - b.pose[0], a.pose[2] - b.pose[2]), Math.abs(svolta(a.pose[3], b.pose[3]))]
 export function distinte(list, metri, quante) {
   const out = []
   for (const c of list.sort((a, b) => b.punteggio - a.punteggio)) {
@@ -236,13 +244,21 @@ export function distinte(list, metri, quante) {
 /**
  * Everything the search needs about one photo. `centro` is a point near the subject, `sagome` the footprints of the subject if known,
  * `ground` the terrain, `raggio` how far the photographer can stand, `altezze` the heights of the camera above the ground to try.
+ * `noti` is what the phone recorded with the shot, `{ fov, scarto, inclinazione, precisione }`, on top of `azimutBussola` and a `centro` from
+ * its GPS: the search starts there, pays for every step away and ignores `sagome`, since a shot of a series often frames the neighbours instead.
  */
-export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false }) {
+export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false, noti }) {
   const lato = muro && parete(muro)
   if (muro) centro = [0, 1].map(i => (muro.da[i] + muro.a[i]) / 2)
-  const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < raggio + 5)), target = new Set(sagome), mio = id => id && (target.has(id) || target.has(id.split(':')[0]))
+  const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < raggio + 5)), target = new Set(noti ? [] : sagome), mio = id => id && (target.has(id) || target.has(id.split(':')[0]))
   const modello = spigoli(edifici, ground, centro, raggio + 170, id => mio(id) ? 2 : 1), [w, h] = size, monti = colline(ground, centro, ground(...centro) + 1.6)
-  const lenti = FOCALI.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
+  const nota = () => {
+    const v = verticali(segmenti, size, noti.fov)
+    return { fov: noti.fov, inclinazione: noti.inclinazione, roll: 0, ...v && Math.abs(v.inclinazione - noti.inclinazione) < 4 && Math.abs(v.roll) < 5 && v }
+  }
+  const lenti = noti ? [nota()] : FOCALI.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
+  const sensori = camera => noti ? dissensi(camera, { centro, azimutBussola, noti }) : []
+  const accordo = camera => -sensori(camera).reduce((s, d) => s + d * d, 0) / 2
   const favore = (davanti, camera) => lato ? pesoSoggetto * 4 * (Math.min(.5, inquadrato(camera)) / .5 - 1) : target.size ? pesoSoggetto * (Math.min(.35, soggetto(davanti, target, camera, size)) / .35 - 1) : 0
   const maps = {}, image = lato => maps[lato] ??= mappa(segmenti, size, lato, lato === LATO ? 2.2 : 2.6)
   // Whoever photographs a wall stands in front of it, not grazing it.
@@ -293,9 +309,9 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     if (target.size && !davanti.some(mio)) return null
     let best = null
     for (const { fov, inclinazione, roll } of lenti) {
-      const half = Math.atan(Math.tan(fov * rad / 2) * w / h) / rad, reach = azimutBussola != null ? 40 : centroGPS || dist < 12 ? 180 : half + 4, step = Math.max(1.2, fov / 26)
+      const half = Math.atan(Math.tan(fov * rad / 2) * w / h) / rad, reach = noti ? VENTAGLIO : azimutBussola != null ? 40 : centroGPS || dist < 12 ? 180 : half + 4, step = noti ? 2.4 : Math.max(1.2, fov / 26)
       for (let t = -reach; t <= reach; t += step) {
-        const camera = { pose: [x, y, z, (azimutBussola ?? bearing) + t, inclinazione], roll, fov }, alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) + 40 * ritrovate(camera)
+        const camera = { pose: [x, y, z, (azimutBussola ?? bearing) + t, inclinazione], roll, fov }, alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) + 40 * ritrovate(camera) + accordo(camera)
         if (best && alto + 30 < best.punteggio) continue
         const total = alto + valuta(pezzi, camera, size, image(LATO))[0]
         if (!best || total > best.punteggio) best = { ...camera, punteggio: total }
@@ -306,8 +322,8 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
   const giudica = (camera, scena = visibili(modello, camera.pose, monti)) => {
     const { pezzi, profilo, davanti } = scena, [edges] = valuta(pezzi, camera, size, image(640)), sky = pesoCielo * cielo(profilo, camera, size, orizzonte), favor = favore(davanti, camera)
     const disegno = pesoTrama * trama(camera), vista = 40 * ritrovate(camera), alt = camera.pose[1] - ground(camera.pose[0], camera.pose[2]), fuori = altezze.reduce((d, v) => Math.min(d, Math.abs(alt - v)), 1e9)
-    const naturale = -((fuori / .8) ** 2) / 2 - ((camera.roll / 3) ** 2) / 2 - ((Math.max(0, 28 - camera.fov) + Math.max(0, camera.fov - 78)) / 6) ** 2
-    return { ...camera, punteggio: edges + sky + favor + naturale + disegno + vista, spigoli: edges, cielo: sky, soggetto: favor, trama: disegno, note: vista, naturale }
+    const naturale = -((fuori / .8) ** 2) / 2 - ((camera.roll / 3) ** 2) / 2 + (noti ? accordo(camera) : -(((Math.max(0, 28 - camera.fov) + Math.max(0, camera.fov - 78)) / 6) ** 2))
+    return { ...camera, ...noti && { dissenso: Math.max(...sensori(camera)) }, punteggio: edges + sky + favor + naturale + disegno + vista, spigoli: edges, cielo: sky, soggetto: favor, trama: disegno, note: vista, naturale }
   }
   /** Climbs from a camera to the best one nearby: least squares on the lines, then small random steps on the score itself. */
   const rifinisci = (start, giri = 260) => {
@@ -327,7 +343,7 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     prova(linee(start))
     let k = 1
     for (let i = 0; i < giri; i++) {
-      const p = [...best.pose], one = i % 3 ? Math.floor(caso() * 7) : -1, d = [1.6, .2, 1.6, 1.6, 1, .6, 3].map((v, j) => one < 0 || one === j ? v * k * gauss() : 0)
+      const p = [...best.pose], one = i % 3 ? Math.floor(caso() * 7) : -1, d = (noti ? [1.6, .2, 1.6, 1.6, .6, .6, .5] : [1.6, .2, 1.6, 1.6, 1, .6, 3]).map((v, j) => one < 0 || one === j ? v * k * gauss() : 0)
       // Moving sideways and turning back keeps the subject in place: the two are searched together.
       const c = { pose: p.map((v, j) => v + d[j]), roll: best.roll + d[5], fov: Math.max(14, Math.min(92, best.fov + d[6])) }
       c.pose[1] += ground(c.pose[0], c.pose[2]) - ground(p[0], p[2])
@@ -336,8 +352,8 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     }
     return best
   }
-  const linee = start => affina(start, { modello, monti, segmenti, size, orizzonte, ground })
-  return { modello, monti, punti, griglia, giudica, rifinisci, linee, passo }
+  const linee = start => affina(start, { modello, monti, segmenti, size, orizzonte, ground, scartoFov: noti && noti.scarto / 1.5 })
+  return { modello, monti, punti, griglia, giudica, rifinisci, linee, passo, ...noti ? { quante: 8, passi: [120, 400], finali: 4 } : { quante: 24, passi: [240, 900] } }
 }
 
 /** The best by the score and the best by single clues: the right camera may lead in only one of them before it is refined. */
@@ -349,12 +365,12 @@ function varie(list, metri, quante) {
 }
 
 /** The four rounds of a search. Each is a map over a list, so that the caller may share it among threads. */
-export function giri(p, quante = 24) {
+export function giri(p, quante = p.quante) {
   return [
     { lista: p.punti, passo: p.griglia, scegli: found => distinte(found, p.passo * 1.4, quante * 5) },
     { passo: c => { const d = p.linee(c); return [p.giudica(c), ...d ? [p.giudica(d)] : []] }, scegli: found => varie(found, 3, quante) },
-    { passo: c => p.rifinisci(c, 240), scegli: found => varie(found, 2, 6) },
-    { passo: c => p.rifinisci(c, 900), scegli: found => distinte(found, 1.5, 8) },
+    { passo: c => p.rifinisci(c, p.passi[0]), scegli: found => varie(found, 2, 6).slice(0, p.finali) },
+    { passo: c => p.rifinisci(c, p.passi[1]), scegli: found => distinte(found, 1.5, 8) },
   ]
 }
 
@@ -375,8 +391,10 @@ export function divario(a, b, muro, size) {
 export function fiducia([prima, ...altre], muro, size) {
   if (!prima) return { livello: 'nessuna', margine: 0, prove: 0 }
   const rivale = altre.find(c => { if (!!c.specchiata !== !!prima.specchiata) return true; if (muro) return divario(prima, c, muro, size) > 1.2; const [d, t] = scarto(c, prima); return d > 8 || t > 10 })
+  // A phone that says otherwise is right more often than a good match of lines.
+  const smentita = prima.dissenso > SMENTITA
   const margine = prima.punteggio - (rivale?.punteggio ?? prima.punteggio - 30), prove = prima.spigoli + Math.max(-10, prima.cielo) + Math.max(0, prima.note)
-  return { livello: margine > 7 && prove > 10 ? 'sicura' : margine > 3 && prove > 6 ? 'probabile' : 'incerta', margine: +margine.toFixed(1), prove: +prove.toFixed(1) }
+  return { livello: smentita ? 'incerta' : margine > 7 && prove > 10 ? 'sicura' : margine > 3 && prove > 6 ? 'probabile' : 'incerta', margine: +margine.toFixed(1), prove: +prove.toFixed(1) }
 }
 
 /** Cameras that explain the photo, best first, on one thread. */

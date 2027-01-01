@@ -1,0 +1,84 @@
+// The street fronts worth working on next: walls still drawn by the generator that the received photos show well,
+// and walls already done that photos received since then show again.
+import { dist, rad } from '../../src/geo.ts'
+
+/** A wall counts when the phone surely had it in the frame, not grazing, for a good part and not too small. Next to one of these, `accanto` is enough. */
+export const VISTO_BENE = { p: .7, accanto: .5, angolo: 55, celle: 24, quadro: .02 }
+// Metres between two walls of one front, side streets included, and out of line with each other; degrees between their directions, and between two views.
+const VARCO = 18, RIENTRO = 6, SVOLTA = 30, SECONDA = 8, FOTO = 3
+// A wall still to do is worth more than a second look at one already done.
+const PESO = { fare: 1, rivedere: .5 }
+
+const scalare = (u, v) => u[0] * v[0] + u[1] * v[1]
+
+function geometria({ da, a }) {
+  const metri = dist(da, a), asse = [(a[0] - da[0]) / metri, (a[1] - da[1]) / metri]
+  return { da, a, metri, asse, normale: [-asse[1], asse[0]], centro: [(da[0] + a[0]) / 2, (da[1] + a[1]) / 2] }
+}
+
+/** Gap along the street from one wall to another, and how far the second stands out of the line of the first. */
+function distacco(m, n) {
+  const capi = [n.da, n.a].map(p => [p[0] - m.da[0], p[1] - m.da[1]]), s = capi.map(p => scalare(p, m.asse))
+  return { varco: Math.max(Math.min(...s) - m.metri, -Math.max(...s)), rientro: Math.min(...capi.map(p => Math.abs(scalare(p, m.normale)))) }
+}
+const vicini = (m, n) => [distacco(m, n), distacco(n, m)].every(({ varco, rientro }) => varco <= VARCO && rientro <= RIENTRO)
+const concordi = (m, n) => scalare(m.normale, n.normale) >= Math.cos(SVOLTA * rad)
+
+/** From 0 to 1: how much of the wall a photo shows, how straight on and how large. */
+const resa = ({ p, celle, angolo, quadro }) => p * celle / 60 * Math.cos(angolo * rad) * Math.min(1, quadro / .25)
+
+function muriFotografati({ scatti, edifici, generico, fatto, usata, muroDi }) {
+  const perId = new Map(edifici.map(b => [b.id, b])), muri = new Map()
+  for (const { palazzi, contributo, codice, foto, ordine } of scatti) for (const { sagoma, lati } of palazzi ?? []) for (const l of lati) {
+    if (l.p < VISTO_BENE.accanto || l.angolo > VISTO_BENE.angolo || l.celle < VISTO_BENE.celle || l.quadro < VISTO_BENE.quadro) continue
+    if (!perId.has(sagoma)) continue
+    const motivo = fatto(sagoma, l.lato) ? 'rivedere' : generico(sagoma, l.lato) ? 'fare' : null
+    if (!motivo || motivo === 'rivedere' && usata(codice)) continue
+    const chiave = sagoma + '/' + l.lato
+    if (!muri.has(chiave)) muri.set(chiave, { chiave, sagoma, lato: l.lato, motivo, ...geometria(muroDi(perId.get(sagoma), l.lato)), viste: [] })
+    muri.get(chiave).viste.push({ contributo, codice, foto, ordine, p: l.p, angolo: l.angolo, quadro: l.quadro, resa: resa(l) })
+  }
+  for (const { viste } of muri.values()) viste.sort((a, b) => b.resa - a.resa || a.codice.localeCompare(b.codice) || a.ordine - b.ordine)
+  return [...muri.values()].sort((a, b) => a.chiave.localeCompare(b.chiave))
+}
+
+/** Walls that one look takes in: each close to the next, and all turned the same way, so that a curve or a corner starts another front. */
+function unisci(muri) {
+  let fronti = muri.map(m => [m])
+  const coppie = muri.flatMap((m, i) => muri.slice(i + 1).filter(n => m.motivo === n.motivo && concordi(m, n) && vicini(m, n)).map(n => ({ m, n, d: dist(m.centro, n.centro) }))).sort((a, b) => a.d - b.d)
+  for (const { m, n } of coppie) {
+    const [a, b] = [m, n].map(x => fronti.find(f => f.includes(x)))
+    if (a !== b && a.every(x => b.every(y => concordi(x, y)))) fronti = [...fronti.filter(f => f !== a && f !== b), [...a, ...b]]
+  }
+  return fronti
+}
+
+/**
+ * Fronts to work on, the most useful first. `scatti` has one entry per photo with the buildings of `inquadrati` in `palazzi`; `generico(id, lato)` says
+ * whether the generator draws a wall, `fatto(id, lato)` whether somebody already did it, `usata(codice)` whether a series is already in the game;
+ * `trovaVia` is the index of vie.mjs. A front is one job: neighbours done together match. `motivo` is `fare` or `rivedere`.
+ */
+export function pronti({ trovaVia, ...dati }) {
+  const sicuro = m => m.viste.some(v => v.p >= VISTO_BENE.p)
+  return unisci(muriFotografati(dati)).filter(f => f.some(sicuro)).map(muri => {
+    const [primo] = muri, lungo = m => scalare(m.centro, primo.asse)
+    // The street most of the front looks at. One that only passes nearby is a hint to find the place.
+    const nome = trova => [...Map.groupBy(muri, m => trova(m)?.nome)].filter(([nome]) => nome)
+      .map(([nome, suoi]) => ({ nome, metri: suoi.reduce((s, m) => s + m.metri, 0) })).sort((a, b) => b.metri - a.metri)[0]?.nome ?? null
+    const via = nome(m => trovaVia(m.centro, m.normale))
+    let punteggio = 0
+    for (const m of muri) {
+      // Two angles tell a balcony from a loggia and confirm the openings.
+      const seconda = m.viste.some(v => Math.abs(v.angolo - m.viste[0].angolo) >= SECONDA)
+      punteggio += PESO[m.motivo] * m.metri * (.5 + .5 * m.viste[0].resa) * (seconda ? 1 : .75)
+    }
+    return {
+      id: muri.map(m => m.chiave).sort()[0], motivo: primo.motivo, via, vicino: via ? null : nome(m => trovaVia(m.centro)),
+      metri: Math.round(muri.reduce((s, m) => s + m.metri, 0)), palazzi: new Set(muri.map(m => m.sagoma)).size,
+      serie: [...new Set(muri.flatMap(m => m.viste.map(v => v.codice)))].sort(), punteggio: +punteggio.toFixed(1),
+      muri: muri.sort((a, b) => lungo(a) - lungo(b)).map(({ sagoma, lato, metri, da, a, viste }) => ({
+        sagoma, lato, metri: +metri.toFixed(1), da, a, foto: viste.slice(0, FOTO).map(({ contributo, codice, foto, ordine, angolo, quadro }) => ({ contributo, codice, foto, ordine, angolo, quadro })),
+      })),
+    }
+  }).sort((a, b) => b.punteggio - a.punteggio || a.id.localeCompare(b.id))
+}

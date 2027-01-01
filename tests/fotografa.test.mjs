@@ -109,32 +109,38 @@ test('la mappa distingue le viste del catalogo, la posizione indicativa e la cop
   assert.match(missingText({ tipo: 'isolato', manca: 'scorcio' }), /scorcio/)
 })
 
-test('il catalogo completa le viste per soggetto senza attribuire la foto ai vicini o raddoppiare i conteggi', () => {
+test('il catalogo completa le viste di ogni soggetto mostrato, senza attribuirle ai vicini, e conta la foto una volta nel settore', () => {
   const place = (id, sagome, manca = 'entrambe') => ({ id, tipo: 'isolato', punto: [0, 0], sagome, manca, fotoApprovate: 50 })
   const dati = {
-    buildings: ['a:1', 'a:2', 'b', 'c', 'd'].map(id => [id, '', -1, -1, 1, 1]),
+    buildings: ['a:1', 'a:2', 'b', 'c', 'd', 'e'].map(id => [id, '', -1, -1, 1, 1]),
     sectors: [{ key: 'd1', x: 0, z: 0, width: 10, depth: 10, visteDaTerra: 1, fotoApprovate: 50 }],
     places: [{ ...place('via_a', ['a'], 'scorcio'), edificio: 'E000001' }, place('via_bc', ['b', 'c']), { ...place('via_chiesa', []), tipo: 'luogo' },
       { ...place('via_incerta', ['d']), puntoIndicativo: true }],
   }
-  const conteggi = { 'edificio-a:2': { scorcio: 1 }, via_a: { frontale: 2 }, 'edificio-b': { scorcio: 2, dettaglio: 1 },
+  const principali = { 'edificio-a:2': { scorcio: 1 }, via_a: { frontale: 2 }, 'edificio-b': { scorcio: 2, dettaglio: 1 },
     via_chiesa: { scorcio: 1 }, via_incerta: { frontale: 2, scorcio: 1 }, 'settore-d1': { alto: 4, frontale: 1, incerta: 1 },
     'edificio-inesistente': { scorcio: 1 }, privato: { frontale: 2 } }
-  const { byBuilding, places, sectors: [s] } = photoCatalogue(dati, collectionCounts(conteggi))
+  // The front of b also shows a corner of e, and the corner of a:2 shows a:1, another part of the same building.
+  const soggetti = { ...principali, 'edificio-e': { scorcio: 1 }, 'edificio-a:1': { scorcio: 1 } }
+  const { byBuilding, places, sectors: [s] } = photoCatalogue(dati, collectionCounts({ soggetti, principali }))
   assert.equal(photoCoverage(byBuilding.get('a:1')), 'base')
   assert.equal(byBuilding.get('a:2').fotoApprovate, 3)
   assert.deepEqual(byBuilding.get('a:2').visteApprovate, { scorcio: 1, frontale: 2 })
   assert.equal(byBuilding.get('b').manca, 'frontale')
   assert.equal(photoCoverage(byBuilding.get('c')), 'ignota')
   assert.equal(photoCoverage(byBuilding.get('d')), 'ignota')
-  assert.deepEqual(places.map(photoCoverage), ['base', 'nessuna', 'base', 'indicativa', 'parziale'])
+  assert.deepEqual([byBuilding.get('e').manca, byBuilding.get('e').fotoApprovate], ['frontale', 1])
+  assert.deepEqual(places.map(photoCoverage), ['base', 'nessuna', 'base', 'indicativa', 'parziale', 'parziale'])
   assert.equal(whereIs({ places, sectors: [s] }, { building: 'b' }).riferimento, 'via_bc')
   assert.deepEqual([s.fotoApprovate, s.visteDaTerra], [13, 8])
   assert.deepEqual([dati.places[0].manca, dati.sectors[0].fotoApprovate], ['scorcio', 50])
-  assert.equal(photoCatalogue(dati, {}).sectors[0].fotoApprovate, 0)
+  assert.equal(photoCatalogue(dati, { soggetti: {}, principali: {} }).sectors[0].fotoApprovate, 0)
   assert.equal(photoCatalogue(dati, null).sectors[0].fotoApprovate, 50)
-  for (const bad of [null, [], { via_a: 1 }, { via_a: { gps: 1 } }, { a: { frontale: -1 } }, { a: { incerta: 1.5 } }])
+  for (const bad of [null, [], { via_a: 1 }, { via_a: {} }, { via_a: { gps: 1 } }, { a: { frontale: -1 } }, { a: { incerta: 1.5 } }]) {
     assert.equal(collectionCounts(bad), null)
+    assert.equal(collectionCounts({ soggetti: bad, principali: {} }), null)
+    assert.equal(collectionCounts({ soggetti: {}, principali: bad }), null)
+  }
 })
 
 test('i vecchi conteggi senza classificazione restano distinti dalle viste e le fonti pubbliche conservano i crediti', () => {

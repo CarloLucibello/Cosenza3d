@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { trovaCamera } from '../facciate/automatica.mjs'
 import { radice } from '../facciate/archivio.mjs'
 import { sagome } from '../facciate/citta.mjs'
+import { lente } from './inquadrati.mjs'
 
 const cache = join(radice, '.cache/serie/camere')
 let versione
@@ -26,9 +27,10 @@ export function ricerca(f, edificio) {
   if (!parti.length) return null
   const size = [f.larghezza, f.altezza], orizzonte = f.proposte.cielo
   if (f.posizione) {
-    const raggio = Math.max(10, Math.min(40, 2 * (f.gpsPrecisioneM ?? 10)))
+    const precisione = f.gpsPrecisioneM ?? 10, raggio = Math.max(10, Math.min(40, 2 * precisione))
     return { size, orizzonte, sagome: ids, centro: [f.posizione.x, f.posizione.z], centroGPS: true,
-      raggio, passo: Math.max(1.5, raggio / 12), azimutBussola: f.direzione?.gradi }
+      raggio, passo: Math.max(1.5, raggio / 12), azimutBussola: f.direzione?.gradi,
+      ...f.direzione && Number.isFinite(f.inclinazione) && { noti: { ...lente(size), inclinazione: f.inclinazione, precisione } } }
   }
   const punti = parti.flatMap(b => b.ring)
   const centro = [0, 1].map(i => punti.reduce((s, p) => s + p[i], 0) / punti.length)

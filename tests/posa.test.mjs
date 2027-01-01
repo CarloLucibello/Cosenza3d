@@ -37,6 +37,18 @@ test('La camera si ritrova da spigoli e cielo, senza alcun punto indicato', () =
   assert.equal(f.livello, 'sicura')
 })
 
+test('I dati del telefono accorciano la ricerca, e una posa che li smentisce non è mai sicura', () => {
+  const { vani, ...foto } = scatto(vera), noti = { fov: 54, scarto: 3, inclinazione: 5, precisione: 6 }
+  const trova = azimutBussola => cerca({ ...foto, edifici, ground, sagome: ['fuori campo'], centro: [9, 7], centroGPS: true, raggio: 12, passo: 3, azimutBussola, noti })
+  const { candidate: [prima], fiducia: f } = trova(-4)
+  assert.ok(Math.hypot(prima.pose[0] - vera.pose[0], prima.pose[2] - vera.pose[2]) < 1.5 && Math.abs(prima.fov - vera.fov) < 1.5, JSON.stringify(prima))
+  assert.equal(f.livello, 'sicura')
+  assert.notEqual(trova(38).fiducia.livello, 'sicura')
+  const posa = { ...prima, punteggio: 90 }
+  assert.equal(fiducia([posa]).livello, 'sicura')
+  assert.equal(fiducia([{ ...posa, dissenso: 3 }]).livello, 'incerta')
+})
+
 test('La fiducia guarda dove cadono le aperture, non dove sta la camera', () => {
   const punti = { spigoli: 20, cielo: 5, note: 0 }, prima = { ...vera, punteggio: 50, ...punti }, zoom = { pose: [6.3, 101.6, 9.5, -12, 6], roll: .8, fov: 51.9, punteggio: 49, ...punti }, altrove = { pose: [-6, 101.6, 9, 10, 6], roll: .8, fov: 52, punteggio: 49, ...punti }
   assert.equal(fiducia([prima, zoom], muro, size).livello, 'sicura')
