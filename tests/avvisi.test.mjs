@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { comparison, handle, readList } from '../supabase/functions/avvisi/gestore.ts'
+import { mappaFoto } from '../scripts/mappa-foto.mjs'
 import { anna, bruno, database } from './supabase.mjs'
 
 const published = JSON.parse(readFileSync(new URL('../public/data/contributi-usati.json', import.meta.url), 'utf8'))
@@ -59,6 +60,15 @@ test('l’elenco pubblicato è valido', () => {
   readList(published)
   assert.throws(() => readList([used('C3D-1')]))
   assert.throws(() => readList([used('C3D-00000001'), used('C3D-00000001')]))
+  readList([used('C3D-00000001', { mappa: { soggetto: 'settore-g4', viste: { frontale: [1], scorcio: [2, 3] } } })])
+  for (const mappa of [null, { soggetto: 'Piazza' }, { viste: { incerta: [1] } }, { viste: { frontale: [0] } }, { viste: { frontale: [1], scorcio: [1] } }, { vista: {} }])
+    assert.throws(() => readList([used('C3D-00000001', { mappa })]), undefined, JSON.stringify(mappa))
+})
+
+test('i soggetti indicati nell’elenco esistono sulla mappa', () => {
+  const { buildings, places, sectors } = mappaFoto()
+  const keys = new Set([...buildings.map(([id]) => 'edificio-' + id), ...places.map(p => p.id), ...sectors.map(s => 'settore-' + s.key)])
+  for (const { codice, mappa } of published) if (mappa?.soggetto) assert.ok(keys.has(mappa.soggetto), codice + ' ' + mappa.soggetto)
 })
 
 test('chi ha contribuito riceve una sola email con il confronto, e gli usi restano registrati', async () => {
@@ -75,6 +85,37 @@ test('chi ha contribuito riceve una sola email con il confronto, e gli usi resta
   assert.ok(message.text.includes(address + 'gioca.html?view=-301.6,233,-578.8,84.7,-6&piedi'))
   assert.deepEqual(await data.as('authenticated', anna, 'select c.stato, u.elemento from contributi c join foto f on f.contributo = c.id join utilizzi u on u.foto = f.id'),
     Array(2).fill({ stato: 'approvato', elemento: 'corso-sud' }))
+})
+
+test('le foto usate entrano nella mappa da sole, e le viste scelte in Regia restano', async () => {
+  const map = async () => (await data.as('anon', null, 'select catalogo_raccolta() as dati'))[0].dati
+  const series = async (fields, photos = 3) => {
+    const codice = await contribution(anna, photos)
+    await data.server('update contributi set edificio = $2, riferimento = $3 where codice = $1', [codice, fields.edificio ?? null, fields.riferimento ?? null])
+    await data.server(`update foto f set ordine = n.ordine, ruolo = case when n.ordine = $2 then 'verifica' else 'rilievo' end
+      from (select f.id, row_number() over (order by f.id) as ordine from foto f join contributi c on c.id = f.contributo where c.codice = $1) n where f.id = n.id`, [codice, photos])
+    return codice
+  }
+  const building = await series({ edificio: '12345678:2', riferimento: 'settore-g4' })
+  const sector = await series({ riferimento: 'settore-g3' })
+  const unknown = await series({ riferimento: 'dato-non-verificato' })
+  const entry = codice => used(codice, { confronto: false })
+  list = [building, sector, unknown].map(entry)
+  assert.deepEqual((await notify()).senza_mappa, [unknown])
+  assert.deepEqual(await map(), { 'edificio-12345678:2': { incerta: 2 }, 'settore-g3': { incerta: 2 } })
+
+  list = [entry(building), { ...entry(sector), mappa: { soggetto: 'settore-g5', viste: { frontale: [1], scorcio: [3] } } }, { ...entry(unknown), mappa: { soggetto: 'mancini_parco' } }]
+  const expected = { 'edificio-12345678:2': { incerta: 2 }, 'settore-g5': { frontale: 1, incerta: 1 }, mancini_parco: { incerta: 2 } }
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual((await notify()).senza_mappa, [])
+    assert.deepEqual(await map(), expected)
+  }
+
+  await data.server("update contributi set soggetto_catalogo = 'settore-d1' where codice = $1", [sector])
+  await data.server("update foto f set vista_catalogo = 'dettaglio' from contributi c where c.id = f.contributo and c.codice = $1 and f.ruolo = 'rilievo'", [sector])
+  await notify()
+  assert.deepEqual((await map())['settore-d1'], { dettaglio: 2 })
+  assert.equal((await map())['settore-g5'], undefined)
 })
 
 test('non riceve nulla chi ha disattivato gli avvisi, chi scrive da ospite o chi ha un contributo respinto', async () => {

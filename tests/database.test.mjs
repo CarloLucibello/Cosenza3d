@@ -323,7 +323,7 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   await denied(as('authenticated', anna, 'update contributi set solo_verifica = false where id = $1', [reserved.id]))
 
   const [{ usi }] = await server('select registra_usi($1) as usi', [[{ codice: registered.codice, elementi: ['facciata'] }]])
-  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [] })
+  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [], senza_mappa: [] })
   assert.deepEqual(await server('select stato from contributi where id = $1', [reserved.id]), [{ stato: 'ricevuto' }])
   assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
   await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
