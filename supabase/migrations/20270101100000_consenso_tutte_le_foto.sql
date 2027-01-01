@@ -1,6 +1,6 @@
 -- Every photo of an ordinary series is covered: the role 'verifica' no longer limits its use.
 insert into public.testi_consenso (versione, testo) values
-  ('2027-01-01-serie', 'Ho almeno 18 anni e ho scattato queste foto. Autorizzo l’analisi e la pubblicazione di tutte, anche nell’app. Con CC0 1.0 rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.');
+  ('2027-01-01-serie', 'Ho almeno 18 anni, ho scattato queste foto e le condivido tutte con licenza CC0 1.0.');
 
 alter table public.foto
   drop constraint foto_file_unico,
