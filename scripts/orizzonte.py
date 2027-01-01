@@ -2,12 +2,13 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["certifi>=2025.1", "numpy>=2.0", "rasterio>=1.4", "pyproj>=3.7", "scipy>=1.14", "numba>=0.61",
-#                 "pillow>=11", "duckdb>=1.2", "shapely>=2.0"]
+#                 "pillow>=11", "duckdb>=1.2", "shapely>=2.1"]
 # ///
 """The mountains beyond the ground of the game: a ring of terrain up to 78 km away, with its colour and its relief.
 
     uv run --script scripts/orizzonte.py            everything
     uv run --script scripts/orizzonte.py --colore   only the colour, after a change to valley.webp
+    uv run --script scripts/orizzonte.py --chiudi   only the holes in the existing mesh
 
 Heights come from TINITALY, colours from Sentinel-2. The mesh spends its triangles where they show from the flight area:
 what counts is the error as an angle, and crests against the sky count most. The two images are polar, around the centre
@@ -39,6 +40,8 @@ from rasterio.warp import reproject
 from rasterio.windows import from_bounds
 from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates
 from scipy.spatial import Delaunay
+
+from orizzonte_maglia import chiudi_fori
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/orizzonte"
@@ -626,11 +629,15 @@ def write_profile(heights: np.ndarray) -> None:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--chiudi"]:
+        print(f"Orizzonte: {chiudi_fori(DATA / 'orizzonte.bin', VALLEY)} triangoli aggiunti")
+        return
     if sys.argv[1:] != ["--colore"]:
         heights = surface()
         mark = visible(heights)
         points, triangles, _ = mesh(heights, mark)
         write_ring(heights, points, triangles, villages(heights, points, triangles, mark))
+        print(f"Orizzonte: {chiudi_fori(DATA / 'orizzonte.bin', VALLEY)} triangoli aggiunti")
         write_profile(heights)
         draw_relief()
     draw_colour()

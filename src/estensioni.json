@@ -19,5 +19,18 @@
       {"nome": "Cozzo Piscopani", "x": 1657, "z": -801},
       {"nome": "Piscine comunali di Casali", "x": 1748, "z": 1219}
     ]
+  },
+  {
+    "id": "quattromiglia-unical",
+    "nome": "Quattromiglia e Arcavacata",
+    "riquadro": [-4950, -9200, 350, -6450],
+    "volo": [[-2550, -7900, 100, -6700], [-4700, -8900, -2550, -6900]],
+    "luoghi": [
+      {"nome": "Quattromiglia", "x": -1525, "z": -7147},
+      {"nome": "Stazione di Castiglione Cosentino", "x": -1376, "z": -7296},
+      {"nome": "Arcavacata", "x": -4186, "z": -7576},
+      {"nome": "Campus UniCal", "x": -2816, "z": -7336},
+      {"nome": "Teatro Auditorium UniCal", "x": -2958, "z": -8606}
+    ]
   }
 ]

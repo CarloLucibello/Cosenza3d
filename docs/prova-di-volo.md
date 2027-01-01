@@ -182,7 +182,7 @@ Le [scuole, le chiese, i distributori e le nuove facciate](places/edifici-ovest.
 
 Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni piano terra e uno tutti i piani sopra. Su telefono torri e condomini di Città 2000 rinunciano a lamelle, montanti e davanzali più sottili di un pixel, e i tetti senza tegole non hanno gronda.
 
-`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#memoria-e-triangoli-dimezzati)
+`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`. [Limiti in vigore](#quattromiglia-e-arcavacata)
 
 ### Duomo, Bilotti, Kennedy e curva sud del Marulla
 
@@ -255,7 +255,7 @@ Mediane di tre avvii alternati. L'avvio è più lungo del 20% perché la mappa d
 
 Insieme all'[ortofoto ovest a richiesta](#ortofoto-ovest-a-richiesta) e alla nuova posizione del sole, i massimi nel centro e sul Corso sono 282 e 277 chiamate, 1.462.358 e 1.288.917 triangoli, 572 e 614 chiamate nel fotogramma delle ombre, 203 e 217 MB di texture, 161 e 193 MB di geometrie.
 
-I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#memoria-e-triangoli-dimezzati)
+I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#quattromiglia-e-arcavacata)
 
 Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
 
@@ -328,7 +328,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 | Zona ovest | blocchi semplici con i colori delle case, in due metà | 800 m |
 | Blocchi semplici | contorni con meno angoli, senza edifici sotto 60 m² | 1200 m |
 
-I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#città-a-blocchi)
+I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#quattromiglia-e-arcavacata)
 
 ### Ora del giorno
 
@@ -825,6 +825,19 @@ I limiti stanno circa il 5% sopra il più alto dei due voli per chiamate, anche 
 Su computer la scena continua a riempirsi dopo un salto. L'erba si pianta a piccoli gruppi e in circa 20 delle 91 pose del volo in centro era incompleta dopo i cinque fotogrammi di attesa del telefono: il picco di triangoli cambiava fra le prove, da 2.704.833 a 2.712.061. La misura aspetta quindi l'erba, le [pagine di dettaglio](#pagine-di-dettaglio-su-computer) e l'ortofoto ovest. Così tre ripetizioni sulla stessa build danno valori identici in tutte le grandezze.
 
 Nel collaudo completo i voli da telefono e da computer corrono insieme: da 23 a 26 s, contro i 13 del solo telefono. Sono misure di carico su una sola scheda grafica: non dicono nulla sulla fluidità di un portatile.
+
+## Quattromiglia e Arcavacata
+
+Con i 7,48 km² di [Quattromiglia, Arcavacata e UniCal](places/quattromiglia-unical.md), la superficie navigabile sale a 34,2 km². Misure del 1º gennaio 2027 con `npm run check:flight` in Chromium sulla RTX 5090. Le soglie si applicano ai due voli guidati. La memoria è quella stimata dalle richieste a WebGL. [Limiti del collaudo](../scripts/phone.mjs)
+
+| Profilo e volo | Chiamate | Triangoli | Chiamate con il ridisegno delle ombre | Texture (MB) | Geometrie (MB) |
+|---|---:|---:|---:|---:|---:|
+| Telefono · Centro | 274 | 835.407 | 431 | 154 | 48 |
+| Telefono · Corso | 267 | 937.520 | 452 | 165 | 71 |
+| Limite telefono | 300 | 1.050.000 | 520 | 180 | 105 |
+| Computer · Centro | 586 | 2.803.307 | 1.177 | 812 | 154 |
+| Computer · Corso | 640 | 3.108.173 | 1.373 | 868 | 219 |
+| Limite computer | 750 | 4.000.000 | 1.650 | 1.050 | 300 |
 
 ## Prove su telefoni reali
 

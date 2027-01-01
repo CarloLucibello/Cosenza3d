@@ -5,7 +5,7 @@ Oltre il terreno della valle un anello di montagne arriva fino a 78 km: la Sila 
 ## Maglia
 
 - Le quote vengono da TINITALY. Fuori dalla valle si abbassano per la curvatura della Terra, ridotta del 13% per la rifrazione: circa 330 m a 70 km, niente lungo il bordo.
-- Lo script calcola che cosa si vede da 550 m di quota su tutta l’area di volo e mette i vertici dove l’errore è maggiore **come angolo**, con peso doppio sulle creste contro il cielo. I triangoli che nessuno può vedere non ci sono: il mare e quasi tutto l’altopiano della Sila restano nascosti dal primo crinale.
+- Lo script calcola che cosa si vede da 550 m di quota lungo l’area di volo originale e mette i vertici dove l’errore è maggiore **come angolo**, con peso doppio sulle creste contro il cielo. Nelle zone omesse da questo calcolo possono apparire fessure dalle nuove aree. Il comando `uv run --script scripts/orizzonte.py --chiudi` riempie i fori chiusi dell’anello usando i vertici già misurati lungo il loro perimetro. La generazione completa applica lo stesso passaggio.
 - L’anello parte dal bordo di `valley.bin`, alla stessa quota entro 6 m. Una parete di 60 m sotto il bordo chiude ciò che resta aperto fra le due semplificazioni.
 - Quattro lati, disegnati solo quando sono inquadrati, in un livello di Three.js che le mappe delle ombre non guardano.
 

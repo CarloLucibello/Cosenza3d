@@ -2,14 +2,19 @@ import * as THREE from 'three'
 import { cityTile } from './areas.ts'
 import { uniform } from './ricette.ts'
 
+// Extending the map must not move the light cells on the old streets.
+const skyStep=4
+const skyWest=Math.floor((cityTile.x-cityTile.width/2)/skyStep)*skyStep
+const skyNorth=Math.floor((cityTile.z-cityTile.depth/2)/skyStep)*skyStep
+
 /**
  * How much of the sky each point sees between the houses. Squares of `step` metres over `cityTile`, rows from north to south: for each one
  * the share seen at `low` and at `high` metres above the ground, then every `coarse` squares the height of the ground.
  */
 export const skyGrid={
-  step:4, coarse:2, low:1.5, high:10, base:150, levels:31,
-  west:cityTile.x-cityTile.width/2, north:cityTile.z-cityTile.depth/2,
-  columns:Math.ceil(cityTile.width/4), rows:Math.ceil(cityTile.depth/4)
+  step:skyStep, coarse:2, low:1.5, high:10, base:150, levels:31,
+  west:skyWest, north:skyNorth,
+  columns:Math.ceil((cityTile.x+cityTile.width/2-skyWest)/skyStep), rows:Math.ceil((cityTile.z+cityTile.depth/2-skyNorth)/skyStep)
 }
 const {step,coarse,low,high,base,levels,west,north,columns,rows}=skyGrid
 export const wide=Math.ceil(columns/coarse)+1, tall=Math.ceil(rows/coarse)+1

@@ -1,6 +1,6 @@
 # Rende: Commenda, Roges e Villaggio Europa
 
-La zona va da X −2400 a 100 m e da Z −6700 a −4300 m, 6 km². Continua la [zona nord](zona-nord.md) nel comune di Rende: Roges, Commenda e Villaggio Europa fra l'A2 e il Crati, con lo svincolo di Cosenza Nord, la SS107, lo Stadio Lorenzon, il Municipio e il PalaPirossigeno. Via Pietro Mascagni è a (−1410, −6070), 630 m a sud del limite.
+La zona va da X −2400 a 100 m e da Z −6700 a −4300 m, 6 km². Continua la [zona nord](zona-nord.md) nel comune di Rende: Roges, Commenda e Villaggio Europa fra l'A2 e il Crati, con lo svincolo di Cosenza Nord, la SS107, lo Stadio Lorenzon, il Municipio e il PalaPirossigeno. Via Pietro Mascagni è a (−1410, −6070), 630 m a sud del raccordo con [Quattromiglia e Arcavacata](quattromiglia-unical.md).
 
 [Municipio e San Carlo](rende-municipio.md) · [Stadio e palazzetto](rende-sport.md) · [Chiese](rende-chiese.md) · [Settori Q1–V6 dell'atlante](../riferimenti/atlante/README.md)
 
@@ -62,5 +62,5 @@ Oltre 900 m sul telefono e 2600 m sul computer edifici e luoghi della zona sono 
 - Le foto da terra riguardano solo i luoghi modellati. Le più utili sarebbero in via Mascagni e lungo via Kennedy e viale Principe.
 - A ovest il limite segue l'A2. Fra Rende e la zona ovest resta una rientranza non esplorabile, X da −2400 a −2000 m e Z da −4300 a −2760 m.
 - In via Mascagni gli alberi del filare centrale nascono dall'asfalto: mancano le aiuole.
-- Quattromiglia, l'Università della Calabria e il centro storico di Rende restano oltre il limite, come sfondo.
+- Il centro storico di Rende resta visibile sullo sfondo.
 - Il Crati usa il livello dell'acqua del terreno, senza briglie misurate.

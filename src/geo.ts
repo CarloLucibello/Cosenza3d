@@ -13,7 +13,7 @@ export type Obstacle = {
   origine?: Origine, edificio?: IdEdificio
 }
 /** `y` is the deck height measured by the LiDAR, as [distance from the first vertex, height] pairs. */
-export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string, y?: Point[] }
+export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string, y?: Point[], grating?: Point[] }
 /** Distance of the face of a bank wall from the axis, and height of its top. */
 export type Wall = [number, number]
 /**

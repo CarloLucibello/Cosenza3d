@@ -15,6 +15,7 @@ type Path = {
 
 const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [] })
 const castleFootbridge = 1271724653 // The entrance and walking surface are in castle.ts.
+const campusBridge = 'Ponte Pietro Bucci'
 
 function vertex(batch: Batch, p: Vec, color: THREE.Color) {
   const i = batch.positions.length / 3
@@ -440,12 +441,12 @@ function stairway(batch:Batch):Obstacle[] {
   return [0,1,2].map(k=>{ const [u,v]=[a+(b-a)*k/3,a+(b-a)*(k+1)/3]; return {ring:[[i,u],[j,u],[j,v],[i,v]].map(([s,w]):Point=>[...fromBridge(s,w)]),top:at(u)} })
 }
 
-function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point[]) {
+function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point[],followAxis=false) {
   const a=p[0], b=p[p.length-1], chord=dist(a,b)
   if(chord<3) return
   const bend=Math.max(...p.map(([x,z])=>Math.abs((x-a[0])*(b[1]-a[1])-(z-a[1])*(b[0]-a[0]))/chord))
   // Long bends are followed, the small kinks of the data are not.
-  const curved=bend>4, axis=curved?p:[a,b], path=line(axis), {length}=path
+  const curved=followAxis || bend>4, axis=curved?p:[a,b], path=line(axis), {length}=path
   // Beyond the ends the axis goes on straight.
   const point=(s:number,t:number):Point=>{
     const {x,z,tx,tz}=path.at(s), beyond=s<0?s:Math.max(0,s-length)
@@ -464,8 +465,8 @@ function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point
   return {a,b,axis,length,point,at,motorway,approach,curved}
 }
 
-function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, id:number, ground:Ground, measured?:Point[]) {
-  const plan=bridgePlan(p,w,kind,ground,measured)
+function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, name:string, ground:Ground, measured?:Point[],grating:Point[]=[]) {
+  const campus=name===campusBridge, plan=bridgePlan(p,w,kind,ground,measured,campus)
   if(!plan) return
   const {a,b,axis,length,point,at,motorway,approach:ramp,curved}=plan
   const railway=kind==='narrow_gauge'||kind==='rail'
@@ -485,15 +486,19 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     for(let k=0;k<n;k++) beamLegacy(pos(s1+(s2-s1)*k/n-joint,t,h),pos(s1+(s2-s1)*(k+1)/n+joint,t,h),width,depth,tint)
   }
   const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number)=>strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
-  const block=0x9c9081,stone=0xc4b49d,steel=0x504a42,rust=0x884b31
-  strip(0,length,0,-.55,w,1.05,railway?steel:block)
-  strip(0,length,0,0,w-.2,.09,railway?0x604e40:0x817e79)
+  const block=campus?0xa9a59a:0x9c9081,stone=0xc4b49d,steel=campus?0x626963:0x504a42,rust=0x884b31
+  strip(0,length,0,-.55,w,1.05,railway || campus?steel:block)
+  strip(0,length,0,0,w-.2,.09,railway?0x604e40:campus?0x737875:0x817e79)
+  for (const [a,b] of grating) {
+    for (const offset of [-w*.33,-w*.16,w*.16,w*.33]) strip(a,b,offset,.049,.048,.01,0x939892)
+    for (let s=a+.8;s<b-.1;s+=1.55) strip(s-.034,s+.034,0,.053,w-.24,.014,0xa9ada7)
+  }
   for(let i=0;i<=spans;i++) {
     const s=i*segment
     const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-at(s)-3
     pillar(s,0,bottom,-.9,w*.87,2,block)
     pillar(s,0,-1.7,-.85,w+1,3.3,stone)
-    if(i===spans||railway||motorway||segment<13)continue
+    if(i===spans||railway||motorway||campus||segment<13)continue
     for(const side of [-1,1]) {
       // The chords stay within 5 cm of the arch.
       for(let j=0;j<8;j++) {
@@ -508,10 +513,10 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
       strip(0,length,side*w*.47,.49,.11,.15,rust)
     } else {
       const t=side*(w/2-.16),sidewalk=w>6?1.18:.43
-      strip(0,length,side*(w-sidewalk)/2,.115,sidewalk,.23,stone)
-      strip(0,length,side*w/2,-.55,.25,.49,stone)
-      for(const h of [.65,1.21])strip(0,length,t,h,.10,.10,steel)
-      for(let s=0;s<length;s+=2.2)pillar(s,t,.2,1.26,.105,.115,steel)
+      if (!campus) strip(0,length,side*(w-sidewalk)/2,.115,sidewalk,.23,stone)
+      strip(0,length,side*w/2,-.55,.25,.49,campus?steel:stone)
+      for(const h of campus?[.33,.68,1.17]:[.65,1.21])strip(0,length,t,h,campus?.065:.10,campus?.065:.10,steel)
+      for(let s=0;s<length;s+=2.2)pillar(s,t,.2,campus?1.20:1.26,campus?.085:.105,campus?.10:.115,steel)
       if(w>7 && !motorway)for(let s=6;s<length-3;s+=20) {
         pillar(s,t,.18,4.8,.135,.145,steel)
         pillar(s,t,.19,1.14,.28,.28,steel)
@@ -541,7 +546,7 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch(), masonry=makeBatch(), bollards:THREE.Vector3[]=[]
-  for(const {p,w,kind,id,name,y} of bridges) {
+  for(const {p,w,kind,id,name,y,grating} of bridges) {
     if(id===castleFootbridge)continue
     if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
     if(id===112628063) {
@@ -556,7 +561,7 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
       const path=line(p)
       if(path.length<3)continue
       obstacles.push(...pignatari(detailed,bollards,p,w,ground,y))
-    } else legacyBridge(shapes,obstacles,p,w,kind,id,ground,y)
+    } else legacyBridge(shapes,obstacles,p,w,kind,name,ground,y,grating)
   }
   for(const [batch,look] of [[detailed,'plaster'],[masonry,'conci']] as const) if(batch.indices.length) {
     const mesh=new THREE.Mesh(geometry(batch),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),look))
@@ -598,9 +603,9 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
 
 /** The decks that carry whoever walks over the bridges. */
 export function deckPlans(bridges:Network['bridges'], ground:Ground):Deck[] {
-  return bridges.flatMap(({p,w,kind,id,y})=>{
+  return bridges.flatMap(({p,w,kind,id,name,y})=>{
     if(p.length<2 || id===castleFootbridge || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
-    const plan=bridgePlan(p,w,kind,ground,y)
+    const plan=bridgePlan(p,w,kind,ground,y,name===campusBridge)
     if(!plan) return []
     const {a,b,axis,length,at,point,approach}=plan
     const arch=id===36913600 || id===120661967

@@ -168,6 +168,17 @@ degli edifici e alberi. I WebP e le versioni KTX2 disegnano il suolo dai dati
 geografici. Si rigenerano con scripts/portapiana.py e ortofoto-telefono.py.
 Fonti, limiti e luoghi in docs/places/portapiana-casali.md.
 
+quattromiglia-unical.bin, .json, .webp e telefono/quattromiglia-unical.ktx2
+Terreno, parti degli edifici, chiome e quote dei ponti dal LiDAR MASE.
+Il foglio copre Quattromiglia, Arcavacata e UniCal con 1061×551 campioni a 5 m.
+Sagome EUBUCCO v0.2 (Calabria ITF6) e reti OpenStreetMap del 1º gennaio 2027.
+Per colori dei Cubi e forme del Ponte Bucci sono state consultate le foto di
+Marco Linori (https://commons.wikimedia.org/wiki/File:Universit%C3%A0_della_Calabria_vista_dall%27alto.jpg),
+Fernando Santopaolo (https://commons.wikimedia.org/wiki/File:Ingresso_Ponte_Pietro_Bucci.jpg)
+e Omega94 (https://commons.wikimedia.org/wiki/File:Unical-ponte.jpg).
+Preparazione con scripts/quattromiglia-unical.py e scripts/ortofoto-telefono.py.
+Misure e fonti in docs/places/quattromiglia-unical.md.
+
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
 rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,
