@@ -257,6 +257,25 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
    ```
 7. Per gli [avvisi](#avvisare-chi-ha-contribuito) salva allo stesso modo i segreti `SITO_URL`, cioè l’indirizzo pubblico del sito con la barra finale, `SMTP_UTENTE` e `SMTP_PASSWORD`, una password per app dedicata. La funzione usa `smtp.gmail.com` sulla porta 465, perché [Supabase blocca la 25 e la 587](https://supabase.com/docs/guides/functions/limits). Per un altro servizio aggiungi `SMTP_SERVER` e `SMTP_PORTA`.
 
+### Consultare account e contributi
+
+Dalla radice del progetto, usa la CLI Supabase 3.8.0 già autenticata con accesso al database di Cosenza3d. Ogni comando esegue una sola query in produzione, in sola lettura, e restituisce il risultato JSON in `rows`.
+
+```sh
+node scripts/raccolta/consulta.mjs
+node scripts/raccolta/consulta.mjs account
+node scripts/raccolta/consulta.mjs account 00000000-0000-4000-8000-000000000001
+node scripts/raccolta/consulta.mjs contributi
+node scripts/raccolta/consulta.mjs contributi C3D-1234ABCD
+node scripts/raccolta/consulta.mjs contributi 00000000-0000-4000-8000-000000000001
+```
+
+- Il riepilogo conta le registrazioni non anonime degli account ancora presenti e indica quante sono confermate. Lo stato `in_attesa` indica un invio incompleto.
+- `account` elenca fino a 50 account dal più recente, con ID, pseudonimo quando presente, date di registrazione e conferma e numero di contributi inviati. Con un UUID cerca il singolo account.
+- `contributi` elenca fino a 50 schede dalla più recente, anche in attesa, con tipo, stato e numero di foto archiviate per scheda. Con un UUID filtra per autore. Con un codice `C3D-…` cerca la singola scheda e ne include la descrizione.
+
+Per aprire le foto e rivedere le schede usa la [Regia](regia.md#che-cosa-fai-tu).
+
 ## Limiti del piano gratuito
 
 I progetti Supabase gratuiti possono essere sospesi dopo una settimana di inattività. Quando la raccolta è attiva, un [controllo automatico](apertura.md#6-controllo-automatico) la interroga ogni sei ore. La raccolta usa un’esportazione propria per avere una copia recuperabile anche sul piano gratuito. [Copie di sicurezza Supabase](https://supabase.com/docs/guides/platform/backups) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
