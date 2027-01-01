@@ -196,8 +196,9 @@ citta/ (generata alla build del sito)
 La città divisa in blocchi: geometrie, collisioni, texture dipinte e mappa, ricavate dai
 file .json e .bin di questa cartella, con le stesse fonti e licenze. Il gioco legge i
 blocchi. I file di partenza restano pubblicati perché chi lo desidera possa riusarli.
-Chi usa il modello della città in un software deve citare Cosenza3d e segnalarne
-l'esistenza: le condizioni sono in crediti.html, alla voce «Usare il modello».
+Il modello della città creato dal progetto ha licenza CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Chi lo usa deve citare Cosenza3d di Carlo Lucibello. Dettagli in crediti.html, alla
+voce «Usare il modello».
 Preparazione con scripts/citta.mjs, vedi docs/blocchi.md. Le scritte usano i caratteri
 Gelasio, Arimo e Tinos, SIL Open Font License 1.1.
 

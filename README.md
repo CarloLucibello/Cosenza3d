@@ -66,13 +66,18 @@ Per un problema di gioco usa **Pausa → Segnala un problema**. Per proporre ide
 
 ## Usare il modello
 
-Il modello 3D della città, cioè le geometrie, le facciate e le texture create dal progetto, è a disposizione di tutti. Chi lo usa in un software, anche solo in parte, deve rispettare due condizioni.
+Il modello 3D della città, cioè le geometrie, le facciate e le texture create dal progetto, è a disposizione di tutti con licenza [CC BY 4.0](LICENSE-MODELLO). Puoi usarlo, modificarlo e distribuirlo, anche a fini commerciali, se citi Cosenza3d con un link al sito e alla licenza e dici se lo hai modificato. Per esempio:
 
-- **Citare Cosenza3d** in un punto visibile a chi usa il software, con un link al sito. Per esempio «Modello 3D: Cosenza3d di Carlo Lucibello, https://www.cosenza3d.it/».
-- **Segnalarci che il software esiste**, con il nome e un link, scrivendo a [cosenza3d@gmail.com](mailto:cosenza3d@gmail.com) o aprendo una [issue](https://github.com/CarloLucibello/Cosenza3d/issues).
+> Modello 3D: [Cosenza3d](https://www.cosenza3d.it/) di Carlo Lucibello, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Se lo usi in un software, ci fa piacere saperlo, anche se non è obbligatorio. Scrivi a [cosenza3d@gmail.com](mailto:cosenza3d@gmail.com) o apri una [issue](https://github.com/CarloLucibello/Cosenza3d/issues).
 
 ## Crediti e licenze
 
 Cosenza3d è un progetto di [Carlo Lucibello](https://carlolucibello.github.io/).
 
-Il codice è distribuito con [licenza MIT](LICENSE), il modello della città alle [condizioni qui sopra](#usare-il-modello). Dati, immagini e altri materiali di terzi, anche dentro il modello, seguono le licenze indicate nelle [attribuzioni](public/data/README.txt) e nel [catalogo fotografico](docs/riferimenti/README.md).
+| Che cosa | Licenza |
+|---|---|
+| Codice | [MIT](LICENSE) |
+| Modello della città | [CC BY 4.0](LICENSE-MODELLO) |
+| Dati, foto e texture di altri autori, anche dentro il modello | Quelle indicate nelle [attribuzioni](public/data/README.txt) e nel [catalogo fotografico](docs/riferimenti/README.md) |
