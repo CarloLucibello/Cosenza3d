@@ -131,3 +131,15 @@ test('La camera del gioco disegna solo i lati inquadrati, le ombre nessuno',()=>
   for (let heading=0;heading<360;heading+=15) assert.ok(seen(heading)>=1 && seen(heading)<=3,`${heading}: ${seen(heading)}`)
   assert.equal(seen(0,-90),0)
 })
+
+test('Un foglio oltre la valle copre i monti e le case di sfondo dentro il suo perimetro',()=>{
+  const image={width:2048,height:512}, sheet={x:-6500,z:-4500,width:1000,depth:800}
+  const houses=Float32Array.of(-6500,500,-4500,9,-7100,470,-4500,11)
+  const {group}=mountains({...ring,houses},new THREE.Texture(image),new THREE.Texture(image),[sheet])
+  const points=group.getObjectByName('Paesi').geometry.getAttribute('position')
+  assert.equal(points.count,1)
+  assert.equal(points.getX(0),-7100)
+  const shader={uniforms:{},vertexShader:'',fragmentShader:'#include <map_fragment>'}
+  group.children.find(child=>child.isMesh).material.onBeforeCompile(shader)
+  assert.match(shader.fragmentShader,/vPlace\.xz-vec2\(-6500\.0,-4500\.0\)\),vec2\(480\.0,380\.0\)/)
+})

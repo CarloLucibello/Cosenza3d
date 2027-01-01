@@ -23,7 +23,14 @@ const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && contains(ce
 
 export function locationName(p:Pose,walking=false) {
   const extension=extensions.find(({area})=>contains(area,p.x,p.z))
-  if (extension) return extension.luoghi.find(({x,z})=>Math.hypot(x-p.x,z-p.z)<90)?.nome ?? extension.nome
+  if (extension) {
+    let name=extension.nome, nearest=90
+    for (const {nome,x,z} of extension.luoghi) {
+      const distance=Math.hypot(x-p.x,z-p.z)
+      if (distance<nearest) { name=nome; nearest=distance }
+    }
+    return name
+  }
   if(walking && contains(center,p.x,p.z)) {
     const {along,distance}=nearestWalk(p.x,p.z)
     if(distance<18) {
@@ -75,6 +82,11 @@ export function locationName(p:Pose,walking=false) {
 /** Pixels of the page within which a tap on the map means a place. */
 const fingertip=12
 
+const extensionCaptions=new Map<string, Caption>([
+  ['Piazza degli Eroi',['Piazza degli Eroi',80,104,'left']],
+  ['Castello Normanno',['Castello Normanno',80,-78,'left']],
+])
+
 /** `tile` is the picture that the build paints with `drawMap` in src/mappa.ts. It may arrive when the map is already on show. */
 export function chart(tile:Promise<CanvasImageSource>) {
   let ground:CanvasImageSource|undefined, again:(()=>void)|undefined
@@ -90,7 +102,9 @@ export function chart(tile:Promise<CanvasImageSource>) {
   const northWalkPins=northVisits.map(({walk,name,label})=>({...walk,name,label}))
   const eastWalkPins=eastVisits.map(({walk,name,label})=>({...walk,name,label}))
   const rendeWalkPins=rendeVisits.map(({walk,name,label})=>({...walk,name,label}))
-  const newPins=new Map(extensions.map(({area,luoghi})=>[area,luoghi.map(({nome,x,z}):Pin=>({name:nome,x,z,label:[nome,0,-28]}))]))
+  const newPins=new Map(extensions.map(({area,luoghi})=>[area,luoghi.map(({nome,x,z}):Pin=>({
+    name:nome,x,z,label:extensionCaptions.get(nome)??[nome,0,-28],
+  }))]))
   const extensionPins=[...newPins.values()].flat()
   const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins,...rendeWalkPins,...extensionPins]
   const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits,...extensionPins]

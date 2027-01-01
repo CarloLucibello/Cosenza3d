@@ -61,8 +61,8 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size, stride=sheets.length
   const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
-  // Squares start from the corner of the last sheet, so that few of them lie across two sheets.
-  const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-Math.ceil((corner-low)/unit)*unit
+  // Start close to the last sheet, on its 5 m grid.
+  const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-5*Math.ceil(Math.ceil((corner-low)/unit)*unit/5)
   const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
@@ -70,16 +70,17 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   // the large roads need it.
   function wide(low:number,high:number,edges:number[],middleOfAll:number,size:number) {
     const middle=(low+high)/2, rim=mobile?120:1200, from=Math.floor(Math.min(low-rim,middle-1500)/60)*60, to=Math.ceil(Math.max(high+rim,middle+1500)/60)*60
-    const values:number[]=[]
-    for (let x=middleOfAll-size/2;x<=middleOfAll+size/2;x+=x<from || x>=to?60:30) values.push(x)
+    const start=middleOfAll-size/2, end=middleOfAll+size/2, values:number[]=[]
+    for (let x=start;x<=end;x+=x<from || x>=to?60:30) values.push(x)
     // It has a line along every edge, also where an edge falls between two of its steps.
-    return [...new Set([...values,...edges])].sort((a,b)=>a-b)
+    return [...new Set([...values,...edges.filter(x=>x>=start && x<=end)])].sort((a,b)=>a-b)
   }
   const farX=wide(west,east,edgesX,valleyTile.x,valleyTile.width), farZ=wide(north,south,edgesZ,valleyTile.z,valleyTile.depth)
   // Along such an edge the far grid is straight between two of its lines, so the sheet is too.
   const oddX=new Set(edgesX.filter(v=>v%30)), oddZ=new Set(edgesZ.filter(v=>v%30))
   const covered=(x:number,z:number)=>sheets.some(({area})=>contains(area,x,z))
   function height(x:number,z:number) {
+    if (!contains(valleyTile,x,z)) return ground(x,z)
     const across=oddX.has(x) && !(covered(x-1,z) && covered(x+1,z)), down=oddZ.has(z) && !(covered(x,z-1) && covered(x,z+1))
     if (across===down) return ground(x,z)
     const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex((line,k)=>line>v || k===lines.length-1), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
@@ -267,21 +268,23 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
       const at=(c:number,r:number)=>r*n+c, drawn=(c:number,r:number)=>c>=0 && r>=0 && c<n-1 && r<rows-1 && owner[at(c,r)]===1
       // Two squares across, cut where the sheets leave the fewest cells to draw.
+      const farTile=Math.max(tile,2**Math.ceil(Math.log2((Math.max(n,rows)-1)/2)))
+      const simplify=coarsen[farTile]??=coarsener(farTile)
       const cut=(cells:number,used:(line:number)=>number)=>{
         let best=-1, least=Infinity
-        for (let line=Math.max(0,cells-tile);line<=Math.min(cells,tile);line++) if (used(line)<least) [best,least]=[line,used(line)]
+        for (let line=Math.max(0,cells-farTile);line<=Math.min(cells,farTile);line++) if (used(line)<least) [best,least]=[line,used(line)]
         return best
       }
       const cutX=cut(n-1,line=>{ let k=0; for (let r=0;r<rows-1;r++) k+=Number(drawn(line-1,r) || drawn(line,r)); return k })
       const cutZ=cut(rows-1,line=>{ let k=0; for (let c=0;c<n-1;c++) k+=Number(drawn(c,line-1) || drawn(c,line)); return k })
-      const side=tile+1, whole:number[]=[]
+      const side=farTile+1, whole:number[]=[]
       // One piece on each side of the cut, so that the one out of view is not drawn.
-      for (const col0 of [cutX-tile,cutX]) {
+      for (const col0 of [cutX-farTile,cutX]) {
         const indices:number[]=[]
-        for (const row0 of [cutZ-tile,cutZ]) {
+        for (const row0 of [cutZ-farTile,cutZ]) {
           // Only the two sides where the squares meet need all their nodes.
           const borders=(col0<cutX?2:1)|(row0<cutZ?8:4)
-          const heights=new Float32Array(side*side), up=new Float32Array(side*side), down=new Float32Array(side*side), keep=new Uint8Array(tile*tile)
+          const heights=new Float32Array(side*side), up=new Float32Array(side*side), down=new Float32Array(side*side), keep=new Uint8Array(farTile*farTile)
           const node=(j:number)=>(row0+Math.floor(j/side))*n+col0+j%side
           for (let j=0;j<heights.length;j++) {
             const c=col0+j%side, r=row0+Math.floor(j/side)
@@ -291,9 +294,9 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
               down[j]=up[j]/2
             }
           }
-          for (let j=0;j<keep.length;j++) keep[j]=Number(!drawn(col0+j%tile,row0+Math.floor(j/tile)))
-          coarsen[tile](heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
-          for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
+          for (let j=0;j<keep.length;j++) keep[j]=Number(!drawn(col0+j%farTile,row0+Math.floor(j/farTile)))
+          simplify(heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
+          for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%farTile,row0+Math.floor(j/farTile))) plain(at(col0+j%farTile,row0+Math.floor(j/farTile)),indices)
         }
         if (indices.length && !mobile) add(0,indices,scene)
         for (const i of indices) whole.push(i)

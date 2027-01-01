@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { valleyTile } from './areas.ts'
+import { contains, valleyTile, type Area } from './areas.ts'
 import { night } from './foschia.ts'
 import { uniform } from './ricette.ts'
 
@@ -57,21 +57,28 @@ const landColour=/* glsl */`
 `
 
 /** The mountains, once their files are here, with the images not yet uploaded. `update` hides the sides out of view and brings in the ones that have just arrived. */
-export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
+export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture,sheets:readonly Area[]=[]) {
   // Phones have the images at half the side: a blur of the same width lies one level lower.
   const compressed=(relief as THREE.CompressedTexture).isCompressedTexture===true, level=Math.log2((land.image as {width:number}).width/4096)
   const group=new THREE.Group(), arrived={value:0}, view=new THREE.Matrix4(), frustum=new THREE.Frustum()
   group.name='Orizzonte'
   const position=new THREE.BufferAttribute(ring.positions,3)
+  const outside=sheets.filter(({x,z,width,depth})=> !contains(valleyTile,x-width/2,z-depth/2) || !contains(valleyTile,x+width/2,z+depth/2))
+  // The detailed and distant meshes simplify the shared border differently.
+  const float=(n:number)=>n.toFixed(1), underSheet=outside.map(({x,z,width,depth})=>{
+    const overlap=Math.min(20,width/8,depth/8)
+    return `all(lessThanEqual(abs(vPlace.xz-vec2(${float(x)},${float(z)})),vec2(${float(width/2-overlap)},${float(depth/2-overlap)})))`
+  }).join(' || ')
   function paint(fading:boolean) {
     const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide})
     Object.assign(material,{defines:{LAND_BLUR:(5+level).toFixed(1),VALLEY_BLUR:(5.5+level).toFixed(1),RELIEF_SOUTH:compressed?'lean.a':'lean.g',...fading?{FADING:1}:{}}})
-    material.customProgramCacheKey=()=>'orizzonte'
+    material.customProgramCacheKey=()=>`orizzonte${underSheet}`
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,{land:{value:land},relief:{value:relief},valleySheet:uniform('valley'),arrived})
       shader.vertexShader='varying vec3 vPlace;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vPlace=position;')
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+landShader)
         .replace('#include <map_fragment>',`
+          ${underSheet?`if (${underSheet}) discard;`:''}
           #ifdef FADING
           if (fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=arrived) discard;
           #endif
@@ -102,8 +109,13 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
   })
   // A house of a village is a few pixels wide: a square that always faces the eye, tiles above and plaster below. At night some are lamps.
   const homes=new THREE.BufferGeometry(), lens={value:1}, pixels={value:1}
-  homes.setAttribute('position',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(ring.houses,4),3,0))
-  homes.setAttribute('side',new THREE.InterleavedBufferAttribute((homes.attributes.position as THREE.InterleavedBufferAttribute).data,1,3))
+  const houses=outside.length?ring.houses.filter((_,i,a)=>{
+    const first=i-i%4
+    return !outside.some(area=>contains(area,a[first],a[first+2]))
+  }):ring.houses
+  const points=new THREE.InterleavedBuffer(houses,4)
+  homes.setAttribute('position',new THREE.InterleavedBufferAttribute(points,3,0))
+  homes.setAttribute('side',new THREE.InterleavedBufferAttribute(points,1,3))
   const villages=new THREE.Points(homes,new THREE.ShaderMaterial({
     transparent:true,lights:true,uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),night,lens,pixels,arrived},
     vertexShader:`

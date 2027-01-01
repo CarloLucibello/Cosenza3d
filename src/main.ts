@@ -301,7 +301,7 @@ async function start() {
     land.colorSpace=THREE.SRGBColorSpace
     land.wrapS=relief.wrapS=THREE.RepeatWrapping
     land.anisotropy=relief.anisotropy=mobile?4:16
-    const all=mountains(openRing(file),land,relief)
+    const all=mountains(openRing(file),land,relief,extensions.map(e=>e.tile))
     await upload(renderer,[land,relief])
     await draw.compile(all.samples,scene)
     scene.add(all.group)

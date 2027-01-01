@@ -543,6 +543,20 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
   }
 })
 
+test('Un foglio oltre il bordo della valle aggiunge solo il suo rettangolo di terreno',async()=>{
+  const scene=new Scene(), sheet={x:-6150,z:-4500,width:500,depth:300}
+  await terrain(scene,()=>340,[{photo:'city',area:sheet}],'valley')
+  const near=meshesOf(scene).filter(tile=>!tile.userData.beyond)
+  assert.equal(projectedArea(near),valleyTile.width*valleyTile.depth+400*sheet.depth)
+})
+
+test('Due fogli alle estremità della valle mantengono tutta la copertura del terreno lontano',async()=>{
+  const scene=new Scene(), sheets=[-10300,5600].map(z=>({photo:'city',area:{x:0,z,width:300,depth:300}}))
+  await terrain(scene,()=>340,sheets,'valley')
+  const near=meshesOf(scene).filter(tile=>!tile.userData.beyond)
+  assert.equal(projectedArea(near),valleyTile.width*valleyTile.depth)
+})
+
 function meshesOf(scene) {
   const out=[]
   scene.traverse(o=>{ if (o.isMesh) out.push(o) })
