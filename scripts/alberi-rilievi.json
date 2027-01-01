@@ -1,0 +1,25 @@
+[
+  {"id": "palazzetto-filare-ovest", "kind": "conifer",
+   "ring": [[-580,-3672],[-566,-3672],[-558,-3640],[-550,-3570],[-546,-3545],[-551,-3515],[-563,-3515],[-558,-3548],[-562,-3575],[-568,-3610],[-572,-3645]],
+   "tratti": [
+     [[-569,-3664],[-566,-3643.5]],
+     [[-564,-3624.5],[-563,-3619]],
+     [[-560.5,-3600.5],[-560.5,-3600.5]],
+     [[-558.25,-3591.5],[-557.5,-3585.5]],
+     [[-556.5,-3578],[-555,-3567]],
+     [[-552.5,-3549],[-552,-3546]],
+     [[-557.25,-3521],[-557.25,-3521]]
+   ],
+   "passo": 3.3, "altezza": [10, 8, 11, 9, 10.5, 7.5, 9.5], "raggio": 2.5,
+   "fonti": ["ortofoto AGEA 2024", "palazzetto-ovest", "palazzetto-stadio", "LiDAR 2009-2014"],
+   "nota": "Posizioni: solo dove l'ortofoto 2024 mostra ancora la chioma; il filare fitto delle foto del 2009-2010, 6 m più a ovest, oggi è suolo nudo. Specie, passo, larghezza e altezza da palazzetto-ovest, stimati per le piante rimaste."},
+  {"id": "palazzetto-filare-est", "kind": "conifer",
+   "ring": [[-482,-3623],[-472,-3624],[-468,-3600],[-459,-3568],[-469,-3566],[-480,-3598]],
+   "tratti": [
+     [[-477,-3618],[-474,-3600]],
+     [[-472.5,-3595],[-464,-3570]]
+   ],
+   "passo": 4.5, "altezza": [13, 11.5, 14, 12, 11], "raggio": 2.8,
+   "fonti": ["ortofoto AGEA 2024", "palazzetto-ovest", "palazzetto-basamento", "LiDAR 2009-2014"],
+   "nota": "Punte sopra il tetto in palazzetto-ovest (14-17 m) e cedri in palazzetto-basamento. Passo e altezza stimati fra la foto e il LiDAR (11-13 m)."}
+]

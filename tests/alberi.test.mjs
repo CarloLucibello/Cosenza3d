@@ -4,10 +4,10 @@ import { DirectionalLight, PerspectiveCamera, Scene, Texture } from 'three'
 import { city, contains } from '../src/areas.ts'
 import { crown, reference } from '../src/chioma.ts'
 import { mipmaps, tileRect } from '../src/foglie.ts'
-import { gridOf, vegetation } from '../src/vegetation.ts'
+import { forest, gridOf, kinds, trunks, vegetation } from '../src/vegetation.ts'
 
 test('le chiome vicine restano nei limiti di triangoli, computer e telefono', () => {
-  for (let kind=0;kind<7;kind++) {
+  for (const kind of Object.values(kinds)) {
     for (const [detail,limit] of [[1,3000],[.55,700]]) {
       const c=crown(kind,detail), tris=c.index.length/3, vertices=c.position.length/3
       assert.ok(tris<=limit,`tipo ${kind} dettaglio ${detail}: ${tris} triangoli`)
@@ -21,6 +21,16 @@ test('le chiome vicine restano nei limiti di triangoli, computer e telefono', ()
       assert.ok(top<H*1.25 && wide<W*2.2,`tipo ${kind}: ${top.toFixed(1)} m alto, ${wide.toFixed(1)} m largo`)
     }
   }
+})
+
+test('la conifera dei filari si assottiglia fino alla punta e ferma chi cammina', () => {
+  const [H,W]=reference[kinds.conifer]
+  for (const detail of [1,.55]) {
+    const {position,part}=crown(kinds.conifer,detail)
+    const widest=(from,to)=>Math.max(...part.map((p,i)=>p && position[i*3+1]>=from*H && position[i*3+1]<to*H ? Math.hypot(position[i*3],position[i*3+2]) : 0))
+    assert.ok(widest(.2,.45)>.85*W && widest(.6,.75)<.75*W && widest(.85,1.1)<.4*W, `dettaglio ${detail}`)
+  }
+  assert.equal(trunks([[0,0,0,kinds.conifer]]).length,1)
 })
 
 test('le chiome sono le stesse a ogni chiamata e coprono la chioma di carte', () => {
@@ -167,8 +177,8 @@ test('alberi.bin: gli alberi del 2024 stanno nell’area, fuori dalle carreggiat
   const trees = readTrees(readFileSync(new URL('../public/data/alberi.bin', import.meta.url)))
   assert.ok(trees.length > 45000 && trees.length < 120000, 'alberi: ' + trees.length)
   const kinds = new Set(trees.map(t => Math.floor(t[2] / 1000)))
-  assert.ok([...kinds].every(k => k >= 0 && k <= 6) && kinds.has(0) && kinds.has(3))
-  assert.ok(trees.every(t => t[2] % 1000 >= 25 && t[2] % 1000 <= 255 && t[3] >= 5 && t[3] <= 128))
+  assert.ok([...kinds].every(k => k >= 0 && k <= 8 && k !== 7) && kinds.has(0) && kinds.has(3))
+  assert.ok(trees.every(t => t[2] % 1000 >= 25 && t[2] % 1000 <= 255 && (t[3] === 0 || t[3] >= 5) && t[3] <= 128))
   const inside = ([x, z]) => contains(city, x, z, 10)
   assert.ok(trees.every(inside))
   // No trunk stands on the asphalt of a road: the placement of scripts/alberi.py moved or dropped those.
@@ -195,4 +205,26 @@ test('alberi.bin: gli alberi del 2024 stanno nell’area, fuori dalle carreggiat
     }
   }
   assert.ok(sampled > 1000 && onRoad / sampled < .005, `${onRoad} su ${sampled} alberi sulla strada`)
+})
+
+test('alberi.bin: dentro i contorni di alberi-rilievi.json ci sono la specie e le piante rilevate', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { readTrees } = await import('../scripts/alberi-dati.mjs')
+  const trees = readTrees(readFileSync(new URL('../public/data/alberi.bin', import.meta.url)))
+  const within = (ring, x, z) => ring.reduce((odd, [ax, az], i) => {
+    const [bx, bz] = ring.at(i - 1)
+    return odd !== (az > z !== bz > z && x < ax + (z - az) * (bx - ax) / (bz - az))
+  }, false)
+  for (const { id, kind, ring, tratti, passo, altezza, raggio } of JSON.parse(readFileSync(new URL('../scripts/alberi-rilievi.json', import.meta.url)))) {
+    const found = trees.filter(([x, z, , r]) => r && within(ring, x, z))
+    assert.ok(found.length && found.every(([,, v]) => Math.floor(v / 1000) === kinds[kind]), id)
+    if (!tratti) continue
+    assert.equal(found.length, tratti.reduce((n, [a, b]) => n + Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo) + 1, 0), id)
+    assert.ok(found.every(([,, v, r]) => altezza.includes(v % 1000 / 10) && r === Math.round(raggio * 10)), id)
+    for (const end of tratti.flat()) assert.ok(found.some(([x, z]) => Math.hypot(x - end[0], z - end[1]) < .2), `${id}: manca ${end}`)
+  }
+  // A tree with no crown is one that a row replaced, and the game does not plant it.
+  const rows = JSON.parse(readFileSync(new URL('../scripts/alberi-rilievi.json', import.meta.url))).filter(r => r.tratti)
+  assert.ok(trees.filter(t => !t[3]).every(([x, z]) => rows.some(r => within(r.ring, x, z))))
+  assert.equal(forest([[0, 0, 100, 0]], () => 0, false, () => -Infinity).length, 0)
 })

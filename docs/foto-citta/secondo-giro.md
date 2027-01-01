@@ -74,6 +74,5 @@ Le chiamate sul Corso comprendono la #193, unita prima della prova finale. Il si
 - **Duomo:** due capitelli si ripetono su tutti i portali.
 - **Arnone, San Giovanni Battista, Sant’Agostino:** non toccati.
 - **Valentini-Majorana:** l’ala est segue solo il LiDAR.
-- **Palazzetto:** le conifere sono ancora latifoglie.
 - **Scalinate:** larghezza e quote sono stimate dal terreno. Mancano corrimano e pianerottoli.
 - **Strade in salita senza foto:** negozi e portoni in cima a un pendio ricevono scale che finiscono nella carreggiata, come in `piedi-storico-4`.

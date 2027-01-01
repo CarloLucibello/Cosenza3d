@@ -10,7 +10,9 @@ export function readTrees(file) {
   for (let i=0;i<n;i++) {
     x+=bytes.readInt16LE(8+2*i)
     z+=bytes.readInt16LE(dz+2*i)
-    trees.push([x*.25,z*.25,bytes[height+i]+1000*(bytes[kind+i]&7),Math.round(bytes[radius+i]*.5)])
+    // Bit 3 of the kind byte marks a measured height, bit 4 carries the kinds from 8 on. A radius of 0: replaced by a row.
+    const flags=bytes[kind+i]
+    trees.push([x*.25,z*.25,bytes[height+i]+1000*((flags&7)+(flags&16?8:0)),Math.round(bytes[radius+i]*.5)])
   }
   return trees
 }

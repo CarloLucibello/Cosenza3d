@@ -3,9 +3,10 @@ import { crown, icosphere, reference } from './chioma.ts'
 import { type Ground, type Network, random } from './geo.ts'
 import { uniform } from './ricette.ts'
 
-// Kinds as written by scripts/streets.py: height_dm + 1000 * kind (7 = reed, only from the river banks).
+// Kinds as written by scripts/streets.py: height_dm + 1000 * kind (7 = reed, only from the river banks,
+// 8 = pyramidal conifer, only from the rows of scripts/alberi-rilievi.json).
 // A fourth number, when present, is the crown radius in dm measured on the LiDAR.
-export const kinds = { broadleaf:0, pine:1, cypress:2, olive:3, poplar:4, willow:5, shrub:6, reed:7 } as const
+export const kinds = { broadleaf:0, pine:1, cypress:2, olive:3, poplar:4, willow:5, shrub:6, reed:7, conifer:8 } as const
 const tints: string[][] = [
   ['#46593a','#3f5233','#4f6338','#38492e','#586b3a','#4a5f3c','#5f6a3a','#2f4129'],
   ['#2f4430','#364d34','#2a3d2c'],
@@ -15,10 +16,11 @@ const tints: string[][] = [
   ['#889a48','#7f9342','#92a44f'],
   ['#52633a','#626b37','#4a5a33','#726f3f'],
   ['#8a9450','#9b9757','#7a8847'],
+  ['#44532f','#4d5c36','#3b4a2b','#4f562f'],
 ]
-const width = [.4,.34,.09,.5,.13,.4,.8,.28]
+const width = [.4,.34,.09,.5,.13,.4,.8,.28,.25]
 // The shader's crown is narrower than its radius parameter for the flame and column shapes.
-const fill = [1,1,1.35,1,1.15,.95,1,1.1]
+const fill = [1,1,1.35,1,1.15,.95,1,1.1,1]
 const STRIDE = 10
 const INSTANCE = STRIDE+2
 
@@ -42,9 +44,9 @@ float vnoise(vec3 x){
 }
 `
 // Atlas tile of a kind and variant, see src/foglie.ts.
-const kindTiles=[0,2, 8,9, 10,11, 6,7, 13,13, 14,14, 12,1, 15,15]
+const kindTiles=[0,2, 8,9, 10,11, 6,7, 13,13, 14,14, 12,1, 15,15, 8,9]
 const tileGlsl = /* glsl */`
-const int kindTiles[16]=int[16](${kindTiles.join(',')});
+const int kindTiles[${kindTiles.length}]=int[${kindTiles.length}](${kindTiles.join(',')});
 vec2 tileUv(float kind, float slot, vec2 local) {
   int tile=kindTiles[int(kind+.5)*2+(slot>.5?1:0)];
   float col=float(tile-tile/4*4), row=float(tile/4);
@@ -72,24 +74,34 @@ vec3 eightFrom=vec3(0.), eightSize=vec3(0.);
 vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   int k=int(s.x+.5);
   float H=s.y, W=s.z, seed=s.w;
-  float b=k==0?.36:k==1?.6:k==2?.04:k==3?.3:k==4?.15:k==5?.24:0.;
+  float b=k==0?.36:k==1?.6:k==2?.04:k==3?.3:k==4?.15:k==5?.24:k==8?.2:0.;
   #ifdef FAR
   b=min(b,.2);
   #endif
   if (part<.5) {
-    float r=k==1?.03:k==3?.05:k==4||k==2?.012:k==5?.032:k>=6?0.:.026;
+    float r=k==1?.03:k==3?.05:k==4||k==2?.012:k==5?.032:k==6||k==7?0.:k==8?.022:.026;
     vert=d.y*.25;
     return vec3(d.x,0.,d.z)*r*H*(1.-.5*d.y)+vec3(0.,d.y*H*(b+.5*(1.-b)),0.);
   }
   if (part>1.5 && k==7) { vert=0.; return vec3(0.,H*.6,0.); }
-  float amp=k==0?.3:k==1?.22:k==2?.1:k==3?.34:k==4?.12:k==5?.2:k==6?.36:.2;
+  float amp=k==0?.3:k==1?.22:k==2?.1:k==3?.34:k==4?.12:k==5?.2:k==6?.36:k==8?.16:.2;
   float y01=clamp(d.y*.5+.5,0.,1.), f=1., yy=d.y, lo=-1., hi=1.;
   if (k==2) f=pow(1.-y01,.62)*(.5+.5*smoothstep(0.,.4,y01));
   if (k==4) f=pow(1.-y01,.42)*(.62+.38*smoothstep(0.,.3,y01));
   if (k==7) f=pow(1.-y01,.5);
   if (k==5) f=1.12-.3*y01;
   if (k==1) { lo=-.3; hi=.78; yy=d.y>0.?d.y*.78:d.y*.3; }
-  if (k>=6) { lo=-.22; hi=1.; yy=d.y>0.?d.y:d.y*.22; }
+  if (k==6 || k==7) { lo=-.22; hi=1.; yy=d.y>0.?d.y:d.y*.22; }
+  if (k==8) {
+    // A straight pyramid, widest near its foot: most vertices go low, and the roundness of the sphere is undone without letting the
+    // sprigs that stick out of it stick out of the pyramid. The coarsest sphere has no vertex above .85, taken as the tip.
+    float v=clamp(d.y/1.7+.5,0.,1.); v*=v;
+    float out_=max(length(d.xz),.001);
+    f=.9*pow(1.-v,.8)*min(1.,1.35*out_/sqrt(max(1.-d.y*d.y,.16)))/out_; yy=2.*v-1.;
+    #ifdef EIGHT
+    f*=1.2; // six vertices alone would leave it thin
+    #endif
+  }
   #ifdef VFAR
   float fq=1.;
   #elif defined(FAR)
@@ -110,7 +122,7 @@ vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   vert=clamp((yy-lo)/(hi-lo),0.,1.);
   p.y=H*(b+(1.-b)*vert)+n2*amp*(1.-b)*H*.25;
   #ifdef EIGHT
-  if (k!=2 && k!=4 && k!=7) {
+  if (k!=2 && k!=4 && k<7) {
     // The widest point of the crowns that are flat below is not half way up.
     float waist=-lo/(hi-lo), tall=H*(1.-b);
     vec3 middle=vec3(0.,H*b+tall*waist,0.);
@@ -498,9 +510,12 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
   for (const [x,z,v,crown] of trees) {
     const kind=Math.floor(v/1000)
     if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
-    if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
-    const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1,crown)
-    if (paved?.(x,z)) continue
+    // The rows read on photographs draw on numbers of their own: whole on phones, and the other trees stay as they were without them.
+    const row=kind===kinds.conifer
+    if (mobile && !row && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
+    const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,row?random(Math.round(x*977+z)):rand,mobile && !row?1.22:1,crown)
+    // No crown: a tree of the data that a row replaced, kept for the numbers it draws.
+    if (crown===0 || paved?.(x,z)) continue
     const r=tree[5]*.73
     if (taken(x,z,tree[5]) || obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
         obstacle(x,z-r)>-Infinity || obstacle(x,z+r)>-Infinity) continue
@@ -510,7 +525,7 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
   return all
 }
 /** Plants with a trunk, which stop whoever walks. */
-export const trunks=(plants:Plant[])=>plants.filter(p=>p[3]<kinds.shrub)
+export const trunks=(plants:Plant[])=>plants.filter(p=>p[3]!==kinds.shrub && p[3]!==kinds.reed)
 
 const CELL=96
 
@@ -556,7 +571,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   const litRange=mobile?760:Infinity
   const nearRange=mobile?34:60, nearCap=mobile?25:160, lobeRange=200, midRange=mobile?168:480, farRange=mobile?1100:1500
   const nearFade=mobile?6:9, lobeFade=20, midFade=mobile?32:30, farFade=64
-  const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
+  const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.conifer]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub,kinds.conifer]
   const near=new Map(nearKinds.map(k=>[k,instances('near',nearCap,0,branches,mobile,k)]))
   // An update of a buffer in use makes the drivers of phones copy all of it: room for the woods around a point, not for the whole city.
   const room=(most:number)=>mobile?Math.min(n,most):n

@@ -14,7 +14,7 @@ La distanza fra la camera e il piede di ciascuna pianta determina il dettaglio. 
 | Dall’ultima chioma con carte alla sagoma senza carte | 450–510 m | 136–200 m |
 | Scomparsa della sagoma negli ultimi 64 m | limite fra 1.500 e 1.850 m | limite fra 1.100 e 1.450 m |
 
-Da vicino il computer usa 1.000–1.900 triangoli per pianta e un modello per specie (platano, pino a ombrello, cipresso, ulivo, pioppo, salice, arbusto). Il telefono usa 350–650 triangoli e riserva il modello vicino alle prime quattro specie. Le altre piante partono dal livello successivo.
+Da vicino il computer usa 1.000–1.900 triangoli per pianta e un modello per specie (platano, pino a ombrello, cipresso, ulivo, pioppo, salice, arbusto, conifera a piramide). Il telefono usa 350–650 triangoli e riserva il modello vicino alle prime quattro specie e alla conifera. Le altre piante partono dal livello successivo. La conifera ha la stessa piramide a tutte le distanze e nelle ombre: da lontano lo shader la ricava dalla sfera delle altre chiome.
 
 Il gioco sceglie le piante con una griglia di quadrati da 96 m. Di norma ricalcola l’elenco ogni 4 m sul computer e ogni 9 m sul telefono, o quando cambia la direzione dello sguardo. Prepara entrambi i modelli con un passo di anticipo. A ogni fotogramma lo shader li alterna a piccoli gruppi di foglie. Per ogni raggio di vista usa il punto più vicino al centro della chioma, comune ai due modelli anche quando i rami hanno profondità diverse. Così la trama segue la pianta durante il movimento.
 
@@ -71,18 +71,19 @@ PHONE=1 node scripts/views.mjs .cache/alberi/ombre pendio=ombre:54.9
 ```sh
 uv run --script scripts/alberi.py                       # tutto: 287 blocchi da 300 m, circa 15 minuti con la GPU
 uv run --script scripts/alberi.py --figura mancini -307 -1403 90   # chiome sull'ortofoto, in .cache/alberi/figure
+uv run --script scripts/alberi.py --specie               # solo specie e filari di alberi-rilievi.json, senza SAM né GPU
 ```
 
 1. SAM 3.1 («tree») sull'ortofoto a 0,2 m/px, ritagli di 200 m; unione delle maschere a 0,5 m.
 2. Registrazione sulle sagome delle case (come `scripts/colori.py`) su una griglia di 50 m, con scarti mediani di 1,6 m.
 3. Chiome: massimi della distanza dal bordo come semi, spartiacque; le regioni oltre 150 m² (boschi, filari le cui chiome si toccano) si tagliano in quadrati di circa 55 m².
 4. Altezza: LiDAR 2009-14 dove la chioma c'è ancora (almeno il 40% delle celle ha vegetazione), 31% dei casi. Altrimenti stimata da raggio e altezze dei vicini: **stima**, scarto tipico di 4 m.
-5. Specie: quella del vecchio albero entro 3,5 m se era pino, cipresso, ulivo, pioppo o salice; poi forma, colore e luogo (fiume, pendio, campagna aperta, case). Resta una congettura.
+5. Specie: quella del vecchio albero entro 3,5 m se era pino, cipresso, ulivo, pioppo o salice; poi forma, colore e luogo (fiume, pendio, campagna aperta, case). Resta una congettura. Dove le foto mostrano altro comanda [`scripts/alberi-rilievi.json`](../scripts/alberi-rilievi.json): le piante dentro il contorno `ring` prendono la specie `kind`, con le foto in `fonti`; posizione, altezza e raggio non cambiano. Dove SAM ha fuso le chiome di un filare, i campi `tratti`, `passo`, `altezza` e `raggio` sostituiscono le piante del contorno con conifere messe circa ogni `passo` metri lungo i tratti, con le altezze a turno. Lo applicano sia la rigenerazione completa sia `--specie`, che riscrive il file esistente. Togliendo o restringendo un contorno, `--specie` non ritrova le piante di prima: si riparte dal file di prima. Le piante sostituite restano nel file con raggio 0, perché `forest()` estrae i suoi numeri a caso pianta per pianta e il resto della città non deve cambiare. Le conifere stanno in fondo al file, e il telefono, che dirada le piante dei dati, le tiene tutte.
 6. Tronchi fuori da strade e case (spostati se la via d'uscita è breve, altrimenti l'albero cade), fuori dai fiumi e dalla passeggiata guidata.
 
 Fuori dall'area esplorabile restano gli alberi del rilievo. Le piante messe a mano nei luoghi restano; un albero dei dati entro la loro chioma è lo stesso albero e non si ripete (`forest()`). I tronchi che bloccano il cammino sono quelli di `trunks()`, come prima.
 
-Risultato: 79.587 alberi (68.222 latifoglie, 7.946 ulivi, 1.537 salici, 951 pini, 561 arbusti, 322 cipressi, 48 pioppi), 338 kB. I dischi coprono il 77% della chioma 2024 in città (blocchi con più dell'8% di case) e l'80% fuori.
+Risultato: 79.599 alberi (68.203 latifoglie, 7.944 ulivi, 1.537 salici, 951 pini, 561 arbusti, 322 cipressi, 48 pioppi e 33 conifere dei filari), 339 kB. I dischi coprono il 77% della chioma 2024 in città (blocchi con più dell'8% di case) e l'80% fuori.
 
 Limiti: SAM conta come chioma anche siepi e arbusti, e il suolo sotto un bosco fitto non si vede; la specie si indovina; nel bosco le chiome sono tagli regolari, non individui. Fonte e licenza dell'ortofoto in `public/data/README.txt`.
 
