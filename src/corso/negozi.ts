@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { random, type Ground, type Obstacle } from '../geo.ts'
+import { joinModels } from '../join.ts'
 import { accendi } from '../lampade.ts'
 import { Kit, paint } from '../places/kit.ts'
 import { poster } from '../places/ovest/insegne.ts'
@@ -160,10 +161,10 @@ export function vetrine(group: THREE.Group, ground: Ground, mobile: boolean, pix
 }
 
 export function negozi(ground: Ground, mobile = false): { object: THREE.Group, obstacles: Obstacle[] } {
-  const k = new Kit(), group = new THREE.Group(), obstacles: Obstacle[] = []
+  const k = new Kit(), displays = new THREE.Group(), obstacles: Obstacle[] = []
   const north = wall(find('lesene grigie, Corso (est) (corpo 1)'), 0, ground), south = wall(find('lesene grigie, Corso (est) (corpo 2)'), 0, ground)
   const yellow = find('Casa gialla'), west = wall(yellow, 0, ground)
-  const { picture, window, threshold, glass } = vetrine(group, ground, mobile)
+  const { picture, window, threshold, glass } = vetrine(displays, ground, mobile)
 
   // Caruso: two windows and a dark glass door between them.
   const pale: [string, string] = ['#eef3ea', '#c3c9bd']
@@ -302,7 +303,9 @@ export function negozi(ground: Ground, mobile = false): { object: THREE.Group, o
     tenda: paint(0x7d7f82, 'smooth'), verde: paint(0x3d5a3a, 'smooth'), rosso: paint(0xa3262c, 'smooth'), metallo: paint(0x85837d, 'smooth'),
   })
   const tables = tavoli(ground, mobile)
-  group.add(object, tables.object)
+  const group = new THREE.Group().add(displays, object)
+  if (mobile) joinModels(group)
+  group.add(tables.object)
   // From afar only the walls behind them count.
   group.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 100 : 500 })
   return { object: group, obstacles: [...obstacles, ...tables.obstacles] }

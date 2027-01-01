@@ -42,4 +42,6 @@ I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le s
 
 Le stime precedenti, da 15,6 a 20,5 m, erano troppo basse di 4–12 m. Lo scarto medio dal LiDAR dei cinque modelli è 1,1 m.
 
+La segnalazione `C3D-DE2D8446` mostrava una fessura nel tetto del condominio ovest, sopra il negozio in salita. I muri ora chiudono i dislivelli fra le 14 parti del tetto, da 60 a 80 cm nella vista segnalata. Sul cortile i balconi e il cornicione arretrano di circa 4 m sopra il corpo basso. Le quote delle falde e le collisioni restano quelle del rilievo.
+
 [Via degli Stadi e dati della zona](via-stadi.md) · [Stadio, torri e Campo Scuola](marulla.md)

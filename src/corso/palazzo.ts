@@ -816,7 +816,7 @@ export class Mason {
         outer[outer.length-1]=corner(b,walls[(i+1)%walls.length])
         for (let k=1;k<cuts.length;k++) {
           const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2))
-          const at=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+.03-drop,q[1]]
+          const at=(q:Point,drop=0):Vec=>[q[0],eave+(p.roof.levelEaves?0:planeHeight(plane,q))+.03-drop,q[1]]
           const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
           for (const t of [[0,1,2],[0,2,3]]) slope(t.map(j=>at(loop[j])),t.map(j=>loop[j]),plane)
           quad(details,at(outer[k-1]),at(outer[k]),at(outer[k],.2),at(outer[k-1],.2),shade(trim,.62),facing)

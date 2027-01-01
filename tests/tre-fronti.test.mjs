@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Scene } from 'three'
+import { Raycaster, Scene, Vector3 } from 'three'
 import { citta, sagome } from '../scripts/facciate/citta.mjs'
 import { addBuildings, outline } from '../src/buildings.ts'
 import { lungocrati, riformaSud } from '../src/places/fronti/prospetti.ts'
@@ -51,7 +51,7 @@ test('I due fronti seguono il blocco della casa e lasciano le falde al generator
   }
 })
 
-test('Il negozio in salita conserva le collisioni delle falde misurate',()=>{
+test('A Città 2000 il tetto sopra il negozio in salita è chiuso e conserva le collisioni misurate',()=>{
   const {ground}=citta(), buildings=sagome(corner.replace)
   const [b]=buildings.filter(b=>b.id===corner.replace[0])
   const survey=measuredRoof(b,Math.max(...b.ring.map(p=>ground(...p)))-.45)
@@ -60,6 +60,14 @@ test('Il negozio in salita conserva le collisioni delle falde misurate',()=>{
     const expected=survey.obstacles()
     assert.deepEqual(obstacles.slice(0,expected.length),expected)
     levels(object.getObjectByName('walls').parent)
+    const eye=new Vector3(-1399.35,282.63,-2276.24)
+    for (const point of [[-1406.91,277.42,-2262.65],[-1412.73,277.38,-2266.535],[-1418.425,277.42,-2270.335]]) {
+      const target=new Vector3(...point), ray=new Raycaster(eye,target.clone().sub(eye).normalize())
+      const hit=ray.intersectObject(object,true)[0]
+      assert.ok(hit && hit.point.distanceTo(target)<.01,'Raccordo tra le falde dalla vista segnalata')
+    }
+    const court=new Raycaster(new Vector3(-1426.8,280,-2256.1),new Vector3(0,-1,0))
+    assert.equal(court.intersectObject(object,true).length,0,'Cortile libero sopra il corpo basso')
   }
 })
 

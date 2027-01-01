@@ -105,6 +105,7 @@ export type Palazzo = {
     color?: string
     pitch?: number
     over?: number
+    levelEaves?: boolean // horizontal projection beyond the walls
     attic?: number
     joined?: number
     planes?: Plane[] // LiDAR planes, in absolute height relative to ring[0] as in buildings.json
