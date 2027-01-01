@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172731">
-  <meta name="description" content="Esplora Cosenza in volo e a piedi e contribuisci alla ricostruzione 3D della città.">
+  <meta name="description" content="Esplora Cosenza sulla mappa 3D, in volo o a piedi e contribuisci alla ricostruzione della città.">
   <link rel="icon" href="./drone.svg">
   <title>Cosenza3d — Esplora la tua città</title>
   <script>
     const query = new URLSearchParams(location.search)
-    const game = ['view','t','tour','piedi','corso','luogo','hud','check'].some(key => query.has(key))
+    const game = ['mappa3d','view','t','tour','piedi','corso','luogo','hud','check'].some(key => query.has(key))
     const installed = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches
     if (game || (installed && !query.has('sito'))) location.replace('./gioca.html' + location.search + location.hash)
   </script>
@@ -31,9 +31,10 @@
       <div class="shell hero-content">
         <p class="eyebrow">Un progetto di ricostruzione della città</p>
         <h1>Esplora Cosenza.<br>Aiutaci a ricostruirla.</h1>
-        <p>Vola sopra i tetti, passeggia per i vicoli e ritrova i luoghi che conosci. Le tue osservazioni e fotografie ci aiutano a renderli più fedeli alla realtà.</p>
+        <p>Trascina la mappa 3D e scegli un luogo per vederlo da vicino. Con <strong>Gioca</strong> puoi volare sopra i tetti e passeggiare per i vicoli.</p>
         <div class="actions">
-          <a class="button primary" href="./gioca.html">Gioca <span aria-hidden="true">→</span></a>
+          <a class="button primary" href="./gioca.html?mappa3d">Mappa 3D <span aria-hidden="true">→</span></a>
+          <a class="button secondary" href="./gioca.html">Gioca <span aria-hidden="true">→</span></a>
           <a class="button on-photo" href="./fotografa.html">Fotografa la città <span aria-hidden="true">↗</span></a>
         </div>
         <p class="hero-note">46,3 km² esplorabili · Volo libero e passeggiata · Dal browser</p>

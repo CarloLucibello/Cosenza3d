@@ -1,14 +1,18 @@
 # Cosenza3d
 
-Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade. Il gioco gira nel browser, su computer e telefono, senza installare nulla.
+Esplora Cosenza sulla mappa 3D, pilota un drone sopra i tetti o cammina per le strade. Basta il browser del computer o del telefono.
 
-**[Gioca](https://www.cosenza3d.it/gioca.html)** · [Sito](https://www.cosenza3d.it/) · [Fotografa la città](https://www.cosenza3d.it/fotografa.html)
+**[Mappa 3D](https://www.cosenza3d.it/gioca.html?mappa3d)** · **[Gioca](https://www.cosenza3d.it/gioca.html)** · [Sito](https://www.cosenza3d.it/) · [Fotografa la città](https://www.cosenza3d.it/fotografa.html)
 
 ![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
 
 La mappa copre circa 46,3 km². Dal centro storico e da Portapiana puoi volare fino a Quattromiglia e al campus UniCal, ad Andreotta, Castrolibero e Rende centro storico, a Cozzo Piscopani e alle piscine di Casali. Dalla mappa di gioco raggiungi anche Diodato, Cozzo San Lorenzo, Sant’Ippolito, Borgo Partenope e Donnici. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi soprattutto da OpenStreetMap, i palazzi più noti dalle foto. Per le facciate di molte case usiamo stime. [Borghi a ovest](docs/places/borghi-ovest.md) · [Frazioni a sud](docs/places/frazioni-sud.md)
 
 ## Comandi
+
+Con **Mappa 3D** puoi tenere il telefono anche in verticale. Trascina la città e tocca un luogo per vederlo da vicino. Con **+** e **−** regoli lo zoom. **Torna alla mappa** ti riporta al punto da cui guardavi.
+
+Con **Gioca** puoi pilotare il drone e scendere a piedi.
 
 | Azione | Computer | Telefono, in orizzontale |
 |---|---|---|
@@ -39,7 +43,7 @@ npm ci
 npm run dev
 ```
 
-Apri l’indirizzo stampato nel terminale e scegli **Gioca**. La prima volta la costruzione della città richiede qualche minuto.
+Apri l’indirizzo stampato nel terminale e scegli **Mappa 3D** o **Gioca**. La prima volta la costruzione della città richiede qualche minuto.
 
 Per provare sul telefono la versione pubblicabile, collegalo alla stessa rete Wi-Fi del computer e apri l’indirizzo indicato accanto a **Network**.
 

@@ -39,6 +39,7 @@ async function home(page) {
   await page.locator('.hero-image').evaluate(img => img.decode())
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
+  assert.equal(await link(page, 'Mappa 3D').getAttribute('href'), './gioca.html?mappa3d')
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
   assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
   assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/Cosenza3d/issues')
@@ -129,6 +130,53 @@ async function referenceLocation(page) {
 const isFull = () => document.fullscreenElement === document.documentElement
 const gameReady = page => page.waitForFunction(() => document.body.dataset.ready === 'true')
 
+async function cityMap(page, options, press) {
+  const portrait = { width: 390, height: 844 }
+  if (options.hasTouch) await page.setViewportSize(portrait)
+  await page.goto(url)
+  await press(link(page, 'Mappa 3D'))
+  await gameReady(page)
+  assert.ok(await page.locator('#hud').isHidden())
+  assert.ok(await page.locator('#rotate').isHidden())
+  const duomo = page.locator('#map-surface').getByRole('button', { name: 'Duomo' })
+  const back = page.getByRole('button', { name: 'Torna alla mappa' })
+  await duomo.waitFor()
+  const pin = await duomo.elementHandle()
+  const start = await duomo.boundingBox()
+  if (options.hasTouch) {
+    await press(page.getByRole('button', { name: 'Avvicina' }))
+  } else {
+    const x = start.x + start.width / 2, y = start.y + start.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x - 100, y)
+    await page.mouse.up()
+  }
+  await page.waitForFunction(({ pin, x }) => Math.abs(pin.getBoundingClientRect().x - x) > 10, { pin, x: start.x })
+  assert.ok(await back.isHidden(), 'Trascinare un nome sposta la mappa senza aprire il luogo')
+  const before = await duomo.boundingBox()
+  await press(duomo)
+  await back.waitFor()
+  assert.equal(await page.locator('#map-name').innerText(), 'Duomo')
+  if (options.hasTouch) {
+    await page.setViewportSize(options.viewport)
+    await press(back)
+    await duomo.waitFor()
+    await page.setViewportSize(portrait)
+  } else await page.keyboard.press('Escape')
+  await duomo.waitFor()
+  await page.waitForFunction(({ pin, x }) => pin.getBoundingClientRect().x === x, { pin, x: before.x })
+  await press(page.locator('#map-list'))
+  await press(page.getByRole('button', { name: 'Campus UniCal' }))
+  await back.waitFor()
+  await page.goBack()
+  await page.locator('#map-surface').getByText('Campus UniCal').waitFor()
+  await press(page.locator('#map-centre'))
+  await duomo.waitFor()
+  await press(link(page, 'Home'))
+  await page.locator('.hero h1').waitFor()
+}
+
 // The game takes the place of the page it is opened from, because a change of page would leave fullscreen.
 async function fullscreenGame(options) {
   const context = await launchProfile(options)
@@ -215,6 +263,7 @@ async function fullscreenGame(options) {
       await page.locator('#hud.walking').waitFor()
     }
     assert.ok(await page.locator('#panel').isHidden())
+    await cityMap(page, options, press)
   } finally {
     await context.close()
   }
@@ -356,7 +405,7 @@ try {
       fullscreenGame({ viewport: { width: 1440, height: 900 } }),
       fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
     ])
-    console.log('Gioca OK · schermo intero, ritorno al sito e Fotografa qui da mouse e touch')
+    console.log('Gioca OK · schermo intero, Mappa 3D, ritorno al sito e Fotografa qui da mouse e touch')
   }
   assert.deepEqual(errors, [])
 } finally {
