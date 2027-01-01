@@ -71,6 +71,51 @@ export function lungocrati(ground:Ground,mobile:boolean) {
   return divided(seta,ground,mobile)
 }
 
+type Casa = Side & { wall:string, shops:string, rows:string[], first:number }
+
+export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
+  const casa=(right:Casa,left?:Casa,width?:number):Facades[number]=>(wall,foot,cuts,tops)=>{
+    const m=new Mason(!mobile), part=sections(wall,cuts,tops,width??dist(wall.a,wall.b),m)
+    const draw=(side:Casa,last:boolean)=>{
+      const {f,top}=part(last,{frames:'#483730',rail:'iron',railColor:'#38312b',brackets:true,
+        balconyOut:.59,balconyWidth:1.9,trim:'#dacbb4',head:2.31,bands:true,base:null,boards:false,...side})
+      const level=Math.min(...f.points.map(p=>ground(...p)))
+      build(m,f,ground,foot,level,side.first,side.rows.length,top)
+    }
+    if (left) draw(left,false)
+    draw(right,true)
+    return facadeGroup(m,mobile,false)
+  }
+  const angolo={wall:'#e4cbb6',trim:'#ddcbb9',first:3.32,balconyWidth:2,balconyOut:.51}
+  return {
+    '08d9a52e0f004926-0:4': {
+      2:casa({wall:'#e4d1b3',first:3.18,shops:'G.',shopWidths:[4,2.4],rows:['B.','CC','CC'],
+        bayWidths:[3.7,2.7],balconyWidth:2.7,hood:true,rollers:['0','02','04'],
+        storeys:[undefined,{balconyOut:1.12,railBase:{height:.77,color:'#515c42'}},{balconyOut:1.12}]},
+        {wall:'#d7b6ac',first:3.15,shops:'P.',rows:['DD','WW','BD'],bands:false,sill:.58,
+          openingWidths:[1.15,1.08],rollers:['80','00','07']},6.65),
+    },
+    '65c88bd2534f486a-0:3': {
+      2:casa({...angolo,shops:'SSQSS',shopAwnings:Array(5).fill(null),rows:['WWWWW','BBBBB','DDDDD'],
+        shopOpenings:[2.95,2.9,2.35,2.9,2.9],rollers:['01200','00010','00301']}),
+      3:casa({...angolo,first:3.04,shops:'HSPQ',rows:['W.DD','..BB','..DD'],bayWidths:[4.1,2.8,3.2,3],
+        shopWidths:[4.1,2.8,3.2,3],airConditioners:[[2],[3]],shopAwnings:[null,null,null,null]}),
+    },
+    '65c88bd2534f486a-0:1': {
+      0:casa({wall:'#eadcc6',first:3.1,shops:'QHHQAQA',rows:['W..WW.WW','WWWWWWWW'],bands:false,
+        shopOpenings:[1.72,1.6,1.6,1.73,1.55,1.7,1.55],sill:.59,
+        openingWidths:Array(8).fill(.94),bayWidths:[4.1,2,2.4,2.8,2,3.6,2.1,3.76],head:2.24,
+        rollers:['5..00.30','31000052'],trim:'#c6b29a'}),
+    },
+    '6cffee83a52043ad-1:5': {
+      1:casa({wall:'#ccab79',first:4.59,shops:'QHHP',rows:['DDDD','BBBB','BBBB','WWWW'],hood:true,
+        trim:'#d7c7af',quoins:'#c6b49b',base:'#ceba9b',rustic:true,head:2.79,balconyWidth:2.5,
+        balconyOut:.78,shopOpenings:[2.72,2.16,2.16,1.85],storeys:[{wall:'#bfa887'},undefined,
+          {wall:'#ae875c'},{wall:'#cbad78',sill:1.05,head:2.18,hood:false}],airConditioners:[[0],[2]]}),
+    },
+  }
+}
+
 export function salita(a:Point,b:Point,ground:Ground,roof:number,floors:number,mobile:boolean) {
   const m=new Mason(!mobile), f=face(a,b,angolo.side)
   const street=ground(...b), first=street+angolo.ground, foot=Math.min(street,ground(...a))-1.7

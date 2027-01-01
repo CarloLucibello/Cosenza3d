@@ -3,6 +3,7 @@ import { squareWorld } from '../../duomo/plan.ts'
 import { brink, parapet } from '../../duomo/piazza.ts'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
 import { accendi } from '../../lampade.ts'
+import { facciata } from '../facciata.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
 import { poster } from '../ovest/insegne.ts'
 import block from './case.ts'
@@ -110,10 +111,25 @@ export function furnish(ground: Ground, mobile: boolean) {
     box('ferro', [x, top, z], [.05, .8, .05])
   }
 
+  const fioriera = (at: (s: number, out: number) => P2, s: number, y: number, out: number) => {
+    const ring = [at(s - .43, out), at(s + .43, out), at(s + .43, out - .26), at(s - .43, out - .26)]
+    k.prism('bordo', ring, y, y + .21, 'terra')
+    for (let i = -1; i <= 1; i++) {
+      const [x, z] = at(s + .3 * i, out - .12), r = .18 + rand() * .11
+      k.add(i ? 'agave' : 'foglie', new THREE.IcosahedronGeometry(r, mobile ? 0 : 1).scale(1, .65 + rand() * .52, .78), new THREE.Matrix4().setPosition(x, y + .25, z))
+    }
+  }
+  const giallo = side('Palazzo giallo di Piazza Duomo')
+  for (const s of [9.07, 15.98]) fioriera(giallo, s, 247 + 4.32 + 2 * 4.06 + .78, .68)
+
   // Dormers and downpipes of Palazzo Campagna.
   const west = side('Palazzo Campagna'), long = side('Palazzo Campagna', 2)
   const { street = 0, ground: first, heights = [] } = block.palazzi.find(p => p.name === 'Palazzo Campagna')!, eave = street + first + heights.reduce((a, b) => a + b, 0)
   const place = (s: number, o: number) => s < 14.55 ? west(s, o) : long(s - 14.55, o)
+  for (const s of [2.91, 6.37, 9.53, 14.08, 18.84, 23.11, 26.53]) {
+    fioriera(place, s - .32, street + first + .76, .68)
+    if (s < 8 || s > 24) fioriera(place, s + .32, street + first + heights[0] + heights[1] + .76, .68)
+  }
   for (const s of [7, 12.8, 18.1]) {
     const c = place(s, -1.5), q = place(s + .1, -1.5), f = frame(...c, Math.atan2(q[0] - c[0], c[1] - q[1]) * 180 / Math.PI - 90)
     const y = eave + .75, rear = 2.6
@@ -138,7 +154,30 @@ export function furnish(ground: Ground, mobile: boolean) {
   square(lamp, .16, y + 4.2)
   accendi('globe', [lamp[0], y + 3.8, lamp[1]], { radius: 22, strength: 1 })
 
+  const shop = side('Casa stretta di Corso Telesio'), shopCentre = 3.09
+  const { block: sill, panel } = facciata(k, shop(shopCentre + 2), shop(shopCentre - 2), 251.4)
+  sill('muro', 0, -.77, 3.04, 4.65, .1)
+  panel('ferro', 0, -.66, 2.71, 4.18, .12)
+  for (const x of [-.64, .64]) for (const y of [-.4, .96, 2.32]) {
+    panel('vetro', x, y, 1.17, 1.25, .15)
+    if (!mobile) {
+      panel('ferro', x, y, .032, 1.25, .165)
+      panel('ferro', x, y + .59, 1.17, .044, .165)
+    }
+  }
+  sill('ferro', 0, 3.29, 3.73, .86, .23)
+  for (let i = 0; i < 13; i++) {
+    const l = shopCentre - .78 + i * .12, r = l + .12, m = i % 2 ? 'tela' : 'assi'
+    const v = (s: number, d: number, y: number): P3 => {
+      const [x, z] = shop(s, d)
+      return [x, y, z]
+    }
+    k.face(m, [0, .4, -1], v(l, .08, 258.37), v(r, .08, 258.37), v(r, .86, 257.07), v(l, .86, 257.07))
+    k.face(m, [0, 0, -1], v(l, .86, 257.07), v(r, .86, 257.07), v(r, .84, 256.05), v(l, .84, 256.05))
+  }
+  fioriera(shop, 1.36, 255.91, .78)
   const object = k.build({
+    foglie: paint(0x394b25, 'smooth'),
     legno: paint(0x37271e, 'smooth'), zinco: paint(0x6d6f70, 'smooth'), terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),
     muro: paint(0x8f887a), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'), sedia: paint(0x3b3a38, 'smooth'),
     intonaco: paint(0xc4a184), coppi: paint(0x94806a, 'tiles'), vetro: paint(0x75858c, 'smooth'),
@@ -150,6 +189,23 @@ export function furnish(ground: Ground, mobile: boolean) {
   }
 
   const signs = new THREE.Group(), house = side('Casa del ristorante Calabria Bella'), p = house(1.35, .1), q = house(1.35, 1.1)
+  const a = shop(shopCentre, .25), b = shop(shopCentre, 1.25)
+  poster(signs, a, [b[0] - a[0], b[1] - a[1]], 255.12, 3.71, .84, 'orofish', '#1d3454', (g, w, h) => {
+    g.strokeStyle = '#d7d4be'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(.11 * w, .15 * h)
+    g.bezierCurveTo(.26 * w, .49 * h, .34 * w, 1.37 * h, .49 * w, .5 * h)
+    g.bezierCurveTo(.38 * w, -.35 * h, .26 * w, .5 * h, .11 * w, .85 * h)
+    g.quadraticCurveTo(.17 * w, .49 * h, .11 * w, .15 * h)
+    g.stroke()
+    g.fillStyle = '#debb66'
+    g.beginPath()
+    g.arc(.43 * w, .5 * h, .055 * h, 0, 2 * Math.PI)
+    g.fill()
+    g.font = `${Math.floor(h * .42)}px monospace`
+    g.fillText('OROfish', .53 * w, .65 * h, .43 * w)
+  }, 384)
   poster(signs, p, [q[0] - p[0], q[1] - p[1]], 252.55, 2.3, .95, 'calabria-bella', '#2a1f1a', (g, w, h) => {
     g.fillStyle = '#ece4d2'
     g.textAlign = 'center'

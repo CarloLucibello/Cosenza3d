@@ -34,6 +34,26 @@ const signedArea = (ring: P2[]) => ring.reduce((sum, p, i) => {
 }, 0) / 2
 const ROTATORIA: P2 = [-1381, -2259]
 const G22 = '43b8c3926c5849eb-0'
+
+// Exposed edges of the surveyed roofs, from the shop terraces up to the last setback on the south side.
+function g22Outline(ring: P2[], level: number): P2[] {
+  const south: P2[] = level > 271.38
+    ? [[-1291.67,-2271.25], [-1316,-2270.55]]
+    : [ring[21], ring[22], [-1292.64,-2268.69], [-1315.93,-2268.03]]
+  const north: P2[] = level > 265.76
+    ? [[-1309.05,-2291.77], [-1308.46,-2291.78], [-1309.17,-2316.78], [-1294.79,-2317.18]]
+    : level > 260.41
+      ? [ring[13], ring[14], [-1312.3,-2316.69], [-1294.79,-2317.18]]
+      : ring.slice(13,19)
+  const court: P2[] = level > 266.14
+    ? [[-1326.68,-2284.2], [-1326.62,-2282.08], [-1317.02,-2282.35], [-1317.08,-2284.49]]
+    : []
+  return [
+    ...ring.slice(0,6), ...court, ...ring.slice(6,13), ...north, ring[19], ring[20], ...south,
+    [-1315.82,-2264.45], ...ring.slice(24,35), [-1369.66,-2290.05], [-1366.45,-2290.14],
+    [-1367.16,-2315.13], [-1370.43,-2315.04], ring[36],
+  ]
+}
 const segmentDistance = (point: P2, a: P2, b: P2) => {
   const dx = b[0] - a[0], dz = b[1] - a[1], length2 = dx * dx + dz * dz
   const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / length2))
@@ -55,7 +75,8 @@ function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
     const wall = `wall${i}`, trim = `trim${i}`, glass = 'glass', concrete = 'concrete'
     const corner = block.id === 'd55791979e084427-0' && !!survey
     // On the courtyard side the upper floors stop at the two low roofs of the annex.
-    const upper: P2[] = corner
+    const stepped = block.id === G22 && !!survey
+    const upper: P2[] = stepped ? g22Outline(ring, roof) : corner
       ? [...ring.slice(0, 15), [-1419.39, -2255.95], [-1429.85, -2262.93], ...ring.slice(17)]
       : ring
     const ccw = signedArea(ring) > 0
@@ -154,8 +175,16 @@ function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
       // Vertical corner pilasters and a projecting cornice give the continuous blocks a readable frame.
       if (end === floors) kit.panel(trim, a, [a[0] + dx * Math.min(0.11, 0.7 / length), a[1] + dz * Math.min(0.11, 0.7 / length)], y + 0.5, roof - 0.35, out, 0.12)
     })
-    facades(ring, 0, corner ? 1 : floors)
-    if (corner) facades(upper, 1, floors)
+    if (stepped) {
+      facades(ring, 0, 1)
+      for (let floor = 1; floor < floors; floor++) {
+        const head = y + 3.42 + (floor - 1) * storey + 2
+        facades(g22Outline(ring, head), floor, floor + 1)
+      }
+    } else {
+      facades(ring, 0, corner ? 1 : floors)
+      if (corner) facades(upper, 1, floors)
+    }
 
     if (block.shop) {
       const frontage = ring.map((a, i) => {

@@ -21,20 +21,23 @@ const palazzi: Block['palazzi'] = [
       name: "Palazzo giallo dell'Enel, Piazza dei Bruzi",
       ring: [[-254.41, -455.35], [-264.4, -480.97], [-280.72, -475.07], [-271.84, -449.05]],
       ground: 4.6, floor: 4, floors: 3,
-      look: { wall: '#dfa94d', trim: '#efe7d2', base: '#e6dcc6', rustic: true, quoins: '#e8dfc9', shutters: '#4d3b36', rail: 'iron', railColor: '#2d2b2c', pilasters: '#eadfc6', bands: true, hood: true },
+      look: { wall: '#c99560', trim: '#ead8bb', base: '#ded0bb', rustic: true, quoins: '#eedec8', shutters: '#493b34', rail: 'iron', railColor: '#2d2b2c', pilasters: '#eadfc6', bands: true, hood: true },
       sides: {
-        0: { shops: 'SSPSSG', rows: ['WWWWWW', 'BBBBBB', 'BBBBBB'] },
+        0: { shops: 'SSQSSG', rows: ['WWWWWW', 'BBBBBB', 'BBBBBB'], brackets: true, balconyOut: .66, balconyWidth: 2.45,
+          shopOpenings: [3.1, 3.1, 2.66, 3, 3, 3], shopAwnings: Array(6).fill(null), rollers: ['120000', '006300', '900186'] },
       },
       roof: { kind: 'hip', color: '#b8683f', pitch: 0.3, over: 0.7 },
     },
-    // ipotesi: edificio anni 60 con balconi sporgenti, visto di scorcio nella foto 2024; piani e campate stimati
+    // Balconi ai soli estremi, sopra la vetrina Pucci.
     {
       name: 'Palazzo dei balconi, Corso Mazzini (ovest) 1',
       ring: [[-264.4, -480.97], [-272.75, -502.4], [-288.15, -496.84], [-280.72, -475.07]],
       ground: 4.2, floor: 3.98, floors: 4,
-      look: { wall: '#dcd0a6', trim: '#efe9d8', base: '#d3c7a8', shutters: null, blind: '#cdb98e', rail: 'bars', railColor: '#4a3f38' },
+      look: { wall: '#a19480', trim: '#e7dfd1', base: '#cfc2ad', shutters: null, blind: '#dfd9cf', rail: 'horizontal', railColor: '#3e3a34' },
       sides: {
-        0: { shops: 'SSPSS', rows: ['BBBBB'] },
+        0: { shops: 'SPSS', rows: ['WWWW', 'BWWB'], bayWidths: [6.1, 5.3, 5.3, 6.3], openingWidths: [2.4, 2.2, 2.2, 2.4],
+          shopWidths: [6, 3, 7, 7], shopAwnings: Array(4).fill(null), balconyOut: 1.24, balconyWidth: 3.74,
+          rollers: ['0112', '4170', '0622', '5820'], airConditioners: [[], [], [0]] },
       },
       roof: { kind: 'gable', color: '#a8452f', pitch: 0.3, over: 0.8 },
     },
@@ -71,16 +74,18 @@ const palazzi: Block['palazzi'] = [
       },
       roof: { kind: 'hip', color: '#b3593b', pitch: 0.45, over: 0.7 },
     },
-    // foto Dormiente_2024: 3 piani sopra il terreno, 9 campate sul Corso e 2 sul lato corto a sud, intonaco crema con cornici grigio-azzurre; fronte su Viale Trieste non fotografato
+    // Due piani sopra il portone e le botteghe. Il fronte su Viale Trieste resta stimato.
     {
       name: "Palazzo d'angolo Corso Mazzini - Viale Trieste (ala nord del blocco Carmine)",
       ring: [[-251.23, -517.27], [-264.87, -549.62], [-201.25, -575.44], [-192.96, -547.94], [-209.06, -543.09], [-241.81, -521.23]],
-      ground: 4.8, floor: 3.03, floors: 3,
+      ground: 4.8, floor: 4.545, floors: 2,
       bay: 4.2,
-      look: { wall: '#d9d4b6', trim: '#7b8892', base: '#cfc9b4', shutters: '#7f8e9b', rail: 'iron', railColor: '#2d3235', hood: true, bands: true },
+      look: { wall: '#cbb38e', trim: '#c3ae92', base: '#dbcbb4', shutters: '#473b32', rail: 'iron', railColor: '#312b27', hood: true, bands: true, rustic: true, quoins: '#c0ad94', head: 3.03 },
       sides: {
-        0: { shops: 'SSSPSSSSS', rows: ['WWWWWWWWW', 'BBBBBBBBB', 'BBBBBBBBB'] },
-        5: { shops: 'SS', rows: ['WW', 'WB', 'BB'] },
+        0: { shops: 'SSSAQAGSS', rows: ['BBBBDBBCC', 'WWWWWWWWW'], bayWidths: [4, 3.6, 3.5, 3.55, 5.75, 3.55, 3.6, 3.6, 4],
+          shopWidths: [4, 3.6, 3.5, 3.55, 5.75, 3.55, 3.6, 3.6, 4], bayWalls: [,,,, '#e0cfac'], shopAwnings: Array(9).fill(null),
+          brackets: true, balconyWidth: 2.32, balconyOut: .66, rollers: ['280007900', '080002960'] },
+        5: { shops: 'SS', rows: ['CC', 'WW'], rail: 'stone', canopy: [{ from: .15, to: 10, high: 8.6, low: 8.46, out: 1.8, color: '#978779', posts: 0 }] },
       },
       roof: { kind: 'hip', color: '#a9533a', pitch: 0.12, over: 0.7 },
     },

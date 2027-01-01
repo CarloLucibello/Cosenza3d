@@ -13,6 +13,7 @@ import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { buildEast, buildExtension, buildNorth, buildRende } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
 import { besideChurch } from './sagrato.ts'
+import { besideTerrace, terraceStair } from './sanTommaso.ts'
 import { besideCastle } from './castle/terreno.ts'
 import { besideQuay } from './lungofiume.ts'
 import { spatialIndex } from './ostacoli.ts'
@@ -137,7 +138,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const sheets=added.map(({id,tile})=>({photo:'valley',photoArea:valleyTile,area:tile,over:[{photo:id,area:tile,opacity:id+'-opacita',classes:'suolo-'+id}]}))
   const {distant,drawn}=await terrain(scene,outer.terrain,[...sheets,{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
-    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
+    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideTerrace(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
   if (beyond) surroundings(scene,beyond,distant,mobile,extended)
   addPaving(scene,ground)
   const structures:Obstacle[]=[...extra.buildings.map(b=>buildingObstacle(b,ground)),
@@ -166,7 +167,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const paths:Obstacle[]=[]
   structures.push(...addAccesses(scene,entrances,{ground,drawn,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
     lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
-      taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
+      taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || terraceStair(x,z) || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
   const onPath=spatialIndex(paths,.6)
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&

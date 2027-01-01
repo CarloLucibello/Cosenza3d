@@ -66,6 +66,12 @@ def local(p):
 
 def local_path(way):
     points = [local(p) for p in way["geometry"]]
+    # Via Gravina. The OSM axis cuts the corner of the house. Follow the bend between the façade and the bank on AGEA and the DTM.
+    if way["id"] == 932425517:
+        for i, (a, b) in enumerate(zip(points, points[1:])):
+            if (a, b) == ((172.5, -200.1), (162.8, -212.9)):
+                points[i:i+2] = [(164.2, -201.5), (161.4, -206.3), (158.7, -215.2)]
+                break
     # SP241 at Portapiana. The straight chord crosses the bank. Follow the road bed on the DTM and AGEA 2024.
     if way["id"] == 487022646:
         for i, (a, b) in enumerate(zip(points, points[1:])):

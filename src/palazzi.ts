@@ -199,7 +199,12 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
     const main=kinds.reduce((best,k,i)=>k.tipo==='fronte' && (best<0 || weight(i)>weight(best))?i:best,-1)
     // On phones houses have balconies only on the street.
     const shortest=hold?look.family==='casa'?5:look.family==='mattoni'?5.5:7.5:4
-    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa' && (hold || !streets[i])) && s.open && s.length>=shortest && b.h>=(!hold || look.family==='casa'?5.5:8))
+    const ledged=info.map((s,i)=>{
+      if (!s.open || fronts?.[i]) return false
+      const rows=osservato(b.id,i)?.rows
+      if (rows) return rows.some(row=>/[BC]/.test(row))
+      return !!look.ledge && !(mobile && look.family==='casa' && (hold || !streets[i])) && s.length>=shortest && b.h>=(!hold || look.family==='casa'?5.5:8)
+    })
     const plans:Piano[]=[]
     const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
     sides.forEach((side:Wall,i)=>{
@@ -249,7 +254,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         edges[bays]=1
         if (parapet) plain(top,low,wall)
         const {bands,high,bayBand}=streetBands(edges,length,streetAt)
-        const entries=colonne(prospetto), built=(l:string)=>l==='L' && !hold?'l':l
+        const entries=colonne(prospetto,!!observed?.rows), built=(l:string)=>l==='L' && !hold?'l':l
         for (const entry of entries) Object.assign(entry,{column:built(entry.column),top:built(entry.top)})
         if (reverse) entries.reverse()
         const paint=new THREE.Color(prospetto.wall)
