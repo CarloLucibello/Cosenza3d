@@ -5,6 +5,7 @@ import { Scene } from 'three'
 import { center, city, east, north, rende, west } from '../src/areas.ts'
 import { cell, columns, marginStep, north as roadNorth, roadKindBits, roadKinds, west as roadWest } from '../src/roadShader.ts'
 import { roadSpans, roadSurface } from '../src/roadSurface.ts'
+import { spatialIndex } from '../src/ostacoli.ts'
 import { streetDetails } from '../src/streets.ts'
 import { catalogo } from '../scripts/riferimenti.mjs'
 import { network, link, district, uptown, hillside, suburb, json, ground } from './citta.mjs'
@@ -18,6 +19,17 @@ for (const [i,s] of data.crossings) {
   for (const {x,z,dx,dz,crossings} of roadSpans(roads[i],[s])) for (const t of crossings)
     zebras.push({x:x+t*dx,z:z+t*dz,dx,dz,half:roads[i][1]/2,i})
 }
+
+test('In via Gravina la carreggiata supera lo spigolo senza entrare nel palazzo',()=>{
+  const road=network.roads.find(([p])=>p.some(([x,z])=>Math.hypot(x-188.8,z+182.5)<.1))
+  const walls=json('buildings').filter(b=>b.id.startsWith('666a118bbf6a46ab-0:')).map(({ring})=>({ring,top:1}))
+  assert.ok(walls.length && road[1]===7.6)
+  const blocked=spatialIndex(walls,road[1]/2)
+  for (const {x,z,dx,dz,length} of roadSpans(road)) for (let d=0;d<length;d+=.25) {
+    const u=x+d*dx, v=z+d*dz
+    if (Math.hypot(u-170,v+201)<15) assert.equal(blocked(u,v),-Infinity)
+  }
+})
 
 test('Su una curva il vertice condiviso riceve un solo attraversamento',()=>{
   const road=[[[0,0],[3,4],[3,4],[3,12]],6]

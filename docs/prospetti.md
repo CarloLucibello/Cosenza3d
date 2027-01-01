@@ -158,6 +158,8 @@ Le letture da foto hanno sempre la precedenza. Piazza Loreto e via Misasi conser
 
 ## Cosa può correggere una foto
 
+Se una fila fotografata contiene un balcone singolo o continuo, il gioco lo disegna anche dove la scheda dell’edificio suggeriva una parete senza aggetti. Fra i piani sotto l’ultimo, la lettera del balcone ha la precedenza nella colonna. I bit delle eccezioni permettono così di conservare ai singoli piani anche finestre, ringhiere a filo e tratti ciechi. Resta il limite di luce libera sopra la strada. [Le prime 25 pareti](places/piazze-e-botteghe.md)
+
 La [Regia](regia.md) ricava dalle foto `floors`, `bayWidths` e `rows` e li aggiunge al file dopo la tua conferma. Per i [fronti bassi letti da due pose](regia.md#fronti-bassi-da-verificare) può aggiungere anche `ground`. Il solo piano terra ha `floors: 0` e `rows: []`. Il generatore usa il numero di piani osservato per calcolare l’interpiano e mantiene il limite imposto dal terreno in salita. Dispone le campate nell’ordine della foto anche quando il contorno è percorso al contrario. Se manca `ground`, restano attivi i controlli sulle soglie e sulle ripetizioni degli ingressi.
 
 Il file facoltativo `public/data/prospetti.json` ha la forma

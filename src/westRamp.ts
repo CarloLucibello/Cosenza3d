@@ -1,6 +1,7 @@
 import { mix, smooth } from './numeri.ts'
 import type { Ground } from './geo.ts'
 import { churchGround } from './sagrato.ts'
+import { terraceGround } from './sanTommaso.ts'
 import { castleGround } from './castle/terreno.ts'
 import { quayGround } from './lungofiume.ts'
 
@@ -27,7 +28,10 @@ const within=(t:number,low:number,high:number,fade:number)=>smooth(Math.min(1,Ma
 export function rampGround(ground:Ground):Ground {
   return (x,z)=>{
     const [u,v]=axes(x,z)
-    if (u<-8 || u>124 || v<-17 || v>22) return quayGround(x,z,castleGround(x,z,churchGround(x,z,ground(x,z))))
+    if (u<-8 || u>124 || v<-17 || v>22) {
+      const street=terraceGround(x,z,ground(x,z))
+      return quayGround(x,z,castleGround(x,z,churchGround(x,z,street)))
+    }
     const level=ground(x,z)
     if (v<wall) return mix(level,along(sides,u),within(u,-8,124,8)*within(v,-17,wall+4,4))
     return mix(level,along(terrace,u),within(u,-8,wallEnd+6,6)*within(v,wall-5,22,5))

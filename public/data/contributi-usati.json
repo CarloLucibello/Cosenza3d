@@ -96,5 +96,91 @@
     "novita": "riportare i mattoni a vista sotto la gronda e far combaciare le tegole con la cornice del palazzo su Corso Mazzini",
     "vista": [-330.51015, 248.34178, -669.10959, 277.02525, -2.76545],
     "confronto": false
+  },
+  {
+    "codice": "C3D-102EAAFD",
+    "elementi": ["fronti/chiese"],
+    "novita": "ricostruire la facciata in mattoni di piazza Cenisio, con la scalinata e il telaio di pietra a lato del portone",
+    "vista": [-172, 235.4, -345, 244, 18]
+  },
+  {
+    "codice": "C3D-51F2A76B",
+    "elementi": ["fronti/prospetti"],
+    "novita": "ridisegnare i portoni e le file di balconi sulle due case ai lati del vicolo in piazza Nicola Misasi",
+    "vista": [-114, 235, -310, 264, 7]
+  },
+  {
+    "codice": "C3D-76FC265F",
+    "elementi": ["fronti/prospetti", "prospetti"],
+    "novita": "ricostruire le due balconate sovrapposte della casa di piazza Misasi e correggere le finestre accanto a San Domenico",
+    "vista": [-113, 234, -285, 268, 9]
+  },
+  {
+    "codice": "C3D-E014CA93",
+    "elementi": ["prospetti"],
+    "novita": "ridisegnare le portefinestre e i balconi dei palazzi di piazza dei Valdesi",
+    "vista": [-92, 235, -205, 187, 13]
+  },
+  {
+    "codice": "C3D-42F63869",
+    "elementi": ["prospetti"],
+    "novita": "riconoscere dal Busento la casa chiara accanto a San Domenico e ridisegnarne le finestre e i balconi",
+    "vista": [-85, 241, -223, 9, -2]
+  },
+  {
+    "codice": "C3D-60BA0E48",
+    "elementi": ["fronti/chiese", "fronti/prospetti", "prospetti"],
+    "novita": "ricostruire il portale e il campanile a vela di San Giovanni Gerosolimitano, i balconi del palazzo di fronte e le case lungo via Gaeta",
+    "vista": [12.8, 235.9, -197.3, 112, 17]
+  },
+  {
+    "codice": "C3D-DC17773D",
+    "elementi": ["san-tommaso", "prospetti"],
+    "novita": "ricostruire la terrazza di via San Tommaso con le quattro serrande colorate e i lampioni a braccio",
+    "vista": [49, 242.6, -101, 215, 16]
+  },
+  {
+    "codice": "C3D-2F5667D9",
+    "elementi": ["san-tommaso"],
+    "novita": "ricostruire la scalinata di via San Tommaso, il corrimano e la ringhiera in ferro sul muro della terrazza",
+    "vista": [50.4, 242.6, -89.7, 218, 10]
+  },
+  {
+    "codice": "C3D-61476AA8",
+    "elementi": ["piazza-duomo"],
+    "novita": "ridisegnare le ringhiere e le fioriere di Palazzo Campagna e del palazzo giallo in piazza Duomo",
+    "vista": [83, 249, 39, 35, 13]
+  },
+  {
+    "codice": "C3D-06182889",
+    "elementi": ["piazza-duomo"],
+    "novita": "ricostruire la vetrina e l’insegna di OROfish su Corso Telesio, la tenda a righe e i balconi della casa",
+    "vista": [91.6, 252.9, 62, 185, 18]
+  },
+  {
+    "codice": "C3D-1E7686B6",
+    "elementi": ["fronti/prospetti", "fronti/chiese"],
+    "novita": "ricostruire gli archi e le finestre delle case di piazza Nolè e il portone della chiesa in piazza Cenisio",
+    "vista": [-153, 235, -338, 189, 9]
+  },
+  {
+    "codice": "C3D-1FFE4FA6",
+    "elementi": ["corso-bruzi"],
+    "novita": "correggere il numero dei piani e la disposizione di portoni e balconi sui due lati di Corso Mazzini verso piazza dei Bruzi",
+    "vista": [-269, 234, -519, 42, 15]
+  },
+  {
+    "codice": "C3D-732F6E4A",
+    "elementi": ["network", "marciapiedi"],
+    "novita": "correggere la curva di via Gian Vincenzo Gravina nel punto in cui la carreggiata si stringeva contro uno spigolo",
+    "vista": [178.79706, 264.13936, -181.102, 327.69064, -2.36629],
+    "confronto": false
+  },
+  {
+    "codice": "C3D-C3B46493",
+    "elementi": ["ovest/citta2000"],
+    "novita": "riportare i balconi a contatto con le pareti arretrate sopra i negozi di Città 2000",
+    "vista": [-1282.20511, 274.58552, -2271.34214, -122.76644, -19.36757],
+    "confronto": false
   }
 ]

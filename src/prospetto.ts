@@ -450,14 +450,16 @@ export function apertura(letter:string,width:number,storey:number,top=false) {
 }
 
 /** For each bay, its letter on the ground floor, its column letter on the upper floors, its top floor and what differs on single floors. */
-export function colonne(p:Prospetto) {
+export function colonne(p:Prospetto,measured=false) {
   const n=p.bayWidths.length
   return Array.from({length:n},(_,i)=>{
     const top=p.rows.length?p.rows.at(-1)![i]:'.'
     const below=p.rows.slice(0,-1).map(r=>r[i])
     const counts=new Map<string,number>()
     for (const l of below) counts.set(l,(counts.get(l)??0)+1)
-    const column=below.length?[...counts].sort((a,b)=>b[1]-a[1])[0][0]:top
+    // B and C both encode W, D and blank exceptions. A W or D column cannot encode a projecting balcony.
+    const balcony=measured?below.find(l=>l==='B' || l==='C'):undefined
+    const column=balcony??(below.length?[...counts].sort((a,b)=>b[1]-a[1])[0][0]:top)
     // From the second floor from the top down.
     const exceptions=below.slice().reverse().map(l=>l===column?0:l==='.'?2:l==='W'?3:1)
     return {ground:p.ground[i]??'.',column,top,exceptions}

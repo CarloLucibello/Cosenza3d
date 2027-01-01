@@ -25,7 +25,7 @@ const block: Block = {
       name: 'Palazzo giallo di Piazza Duomo',
       ring: [[70.45, 29.14], [87.03, 23.22], [86.95, 14.71], [68.96, 23.21]],
       street: 247, ground: 4.32, floor: 4.06, floors: 3,
-      look: { ...old, wall: '#e6c388', trim: '#d0ac80', base: '#d6b498', frames: brown, blind: '#4d2d2c', bands: true },
+      look: { ...old, wall: '#d9bb91', trim: '#e4d6be', base: '#d6b498', frames: brown, blind: '#4d2d2c', bands: true, hood: true, rail: 'iron', brackets: true, balconyOut: .6 },
       sides: {
         0: {
           bayWidths: [6.15, 1.75, 2.3, 1.4, 2.3, .65, 2.3, .76], rows: ['B.B.B.B.', 'C.B.B.B.', 'C.B.B.B.'],
@@ -40,7 +40,7 @@ const block: Block = {
       name: 'Palazzo Campagna',
       ring: [[88.15, 21.74], [94.31, 21.93], [102.7, 22.17], [118, 24.5], [117.3, 16.95], [90.1, 13.01], [88.35, 12.75]],
       street: 246.3, ground: 4.14, floor: 4.45, floors: 3, heights: [4.14, 4.56, 4.67],
-      look: { ...old, wall: '#e2a07c', trim: '#eedfcd', base: '#df9f7f', frames: '#ece6da', rail: 'iron', railColor: '#4b433c', bands: true, gate: '#5a4638', blind: '#d9dbd6', glass: '#7d837c', head: 2.95 },
+      look: { ...old, wall: '#dc936b', trim: '#f1e7d6', base: '#df9f7f', frames: '#ece6da', rail: 'iron', railColor: '#4b433c', bands: true, gate: '#5a4638', blind: '#d9dbd6', glass: '#7d837c', head: 2.95, balconyOut: .61, balconyWidth: 1.94 },
       sides: {
         0: {
           run: 3, bayWidths: [1.65, 2.5, .95, 2.5, .65, 2.5, 2.05, 2.5, 2.25, 2.5, 1.75, 2.5, .9, 2.5, 2.33], rows: ['.B.B.B.B.B.B.B.'], openingWidths: Array(15).fill(1.38),
@@ -99,8 +99,10 @@ const block: Block = {
       name: 'Casa stretta di Corso Telesio',
       ring: [[88.22, 69.99], [94.04, 70.62], [94.9, 71.2], [86.64, 82.05], [79.81, 77.47], [80.12, 74.68], [83.75, 74.84], [83.23, 72.13]],
       street: 251.4, ground: 4.37, floor: 3.70, floors: 5, heights: [3.64, 3.33, 3.96, 4.27, 3.23],
-      look: { ...old, wall: '#d4b898', trim: '#bdad95', base: '#b6aa98', frames: '#6b5243' },
-      sides: { 0: { run: 2, bayWidths: [1.5, 2.3, .4, 2.3, .4], rows: ['.B.B.'], shops: '.PG' }, 7: { rear: true } },
+      look: { ...old, wall: '#c59e7c', trim: '#d1bfa3', base: '#c7baa1', frames: '#6b5243', rustic: true, rail: 'iron', brackets: true, balconyOut: .67 },
+      sides: { 0: { run: 2, bayWidths: [1.5, 4.55, .85], rows: ['.B.'], shops: '.', openingWidths: [0, 1.48, 0],
+        storeys: [{ wall: '#dbc9a7', balconyWidth: 4.39 }, { wall: '#d9c7aa', balconyWidth: 2.2 }, { balconyWidth: 4.24 }, { balconyWidth: 4.24 }],
+        rollers: ['.0.', '.0.', '.2.', '.5.', '.0.'] }, 7: { rear: true } },
       roof: { kind: 'hip', color: '#847264', pitch: .28, over: .7 },
     },
     {

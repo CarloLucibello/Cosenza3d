@@ -68,6 +68,9 @@ test('A Città 2000 il tetto sopra il negozio in salita è chiuso e conserva le 
     }
     const court=new Raycaster(new Vector3(-1426.8,280,-2256.1),new Vector3(0,-1,0))
     assert.equal(court.intersectObject(object,true).length,0,'Cortile libero sopra il corpo basso')
+    const height=z=>new Raycaster(new Vector3(-1305,285,z),new Vector3(0,-1,0)).intersectObject(object,true)[0].point.y
+    assert.ok(Math.abs(height(-2266.8)-257.42)<.01,'Sopra il negozio del G22 resta libero il terrazzo')
+    assert.ok(height(-2267.8)>267 && height(-2267.8)<268,'Il balcone termina a ridosso del muro arretrato')
   }
 })
 

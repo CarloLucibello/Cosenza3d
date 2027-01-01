@@ -1,0 +1,532 @@
+{
+ "3e96b5383cef4371-1:16": {
+  "0": {
+   "wall": "#c3ab93",
+   "floors": 4,
+   "ground": "GP",
+   "rows": [
+    "W.",
+    "BW",
+    "WB",
+    "DD"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 6,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1
+  }
+ },
+ "3f553cbaebdb4b5a-0:3": {
+  "1": {
+   "wall": "#d6b98b",
+   "floors": 3,
+   "ground": "G.GPG.",
+   "rows": [
+    "WWWWWW",
+    "BWBBWB",
+    "WWWWWW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 6,
+   "bands": false,
+   "pilasters": false,
+   "brick": false
+  }
+ },
+ "6cffee83a52043ad-1:1": {
+  "2": {
+   "wall": "#c6a575",
+   "floors": 4,
+   "ground": "QW",
+   "rows": [
+    "WD",
+    "BB",
+    "BD",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 5,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "bugnato",
+   "hood": 1
+  },
+  "4": {
+   "wall": "#c6a575",
+   "floors": 4,
+   "ground": "PG",
+   "rows": [
+    "WD",
+    "BB",
+    "BD",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 5,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "bugnato",
+   "hood": 1
+  }
+ },
+ "08d9a52e0f004926-0:4": {
+  "1": {
+   "wall": "#d0b1a3",
+   "floors": 3,
+   "ground": "G.",
+   "rows": [
+    "WW",
+    "WW",
+    "DW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": false,
+   "pilasters": false,
+   "brick": false
+  },
+  "3": {
+   "wall": "#c78c53",
+   "floors": 1,
+   "ground": "GP",
+   "rows": [
+    "B."
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "fascia",
+   "pale": true,
+   "hood": 1,
+   "bayWidths": [
+    5.05,
+    3.3
+   ]
+  }
+ },
+ "25dc88463fea4fdc-0:4": {
+  "0": {
+   "wall": "#e1d6c3",
+   "floors": 3,
+   "ground": "P",
+   "rows": [
+    "W",
+    "W",
+    "W"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false
+  },
+  "1": {
+   "wall": "#e1d6c3",
+   "floors": 3,
+   "ground": "WQWW",
+   "rows": [
+    "WWWW",
+    "DBWD",
+    "WWWW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false
+  }
+ },
+ "25dc88463fea4fdc-0:6": {
+  "0": {
+   "wall": "#e1d6c3",
+   "floors": 3,
+   "ground": "W",
+   "rows": [
+    "W",
+    "W",
+    "W"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false
+  },
+  "1": {
+   "wall": "#e1d6c3",
+   "floors": 3,
+   "ground": "W.WP",
+   "rows": [
+    "WBWB",
+    "WBBB",
+    "WWWD"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "bayWidths": [
+    6.5,
+    5.9,
+    5.6,
+    5.18
+   ],
+   "plinth": "nessuno"
+  }
+ },
+ "27d4056cfbae4ed5-0:6": {
+  "0": {
+   "wall": "#e0d4be",
+   "floors": 3,
+   "ground": "GSG",
+   "rows": [
+    "DDD",
+    "BBB",
+    "BBB"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": true,
+   "brick": false,
+   "bayWidths": [
+    4.6,
+    4.2,
+    4.4
+   ],
+   "hood": 1,
+   "cornice": "cornicione",
+   "plinth": "fascia"
+  }
+ },
+ "33b96d90cbf641c1-0:7": {
+  "4": {
+   "wall": "#c8915e",
+   "floors": 3,
+   "ground": "SSG",
+   "rows": [
+    "CCC",
+    "CCC",
+    "CCC"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 1.04,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "pietra"
+  }
+ },
+ "65c88bd2534f486a-0:1": {
+  "1": {
+   "wall": "#e6d6c1",
+   "floors": 2,
+   "ground": "WQP",
+   "rows": [
+    "WWW",
+    "WWW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false
+  }
+ },
+ "65c88bd2534f486a-0:3": {
+  "1": {
+   "wall": "#e1c7b1",
+   "floors": 3,
+   "ground": "SPSS",
+   "rows": [
+    "WWWW",
+    "BBBB",
+    "DDDD"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "hood": 0
+  }
+ },
+ "602c91f795b643b8-2:3": {
+  "3": {
+   "wall": "#d2b88e",
+   "floors": 3,
+   "ground": "P.",
+   "rows": [
+    "BB",
+    "BB",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.65,
+   "dirt": 4,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1,
+   "plinth": "nessuno"
+  },
+  "5": {
+   "wall": "#d2b88e",
+   "floors": 3,
+   "ground": "WP",
+   "rows": [
+    "DB",
+    "BB",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.65,
+   "dirt": 4,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1,
+   "plinth": "nessuno"
+  }
+ },
+ "602c91f795b643b8-2:4": {
+  "8": {
+   "wall": "#d2b88e",
+   "floors": 3,
+   "ground": "WP",
+   "rows": [
+    "DB",
+    "BB",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.65,
+   "dirt": 4,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1,
+   "plinth": "nessuno"
+  }
+ },
+ "a42adb2179bc4b74-2:2": {
+  "5": {
+   "wall": "#e0cb9e",
+   "floors": 4,
+   "ground": "GQP",
+   "rows": [
+    "DWD",
+    "BWB",
+    "BWB",
+    "CCC"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "pale": true,
+   "hood": 1
+  }
+ },
+ "e889794ae8544514-0:3": {
+  "6": {
+   "wall": "#d7b283",
+   "floors": 4,
+   "ground": "WQW",
+   "rows": [
+    "WDW",
+    "BBB",
+    "WBW",
+    "WWW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "bugnato",
+   "hood": 2,
+   "pale": true
+  },
+  "7": {
+   "wall": "#d7b283",
+   "floors": 4,
+   "ground": "P.",
+   "rows": [
+    "WW",
+    "DB",
+    "WW",
+    "WW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "bugnato",
+   "hood": 2,
+   "pale": true
+  },
+  "8": {
+   "wall": "#d7b283",
+   "floors": 4,
+   "ground": "WQWW",
+   "rows": [
+    "WDDW",
+    "BBBB",
+    "WBBW",
+    "WWWW"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 2,
+   "bands": true,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "bugnato",
+   "hood": 2,
+   "pale": true
+  }
+ },
+ "e889794ae8544514-1": {
+  "0": {
+   "wall": "#e3d6c0",
+   "floors": 1,
+   "ground": "..",
+   "rows": [
+    ".."
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 3,
+   "bands": false,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "nessuno"
+  },
+  "2": {
+   "wall": "#e3d6c0",
+   "floors": 1,
+   "ground": "....",
+   "rows": [
+    "W..W"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 3,
+   "bands": false,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "nessuno"
+  },
+  "7": {
+   "wall": "#e3d6c0",
+   "floors": 1,
+   "ground": "..",
+   "rows": [
+    ".."
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 3,
+   "bands": false,
+   "pilasters": false,
+   "brick": false,
+   "plinth": "nessuno"
+  }
+ },
+ "ee4e04b3f5dc4d81-0:2": {
+  "0": {
+   "wall": "#d4b481",
+   "floors": 2,
+   "ground": "SP",
+   "rows": [
+    "DB",
+    "WB"
+   ],
+   "shutter": "nessuna",
+   "frame": 2,
+   "balcony": "ferro",
+   "depth": 0.54,
+   "dirt": 6,
+   "bands": false,
+   "pilasters": false,
+   "brick": false,
+   "hood": 1,
+   "plinth": "nessuno"
+  }
+ }
+}

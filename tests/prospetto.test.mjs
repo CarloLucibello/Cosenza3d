@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { balconyCode, classifica, classificaMuri, colonne, completa, corniceCode, groundCode, inventa, leggiProspetti, osservato, pack, plinthCode, shutterCode, unpack, upperCode, usaEdifici, usaStrade } from '../src/prospetto.ts'
+import { balconyCode, classifica, classificaMuri, colonne, completa, corniceCode, groundCode, inventa, leggiProspetti, letteraAl, osservato, pack, plinthCode, shutterCode, unpack, upperCode, usaEdifici, usaStrade } from '../src/prospetto.ts'
 
 const context=(over={})=>({id:'a1',lato:0,tipo:'fronte',era:11,uso:'residential',famiglia:'intonaco',piani:5,lunghezza:24,seme:7,
   muro:'#e2ded9',area:300,pianoTerra:'shops',continuo:false,balconi:true,...over})
@@ -16,6 +16,12 @@ test('Un muro inventato ha una lettera per campata e riempie il muro',()=>{
     assert.ok(w.bayWidths.every(b=>b>1.2 && b<8))
   }
   assert.deepEqual(inventa(context()),inventa(context()))
+})
+
+test('Il balcone misurato resta anche fra piani di sole finestre',()=>{
+  const rows=['DW','BC','WW','WW'], wall=completa({rows,ground:'WP'},context({lunghezza:7}))
+  const bays=colonne(wall,true)
+  assert.deepEqual(rows.map((_,i)=>bays.map(({column,top,exceptions})=>letteraAl(column,top,exceptions,rows.length-1-i)).join('')),rows)
 })
 
 test('Palazzi vicini non ripetono il disegno',()=>{
