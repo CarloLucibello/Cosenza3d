@@ -88,7 +88,7 @@ test('chi ha contribuito riceve una sola email con il confronto, e gli usi resta
 })
 
 test('le foto usate entrano nella mappa da sole, e le viste scelte in Regia restano', async () => {
-  const map = async () => (await data.as('anon', null, 'select catalogo_raccolta() as dati'))[0].dati
+  const map = async () => (await data.as('anon', null, 'select viste_raccolta() as dati'))[0].dati.soggetti
   const series = async (fields, photos = 3) => {
     const codice = await contribution(anna, photos)
     await data.server('update contributi set edificio = $2, riferimento = $3 where codice = $1', [codice, fields.edificio ?? null, fields.riferimento ?? null])
@@ -111,11 +111,16 @@ test('le foto usate entrano nella mappa da sole, e le viste scelte in Regia rest
     assert.deepEqual(await map(), expected)
   }
 
-  await data.server("update contributi set soggetto_catalogo = 'settore-d1' where codice = $1", [sector])
-  await data.server("update foto f set vista_catalogo = 'dettaglio' from contributi c where c.id = f.contributo and c.codice = $1 and f.ruolo = 'rilievo'", [sector])
+  // Chosen in the Regia: a photo of two buildings stays so, with or without a view.
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  const choose = async (codice, soggetto, viste) => {
+    const foto = await data.server("select c.id as scheda, f.id from foto f join contributi c on c.id = f.contributo where c.codice = $1 and f.ruolo = 'rilievo'", [codice])
+    await data.as('authenticated', bruno, "select approva_catalogo($1,$2,$3,'approvato')", [foto[0].scheda, soggetto, Object.fromEntries(foto.map(f => [f.id, viste]))])
+  }
+  await choose(sector, 'settore-d1', [{ soggetto: 'settore-d1', vista: 'dettaglio' }])
+  await choose(building, 'edificio-a', [{ soggetto: 'edificio-a', vista: 'incerta' }, { soggetto: 'edificio-b', vista: 'incerta' }])
   await notify()
-  assert.deepEqual((await map())['settore-d1'], { dettaglio: 2 })
-  assert.equal((await map())['settore-g5'], undefined)
+  assert.deepEqual(await map(), { 'settore-d1': { dettaglio: 2 }, 'edificio-a': { incerta: 2 }, 'edificio-b': { incerta: 2 }, mancini_parco: { incerta: 2 } })
 })
 
 test('non riceve nulla chi ha disattivato gli avvisi, chi scrive da ospite o chi ha un contributo respinto', async () => {
