@@ -550,6 +550,13 @@ test('Un foglio oltre il bordo della valle aggiunge solo il suo rettangolo di te
   assert.equal(projectedArea(near),valleyTile.width*valleyTile.depth+400*sheet.depth)
 })
 
+test('Due fogli alle estremità della valle mantengono tutta la copertura del terreno lontano',async()=>{
+  const scene=new Scene(), sheets=[-10300,5600].map(z=>({photo:'city',area:{x:0,z,width:300,depth:300}}))
+  await terrain(scene,()=>340,sheets,'valley')
+  const near=meshesOf(scene).filter(tile=>!tile.userData.beyond)
+  assert.equal(projectedArea(near),valleyTile.width*valleyTile.depth)
+})
+
 function meshesOf(scene) {
   const out=[]
   scene.traverse(o=>{ if (o.isMesh) out.push(o) })
