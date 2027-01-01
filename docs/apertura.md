@@ -154,7 +154,7 @@ Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL -R CarloLucibello/Cos
 
 ## 6. Controllo automatico
 
-Con la raccolta attiva, `scripts/raccolta/controlla.mjs` segnala errore anche se `RACCOLTA_ULTIMO_BACKUP` manca o contiene una data illeggibile o futura. Controlla il servizio su arrakis e ripeti il backup prima di rilanciare il controllo.
+Con la raccolta attiva, `scripts/raccolta/controlla.mjs` segnala errore anche se `RACCOLTA_ULTIMO_BACKUP` contiene una data vecchia, illeggibile o futura. Controlla il servizio su arrakis e ripeti il backup prima di rilanciare il controllo. Se la variabile manca, perché il backup non è attivo, dà solo un avviso. Quando spegni il backup toglila con `gh variable delete RACCOLTA_ULTIMO_BACKUP -R CarloLucibello/Cosenza3d`.
 
 Ogni sei ore il workflow [Controlla la raccolta](../.github/workflows/controlla-raccolta.yml) interroga il database e la funzione e riprova gli avvisi non partiti. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. Il log, che è pubblico, dice che cosa non va. Finché la raccolta è spenta non fa nulla.
 

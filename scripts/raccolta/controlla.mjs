@@ -31,10 +31,10 @@ async function answers(name, path, expected) {
   return false
 }
 
-function backupIsRecent() {
+function backupIsFine() {
   if (!backup) {
-    console.log('::error::Backup: nessuna copia registrata.')
-    return false
+    console.log('::warning::Backup: nessuna copia registrata.')
+    return true
   }
   const date = new Date(backup)
   const hours = (Date.now() - date.getTime()) / 3_600_000
@@ -54,6 +54,6 @@ const results = [
   // Guests cannot read any table: this refusal comes from PostgreSQL, so the database is awake.
   await answers('Database', '/rest/v1/testi_consenso?select=versione&limit=1', (_status, body) => body?.code === '42501'),
   await answers('Funzione', '/functions/v1/contributi', status => status === 405),
-  backupIsRecent(),
+  backupIsFine(),
 ]
 process.exitCode = results.every(Boolean) ? 0 : 1
