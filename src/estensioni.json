@@ -52,5 +52,37 @@
       {"nome": "Piazza degli Eroi", "x": -6714, "z": -4565},
       {"nome": "Castello Normanno", "x": -6770, "z": -4598}
     ]
+  },
+  {
+    "id": "diodato",
+    "nome": "Diodato e Cozzo San Lorenzo",
+    "riquadro": [-640, 1480, 1060, 3340],
+    "volo": [[-400, 1720, 820, 3100]],
+    "luoghi": [
+      {"nome": "Diodato", "x": 149, "z": 2044},
+      {"nome": "Pantano di Diodato", "x": 498, "z": 2375},
+      {"nome": "Cozzo San Lorenzo", "x": 132, "z": 2819}
+    ]
+  },
+  {
+    "id": "santippolito-partenope",
+    "nome": "Sant’Ippolito e Borgo Partenope",
+    "riquadro": [2510, 1430, 4520, 2940],
+    "volo": [[2750, 1670, 4280, 2700]],
+    "luoghi": [
+      {"nome": "Sant’Ippolito", "x": 3118, "z": 2524},
+      {"nome": "Borgo Partenope", "x": 4049, "z": 2144}
+    ]
+  },
+  {
+    "id": "donnici",
+    "nome": "Donnici",
+    "riquadro": [2040, 3360, 4560, 5180],
+    "volo": [[2280, 3600, 3260, 4540], [3260, 4230, 4320, 4940]],
+    "luoghi": [
+      {"nome": "Bivio Donnici", "x": 2394, "z": 3765},
+      {"nome": "Donnici Inferiore", "x": 2963, "z": 4327},
+      {"nome": "Donnici Superiore", "x": 4008, "z": 4636}
+    ]
   }
 ]

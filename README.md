@@ -6,7 +6,7 @@ Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade
 
 ![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
 
-La città copre circa 41,4 km², da Portapiana fino a Quattromiglia e al campus UniCal, da Andreotta, Castrolibero e Rende centro storico fino a Cozzo Piscopani e alle piscine di Casali. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi da OpenStreetMap, i palazzi più noti dalle foto. Le facciate di molte case sono verosimili, non misurate. [Borghi a ovest](docs/places/borghi-ovest.md)
+La mappa copre circa 46,3 km². Dal centro storico e da Portapiana puoi volare fino a Quattromiglia e al campus UniCal, ad Andreotta, Castrolibero e Rende centro storico, a Cozzo Piscopani e alle piscine di Casali. Dalla mappa di gioco raggiungi anche Diodato, Cozzo San Lorenzo, Sant’Ippolito, Borgo Partenope e Donnici. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi soprattutto da OpenStreetMap, i palazzi più noti dalle foto. Per le facciate di molte case usiamo stime. [Borghi a ovest](docs/places/borghi-ovest.md) · [Frazioni a sud](docs/places/frazioni-sud.md)
 
 ## Comandi
 
