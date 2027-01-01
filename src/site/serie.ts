@@ -17,7 +17,7 @@ export type Collection = {
   id: string
   owner: string | null
   started: number | null
-  consent?: '2026-12-30-serie' | '2026-12-30-verifica'
+  consent?: '2027-01-01-serie' | '2026-12-30-serie' | '2026-12-30-verifica'
   groups: Series[]
   credit: string
   wifi: boolean
@@ -28,7 +28,7 @@ export type Collection = {
 }
 
 export function newConsent(draft: Collection) {
-  return draft.groups.every(group => group.checkOnly) ? '2026-12-30-verifica' : '2026-12-30-serie'
+  return draft.groups.every(group => group.checkOnly) ? '2026-12-30-verifica' : '2027-01-01-serie'
 }
 
 // Drafts frozen before consent was versioned keep their original terms.

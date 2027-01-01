@@ -71,13 +71,14 @@ Il primo tentativo salva la versione nella bozza insieme a `started`. La ripresa
 
 | Versione | Uso delle foto |
 |---|---|
-| `2026-12-30-serie` | Le foto con ruolo `rilievo` sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.it). Ogni ottavo scatto ha ruolo `verifica` e resta privato. |
+| `2027-01-01-serie` | Tutte le foto sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.it). Ogni ottavo scatto ha ancora ruolo `verifica`, per controllare il risultato, ma il ruolo non ne limita gli usi. |
+| `2026-12-30-serie` | Per gli invii già iniziati. Le foto con ruolo `rilievo` sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.it). Ogni ottavo scatto ha ruolo `verifica` e resta privato. |
 | `2026-12-30-verifica` | Intera passeggiata riservata al confronto privato. Richiede `solo_verifica: true` e modalità `strada`. |
 | `2026-12-28-serie` e precedenti | Restano valide le condizioni originarie. Nessuna estensione retroattiva a CC0. |
 
-Per la futura pubblicazione nell’app seleziona solo foto approvate con versione `2026-12-30-serie`, ruolo `rilievo` e `solo_verifica` falso. Prima della pubblicazione prepara una copia senza metadati incorporati, controlla i diritti di terzi e oscura volti e targhe. Originali e copie per la revisione restano privati. [Informativa](../privacy.html#cc0)
+Per la futura pubblicazione nell’app seleziona solo foto approvate con `solo_verifica` falso e versione `2027-01-01-serie`, oppure `2026-12-30-serie` con ruolo `rilievo`. Prima della pubblicazione prepara una copia senza metadati incorporati, controlla i diritti di terzi e oscura volti e targhe. Originali e copie per la revisione restano privati. [Informativa](../privacy.html#cc0)
 
-Per distribuire la modifica applica le migrazioni del [catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e delle [condizioni](../supabase/migrations/20261230170000_consenso_foto.sql), poi aggiorna la funzione Edge `contributi` prima del sito. L’accettazione unica richiede `20270101090000_consenso_unico.sql`, da applicare prima del sito e del prossimo backup, che include la nuova tabella.
+Per distribuire la modifica applica le migrazioni del [catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e delle [condizioni](../supabase/migrations/20261230170000_consenso_foto.sql), poi aggiorna la funzione Edge `contributi` prima del sito. L’accettazione unica richiede `20270101090000_consenso_unico.sql`, da applicare anche prima del prossimo backup, che include la nuova tabella. Le condizioni del 1º gennaio 2027 richiedono `20270101100000_consenso_tutte_le_foto.sql` e poi la funzione `contributi`, prima del sito.
 
 ### Serie fotografiche
 

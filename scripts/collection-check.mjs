@@ -159,7 +159,7 @@ async function seriesFromGallery(page) {
     assert.match(row.riferimento, /^[a-z0-9_-]+$/)
     assert.doesNotMatch(row.luogo, /7d2599c1529f44d0/)
     assert.equal(row.ruolo, 'rilievo')
-    assert.equal(row.consenso, '2026-12-30-serie')
+    assert.equal(row.consenso, '2027-01-01-serie')
     assert.match(row.credito, /^Cosenza · [A-F0-9]{6}$/)
     assert.equal(row.scattata_il, null)
   }
