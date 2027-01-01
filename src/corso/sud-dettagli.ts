@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Ground } from '../geo.ts'
+import { weather } from '../materials.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import sud from './sud.ts'
 import { rise } from './palazzo.ts'
@@ -173,12 +174,16 @@ export function dettagli(ground: Ground, mobile = false) {
     const p = find('Casa di mattoni'), w = front(p, ground, true), e = top(p)
     const east = w.at(0, 0, 0)[0] > w.at(w.length, 0, 0)[0] ? 0 : w.length, dir = east === 0 ? 1 : -1
     const along = (u: number) => east + dir * u
-    const patch = [[.7, 10.2], [3.4, 10.9], [5.1, 12.8], [4.6, 15.6], [2.2, 16.4], [.9, 14.6]] as [number, number][]
-    panel(k, 'brick', w, patch.map(([u, y]) => [along(u), y] as [number, number]), .06)
+    const patch = [[.24, 1.13], [.76, 1.18], [1.1, 1.45], [1.42, 1.36], [2.56, 1.94], [2.42, 2.25],
+      [3.1, 2.54], [2.87, 2.79], [3.13, 3.17], [2.11, 3.24], [1.74, 3.63], [.56, 3.52], [.37, 3.11], [.22, 2.86]]
+    for (const [i, [u, drop]] of patch.entries()) {
+      const [v, next] = patch[(i + 1) % patch.length]
+      panel(k, 'brick', w, [[along(1.6), e - 2.4], [along(u), e - drop], [along(v), e - next]], .025)
+    }
     if (!mobile) {
-      panel(k, 'brick', w, [[along(6.6), 12.4], [along(7.9), 12.7], [along(8.1), 14.4], [along(6.9), 14.2]], .06)
+      panel(k, 'brick', w, [[along(6.6), e - 2.1], [along(7.9), e - 1.8], [along(8.1), e - .6], [along(6.9), e - .8]], .025)
       const t = find('retrostante'), f = front(p, ground), roof = top(t) + (t.roof.attic ?? 0)
-      box(k, 'brick', f, f.length - 6.4, f.length - 5.5, -13.6, -12.7, roof, roof + 3.2)
+      box(k, 'chimney', f, f.length - 6.4, f.length - 5.5, -13.6, -12.7, roof, roof + 3.2)
     }
   }
 
@@ -272,7 +277,8 @@ export function dettagli(ground: Ground, mobile = false) {
     door: paint(0x4d4a45, 'smooth'),
     flue: paint(0xaeb4b8, 'smooth'),
     grey: paint(0x8d9194, 'smooth'),
-    brick: paint(0xb4714f),
+    brick: weather(new THREE.MeshLambertMaterial({ color: 0xc28b6b }), 'brick'),
+    chimney: paint(0xb4714f),
     glass: paint(0x73a6bd, 'smooth'),
   })
 }

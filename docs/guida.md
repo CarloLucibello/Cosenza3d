@@ -39,6 +39,8 @@ Per una passeggiata serale su **Corso Mazzini**, cerca la casa rosa dai balconi 
 
 Da **via Piave** cammina verso via Monte Santo. Prima dell’incrocio cerca le balaustre in pietra sul lato sud e il [portone ad arco accanto al civico 46](volo/piave-portone-dopo.jpg) sul lato nord. Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
 
+Nel **[Parco del Benessere](places/parco-benessere.md)** segui la pista verso nord. Dalla casa con la targa COSENZA arrivi ai quattro tetti della carrozzeria e alla [vetrata curva](volo/mancini-vetrata-dopo.jpg). Prosegui fino alle [officine](places/officine-mancini.md) e gira dietro i capannoni. Nel [cortile](volo/mancini-cortile-dopo.jpg) puoi salire le due scale esterne fino alle porte.
+
 ## Ora del giorno
 
 Si parte alle 18:30, con il sole basso. Tocca il sole o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena. [Alba, giorno, tramonto e notte](volo/ora-del-giorno/alba-notte.jpg)

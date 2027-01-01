@@ -6,7 +6,7 @@ import centro from '../src/corso/centro.ts'
 import nord from '../src/corso/nord.ts'
 import { palazzi as model } from '../src/corso/palazzo.ts'
 import { LAMPS } from '../src/corso/arredo.ts'
-import { find, top, wall } from '../src/corso/sud-dettagli.ts'
+import { dettagli, find, top, wall } from '../src/corso/sud-dettagli.ts'
 import { monteSantoPiave } from '../src/places/monte-santo-piave.place.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
@@ -73,6 +73,23 @@ test('Sul Corso le lampade lasciano libere vetrine, portoni e serrande', () => {
       const hit = ray.intersectObject(object, true)[0]
       assert.ok(hit && Math.abs(hit.distance - 1) < .08, [x, z].join(', '))
     }
+  }
+})
+
+test('Sulla casa di mattoni la gronda copre la cornice e i mattoni restano sul fianco', () => {
+  const body = find('Casa di mattoni'), ground = () => 0, front = wall(body, 1, ground)
+  const { object } = model([{ replace: [], palazzi: [body] }], ground)
+  for (const out of [.25, 1.3]) {
+    const ray = new Raycaster(new Vector3(...front.at(5, out, top(body) + 2)), new Vector3(0, -1, 0))
+    const hit = ray.intersectObject(object, true)[0]
+    assert.equal(hit.object.name, 'roofs')
+    assert.ok(Math.abs(hit.point.y - top(body)) < .05)
+  }
+  for (const mobile of [false, true]) {
+    const bricks = dettagli(ground, mobile).getObjectByName('brick').geometry
+    bricks.computeBoundingBox()
+    assert.ok(bricks.boundingBox.min.y > body.ground + body.floor)
+    assert.ok(bricks.boundingBox.max.y < top(body))
   }
 })
 

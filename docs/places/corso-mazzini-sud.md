@@ -65,6 +65,8 @@ Dell’invio `C3D-8B803D54` ho usato i ventuno scatti del 31 dicembre disponibil
 
 **Via Isonzo.** Le foto 4–7, 9–11 e 14 correggono il conteggio della vista da lontano. Nella casa ocra a sud della traversa ci sono cinque campate e due file di balconi. Il portone ad arco sta fra due vetrine scure e le due di Eddicott. Nella casa chiara di fronte i balconi si alternano alle finestre con persiane scure sopra Cento50. Le gronde restano a 14,50 e 12,90 m.
 
+Nella segnalazione `C3D-79E7433A` i mattoni a vista sul fianco della casa ocra spuntavano fra le tegole. Come nella foto 4 di Benjamin Smith, ora restano sotto la gronda, vicino allo spigolo sul Corso. La parte senza intonaco misura circa 2,9 × 2,5 m e lo sporto orizzontale sopra la cornice circa 1,4 m. Entrambe le misure sono stime.
+
 **Verso via Piave.** Nelle foto 1–3 le insegne della libreria precedono quelle della BNL, che girano su via Conforti. Sul fianco della banca si vedono due gruppi di balconi. Le foto 12–13 e 18–22 mostrano l’ottico, le vetrine di Zuiki e Callipo, le mensole chiare e le ringhiere. Nel palazzo sul lato opposto di via Piave si vedono anche gli archi sulla traversa. Le foto 4 e 5 permettono di stimare la posizione di cinque dissuasori in acciaio, alti circa 94 cm.
 
 **Via Livenza.** La fascia dietro le lame bianche di Intesa Sanpaolo prosegue sull’ultimo tratto prima dell’angolo. Nelle foto 14, 15 e 17 occupa un solo piano. Sopra si contano tre file di finestre con le tapparelle color cotto. La divisione delle vetrine, le sporgenze delle lame, la posizione dei vasi e le tinte sono stimate. Le decorazioni natalizie sono escluse.

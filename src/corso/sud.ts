@@ -853,7 +853,7 @@ const palazzi: Block['palazzi'] = [
       },
       2: { shops: 'PS', boards: false, trade: 8, rows: ['BB'], rollers: ['00', '09'] },
     },
-    roof: { kind: 'hip', color: '#a65a3a', pitch: 0.45, over: 1.4 },
+    roof: { kind: 'hip', color: '#a65a3a', pitch: 0.45, over: 1.4, levelEaves: true },
   },
   // ipotesi: foto 4: muro grigio sgretolato e canna fumaria in mattoni sopra la casa di mattoni; tetto piano con locale macchine in ortofoto
   {
