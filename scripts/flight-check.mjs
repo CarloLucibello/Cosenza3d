@@ -100,7 +100,7 @@ async function largeMap(page) {
   await tapMap(page,1250,-5600)
   assert.match(await page.locator('#locate-status').textContent(),/fuori dall’area/)
   await page.locator('#travel button').last().click()
-  await page.locator('#areas button').filter({hasText:'Centro storico'}).click()
+  await page.locator('#areas').getByRole('button',{name:'Centro storico',exact:true}).click()
   const oldTown={x:0,z:0,width:1000,depth:1000}
   await tapMap(page,77,48,oldTown)
   await closed()
@@ -110,7 +110,7 @@ async function largeMap(page) {
   await page.click('#tip-close')
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
-  await page.locator('#areas button').filter({hasText:'Centro storico'}).click()
+  await page.locator('#areas').getByRole('button',{name:'Centro storico',exact:true}).click()
   await tapMap(page,-150,120,oldTown)
   await closed()
   const foot=await pose(page)

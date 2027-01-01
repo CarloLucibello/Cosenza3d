@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { city, contains, extensions } from '../src/areas.ts'
 import { Flight } from '../src/flight.ts'
+import { locationName } from '../src/map.ts'
 
 const data = file => readFileSync(new URL('../public/data/'+file,import.meta.url))
 
@@ -16,6 +17,12 @@ test('I nuovi riquadri hanno suolo, strade, edifici e punti di partenza coerenti
     for (const {x,z,width,depth} of area.parts) for (const dx of [-width/2,width/2]) for (const dz of [-depth/2,depth/2])
       assert.ok(contains(tile,x+dx,z+dz),id)
     for (const {nome,x,z} of luoghi) assert.ok(contains(area,x,z) && contains(city,x,z),nome)
+  }
+})
+
+test('Ogni partenza nelle nuove zone mostra il nome del luogo più vicino',()=>{
+  for (const {luoghi} of extensions) for (const {nome,x,z} of luoghi) {
+    assert.equal(locationName({x,z,y:0,heading:0,pitch:0}),nome)
   }
 })
 
