@@ -256,9 +256,10 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
       ${valleyShader(!!mobile)}
       ${rimDistance}
+      ${mobile?'#define GROUND_PHONE\n':''}
       ${laneShader}
       ${streets?rimShader:''}
-      ${streets?(mobile?'#define GROUND_PHONE\n':'')+classShader:''}
+      ${streets?classShader:''}
       ${streets?squareShader:''}
       ${streets?streetShader:''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>

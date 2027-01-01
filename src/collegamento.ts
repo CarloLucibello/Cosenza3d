@@ -14,5 +14,5 @@ export function buildLink(scene:THREE.Scene,{buildings,network}:LinkDistrict,gro
   addBuildings(scene,extra.buildings,ground,mobile,city,undefined,riformaSud(ground,mobile))
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const solids=extra.buildings.map(b=>buildingObstacle(b,ground))
-  return {structures:[...solids,...extra.obstacles],modelli:extra.modelli,bridges}
+  return {structures:[...solids,...extra.obstacles],modelli:extra.modelli,tracks:extra.tracks,bridges}
 }

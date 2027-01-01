@@ -7,6 +7,7 @@ La stazione delle Ferrovie della Calabria a scartamento ridotto (950 mm) sulla v
 | Fabbricato viaggiatori | Pianta dalla sagoma EUBUCCO `20988f`. Gronda a 8 m e colmo a 10,7 m dal [LiDAR del 2011](../rilievo.md), tetto a padiglione con colmo corto. Lato binari da una foto del 2014 e da una del 2013 |
 | Pensilina sul lato binari | Cinque colonne di ghisa con fasce e mensole curve ogni 4,30 m, lamiera su travetti, dalle foto del 2014 e del 2023 |
 | Banchine e binari | Linee `narrow_gauge` di OpenStreetMap (vie 184298907, 184298908, 184298910, 184298911 e 1005586108), spostate di circa 2 m dove il LiDAR vede la massicciata. Ghiaia sotto i binari, banchine in lastre con la fascia gialla |
+| Suolo del piazzale | Ghiaia entro 3,2 m dai binari e sterpaglia sul lato sud-ovest, dall'ortofoto AGEA 2024 |
 | Magazzino merci | Sagoma `f4da89` e falde dal LiDAR. Timpano, oculo, finestra e mensole delle tettoie da una foto del 2017 |
 | Portale dei segnali, pali bianchi, panche, fascia gialla | Foto del 2013, 2014 e 2023 |
 | Passaggio a livello di via Monsignor Selis | Posizione da OpenStreetMap. Attrezzatura stimata, senza foto |
@@ -20,12 +21,17 @@ La stazione delle Ferrovie della Calabria a scartamento ridotto (950 mm) sulla v
 **Stimato.**
 - Lato su via Casali e testate del fabbricato: in nessuna foto. Ripetono il ritmo delle finestre del lato binari, con due porte e due finestre al piano terra sul lato strada.
 - Distanza fra i pali fuori dalle foto, posizione del portale, forma del comignolo.
-- La texture del terreno disegna ancora i binari dove li ha OpenStreetMap: la ghiaia li copre quasi ovunque, non agli scambi.
+- Bordo della ghiaia: disegnato a distanza fissa dai binari e controllato a occhio sull'ortofoto, ±1–2 m. È nell'elenco `SOILS` di [`scripts/suolo-classi.py`](../../scripts/suolo-classi.py).
+- La texture del foglio `est.webp` ha ancora una riga bruna dove OpenStreetMap mette i binari, appena visibile accanto alla massicciata. Rifare il foglio cambierebbe anche la fascia al bordo della valle, quindi è rimasto com'era.
 - Profilo della massicciata, traverse ogni metro (ogni due sul telefono), rotaie alte 13 cm. Gli scambi non sono modellati: dove due binari si uniscono le strisce si sovrappongono.
 - Barriere, croci di Sant'Andrea e fanali del passaggio a livello. Le barriere sono sollevate, così non chiudono la strada.
 - Colori: intonaco da una foto in piena luce del 2013. Le altre foto sono ritoccate o riprese di sera.
 
 Tutte le foto del lato binari sono del 2013 e 2014, cioè più vecchie del 2015. Quella del 2017 mostra il magazzino, quella del 2023 conferma la pensilina senza una data di scatto. La vista aerea Esri del 9 ottobre 2025 conferma il tetto del fabbricato, rosso con quattro falde.
+
+## Rotaie da lontano
+
+Oltre alle mesh del modello, il [suolo disegna le ferrovie](../dintorni.md#strade-e-ferrovie) di OpenStreetMap a ogni distanza: a Casali erano un secondo binario, con la sua massicciata grigia, a pochi metri da quello del modello. Il `Place` elenca ora i propri assi in `tracks`: lì le rotaie di OpenStreetMap si interrompono e lo shader disegna quelle del modello, solo oltre la distanza a cui compare la massicciata (420 m, 120 sul telefono). Fuori dai tratti modellati resta OpenStreetMap.
 
 ## Stato attuale
 

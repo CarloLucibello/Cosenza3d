@@ -75,6 +75,5 @@ Le chiamate sul Corso comprendono la #193, unita prima della prova finale. Il si
 - **Arnone, San Giovanni Battista, Sant’Agostino:** non toccati.
 - **Valentini-Majorana:** l’ala est segue solo il LiDAR.
 - **Palazzetto:** le conifere sono ancora latifoglie.
-- **Stazione di Casali:** nel suolo restano i vecchi binari dell’ortofoto.
 - **Scalinate:** larghezza e quote sono stimate dal terreno. Mancano corrimano e pianerottoli.
 - **Strade in salita senza foto:** negozi e portoni in cima a un pendio ricevono scale che finiscono nella carreggiata, come in `piedi-storico-4`.

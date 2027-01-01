@@ -37,7 +37,7 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
   joinModels(district)
   standIn(scene,district,area,all,ground,reach,mobile)
   const solids=houses.map(b=>buildingObstacle(b,ground))
-  return {structures:[...solids,...extra.obstacles],modelli:extra.modelli,bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
+  return {structures:[...solids,...extra.obstacles],modelli:extra.modelli,tracks:extra.tracks,bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
 }
 
 export function buildNorth(scene:Scene,data:LinkDistrict,near:BuildingPart[],ground:Ground,mobile:boolean) {

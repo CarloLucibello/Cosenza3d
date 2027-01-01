@@ -5,7 +5,7 @@ import { InstancedMesh, Scene, Vector3 } from 'three'
 import { readSurroundings } from '../scripts/dintorni-dati.mjs'
 import { cityTile, contains, valleyTile } from '../src/areas.ts'
 import { surroundings } from '../src/dintorni.ts'
-import { laneKinds, laneTable, lamplit, levelLanes, lightLanes, overLanes } from '../src/stradeLontane.ts'
+import { laneKinds, laneTable, lamplit, levelLanes, lightLanes, modelled, overLanes, relayTracks } from '../src/stradeLontane.ts'
 
 const data=readSurroundings(readFileSync(new URL('../public/data/dintorni.bin',import.meta.url)))
 const slope=(x,z)=>300+.21*x-.13*z
@@ -81,6 +81,13 @@ test('i lampioni oltre il limite stanno solo dove ci sono case', () => {
   assert.equal(Math.round(cut.slice(0,3).reduce((s,{path})=>s+length(path),0)),1400)
   cut.slice(1,3).forEach(({path},i)=>assert.deepEqual(path[0],cut[i].path.at(-1)))
   assert.ok(length(cut[1].path)>90 && length(cut[1].path)<300)
+})
+
+test('dove un modello disegna i suoi binari le rotaie di OpenStreetMap gli cedono il posto', () => {
+  const rail={kind:4,width:3.1,path:[[0,0],[300,0]]}, apart={kind:4,width:3.1,path:[[0,30],[300,30]]}, road={kind:1,width:8,path:[[0,2],[300,2]]}
+  const track=[[100,3],[150,3],[200,3]], lanes=relayTracks([rail,apart,road],[track])
+  assert.deepEqual(lanes.map(({path})=>path),[[[0,0],[99,0]],[[201,0],[300,0]],apart.path,road.path,track])
+  assert.deepEqual(lightLanes(lanes.slice(-1),[]),[{kind:4+modelled,width:3.1,path:track}])
 })
 
 test('sotto le strade larghe il terreno lontano segue un profilo dolce, quello della città resta', () => {

@@ -3,8 +3,9 @@ import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, paint, type P2 } from '../kit.ts'
 import { poster } from '../ovest/insegne.ts'
+import { ballastRange } from '../../stradeLontane.ts'
 import { pavement } from '../../corso/paving.ts'
-import { ballast, rails, stones } from './stazione-casali-binari.ts'
+import { ballast, lines, rails, stones } from './stazione-casali-binari.ts'
 import { hall, type Site } from './stazione-casali-comune.ts'
 import { building, floors, gantry, levels, pale, platforms } from './stazione-casali-fabbricato.ts'
 import { magazzino, shed } from './stazione-casali-magazzino.ts'
@@ -32,6 +33,7 @@ const place: Place = {
     '20988f02954843f8-0', // passenger building
     'f4da896824934f15-0', // goods shed, now used by the Roberta Lanzino foundation
   ],
+  tracks: Object.values(lines),
   build(ground, _buildings, mobile) {
     const kit = new Kit(), track = new Kit(), obstacles: Obstacle[] = []
     const site: Site = { kit, track, obstacles, ground, mobile }
@@ -59,7 +61,7 @@ const place: Place = {
     for (const mesh of [...bed.children]) { mesh.castShadow = false; object.add(mesh) }
     // Platforms and ballast share the stones of the streets, drawn only near the station.
     const floor = pavement([...ballast(mobile), ...floors(mobile)], ground)
-    floor.name = 'Banchine e massicciata'; floor.userData.range = mobile ? 120 : 420
+    floor.name = 'Banchine e massicciata'; floor.userData.range = ballastRange[mobile ? 1 : 0]
     object.add(floor)
     signs(object, 256.76, 0)
     return { object, obstacles }
