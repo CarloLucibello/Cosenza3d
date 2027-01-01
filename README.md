@@ -4,6 +4,8 @@ Esplora Cosenza sulla mappa 3D, pilota un drone sopra i tetti o cammina per le s
 
 **[Mappa 3D](https://www.cosenza3d.it/gioca.html?mappa3d)** · **[Gioca](https://www.cosenza3d.it/gioca.html)** · [Sito](https://www.cosenza3d.it/) · [Fotografa la città](https://www.cosenza3d.it/fotografa.html)
 
+**App per iPhone in prova:** installa [TestFlight](https://apps.apple.com/it/app/testflight/id899247664) e apri l’[invito alla beta](https://testflight.apple.com/join/zR9yz9jk). Serve iOS 16 o successivo. Dopo il download si gioca anche senza connessione.
+
 ![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
 
 La mappa copre circa 46,3 km². Dal centro storico e da Portapiana puoi volare fino a Quattromiglia e al campus UniCal, ad Andreotta, Castrolibero e Rende centro storico, a Cozzo Piscopani e alle piscine di Casali. Dalla mappa di gioco raggiungi anche Diodato, Cozzo San Lorenzo, Sant’Ippolito, Borgo Partenope e Donnici. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi soprattutto da OpenStreetMap, i palazzi più noti dalle foto. Per le facciate di molte case usiamo stime. [Borghi a ovest](docs/places/borghi-ovest.md) · [Frazioni a sud](docs/places/frazioni-sud.md)
