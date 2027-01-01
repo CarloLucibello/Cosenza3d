@@ -27,6 +27,11 @@ const desktop = { viewport: { width: 1440, height: 900 } }
 
 const text = (page, selector) => page.locator(selector).innerText()
 const waitText = (page, selector, pattern) => page.locator(selector).filter({ hasText: pattern }).waitFor()
+const onScreen = (page, selector) => page.locator(selector).evaluate(element => {
+  const { top, bottom } = element.getBoundingClientRect()
+  const header = document.querySelector('.site-header').getBoundingClientRect()
+  return top >= Math.max(0, header.bottom) && bottom <= innerHeight && bottom > top
+})
 const login = (page, id) => page.evaluate(id => {
   localStorage.setItem('sb-127-auth-token', JSON.stringify({
     access_token: id, refresh_token: 'collaudo', expires_at: Math.floor(Date.now() / 1000) + 3600,
@@ -94,7 +99,8 @@ async function database(page, name = 'cosenza3d-serie') {
         all.onsuccess = () => resolve(all.result)
       })
       const shots = (await rows('scatti')).map(({ id, photo }) => ({
-        id, original: photo.original.size, review: photo.review?.size ?? null, preview: photo.preview?.size ?? null, located: !!photo.gps,
+        id, original: photo.original.bytes.byteLength, review: photo.review?.byteLength ?? null,
+        preview: photo.preview?.byteLength ?? null, located: !!photo.gps,
       }))
       return { drafts: await rows('bozze'), shots }
     } finally { db.close() }
@@ -292,7 +298,8 @@ async function draftsAcrossTabs(options) {
     await fifth.reload()
     await fifth.locator('#photo-map[data-ready]').waitFor()
     await waitText(fifth, '#kicker', 'Galleria · 2 foto')
-    await waitText(fifth, '#send', 'Invia 2 foto')
+    await waitText(fifth, '#photo-account', 'Account')
+    await waitText(fifth, '#send', 'Scegli il palazzo')
     await logout(fifth)
     await fifth.close()
     const sixth = await context.newPage()
@@ -309,7 +316,8 @@ async function draftsAcrossTabs(options) {
 }
 
 async function photoLogin(options) {
-  const { context, errors, page } = await open(options)
+  const { context, errors, page, state } = await open(options)
+  const send = () => options.hasTouch ? page.locator('#send').tap() : page.locator('#send').click()
   try {
     const view = '-578,245,-1405,30,-5'
     await ready(page, options.hasTouch ? '#ios=1&view=' + view : '?view=' + view + '&piedi=1&ora=21:30')
@@ -322,19 +330,43 @@ async function photoLogin(options) {
       assert.equal(target.pathname, '/gioca.html')
       assert.deepEqual(Object.fromEntries(target.searchParams), { view, piedi: '1', ora: '21:30' })
     }
-    await page.locator('#gallery').setInputFiles(await pictures(page, ['']))
+    const [photo] = await pictures(page, [at(20, 1)])
+    const pick = page.getByRole('button', { name: 'Carica dalla galleria' })
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), options.hasTouch ? pick.tap() : pick.click()])
+    await chooser.setFiles(photo)
     await waitText(page, '#capture-title', 'Dove hai scattato?')
+    // WebKit can stall on the first write if even the thumbnail is a Blob.
+    const [saved] = (await database(page)).shots
+    assert.equal(saved.original, photo.buffer.length)
+    assert.ok(saved.review > 0 && saved.preview > 0)
+    await waitText(page, '#send', 'Scegli il palazzo sulla mappa')
+    await send()
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-map')
+    assert.ok(await onScreen(page, '#map-hint'))
     await tapBuilding(page, options)
-    await page.locator('#send').click()
+    await waitText(page, '#send', 'Accedi per inviare')
+    assert.ok(await onScreen(page, '#send'))
+    await send()
     await page.waitForURL(new URL('account.html?foto', site).href)
     await page.locator('#account-login').waitFor()
     await login(page, owner)
     await page.reload({ waitUntil: 'commit' })
     await page.waitForURL(photos)
     await waitText(page, '#send', 'Invia 1 foto')
+    assert.equal(await page.locator('#strip img').evaluate(async img => { await img.decode(); return img.naturalWidth }), 320)
+    if (options.hasTouch) await page.setViewportSize({ width: 844, height: 390 })
+    await send()
+    await waitText(page, '#capture-status', 'accetta le condizioni')
+    assert.ok(await onScreen(page, '#capture-status') && await onScreen(page, '#accept-photos'))
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'accept-photos')
+    assert.deepEqual([state.accepted.length, state.manifests.length, state.uploads.length], [0, 0, 0])
     await acceptPhotos(page)
-    await page.locator('#send').click()
+    assert.ok(await page.locator('#capture-status').isHidden())
+    await send()
     await thanks(page, 1, 'C3D-TEST0001')
+    assert.equal(state.uploads.find(u => u.part === 'originale').bytes, saved.original)
+    assert.equal(state.uploads.find(u => u.part === 'revisione').bytes, saved.review)
+    assert.equal(state.manifests[0].foto[0].scattata_il, '2026-12-20')
     assert.equal(await back.getAttribute('href'), href)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
@@ -371,6 +403,11 @@ async function gallerySeries(options) {
     await tap()
     await waitText(page, '#group-label', 'Serie 2 di 3')
     await waitText(page, '#capture-title', 'Dove hai scattato?')
+    await page.locator('#previous').click()
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    await page.locator('#send').click()
+    await waitText(page, '#map-hint', 'Serie 2 di 3')
+    assert.ok(await onScreen(page, '#map-hint'))
     await page.locator('#same').click()
     await waitText(page, '#tip', 'Palazzo selezionato')
     assert.equal(await page.locator('#same').isVisible(), false)
@@ -542,7 +579,7 @@ async function acceptPhotos(page, reserved = false) {
   assert.equal((await consent.innerText()).includes('CC0'), !reserved)
   assert.doesNotMatch(await consent.innerText(), /ottavo scatto|riservat/)
   const check = page.locator('#accept-photos')
-  assert.ok(!await check.isChecked() && await page.locator('#send').isDisabled())
+  assert.ok(!await check.isChecked())
   await check.check()
   assert.ok(await page.locator('#send').isEnabled())
 }
@@ -613,7 +650,7 @@ async function sending(options) {
     await waitText(page, '#group-label', '2 foto')
     const live = await database(page)
     assert.equal(live.shots.length, 2)
-    assert.ok(live.shots.every(s => s.original > 0 && s.review === null))
+    assert.ok(live.shots.every(s => s.original > 0 && s.review === null && s.preview > 0))
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
     await page.locator('#zoom-out').click({ clickCount: 2 })
     await tapBuilding(page, options)

@@ -70,7 +70,7 @@ async function reviewCopy(file: File, format: string, previewSide?: number, reen
   }
 }
 
-export async function preparePhoto(file: File, previewSide?: number, live = false): Promise<PreparedPhoto> {
+export async function preparePhoto(file: File, originalBytes: ArrayBuffer, previewSide?: number, live = false): Promise<PreparedPhoto> {
   if (!file.size || file.size > maxBytes) throw new Error('Scegli una foto non vuota di massimo 30 MB.')
   if (live) {
     const copy = await reviewCopy(file, 'jpeg', previewSide, false).catch(() => { throw new Error(formatError) })
@@ -78,7 +78,7 @@ export async function preparePhoto(file: File, previewSide?: number, live = fals
   }
   let tags
   try {
-    tags = await reader.load(file)
+    tags = await reader.load(originalBytes)
   } catch {
     throw new Error(formatError)
   }

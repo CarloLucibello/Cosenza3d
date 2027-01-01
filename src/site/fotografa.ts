@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { cityPosition } from '../geo.ts'
+import type { NewShot } from './bozza-foto.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { acceptedTerms, acceptTerms, creditName, downloadCollection, sendCollection } from './invio-serie.ts'
@@ -17,6 +18,8 @@ const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi
 const accept = el<HTMLInputElement>('accept-photos'), terms = el<HTMLDetailsElement>('photo-consent')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
+const mapHint = el('map-hint')
+const status = el('capture-status')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
 const fragment = new URLSearchParams(location.hash.slice(1))
 const fromApp = fragment.get('ios') === '1'
@@ -58,13 +61,14 @@ function newCollection(walk?: string): Collection {
   return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false, walk }
 }
 function message(text = '', error = false) {
-  el('capture-status').textContent = text
-  el('capture-status').dataset.error = String(error)
+  accept.removeAttribute('aria-invalid')
+  status.textContent = text
+  status.dataset.error = String(error)
 }
 function failure(error: unknown) {
   message(error instanceof Error ? error.message : 'Operazione non riuscita. Riprova.', true)
 }
-function save(change?: { id: string; photo: PreparedPhoto } | string) {
+function save(change?: NewShot | string) {
   if (!draft.owner && session) draft.owner = session.user.id
   const snapshot = structuredClone(draft)
   pending = pending.catch(() => {}).then(() => drafts.save(snapshot, change))
@@ -259,8 +263,10 @@ function render() {
   renderStreets(!invited && !locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
   el('unselect').hidden = !label || frozen || locked || !!receipt
-  el('map-hint').hidden = locked || frozen || !!receipt || !el('place-card').hidden
-  el('map-hint').textContent = hasPhotos ? 'Tocca un palazzo che si vede nelle foto.'
+  mapHint.hidden = locked || frozen || !!receipt || !el('place-card').hidden
+  mapHint.dataset.required = String(missing)
+  mapHint.textContent = missing && totalGroups > 1 ? 'Serie ' + (index + 1) + ' di ' + totalGroups + ' · Tocca un palazzo visibile in questa serie.'
+    : hasPhotos ? 'Tocca un palazzo che si vede nelle foto.'
     : 'Tocca un edificio o un pallino per vedere quali foto mancano.'
   button('unselect').disabled = busy
   button('same').hidden = !(missing && offer && !frozen)
@@ -308,8 +314,9 @@ function render() {
   }
   el('accept-terms').hidden = !collectionEnabled || !session || frozen || known
   accept.disabled = busy
-  send.disabled = busy || !hasPhotos || needsConsent()
-  send.textContent = !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
+  send.disabled = busy || !hasPhotos
+  send.textContent = hasPhotos && draft.groups.some(unlocated) ? 'Scegli il palazzo sulla mappa'
+    : !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
     : frozen ? 'Riprendi invio' : 'Invia ' + photoCount + ' foto'
 }
 function needsConsent() {
@@ -376,7 +383,11 @@ async function choose(id?: string) {
   if (next >= 0) {
     offer = id
     showGroup(next)
-  } else render()
+    el('groups').scrollIntoView({ block: 'center' })
+  } else {
+    render()
+    if (asking && current.building) el('submission').scrollIntoView({ block: 'center' })
+  }
 }
 function sameBuilding() {
   if (!offer || !mutable()) return
@@ -385,6 +396,7 @@ function sameBuilding() {
   void save().catch(failure)
   message()
   render()
+  el('submission').scrollIntoView({ block: 'center' })
 }
 
 function locationFix() { return gps && Date.now() - gps.timestamp < 12_000 ? gps : undefined }
@@ -425,10 +437,11 @@ function stopGps() {
 
 async function add(file: File, live?: Capture) {
   if (!file.size || file.size > 30_000_000) throw new Error('Scegli una foto non vuota di massimo 30 MB.')
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))
+  const originalBytes = await file.arrayBuffer()
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', originalBytes))
   const fingerprint = Array.from(digest, n => n.toString(16).padStart(2, '0')).join('')
   if (draft.groups.some(g => g.shots.some(s => s.fingerprint === fingerprint))) throw new Error('Foto già presente.')
-  const photo = await preparePhoto(file, 320, !!live)
+  const photo = await preparePhoto(file, originalBytes, 320, !!live)
   if (photo.review.size > 30_000_000) throw new Error('La copia supera 30 MB.')
   if (total() >= maxShots || [...photos.values()].reduce((sum, p) => sum + bytes(p), bytes(photo)) > maxBytes) {
     throw new Error('Limite della bozza raggiunto. Invia queste foto prima di aggiungerne altre.')
@@ -462,7 +475,7 @@ async function add(file: File, live?: Capture) {
   }
   try {
     if (!allowed()) throw new Error()
-    await save({ id: shot.id, photo })
+    await save({ id: shot.id, photo, originalBytes })
   } catch {
     draft.groups = previous
     pending = previousSave
@@ -553,16 +566,34 @@ function thank(count: number, codes: string[], checkOnly: boolean) {
   }))
 }
 async function submit() {
-  if (busy || !group() || !allowed() || needsConsent()) return
+  if (busy || !group() || !allowed()) return
   const missing = draft.groups.findIndex(unlocated)
   if (missing >= 0) {
     showGroup(missing)
-    el('photo-map').focus()
-    message('Indica un palazzo visibile nella serie ' + (missing + 1) + '.')
+    el('photo-map').focus({ preventScroll: true })
+    mapHint.scrollIntoView({ block: 'start' })
+    return
+  }
+  if (needsConsent()) {
+    message('Per inviare le foto, leggi e accetta le condizioni.', true)
+    accept.setAttribute('aria-invalid', 'true')
+    accept.focus({ preventScroll: true })
+    status.scrollIntoView({ block: 'start' })
     return
   }
   busy = true
   render()
+  const count = total()
+  const label = sending.querySelector('label')!
+  if (collectionEnabled && session) {
+    message()
+    send.hidden = true
+    sending.hidden = false
+    sent.max = count
+    sent.removeAttribute('value')
+    label.textContent = 'Preparazione dell’invio…'
+    sending.scrollIntoView({ block: 'nearest' })
+  }
   let release: (() => void) | undefined
   try {
     await pending
@@ -581,14 +612,6 @@ async function submit() {
     draft.owner = session.user.id
     const current = signedIn()
     release = keepScreenOn()
-    message()
-    send.hidden = true
-    sending.hidden = false
-    const count = total()
-    sent.max = count
-    sent.removeAttribute('value')
-    const label = sending.querySelector('label')!
-    label.textContent = 'Preparazione dell’invio…'
     if (!draft.started) {
       draft.credit = await creditName(current.user.id, draft.credit, true)
       signedIn()
@@ -599,6 +622,7 @@ async function submit() {
       if (!accepted.has(draft.consent) && await acceptTerms(draft.consent)) accepted.add(draft.consent)
     }
     render()
+    sending.scrollIntoView({ block: 'nearest' })
     // The place of each series comes from the map, which may still be loading after the login.
     await Promise.race([mapLoading, new Promise(resolve => setTimeout(resolve, 20_000))])
     const codes = await sendCollection(draft, photos, signedIn, confirmed => {
@@ -618,6 +642,7 @@ async function submit() {
     busy = false
     render()
     if (receipt) el('thanks').focus()
+    else if (status.dataset.error === 'true') status.scrollIntoView({ block: 'start' })
   }
 }
 
@@ -665,7 +690,7 @@ async function start() {
   button('previous').onclick = () => showGroup(index - 1)
   button('next').onclick = () => showGroup(index + 1)
   send.onclick = () => void submit()
-  accept.onchange = render
+  accept.onchange = () => { if (accept.hasAttribute('aria-invalid')) message() }
   wifi.onchange = () => {
     draft.wifi = wifi.checked
     void save().catch(failure)

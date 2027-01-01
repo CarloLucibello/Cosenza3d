@@ -29,7 +29,6 @@
         </div>
         <p id="walk-tips" hidden>Riprendi la strada da punti diversi dalla prima uscita. Includi il marciapiede e gli ingressi. <strong>Tutte le foto restano private</strong> e servono solo al confronto con il gioco.</p>
         <p id="tip"></p>
-        <p id="capture-status" role="status"></p>
         <noscript>Attiva JavaScript per scattare e scegliere le foto.</noscript>
         <div id="groups" hidden>
           <div class="group-nav">
@@ -51,6 +50,7 @@
           </button>
           <input type="file" id="gallery" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden>
         </div>
+        <p id="capture-status" role="status"></p>
         <div id="submission" hidden>
           <details id="photo-consent" open>
             <summary hidden>Invia solo foto scattate da te. Valgono le condizioni che hai già accettato.</summary>
@@ -60,7 +60,7 @@
             <p data-consent="2026-12-28-serie" hidden>Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
             <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.</p>
           </details>
-          <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent" autocomplete="off"> Accetto queste condizioni per questo invio e per i prossimi</label>
+          <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent capture-status" autocomplete="off"> Accetto queste condizioni per questo invio e per i prossimi</label>
           <div class="send-settings"><label class="check" id="wifi-label"><input type="checkbox" id="wifi"> Solo con il Wi-Fi</label><a id="credit" href="./account.html" hidden></a></div>
           <button id="send" class="button primary" type="button" aria-describedby="photo-consent">Accedi per inviare</button>
           <div id="sending" hidden>
@@ -82,9 +82,12 @@
       </div>
     </section>
     <section class="shell photo-map-panel" aria-labelledby="map-title">
-      <h2 id="map-title">Mappatura fotografica</h2>
+      <div class="map-heading">
+        <h2 id="map-title">Mappatura fotografica</h2>
+        <p id="map-hint" role="status">Tocca un edificio o un pallino per vedere quali foto mancano.</p>
+      </div>
       <div class="street-map">
-        <canvas id="photo-map" tabindex="0" aria-describedby="photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
+        <canvas id="photo-map" tabindex="0" aria-describedby="map-hint photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
         <span class="reticle" aria-hidden="true"></span>
         <div class="map-north" aria-hidden="true">N<br>▲</div>
         <button id="locate" class="button secondary" type="button">
@@ -96,7 +99,6 @@
         <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
       </div>
       <div class="map-details">
-        <p id="map-hint">Tocca un edificio o un pallino per vedere quali foto mancano.</p>
         <div id="place-card" hidden><strong id="place-name"></strong><span id="place-missing"></span><small id="place-approved"></small><small id="place-note"></small><div id="place-sources" hidden></div></div>
         <button type="button" id="unselect" class="text-link" hidden>Cambia palazzo</button>
         <div id="street-card" hidden><strong>Servono foto in queste vie</strong><div></div></div>
