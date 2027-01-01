@@ -6,8 +6,8 @@ import type { Reply, Request } from './lettore.ts'
 import { unpackPoses } from './posa.ts'
 import { faded } from './sfuma.ts'
 
-/** Reads the files of the city in a worker: blocks and tables decoded, or with `plain` just the bytes. `base` is an absolute address. */
-export function reader(base:string) {
+/** Reads the files of the city in a worker: blocks and tables decoded, or with `plain` just the bytes. */
+export function reader(url:(file:string)=>string) {
   const worker=new Worker(new URL('./lettore.ts',import.meta.url),{type:'module'})
   const waiting=new Map<number,{resolve:(v:never)=>void,reject:(e:Error)=>void}>()
   // `bytes` counts what has been downloaded: the page does not see the requests of a worker.
@@ -27,7 +27,7 @@ export function reader(base:string) {
   const ask=<T>(file:string,plain?:true)=>new Promise<T>((resolve,reject)=>{
     const id=++last
     waiting.set(id,{resolve,reject})
-    worker.postMessage({id,url:base+file,plain} satisfies Request)
+    worker.postMessage({id,url:url(file),plain} satisfies Request)
   })
   return {total,read:<T extends object>(file:string)=>ask<Unpacked<T>>(file),plain:(file:string)=>ask<Uint8Array>(file,true)}
 }

@@ -30,7 +30,7 @@ xcodebuild -project ios/native/App/App.xcodeproj -scheme App \
 bash ios/collauda.sh .cache/ios-build/Build/Products/Debug-iphonesimulator/App.app .cache/ios-collaudo
 ```
 
-Con `npm run check:ios-web` si può provare il pacchetto anche in Chromium dopo `npm run build:ios`. Il controllo carica la scena dalle risorse locali, prova la mappa, il passaggio a piedi e la rotazione, poi simula il ritorno dal sito con e senza riavvio del gioco.
+Con `npm run check:ios-web` si può provare il pacchetto anche in Chromium dopo `npm run build:ios`. Il controllo prova mappa, passeggiata, rotazione e ritorno dal sito, poi simula la pubblicazione di una nuova città e la carica offline dopo il riavvio.
 
 ## Prima build su TestFlight
 
@@ -62,7 +62,7 @@ La build include le API di sistema usate dal gioco, tra cui HTTPS in WebKit. Il 
 - Preparare la scheda italiana con icona, screenshot dell’app, descrizione, supporto e classificazione per età. Confermare le risposte App Privacy della build firmata e la dichiarazione DSA per l’Italia. L’informativa dell’app è su [Privacy](../privacy.html#app-ios).
 - Inviare in revisione e inserire il collegamento all’App Store nella home pubblica dopo l’approvazione.
 
-La build iOS porta con sé una versione coerente di codice e città. Le nuove versioni dell’app vengono distribuite tramite App Store.
+L’app scarica dal sito i [file della città che sono cambiati](../docs/blocchi.md#aggiornamenti-nelle-app) e usa la nuova città dal prossimo avvio. La copia inclusa è disponibile fin dal primo avvio offline. Le nuove versioni del codice del gioco si distribuiscono tramite App Store.
 
 ## Testi per App Store Connect
 
@@ -72,4 +72,4 @@ La build iOS porta con sé una versione coerente di codice e città. Le nuove ve
 | Sottotitolo | Cosenza in volo e a piedi |
 | Descrizione | Sorvola i tetti di Cosenza o scendi a passeggiare per le sue strade. Parti dalla confluenza del Crati e del Busento, esplora il centro storico e Corso Mazzini o scegli sulla mappa una destinazione fino a Rende. Impara i comandi con il tutorial e cambia l’ora del giorno per vedere la città con un’altra luce. Si gioca in orizzontale, anche senza connessione. |
 | Supporto e privacy | https://www.cosenza3d.it/privacy.html#app-ios |
-| Note per la revisione | L’app si apre in orizzontale. Il gioco e i dati della città sono inclusi nella build. Per il tutorial toccare Avvia il tutorial o aprire Comandi. Toccare la minimappa per cambiare luogo e A piedi per scendere a terra. Tutti i luoghi si possono visitare da qualsiasi posizione. |
+| Note per la revisione | L’app si apre in orizzontale e funziona offline dal primo avvio. Quando c’è connessione, può scaricare dal sito file di geometrie, immagini e dati della città aggiornati. Per il tutorial toccare Avvia il tutorial o aprire Comandi. Toccare la minimappa per cambiare luogo e A piedi per scendere a terra. |

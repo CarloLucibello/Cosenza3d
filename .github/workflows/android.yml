@@ -1,0 +1,119 @@
+name: Cosenza3d per Android
+
+on:
+  push:
+    paths:
+      - 'android/**'
+      - 'scripts/app-check.mjs'
+      - 'vite.config.ts'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cosenza3d-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      # The cache of the city is shared with publish.yml and ios.yml only if its path is the same.
+      - uses: actions/checkout@v6
+        with:
+          path: game
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            game/package-lock.json
+            game/android/package-lock.json
+      - run: npm ci
+      - name: Calcola l’impronta della città
+        id: citta
+        run: echo "impronta=$(node scripts/citta.mjs --impronta)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: game/.cache/citta
+          key: citta-${{ runner.os }}-${{ steps.citta.outputs.impronta }}
+      - run: npm run build:android
+      - run: npm --prefix android ci && npm --prefix android run sync
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Compila l’APK di prova e il pacchetto per Google Play senza firma
+        run: ./gradlew --console=plain assembleDebug assembleDebugAndroidTest lintDebug bundleRelease
+        working-directory: game/android/native
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Cosenza3d-android-apk
+          path: game/android/native/app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Cosenza3d-android-non-firmata
+          path: game/android/native/app/build/outputs/bundle/release/app-release.aab
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        with:
+          name: prova-android
+          path: game/android/native/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 1
+
+  # On its own machine: next to the build the emulator runs out of memory and disk.
+  emulatore:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: android
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{Cosenza3d-android-apk,prova-android}'
+          path: ${{ runner.temp }}/apk
+          merge-multiple: true
+      - name: Concede l’accelerazione all’emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Avvia gioco, mappa e pausa su Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 3584M
+          disk-size: 4096M
+          disable-animations: true
+          # The first frame of the city crashes the emulator with the default software renderer.
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim -camera-back none
+          # Notices from the system would cover the game. Without a GPU a small screen saves minutes.
+          script: |
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb shell settings put global hide_error_dialogs 1
+            adb shell wm size 432x960
+            adb shell wm density 160
+            bash android/collauda.sh "$RUNNER_TEMP/apk" "$RUNNER_TEMP/android-collaudo"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: collaudo-android
+          path: ${{ runner.temp }}/android-collaudo
+          retention-days: 14

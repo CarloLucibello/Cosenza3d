@@ -57,9 +57,9 @@ export type AddressBook=ReturnType<typeof addressBook>
 
 let book:Promise<AddressBook>|undefined
 /** Two files of the site, about 110 kB together: asked for only when an address is on show. */
-export function openAddresses() {
+export function openAddresses(locate=(path:string)=>import.meta.env.BASE_URL+path) {
   const read=async (name:string)=>{
-    const response=await fetch(import.meta.env.BASE_URL+'data/'+name+'.json')
+    const response=await fetch(locate('data/'+name+'.json'))
     if (!response.ok) throw new Error('Indirizzi non disponibili')
     return response.json()
   }

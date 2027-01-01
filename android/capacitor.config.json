@@ -1,0 +1,20 @@
+{
+  "appId": "io.github.carlolucibello.cosenza3d",
+  "appName": "Cosenza3d",
+  "webDir": "../.cache/android-web",
+  "server": {
+    "errorPath": "aggiorna.html"
+  },
+  "android": {
+    "path": "native",
+    "backgroundColor": "#172731",
+    "minWebViewVersion": 108
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

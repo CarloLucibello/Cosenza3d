@@ -1,11 +1,14 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { mappaFoto } from './scripts/mappa-foto.mjs'
 import { city, sources } from './scripts/citta.mjs'
 import { publicSite } from './src/site/indirizzo.ts'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
 import type { Index } from './src/blocchi/formato.ts'
+import { digest } from './src/blocchi/impronta.ts'
+import { cityFiles, cityFormat, phoneManifest, type CityManifest } from './src/blocchi/manifesto.ts'
 
 function atlas(atlasFile: string, generate: () => unknown): Plugin {
   const data = () => JSON.stringify(generate())
@@ -75,8 +78,15 @@ function basis(): Plugin {
   }
 }
 
+function phoneData() {
+  const images=readdirSync('public/data').filter(file=>file.endsWith('.webp'))
+  const compressed=readdirSync('public/data/telefono').filter(file=>file.endsWith('.ktx2'))
+  return [...images,'orizzonte.bin','vie.json','civici.json'].map(file=>'data/'+file)
+    .concat(compressed.map(file=>'data/telefono/'+file))
+}
+
 // The city, built in Node and written as blocks. During development it is prepared again after every change.
-function blocks(ios:boolean):Plugin {
+function blocks(app:boolean,revision:number):Plugin {
   const id='virtual:citta'
   let ready:ReturnType<typeof city>|undefined
   return {
@@ -85,25 +95,32 @@ function blocks(ios:boolean):Plugin {
     async load(source) {
       if (source!=='\0'+id) return
       // The pull request checks try the pages of the site, not the game.
-      if (!ios && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
+      if (!app && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
       // scripts/tratto.mjs writes the city on its own, while the page is being built.
       if (process.env.CITTA) return ['telefono','computer'].map(name=>`export const ${name}=${JSON.stringify(`${process.env.CITTA}-${name}.json`)}`).join('\n')
       const {names}=await (ready=city())
-      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(ios && version==='computer'?'':name)}`).join('\n')
+      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(app && version==='computer'?'':name)}`).join('\n')
     },
     // Not as assets of the build, which would list two thousand files.
     async writeBundle({dir}) {
       if (!ready) return
       const {folder,names}=await ready
-      if (!ios) {
-        cpSync(folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
-        return
-      }
       const index=JSON.parse(readFileSync(folder+'/'+names.telefono,'utf8')) as Index
-      const files=new Set([names.telefono,...Object.values(index.files),...index.blocks.map(block=>block.file),
-        ...index.textures.flatMap(texture=>texture.file?[texture.file]:[])])
-      mkdirSync(dir+'/citta',{recursive:true})
-      for (const file of files) cpSync(folder+'/'+file,dir+'/citta/'+file)
+      const inputs=new Map([...cityFiles(names.telefono,index)].map(file=>['citta/'+file,folder+'/'+file]))
+      for (const file of phoneData()) inputs.set(file,'public/'+file)
+      if (!app) cpSync(folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
+      else for (const [file,source] of inputs) {
+        const destination=dir+'/'+file
+        mkdirSync(dirname(destination),{recursive:true})
+        cpSync(source,destination)
+      }
+      const files=Object.fromEntries([...inputs.keys()].sort().map(file=>{
+        const bytes=readFileSync(dir+'/'+file)
+        return [file,{size:bytes.length,hash:digest(bytes)}]
+      }))
+      const manifest:CityManifest={format:cityFormat,revision,id:digest(Buffer.from(JSON.stringify(files))),
+        index:'citta/'+names.telefono,files}
+      writeFileSync(dir+'/'+phoneManifest,JSON.stringify(manifest))
     },
     configureServer(server) {
       // The page does not import the code that builds the city, so Vite would not reload it.
@@ -123,9 +140,10 @@ function blocks(ios:boolean):Plugin {
   }
 }
 
-function iosPackage():Plugin {
+// The phone apps open the game at once and carry only what a phone reads.
+function appPackage(mode:string):Plugin {
   return {
-    name:'pacchetto-ios',
+    name:'pacchetto-app',
     transformIndexHtml:{
       order:'pre',
       handler:html=>html.replace(/^.*<link rel="manifest".*\n/m,''),
@@ -133,17 +151,16 @@ function iosPackage():Plugin {
     writeBundle({dir}) {
       renameSync(dir+'/gioca.html',dir+'/index.html')
       mkdirSync(dir+'/data',{recursive:true})
-      for (const file of readdirSync('public/data').filter(file=>file.endsWith('.webp') || ['README.txt','vie.json','civici.json'].includes(file)))
-        cpSync('public/data/'+file,dir+'/data/'+file)
-      cpSync('public/data/telefono',dir+'/data/telefono',{recursive:true})
+      cpSync('public/data/README.txt',dir+'/data/README.txt')
       cpSync('public/drone.svg',dir+'/drone.svg')
       cpSync('LICENSE',dir+'/LICENSE')
+      if (mode==='android') cpSync('android/aggiorna.html',dir+'/aggiorna.html')
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  const ios = mode === 'ios'
+  const app = mode === 'ios' || mode === 'android'
   const env = loadEnv(mode, process.cwd())
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
   if (key && !key.startsWith('sb_publishable_')) {
@@ -156,7 +173,9 @@ export default defineConfig(({ mode }) => {
       throw new Error('Per attivare la raccolta pubblica servono HTTPS e le informazioni privacy della guida alla raccolta.')
     }
   }
-  const commit = existsSync('.git') ? spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() : ''
+  const [commit, timestamp] = (existsSync('.git') ?
+    spawnSync('git', ['show', '-s', '--format=%h %ct', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() || '' : '').split(' ')
+  const revision = Number(timestamp) || 0
   // The number comes from .github/workflows/pubblica.yml.
   const version = env.VITE_VERSION?.trim() || 'di sviluppo'
   return {
@@ -165,17 +184,17 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
       'import.meta.env.VITE_VERSION': JSON.stringify(version),
     },
-    plugins: ios ? [basis(), blocks(true), iosPackage()] :
-      [atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false), linkPreview(), versionFile(version)],
-    server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
+    plugins: app ? [basis(), blocks(true,revision), appPackage(mode)] :
+      [atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false,revision), linkPreview(), versionFile(version)],
+    server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**', '**/android/**', '**/ios/**'] } },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
-      outDir: ios ? '.cache/ios-web' : 'dist',
-      copyPublicDir: !ios,
+      outDir: app ? `.cache/${mode}-web` : 'dist',
+      copyPublicDir: !app,
       chunkSizeWarningLimit: 750,
       rollupOptions: {
-        input: ios ? ['gioca.html'] : ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
+        input: app ? ['gioca.html'] : ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
         output: { manualChunks: { three: ['three'] } },
       },
     },

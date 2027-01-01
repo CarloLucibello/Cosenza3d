@@ -1,4 +1,5 @@
 import type { Flight } from './flight.ts'
+import { inApp } from './app.ts'
 import { publicSite } from './site/indirizzo.ts'
 import { gameHref, photoHref, poseView, readView } from './site/links.ts'
 import { clockTime } from './sun.ts'
@@ -31,11 +32,15 @@ export function currentGame(flight: Flight, hour: number, labels: boolean) {
 }
 
 export function openPhotos(game: URL) {
-  if (import.meta.env.MODE === 'ios') {
-    try { localStorage.setItem(savedGame, game.search) } catch {}
+  if (inApp) {
     // The map reads the point from the fragment, which stays out of the HTTP request.
     const site = new URL(photoHref(), publicSite)
-    site.hash = new URLSearchParams({ ios: '1', view: game.searchParams.get('view')! }).toString()
+    const point = new URLSearchParams({ view: game.searchParams.get('view')! })
+    if (import.meta.env.MODE === 'ios') {
+      try { localStorage.setItem(savedGame, game.search) } catch {}
+      point.set('ios', '1')
+    }
+    site.hash = point.toString()
     window.open(site.href, '_blank', 'noopener')
   } else {
     // Back must also work if the browser has discarded the game.
