@@ -11,6 +11,7 @@ import { fotoEsclusa } from '../riferimenti.mjs'
 import { candidatiEdificio, pathFoto, selezionaRuoli, stimaDirezione, verificaManifesto } from './analisi.mjs'
 import { automatizza } from './automatica.mjs'
 import { nomeFoto } from './fronti.mjs'
+import { azimutVero } from './inquadrati.mjs'
 
 const impronta = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 const LOTTO = 256
@@ -57,7 +58,8 @@ export function preparaFoto(manifest, manifestPath, zone, digests = []) {
     return {
       id: f.id, file, sha256, ruolo: f.ruoloSerie, esclusaStime: f.esclusaStime, larghezza: f.larghezza, altezza: f.altezza,
       posizione: f.latitudine == null ? null : cityPosition(f.latitudine, f.longitudine),
-      gpsPrecisioneM: f.gps_precisione ?? null, direzione: stimaDirezione(f),
+      gpsPrecisioneM: f.gps_precisione ?? null, inclinazione: f.inclinazione ?? null,
+      direzione: stimaDirezione({ direzione: f.direzione == null ? null : azimutVero(f) }),
     }
   })
   const catalogate = zone.flatMap(z => z.foto), riservate = fotoRiservate(radice, catalogate), viste = new Set()

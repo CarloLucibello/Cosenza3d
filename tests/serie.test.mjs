@@ -8,6 +8,7 @@ import {
   stimaDirezione,
   verificaManifesto,
 } from '../scripts/serie/analisi.mjs'
+import { ricerca } from '../scripts/serie/camera.mjs'
 import { preparaFoto } from '../scripts/serie/lettura.mjs'
 import { concordanze, riferisci } from '../scripts/serie/fronti.mjs'
 
@@ -44,6 +45,19 @@ test('una copia conta una volta sola e nessuna copia di una foto di verifica ent
   const riservate = preparaFoto(dati, path, [])
   assert.ok(riservate.every(f => f.esclusaStime && f.ruolo === 'verifica'))
   assert.throws(() => verificaManifesto({ ...dati, modo: 'palazzo' }), /solo_verifica/)
+})
+
+test('posizione, nord vero e inclinazione del telefono arrivano insieme alla ricerca della posa', () => {
+  const sagoma = citta().edifici[0], gps = { latitudine: 39.2959, longitudine: 16.2536, gps_precisione: 6 }, file = 'docs/volo/fotografa.jpg'
+  const dati = altro => {
+    const [f] = preparaFoto(manifest([photo('a', { file, ...gps, ...altro })]), 'serie.json', [])
+    return ricerca({ ...f, proposte: { cielo: {} } }, sagoma.id)
+  }
+  const { azimutBussola, noti } = dati({ direzione: 358, inclinazione: 8 })
+  assert.equal(azimutBussola, 2.5)
+  assert.deepEqual([noti.inclinazione, noti.precisione, noti.scarto], [8, 6, 6])
+  assert.equal(dati({ direzione: 358, nord: 'T', inclinazione: 0 }).azimutBussola, 358)
+  for (const manca of [{ direzione: 10 }, { inclinazione: 8 }, { direzione: 10, inclinazione: 8, latitudine: null, longitudine: null }]) assert.equal(dati(manca).noti, undefined)
 })
 
 test('la direzione viene dalla bussola e filtra le sagome fuori asse', () => {

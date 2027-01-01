@@ -101,7 +101,7 @@ export function inquadrati(scatto, { edifici, ground, muroDi }) {
     const [[vista, volte]] = Object.entries(viste).sort((a, b) => b[1] - a[1])
     return { sagoma, p: quota(n / pose, 2), quadro: quota(quadro / n, 3), angolo: Math.round(angolo / n), distanza: Math.round(distanza / n),
       vista: volte >= ACCORDO * n ? vista : 'incerta',
-      lati: [...lati].map(([lato, l]) => ({ lato, p: quota(l.n / pose, 2), quadro: quota(l.quadro / l.n, 3), angolo: Math.round(l.angolo / l.n), celle: Math.round(l.celle / l.n), lunghezza: quota(l.lunghezza, 1) })) }
+      lati: [...lati].sort(([, a], [, b]) => b.quadro - a.quadro).map(([lato, l]) => ({ lato, p: quota(l.n / pose, 2), quadro: quota(l.quadro / l.n, 3), angolo: Math.round(l.angolo / l.n), celle: Math.round(l.celle / l.n), lunghezza: quota(l.lunghezza, 1) })) }
   }).filter(b => b.p >= SOGLIE.possibile && b.quadro >= SOGLIE.quadro).sort((a, b) => b.p * b.quadro - a.p * a.quadro)
 }
 
@@ -109,8 +109,12 @@ export function inquadrati(scatto, { edifici, ground, muroDi }) {
 export function contorni(scatto, sagome, { edifici, ground, muroDi }) {
   const camera = cameraTelefono(scatto, ground)
   if (!camera) return {}
-  const { pixel } = ottica(camera, camera.size), { x, z } = scatto.posizione, [w, h] = camera.size
-  const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - x, p[1] - z) < RAGGIO)), out = {}
+  const { x, z } = scatto.posizione, [w, h] = camera.size, out = {}
+  const entro = r => edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - x, p[1] - z) < r)), vicini = entro(RAGGIO), attorno = entro(120)
+  // Where the GPS fell inside a house nothing is in sight: the first plausible camera stands in the street.
+  for (const prova of plausibili(camera, scatto.precisione ?? 15, p => occupato(attorno, p))) { camera.pose = prova.pose; break }
+  camera.pose[1] = ground(camera.pose[0], camera.pose[2]) + OCCHIO
+  const { pixel } = ottica(camera, camera.size)
   for (const { id, lato, lunghezza } of muriVisti(camera, { edifici: vicini, ground, muroDi })) {
     if (!sagome.includes(id)) continue
     const { basso, alto, ...muro } = muroDi(vicini.find(b => b.id === id), lato), { punto } = parete(muro)

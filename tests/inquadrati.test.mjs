@@ -73,4 +73,7 @@ test('i contorni stanno sul palazzo, in frazioni del fotogramma', () => {
   const xs = linee.destra.flat().map(p => p[0]), ys = linee.destra.flat().map(p => p[1])
   assert.ok(Math.min(...xs) > .49 && Math.min(...xs) < .51, 'la casa di destra comincia al centro')
   assert.ok(Math.min(...ys) > 0 && Math.max(...ys) < 1)
+  // A GPS point a few metres off, inside the house across the street, still gives the outlines seen from the street.
+  const spostata = contorni(scatto({ posizione: { x: 0, z: 17 }, precisione: 12 }), ['destra', 'sinistra'], mondo)
+  assert.ok(Object.keys(spostata).length > 0)
 })
