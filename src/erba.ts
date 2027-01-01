@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { classGrid, groundKinds, isWoodland, type GroundKind } from './classi.ts'
+import { classGrid, extraByte, groundKinds, isWoodland, type GroundKind, type GroundSheet } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
 import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
@@ -19,25 +19,30 @@ const STRIDE=10
 const woodlandClass=8
 
 /** Packed raster: per square, the class in the low 3 bits and the wall-foot bit, or woodlandClass. */
-export type Classes={ read:(x:number,z:number)=>number }
+export type Classes={ read:(x:number,z:number)=>number, readonly loaded?:number }
 
 /** What the packed value of a square says. */
 export const kindOf=(value:number):GroundKind=>value===woodlandClass ? 'incolto' : groundKinds[value&7] ?? 'ignoto'
 export const nearWall=(value:number)=>value!==woodlandClass && (value&8)!==0
 
+function nibble(v:number) {
+  const kind=v&7, wall=(v>>3)&15
+  return isWoodland(v) ? woodlandClass : kind | (kind!==0 && wall>=5 && wall<=8 ? 8 : 0)
+}
+
 /** Packs the bytes of suolo.webp (R channel of each pixel, rows from north to south) into nibbles. */
 export function packClasses(bytes:ArrayLike<number>) {
   const packed=new Uint8Array(Math.ceil(classGrid.columns*classGrid.rows/2))
   for (let i=0;i<2*packed.length;i++) {
-    const v=bytes[i]??0, kind=v&7, wall=(v>>3)&15
-    const value=isWoodland(v) ? woodlandClass : kind | (kind!==0 && wall>=5 && wall<=8 ? 8 : 0)
-    packed[i>>1]|=value<<((i&1)*4)
+    packed[i>>1]|=nibble(bytes[i]??0)<<((i&1)*4)
   }
   return packed
 }
-export function classReader(packed:Uint8Array):Classes {
+export function classReader(packed:Uint8Array,sheets:GroundSheet[]=[]):Classes {
   const {columns,rows,step,west,north}=classGrid
-  return {read:(x,z)=>{
+  return {get loaded() { return sheets.reduce((mask,s)=>mask*2+Number(!!s.classes),0) },read:(x,z)=>{
+    const value=extraByte(sheets,x,z)
+    if (value!==undefined) return nibble(value)
     const i=Math.floor((x-west)/step), j=Math.floor((z-north)/step)
     if (i<0 || j<0 || i>=columns || j>=rows) return 0
     const k=i+columns*j
@@ -46,9 +51,12 @@ export function classReader(packed:Uint8Array):Classes {
 }
 
 /** Decodes suolo.webp in bands of rows, so that the colour image never exists whole. Slow: see src/officina.ts. */
-export async function packedClasses(url:string) {
-  const bitmap=await picture(url), {columns,rows}=classGrid, band=256
-  if (bitmap.width!==columns || bitmap.height!==rows) throw new Error('suolo.webp non ha le dimensioni attese')
+export async function classBytes(url:string,{columns,rows}=classGrid) {
+  const bitmap=await picture(url), band=256
+  if (bitmap.width!==columns || bitmap.height!==rows) {
+    bitmap.close()
+    throw new Error('Griglia del suolo non valida · '+url)
+  }
   const g=easel(columns,band), bytes=new Uint8Array(columns*rows)
   for (let y=0;y<rows;y+=band) {
     const h=Math.min(band,rows-y)
@@ -58,8 +66,10 @@ export async function packedClasses(url:string) {
     for (let i=0;i<columns*h;i++) bytes[y*columns+i]=data[4*i]
   }
   bitmap.close()
-  return packClasses(bytes)
+  return bytes
 }
+
+export async function packedClasses(url:string) { return packClasses(await classBytes(url)) }
 
 /** Whether a point is within `gap` metres of a road or a path of the tables of src/roadSurface.ts. */
 export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Float32Array}) {
@@ -219,11 +229,16 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
   mesh.name='Erba'
   scene.add(mesh)
 
-  let ready:Classes|undefined, lastX=Infinity, lastZ=Infinity, pending=false
+  let ready:Classes|undefined, lastX=Infinity, lastZ=Infinity, pending=false, loaded:number|undefined
   const eye=new THREE.Vector3()
   /** Missing squares near the camera are made a few at a time, so that a step never costs more than a frame can spare. */
   function update(camera:THREE.Camera) {
     if (!ready || !map.value) return
+    if (loaded!==ready.loaded) {
+      chunks.clear()
+      loaded=ready.loaded
+      lastX=Infinity
+    }
     camera.getWorldPosition(eye)
     // From this high a tuft is a couple of pixels, right under the camera: phones save the work of planting along the whole flight.
     if (mobile && eye.y-floor(eye.x,eye.z)>30) {

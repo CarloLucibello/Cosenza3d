@@ -124,7 +124,7 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
       if (![...world.min,...world.max].every(Number.isFinite)) throw new Error('Coordinate non valide · '+(mesh.name || JSON.stringify(index.materials[record].recipe)))
       const made:MeshRecord={...(shared===undefined?placed.get(entry)!:{geometry:shared,shared:true as const,index:['',0,0] as MeshRecord['index']}),name:mesh.name||undefined,material:record,matrix:transform(mesh.matrixWorld),gates:entry.gates,
         flags:(mesh.castShadow?CASTS:0)|(mesh.receiveShadow?RECEIVES:0)|(mesh instanceof THREE.LineSegments?LINES:0)|(entry.hidden?ONLY_SHADOW:0)|casting(mesh),
-        order:mesh.renderOrder||undefined,box:mesh.castShadow?[...world.min,...world.max].map(v=>round(v,100)):undefined}
+        order:mesh.renderOrder||undefined,box:[...world.min,...world.max].map(v=>round(v,100))}
       if (mesh instanceof THREE.InstancedMesh) {
         const sphere=mesh.boundingSphere??(mesh.computeBoundingSphere(),mesh.boundingSphere!)
         const matrices=(mesh.instanceMatrix.array as Float32Array).subarray(0,16*mesh.count), poses=packPoses(matrices,mesh.count)

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Area } from './areas.ts'
-import { contains } from './areas.ts'
+import { classTile, contains } from './areas.ts'
 import { random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { packLamp, reach, type Lamp, type Span } from './lampada.ts'
 import type { RoadKind } from './roadSurface.ts'
@@ -84,7 +84,7 @@ export function lampList({scene,roads,kinds,old=new Set,ground,solid,houses,area
 
   /** Beside a point of the axis, on the side that (nx, nz) looks to: on the wall where one is near, else on a post past the edge. */
   function support(road:Road,cx:number,cz:number,nx:number,nz:number,height:number):Support|undefined {
-    const half=road[1]/2, edge=half+.45, antique=old.has(road), at=(v:number):Point=>[cx+nx*v,cz+nz*v], y=ground(cx,cz)
+    const half=road[1]/2, edge=half+(contains(classTile,cx,cz)?.45:1.2), antique=old.has(road), at=(v:number):Point=>[cx+nx*v,cz+nz*v], y=ground(cx,cz)
     for (let v=Math.min(half,.8);v<half+2.8;v+=.1) {
       const [x,z]=at(v), top=solid(x,z)
       if (top===-Infinity) continue

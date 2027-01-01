@@ -61,18 +61,24 @@ vec4 vergeKind(int pair, int side) {
   return vec4(equal(ivec4(kind),ivec4(0,1,2,3)));
 }
 
-vec4 vergeAt(int sampleIndex, int side) {
+int vergeAt(int sampleIndex) {
   vec4 samples=texelFetch(streetData,streetAddress(sampleIndex/4),0);
-  return vergeKind(int(samples[sampleIndex%4]),side);
+  return int(samples[sampleIndex%4]);
 }
 
-vec4 roadside(int profile, float fraction, float length_, float across) {
+vec4 roadside(int profile, float fraction, float length_, float across, inout float edge) {
   int side=across<0.?0:2;
   if (profile<16) return vergeKind(profile,side);
   float steps=ceil(length_/${marginStep}.);
   float s=clamp(fraction,0.,1.)*steps;
   int base=profile-16, first=base+int(s), last=base+int(steps);
-  return mix(vergeAt(first,side),vergeAt(min(first+1,last),side),smoothstep(0.,1.,fract(s)));
+  int a=vergeAt(first), b=vergeAt(min(first+1,last));
+  float t=smoothstep(0.,1.,fract(s));
+  #ifdef GROUND_EXTRA
+  int shift=across<0.?4:10;
+  edge-=.1*mix(float((a>>shift)&63),float((b>>shift)&63),t);
+  #endif
+  return mix(vergeKind(a,side),vergeKind(b,side),t);
 }
 
 float band(float x, float halfWidth, float pixel) {
@@ -255,8 +261,14 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
       `existing=max(existing,smoothstep(-8.,0.,min(min(point.x-(${x0}.),${x1}.-point.x),min(point.y-(${z0}.),${z1}.-point.y))));`).join('\n    ')}
   }
   vec4 margin=vec4(0.,0.,0.,1.);
-  if (!walk && !stone && existing<1. && edge<1.4) {
-    margin=roadside(profile,fraction,spanLength,across);
+  #ifdef GROUND_EXTRA
+  float paintedEdge=edge;
+  bool byVerge=edge<1.4 || profile>=16;
+  #else
+  bool byVerge=edge<1.4;
+  #endif
+  if (!walk && !stone && existing<1. && byVerge) {
+    margin=roadside(profile,fraction,spanLength,across,edge);
     width=mix(mix(.56,1.05,margin.x+margin.y),.34,existing);
   }
   if (walk) width=kind==road_mancini?(across>0.?${manciniShoulder}:.23):.38;
@@ -401,6 +413,10 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
       float shoulder=kind==road_motorway?1.22:.35;
       float worn=smoothstep(.34,.79,n2(point*2.7)+.33*wear+.4*grain);
       float border=band(edge-shoulder,.068,lateral)*(1.-.43*worn);
+      #ifdef GROUND_EXTRA
+      // Avoid drawing a stripe where a bank encroaches on a lane.
+      border*=1.-smoothstep(.2,1.3,paintedEdge-edge);
+      #endif
       if (kind==road_magna && !median) border*=band(mod(along,6.)-3.,1.65,px);
       paint=max(paint,border);
       if (kind!=road_single && radius>3.1)

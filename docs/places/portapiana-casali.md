@@ -14,7 +14,7 @@ Il foglio di Portapiana porta 366 parti di edificio e quello di Casali est 464. 
 
 Le strade e i corsi d'acqua provengono dall'estratto OpenStreetMap del 1º gennaio 2027. Il [catalogo delle vedute](../riferimenti/vedute.json) raccoglie immagini utili per controllare l'andamento degli isolati di Portapiana sul pendio. Nel 2026 il Conservatorio ha trasferito temporaneamente le attività alle Canossiane durante il restauro della sede storica. [Avviso del Conservatorio](https://www.conservatoriocosenza.it/wp-content/uploads/2026/10/16188-2026-DECISIONE-DI-CONTRARRE-e-CAPITOLATO-FULL-SERVICE-DI-PIETRO-ORRICO-RDO-6673551_signed.pdf#page=1)
 
-Il confronto a griglia di 1 m con il rilievo dà uno scarto medio del suolo di 22 cm a Portapiana e 23 cm a Casali est. Per i tetti ricavati dal LiDAR lo scarto assoluto medio è rispettivamente 44 cm e 38 cm. Il bordo stradale, i muri di sostegno e le campate di Portapiana seguono le regole generali della città. Le foto da terra mostrano cordoli e murature irregolari che richiedono un rilievo dedicato.
+Il confronto a griglia di 1 m con il rilievo dà uno scarto medio del suolo di 22 cm a Portapiana e 23 cm a Casali est. Per i tetti ricavati dal LiDAR lo scarto assoluto medio è rispettivamente 44 cm e 37 cm. Lungo la SP241 l’asse della curva è corretto sull’ortofoto e sul rilievo, fino a 4,3 m verso ovest al passaggio fra i due fogli. Le foto da terra mostrano cordoli e murature irregolari che richiedono un rilievo dedicato. [Case, accessi e pendii](realismo-estensioni.md)
 
 ## Rigenerare i fogli
 
@@ -22,5 +22,7 @@ Servono le [tavole LiDAR](../rilievo.md#rigenerazione) e il [parquet EUBUCCO del
 
 ```sh
 uv run --script scripts/portapiana.py
+uv run --script scripts/profili.py --estensioni
+uv run --script scripts/suolo-classi.py --estensioni portapiana casali-est
 uv run --script scripts/ortofoto-telefono.py portapiana casali-est
 ```

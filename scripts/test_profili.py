@@ -11,10 +11,28 @@ from unittest.mock import patch
 import numpy as np
 
 import profili
+import estensione
+import colori_generati
 from colori import Sheet
 
 
 class Profiles(unittest.TestCase):
+    def test_extensions(self):
+        wing = {"profile": {"era": 11}}
+        cube = {"profile": {"era": 12, "campus": True}}
+        self.assertEqual(colori_generati.edifici({"tile": {"buildings": [cube, wing]}}), [wing])
+        self.assertEqual(colori_generati.zona("quattromiglia-unical", wing, None), "nord")
+        self.assertEqual(colori_generati.zona("donnici", {"profile": {"era": 8}}, None), "storico")
+
+    def test_chiome(self):
+        trees = [[x, 24] for x in range(5, 65, 5)]
+        candidates = [[x, 10, 58, 25] for x in (4, 6, 27, 35, 55, 150)] + [[6, 23, 50, 20]]
+        houses = [{"ring": [[8, 8], [8, 0], [12, 0], [12, 8]]}]
+        roads = [([[27, 0], [27, 30]], 4)]
+        with patch.object(estensione, "verde", side_effect=lambda p: np.where(p[:, 0] == 35, .1, .6)):
+            chosen = estensione.alberi_vicini(trees, candidates, houses, roads, (0, 0, 155, 30))
+        self.assertEqual([p[0] for p in chosen], [6, 55])
+
     def test_quota(self):
         periods = (1, 0, 0, 0, 2, 0, 0, 0, 1)
         self.assertEqual(profili.quotas(periods, 6), [2, 0, 0, 0, 3, 0, 0, 0, 1])

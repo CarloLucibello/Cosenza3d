@@ -53,6 +53,8 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 
 [`profili.py`](../scripts/profili.py) lavora insieme sui sei estratti della città. Le 18.344 parti corrispondono a 6.464 sagome in 673 sezioni di dieci comuni. L’ID senza suffisso conta una volta sola. Le suddivisioni del LiDAR e i confini fra i file non moltiplicano gli edifici da assegnare alle epoche. I modelli disegnati a mano continuano a sostituire le rispettive sagome nel gioco.
 
+Con `--estensioni` lo stesso procedimento tratta insieme gli [otto fogli successivi](places/realismo-estensioni.md). Aggiunge 10.433 schede e conserva le 200 dei Cubi UniCal. Per mantenere le assegnazioni della città già costruita, i due gruppi ripartiscono le epoche separatamente anche quando una sezione censuaria attraversa il confine.
+
 | Campo di `profile` | Come si ottiene |
 |---|---|
 | `section` | Codice numerico `SEZ2011`. [Lo script](../scripts/censimento.py) trasforma un punto interno alla parte più estesa nel sistema delle sezioni ISTAT e trova il poligono che lo contiene. |
@@ -60,7 +62,8 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `era` | Numero da 8 a 16 che identifica la [classe di costruzione E8–E16](places/facciate-per-epoca.md) del censimento 2011. |
 | `floors` | Piani fuori terra del corpo principale di ogni gruppo `look`, compreso il piano terra. |
 | `wall`, `cover` | Tinte sRGB in esadecimale dell’intonaco e della copertura. Il muro è comune alle parti dello stesso prospetto salvo letture fotografiche specifiche. Ogni parte conserva il proprio tetto. |
-| `hold` | Presente sugli edifici di Piazza Loreto e via Misasi, che aspettano le riprese e conservano tinte e dettagli precedenti |
+| `zone` | Nelle estensioni indica quale campione di facciate usare per colore e aperture. È una scelta per analogia con l’epoca e la zona. |
+| `hold` | Conserva tinte e dettagli precedenti in Piazza Loreto e via Misasi e quelli specifici del campus per i Cubi (`campus`). |
 | `sheet` | Indizio di lamiera, guaina o pavimentazione ricavato dal colore. Le terrazze piane sono sempre prive di coppi. |
 | `origin` | Per ciascun campo, `misurato` indica una lettura diretta o un dato riportato dalla fonte, `dedotto` un calcolo da misure o conteggi, `stimato` una scelta orientativa. |
 
@@ -163,4 +166,4 @@ uv run scripts/colori.py
 
 Dopo le [altre zone](../AGENTS.md#dati-geografici), o dopo una correzione delle schede, esegui `uv run --script scripts/profili.py`. Per riassegnare soltanto le tinte dei muri basta `uv run --script scripts/colori_generati.py`, che non richiede altri dati; con `--letture` applica solo i colori letti dalle foto in `scripts/colori_muri.json`. Il primo avvio scarica le basi territoriali 2011 della Calabria e le variabili censuarie in `.cache/istat/`, oltre alle tessere AGEA in `.cache/agea/`. Per provare l’assegnazione e il campionamento senza scaricare dati geografici esegui `uv run --script scripts/test_profili.py`.
 
-Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).
+Per gli otto fogli aggiungi `--estensioni` sia a `profili.py` sia a `colori_generati.py` quando lo esegui separatamente. Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).

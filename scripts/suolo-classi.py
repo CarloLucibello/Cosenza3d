@@ -3,9 +3,10 @@
 # requires-python = ">=3.11"
 # dependencies = ["certifi>=2025.1", "numpy>=2.0", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "affine", "shapely>=2.1"]
 # ///
-"""Classes of the ground over `cityTile`: public/data/suolo.webp, read by src/classi.ts and src/suolo.ts.
+"""Ground classes: public/data/suolo.webp and suolo-<zone>.webp, read by src/classi.ts and src/suolo.ts.
 
 uv run --script scripts/suolo-classi.py [--debug | --piazzali | --rilievi | --sottobosco]
+uv run --script scripts/suolo-classi.py --estensioni [--sottobosco] [id ...]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
 Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`.
@@ -46,8 +47,9 @@ if not colori.TILES.is_dir():
     colori.TILES = ROOT.parents[2] / ".cache/agea"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
 
-# `cityTile` of src/areas.ts: the union of the four sheets, as a rectangle.
-X0, Z0, X1, Z1 = -3420, -7060, 1680, 750
+# Bounding box of `classTile` in src/areas.ts.
+ORIGINAL = X0, Z0, X1, Z1 = -3420, -7060, 1680, 750
+EXTENSIONS = {e["id"]: e["riquadro"] for e in json.loads((ROOT / "src/estensioni.json").read_text())}
 CELL = 2
 COLUMNS, ROWS = -(-(X1 - X0) // CELL), -(-(Z1 - Z0) // CELL)
 
@@ -106,16 +108,16 @@ def clock(message, since=[time.time()]):
     print(f"{time.time() - since[0]:6.1f} s  {message}", flush=True)
 
 
-def to_cell(points, step):
-    return [((x - X0) / step, (z - Z0) / step) for x, z in points]
+def to_cell(points, step, bounds):
+    return [((x - bounds[0]) / step, (z - bounds[1]) / step) for x, z in points]
 
 
-def draw_lines(draw, lines, step):
+def draw_lines(draw, lines, step, bounds):
     for points, width in lines:
-        draw.line(to_cell(points, step), fill=1, width=max(1, round(width / step)), joint="curve")
+        draw.line(to_cell(points, step, bounds), fill=1, width=max(1, round(width / step)), joint="curve")
 
 
-def game_masks():
+def game_masks(bounds=ORIGINAL):
     """Houses at 0.5 m, roads, pavements, paths and rivers at 1 m, from the data of the game."""
     read = lambda name: json.loads((DATA / name).read_text())
     networks = [read("network.json")] + [read(f"{n}.json")["network"] for n in ("collegamento", "ovest", "nord", "est", "rende")]
@@ -126,31 +128,42 @@ def game_masks():
     for name in ("collegamento", "ovest", "nord", "est", "rende"):
         data = read(f"{name}.json")
         rings += [(h["ring"], h.get("holes", [])) for h in data["buildings"]]
-        rings += [(c[0], []) for c in data.get("context", [])]
-    rings += [(c[0], []) for c in read("context.json")]
-    size = {"fine": (round((X1 - X0) / .5), round((Z1 - Z0) / .5)), "m": (X1 - X0, Z1 - Z0)}
+        if bounds == ORIGINAL:
+            rings += [(c[0], []) for c in data.get("context", [])]
+    if bounds == ORIGINAL:
+        rings += [(c[0], []) for c in read("context.json")]
+    if bounds != ORIGINAL:
+        for name in EXTENSIONS:
+            data = read(f"{name}.json")
+            networks.append(data["network"])
+            roads.extend(data["network"]["roads"])
+            marks["styles"].extend(data["styles"])
+            rings += [(h["ring"], h.get("holes", [])) for h in data["buildings"]]
+    w, h = bounds[2] - bounds[0], bounds[3] - bounds[1]
+    size = {"fine": (2*w, 2*h), "m": (w, h)}
     houses = Image.new("L", size["fine"])
     d = ImageDraw.Draw(houses)
     for ring, holes in rings:
-        d.polygon(to_cell(ring, .5), fill=1)
+        d.polygon(to_cell(ring, .5, bounds), fill=1)
         for hole in holes:
-            d.polygon(to_cell(hole, .5), fill=0)
+            d.polygon(to_cell(hole, .5, bounds), fill=0)
     layers = {name: Image.new("L", size["m"]) for name in ("road", "path", "pave", "water")}
     draws = {name: ImageDraw.Draw(im) for name, im in layers.items()}
     for (points, width), style in zip(roads, marks["styles"]):
         # Narrower than the carriageway: the shoulders are what the orthophoto says they are.
-        draw_lines(draws["path" if style in ("paving", "steps") else "road"], [(points, width - (0 if style in ("paving", "steps") else 1.6))], 1)
+        path = style in ("paving", "steps") or bounds != ORIGINAL and style in ("fasce", "ciottoli", "cubetti")
+        draw_lines(draws["path" if path else "road"], [(points, width - (0 if path else 1.6))], 1, bounds)
     for network in networks:
-        draw_lines(draws["water"], [(r["p"], r["w"]) for r in network["rivers"]], 1)
-        draw_lines(draws["road"], [(b["p"], b["w"]) for b in network.get("bridges", [])], 1)
+        draw_lines(draws["water"], [(r["p"], r["w"]) for r in network["rivers"]], 1, bounds)
+        draw_lines(draws["road"], [(b["p"], b["w"]) for b in network.get("bridges", [])], 1, bounds)
     for flat in marks["strips"]:
         s = np.cumsum(np.array(flat).reshape(-1, 5), axis=0) / 100
         for a, b in zip(s[:-1], s[1:]):
-            draws["pave"].polygon(to_cell([a[:2], b[:2], b[2:4], a[2:4]], 1), fill=1)
+            draws["pave"].polygon(to_cell([a[:2], b[:2], b[2:4], a[2:4]], 1, bounds), fill=1)
     return np.asarray(houses, bool), {name: np.asarray(im, bool) for name, im in layers.items()}
 
 
-def orthophoto():
+def orthophoto(bounds=ORIGINAL):
     """sRGB uint8 at 0.5 m over the sheet, rows from north to south, in strips so that the tiles are read once."""
     import math
     from affine import Affine
@@ -158,6 +171,7 @@ def orthophoto():
     from rasterio.enums import Resampling
     from rasterio.warp import reproject
 
+    X0, Z0, X1, Z1 = bounds
     size = 2 * colori.EDGE / 2 ** colori.ZOOM
     to_web = T.from_crs(32633, 3857, always_xy=True)
     full = np.zeros((round((Z1 - Z0) / .5), round((X1 - X0) / .5), 3), np.uint8)
@@ -228,10 +242,10 @@ def osm_ways(extra=()):
         yield ident, tags, [(x - ORIGIN_E, ORIGIN_N - z) for x, z in zip(xs, zs)]
 
 
-def osm_areas():
+def osm_areas(extra):
     """Polygons of OpenStreetMap that say what the ground is: [(kind, ring in local metres)]."""
     out = []
-    for _, tags, ring in osm_ways(("rende",)):
+    for _, tags, ring in osm_ways(extra):
         kind = None
         if tags.get("amenity") == "parking" or tags.get("landuse") in ("garages",):
             kind = "parcheggio"
@@ -257,14 +271,14 @@ def osm_areas():
     return out
 
 
-def rasterise_osm(shape):
+def rasterise_osm(shape, bounds=ORIGINAL, extra=("rende",)):
     layers = {k: Image.new("L", (shape[1], shape[0])) for k in ("parcheggio", "campo", "campo-duro", "turf", "piazza", "verde", "cantiere", "ferrovia")}
     draws = {k: ImageDraw.Draw(v) for k, v in layers.items()}
-    for kind, ring, width in osm_areas():
+    for kind, ring, width in osm_areas(extra):
         if width:
-            draws[kind].line(to_cell(ring, 1), fill=1, width=round(width), joint="curve")
+            draws[kind].line(to_cell(ring, 1, bounds), fill=1, width=round(width), joint="curve")
         else:
-            draws[kind].polygon(to_cell(ring, 1), fill=1)
+            draws[kind].polygon(to_cell(ring, 1, bounds), fill=1)
     return {k: np.asarray(v, bool) for k, v in layers.items()}
 
 
@@ -277,14 +291,18 @@ def nearest(valid, values, reach=None):
     return out
 
 
-def terrain_slope():
+def terrain_slope(extension=None):
     """Slope of the game's ground over 6 m in degrees, on the grid of 1 m of the sheet; flat outside `city`, where the survey is not read."""
-    path = CACHE / "quote1m.f32"
-    layout = subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(path)], cwd=ROOT,
+    path = CACHE / f"quote1m-{extension or 'citta'}.f32"
+    layout = subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(path), extension or ""], cwd=ROOT,
                             check=True, capture_output=True, text=True).stdout
     info = json.loads(layout.strip().splitlines()[-1])
     heights = np.fromfile(path, np.float32).reshape(info["rows"], info["cols"])
     heights = ndi.gaussian_filter(heights, 2)
+    if extension:
+        gz, gx = np.gradient(heights)
+        slope = np.degrees(np.arctan(np.hypot(gx[:-1, :-1], gz[:-1, :-1])))
+        return slope, info["borders"]
     gx = (np.roll(heights, -3, 1) - np.roll(heights, 3, 1)) / 6
     gz = (np.roll(heights, -3, 0) - np.roll(heights, 3, 0)) / 6
     degrees = np.degrees(np.arctan(np.hypot(gx, gz)))
@@ -358,6 +376,7 @@ def majority(grid, size):
 
 def to_cells(grid):
     """Majority of each square of 2 m (the 1 m pixels are laid out from X0, Z0), then a clean-up of islands."""
+    ROWS, COLUMNS = (ceil(n / CELL) for n in grid.shape)
     h, w = ROWS * CELL, COLUMNS * CELL
     padded = np.full((h, w), CEMENTO, np.uint8)
     rows, cols = min(h, grid.shape[0]), min(w, grid.shape[1])
@@ -389,6 +408,7 @@ def drop_islands(cells, smallest=3):
 
 def wall_distance(houses):
     """Signed distance from the walls (negative inside) at the centre of each square, bilinear from the field at 0.5 m."""
+    ROWS, COLUMNS = (ceil(n / (2 * CELL)) for n in houses.shape)
     outside = ndi.distance_transform_edt(~houses) - .5
     inside = ndi.distance_transform_edt(houses) - .5
     field = np.where(houses, -inside, outside).astype(np.float32) * .5
@@ -417,9 +437,12 @@ def wall_code(sdf):
     return np.where(sdf < 0, inside, outside).astype(np.uint8)
 
 
-def woodland(packed):
+def woodland(packed, trees=None, bounds=ORIGINAL):
     """Mark earth and grass under dense canopy, from the footprints of the crowns of AGEA 2024."""
-    trees = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/alberi-dati.mjs")], cwd=ROOT))
+    if trees is None:
+        trees = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/alberi-dati.mjs")], cwd=ROOT))
+    X0, Z0, _, _ = bounds
+    ROWS, COLUMNS = packed.shape
     canvas = Image.new("L", (COLUMNS * CELL, ROWS * CELL))
     draw = ImageDraw.Draw(canvas)
     for x, z, _, radius_dm in trees:
@@ -444,8 +467,115 @@ def save(path, packed):
     Image.fromarray(packed.astype(np.uint8), "L").save(path, lossless=True, quality=100, method=6, exact=True)
 
 
+def join_sheets(rgb, packed, bounds, borders):
+    """Continue the neighbouring classes on the overlap, easing the difference in palette over the first 24 metres."""
+    west, north, east, south = bounds
+    classes = np.asarray(Image.open(DATA / "suolo.webp").convert("L"))
+    for label, x0, z0, x1, z1 in reversed(borders):
+        x, z = max(x0 - 24, west), max(z0 - 24, north)
+        w, h = min(east, x1 + 24) - x, min(south, z1 + 24) - z
+        if w <= 0 or h <= 0:
+            continue
+        u, v = x - west, z - north
+        xx, zz = np.arange(x, x+w), np.arange(z, z+h)
+        ax, az = xx.clip(x0, x1-1), zz.clip(z0, z1-1)
+        gap = np.hypot((xx-ax).astype(np.float32), (zz-az).astype(np.float32)[:, None])
+        target = rgb[v:v+h, u:u+w]
+        source = Image.open(DATA / f"{label}.webp").resize((x1-x0, z1-z0), Image.Resampling.BILINEAR)
+        pixels = np.asarray(source)[(az-z0)[:, None], ax-x0, :3]
+        # Fade quickly across unrelated surfaces. Keep the same colour at the joint.
+        blend = np.exp(-gap / 6) * (1-gap.clip(0, 24) / 24)
+        target += blend[..., None] * (pixels - target)
+        raw = packed[v//2:(v+h)//2, u//2:(u+w)//2]
+        other = classes[((az[1::2]-Z0)//2)[:, None], (ax[1::2]-X0)//2]
+        raw[gap[1::2, 1::2] == 0] = other[gap[1::2, 1::2] == 0]
+
+
+def sheet_colours(name, grid, feature, trees, water, turf, packed, borders):
+    """Keep field boundaries and variations of greenness, never absolute brightness or the original pixels."""
+    palette = np.array([(148, 139, 122), (121, 119, 111), (166, 157, 136), (151, 145, 130),
+                        (155, 143, 125), (163, 128, 87), (110, 125, 70), (141, 132, 81)], np.float32)
+    rgb = palette[grid]
+    live = grid >= TERRA
+    green = np.clip(feature[..., 1], -1, 1)
+    away = np.where(live, green, 0)
+    spread = ndi.gaussian_filter(away, 1.4) - ndi.gaussian_filter(away, 9)
+    rgb[live] += spread[live, None] * np.array([-43, -30, -23], np.float32)
+    rgb[water] = (78, 105, 113)
+    rgb[turf] = (102, 132, 71)
+    shaded = ndi.gaussian_filter(trees.astype(np.float32), 2)
+    rgb[live] += (np.array([81, 102, 55], np.float32)-rgb[live]) * shaded[live, None] * .95
+    join_sheets(rgb, packed, EXTENSIONS[name], borders)
+    source = Image.fromarray(rgb.clip(0, 255).astype(np.uint8))
+    size = tuple(4*ceil(n/4) for n in source.size)
+    source.resize(size, Image.Resampling.BILINEAR).save(DATA / f"{name}.webp", quality=54, method=5)
+
+
+def extra_sheet(name, debug):
+    bounds = EXTENSIONS[name]
+    canopy = json.loads((DATA / f"{name}.json").read_text())["network"]["trees"]
+    path = DATA / f"suolo-{name}.webp"
+    if "--sottobosco" in sys.argv:
+        packed = np.asarray(Image.open(path).convert("L"))
+        save(path, woodland(packed, canopy, bounds))
+        return
+    if not (OSM / f"{name}.json").is_file():
+        raise SystemExit(f"Serve l’estratto OpenStreetMap in .cache/osm/{name}.json")
+    clock(f"{name} · ortofoto")
+    ortho = orthophoto(bounds)
+    feature = features(ortho)
+    kinds = prototypes(feature)
+    clock(f"{name} · strade, case e pendenze")
+    houses, masks = game_masks(bounds)
+    houses1m = houses.reshape(kinds.shape[0], 2, kinds.shape[1], 2).mean((1, 3)) > .5
+    osm = rasterise_osm(kinds.shape, bounds, (name,))
+    slope, borders = terrain_slope(name)
+    open_ground = ~(masks["road"] | masks["water"] | masks["path"] | houses1m)
+    trees = (kinds == CROWN) & (feature[..., 1] > .32) & open_ground & ~osm["parcheggio"]
+    # Keep dense green patches even under crowns, where the nearest sunny ground may be a ploughed field.
+    kinds[trees & (ndi.uniform_filter(trees.astype(np.float32), 13) > .42)] = ERBA
+    grid, town = classify(kinds, feature, masks, houses1m, osm, slope)
+    grid = majority(grid, 5)
+    # Narrow paved approaches and alleys can be lost in the majority vote, even between houses.
+    apron = ndi.binary_dilation(houses1m, iterations=4) & (slope < 18) & open_ground
+    distance = ndi.distance_transform_edt(~houses1m)
+    road = ndi.distance_transform_edt(~(masks["road"] | masks["path"]))
+    gap = distance + road
+    # A row of shops can sit well behind the kerb. Keep an apron along the wall even across a planted verge.
+    front = ((gap <= 8) & (distance < 6)) | (apron & town & ~trees)
+    front |= ((gap <= 11) & town & (slope < 16)) | ((gap <= 13) & (distance < 4) & (slope < 20))
+    front &= (slope < 24) & open_ground & ~osm["verde"] & ~osm["campo"] & ~osm["ferrovia"]
+    grid[front & (grid >= TERRA)] = CEMENTO
+    grid[osm["parcheggio"] & open_ground & (slope < 14) & ~osm["verde"]] = ASFALTO
+    grid[masks["path"] & (town | apron)] = LASTRE
+    grid[masks["road"] & (grid != TERRA)] = ASFALTO
+    grid[houses1m] = IGNOTO
+    clock(f"{name} · classi")
+    cells = drop_islands(to_cells(grid), 5)
+    access = front.reshape(cells.shape[0], CELL, cells.shape[1], CELL).sum((1, 3)) >= 2
+    cells[access & (cells >= TERRA)] = CEMENTO
+    sdf = wall_distance(houses)
+    cells[sdf < 0] = IGNOTO
+    rows, cols = cells.shape
+    turf = osm["turf"].reshape(rows, CELL, cols, CELL).mean((1, 3)) > .5
+    flag = (turf & (cells == ERBA)).astype(np.uint8)
+    packed = cells | (wall_code(sdf) << 3) | (flag << 7)
+    sheet_colours(name, grid, feature, trees, masks["water"], osm["turf"], packed, borders)
+    save(path, woodland(packed, canopy, bounds))
+    share = np.bincount(cells.ravel(), minlength=8) / cells.size
+    clock(f"{name} · " + "  ".join(f"{k} {100*s:.1f}%" for k, s in zip(KINDS, share)))
+    if debug:
+        Image.fromarray(ortho).resize((cols, rows)).save(CACHE / f"{name}-agea.jpg", quality=94)
+        np.save(CACHE / f"{name}-pendenza.npy", slope)
+
+
 def main():
     debug = "--debug" in sys.argv
+    if "--estensioni" in sys.argv:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        for name in [a for a in sys.argv[1:] if not a.startswith("--")] or EXTENSIONS:
+            extra_sheet(name, debug)
+        return
     path = DATA / "suolo.webp"
     if "--rilievi" in sys.argv or "--sottobosco" in sys.argv:
         packed = np.asarray(Image.open(path).convert("L"))

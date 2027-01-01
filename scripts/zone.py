@@ -14,7 +14,7 @@ import roofs
 from footprints import records
 from ovest import unlikely
 import streets
-from streets import LAND, download, lidar_bridges, lidar_grids, local
+from streets import LAND, download, lidar_bridges, lidar_grids, local_path
 from terrain import near_grid, save
 
 DATA = link.DATA
@@ -97,7 +97,7 @@ def osm(zone, *, road_style=None):
         tags = way.get("tags", {})
         if way["type"] != "way" or tags.get("tunnel", "no") != "no" or tags.get("covered") == "yes":
             continue
-        points = [local(p) for p in way["geometry"]]
+        points = local_path(way)
         name = tags.get("name", "")
         if tags.get("waterway") in ("river", "stream", "canal"):
             width = {"Crati": 19, "Campagnano": 8}.get(name, 4)

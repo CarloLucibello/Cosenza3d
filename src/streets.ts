@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { instances, sectors, type Spot } from './instances.ts'
-import { center, city, contains, east, north, rende, west } from './areas.ts'
+import { center, city, classTile, contains, east, north, rende, west } from './areas.ts'
 import type { roadSurface } from './roadSurface.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
@@ -51,10 +51,12 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         (area!==west || (Math.hypot(x+1381,z+2259)>32 && Math.hypot(x+1810,z+2340)>22 && Math.hypot(x+2285,z+2155)>23)) &&
         obstacle(x,z)===-Infinity && occupied.every(q=>dist(q,[x,z])>3)
       for (;lamp<length;lamp+=35) {
-        const p=point(lamp,verge*(width/2+.34))
+        const bank=!contains(classTile,...point(lamp,0))
+        const p=point(lamp,verge*(width/2+(bank?1.2:.34)))
         if (kind==='stadi' && Math.hypot(p[0]+2191,p[1]+2195)<12) continue
         if (kind==='umberto' && p[0]>-270) continue
-        if (isonzo(...p) || !clear(p) || streets && !streets.clear(road,p,.4)) continue
+        if (isonzo(...p) || !clear(p) || streets && !streets.clear(bank?undefined:road,p,bank?1:.4)) continue
+        if (bank && Math.abs(ground(...p)-ground(...point(lamp,0)))>1.4) continue
         const matrix=new THREE.Matrix4().makeRotationY(Math.atan2(dx*verge,dz*verge))
         if (kind==='magna') matrix.scale(new THREE.Vector3(1.35,1.48,1))
         lamps.push({matrix:matrix.setPosition(p[0],Math.max(ground(...p),sidewalk(...p)),p[1])})

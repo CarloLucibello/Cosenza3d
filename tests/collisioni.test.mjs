@@ -8,7 +8,7 @@ import { openSite } from '../scripts/cantiere.mjs'
 const site=await openSite(false)
 after(()=>site.close())
 const {solids}=await site.city()
-const [{packSolids},{openSolids},{Flight,neutral,tourPose,duration},{spatialIndex},{walkingSurface},{city,contains},{promenade,walkAt,walkLength},map]=await Promise.all([
+const [{packSolids},{openSolids},{Flight,neutral,tourPose,duration},{spatialIndex},{walkingSurface},{city,contains,extensions},{promenade,walkAt,walkLength},map]=await Promise.all([
   '/src/blocchi/impacchetta.ts','/src/blocchi/collisioni.ts','/src/flight.ts','/src/ostacoli.ts','/src/walk/surface.ts','/src/areas.ts','/src/walk/route.ts','/src/map.ts'
 ].map(path=>site.load(path)))
 const written=performance.now(), bytes=packSolids(solids), packing=performance.now()-written
@@ -31,7 +31,8 @@ function inCity(rand) {
   return [p.x+(rand()-.5)*p.width,p.z+(rand()-.5)*p.depth]
 }
 
-const tolerance=.01, reach=[.01,.02,.04,.065]
+// A 1 cm probe can skip a tread where the drone's clearance circles of two consecutive steps overlap.
+const tolerance=.01, reach=[.005,.01,.02,.04,.065]
 const outlines=[...solids.structures,...solids.barriers,...solids.furniture].map(({ring,top})=>({ring,top,
   box:[Math.min(...ring.map(p=>p[0])),Math.min(...ring.map(p=>p[1])),Math.max(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[1]))]}))
 const within=({ring,box},x,z,r)=>x>=box[0]-r && x<=box[2]+r && z>=box[1]-r && z<=box[3]+r && ring.some((p,i)=>{
@@ -148,7 +149,8 @@ test('Lungo la passeggiata guidata e alle partenze a piedi i passi coincidono',(
     const {x,z,heading}=walkAt(s), a=heading*Math.PI/180
     for (const v of [-1,0,.4]) points.push([x+v*Math.cos(a),z+v*Math.sin(a)])
   }
-  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits,...map.rendeVisits]
+  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits,...map.rendeVisits,
+    ...extensions.flatMap(e=>e.luoghi.filter(p=>p.walk).map(p=>({walk:p})))]
   for (const {walk} of visits) for (let dx=-2;dx<=2;dx+=.1) for (let dz=-2;dz<=2;dz+=.1) points.push([walk.x+dx,walk.z+dz])
   settle(compare('footway',points))
   for (const {walk} of visits) {

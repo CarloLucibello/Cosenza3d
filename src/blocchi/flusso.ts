@@ -8,7 +8,7 @@ import { Fades } from './sfuma.ts'
  * What decides which meshes are in the scene: those that cast a shadow in the light, `sharp` for the map around the camera, and those that
  * show from a point. `touched` says whether something that casts only in the sharp map has arrived in its light since it was asked last.
  */
-export type Levels={cast:(light:THREE.Frustum,sharp?:boolean)=>THREE.Mesh[], touched:(light:THREE.Frustum)=>boolean, seen:(eye:THREE.Vector3)=>void}
+export type Levels={cast:(light:THREE.Frustum,sharp?:boolean)=>THREE.Mesh[], touched:(light:THREE.Frustum)=>boolean, seen:(eye:THREE.Vector3,now:number,view:THREE.Frustum)=>void}
 type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3, only:number}
 type State='absent'|'coming'|'here'
 
@@ -151,11 +151,11 @@ export class Blocks implements Levels {
     this.present[b]=meshes.map((mesh,i)=>{
       const {gates,flags,box:bounds}=block.header.meshes[i]
       this.scene.add(mesh)
-      return {mesh,material:mesh.material as THREE.Material,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:mesh.castShadow && bounds?box(bounds):undefined,only:flags&(SHARP_ONLY|WIDE_ONLY)}
+      return {mesh,material:mesh.material as THREE.Material,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:bounds?box(bounds):undefined,only:flags&(SHARP_ONLY|WIDE_ONLY)}
     })
     this.state[b]='here'
     this.bytes+=this.index.blocks[b].bytes
-    if (this.present[b].some(p=>p.box && p.only!==SHARP_ONLY)) this.arrivals++
+    if (this.present[b].some(p=>p.mesh.castShadow && p.only!==SHARP_ONLY)) this.arrivals++
     for (const {box,only} of this.present[b]) if (box && only===SHARP_ONLY) this.small.push(box)
   }
 
@@ -196,7 +196,7 @@ export class Blocks implements Levels {
     }
     const casters:THREE.Mesh[]=[], other=sharp?WIDE_ONLY:SHARP_ONLY
     for (const list of this.present) for (const {mesh,box,only} of list) {
-      mesh.visible=!!box && only!==other && light.intersectsBox(box)
+      mesh.visible=mesh.castShadow && !!box && only!==other && light.intersectsBox(box)
       if (mesh.visible) casters.push(mesh as THREE.Mesh)
     }
     return casters
@@ -208,7 +208,7 @@ export class Blocks implements Levels {
     return found
   }
 
-  seen(eye:THREE.Vector3,now=performance.now()) {
+  seen(eye:THREE.Vector3,now=performance.now(),view?:THREE.Frustum) {
     const {gates}=this.index
     if (!(eye.distanceTo(this.from)<around)) {
       this.from.copy(eye)
@@ -234,13 +234,13 @@ export class Blocks implements Levels {
       }
     }
     this.fades.begin()
-    for (const list of this.present) for (const {mesh,material,gates,hidden} of list) {
+    for (const list of this.present) for (const {mesh,material,gates,hidden,box} of list) {
       let low=0, high=hidden?0:1
       for (const s of gates) {
         if (s>0) high=Math.min(high,this.near[s-1])
         else low=Math.max(low,this.near[-s-1])
       }
-      mesh.visible=low<high
+      mesh.visible=low<high && (!view || !box || view.intersectsBox(box))
       mesh.material=mesh.visible && (low>0 || high<1)?this.fades.take(material,low,high):material
     }
   }

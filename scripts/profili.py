@@ -3,8 +3,9 @@
 # dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7",
 #                 "pyshp>=2.3", "rasterio>=1.4", "scipy>=1.14", "shapely>=2.1"]
 # ///
-"""Enrich the six finished sets of buildings. Run after colori.py and the district scripts."""
+"""Enrich the six original sets of buildings, or the additional sheets with --estensioni."""
 
+import argparse
 import json
 import re
 from bisect import bisect_right
@@ -19,12 +20,11 @@ from shapely.geometry import Polygon
 
 from censimento import sections
 from colori import WALLS, covers
-from colori_generati import letture, tinte
+from colori_generati import edifici, estratti, tinte
 from footprints import PARQUET
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
-FILES = ("buildings", "ovest", "collegamento", "nord", "est", "rende")
 PERIODS = (1919, 1946, 1961, 1971, 1981, 1991, 2001, 2006)
 USES = {"residential", "commercial", "industrial", "public", "agricultural", "other"}
 PALETTES = (
@@ -234,10 +234,10 @@ def generate(houses, colours, edits):
 
 
 def main():
-    files = {name: json.loads((DATA / f"{name}.json").read_text()) for name in FILES}
-    letture(files)
-    houses = [b for f in files.values() for b in (f if isinstance(f, list) else f["buildings"])]
-    edits = json.loads((ROOT / "scripts/profili_correzioni.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--estensioni", action="store_true", help="elabora insieme i fogli di src/estensioni.json")
+    files, edits = estratti(parser.parse_args().estensioni)
+    houses = edifici(files)
     generate(houses, covers(houses), edits)
     tinte(files, edits)
     for name, data in files.items():

@@ -94,6 +94,8 @@ La zona nord, oltre Z −3120, e la zona est, oltre X 750, si rigenerano con `uv
 
 Dopo aver rigenerato gli edifici di una o più zone o i colori del centro, esegui `uv run --script scripts/profili.py` sui sei estratti insieme. Le [correzioni per ID](docs/edifici.md#schede-degli-edifici) vanno in `scripts/profili_correzioni.json`.
 
+Per i [riquadri aggiunti](docs/places/realismo-estensioni.md) usa invece `uv run --script scripts/profili.py --estensioni`, che tratta insieme i fogli di `src/estensioni.json` e conserva i Cubi UniCal. Rigenera classi e colore con `uv run --script scripts/suolo-classi.py --estensioni` seguito dagli ID dei fogli cambiati, poi le texture del telefono con `uv run --script scripts/ortofoto-telefono.py` e gli stessi ID. [Suolo dei riquadri](docs/suolo.md#i-riquadri-delle-estensioni)
+
 Quando cambiano le parti, verifica il [registro degli edifici](docs/ontologia.md) con `node --experimental-strip-types scripts/registro.mjs`. Conserva gli ID degli edifici riconoscibili e usa `--aggiungi` per le nuove sagome. Nei modelli manuali puoi indicare `edificio` su un `Palazzo` o su un `Obstacle` quando la corrispondenza è documentata.
 
 Le montagne oltre la valle, fino a 78 km, si rigenerano con `uv run --script scripts/orizzonte.py`, dopo una modifica al bordo di `valley.bin`. Se cambia solo `valley.webp` basta `--colore`. [Orizzonte](docs/orizzonte.md)

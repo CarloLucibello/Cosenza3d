@@ -342,6 +342,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     viewToWorld:{value:camera.matrixWorld},sun:{value:glowward},seconds:clock,night,...haze
   })
   const screen=new THREE.Camera()
+  const frustum=new THREE.Frustum(), projection=new THREE.Matrix4()
   const cast=shadows(renderer,mobile)
   if (mobile) renderer.setOpaqueSort(cheapFirst)
   renderer.info.autoReset=false
@@ -357,7 +358,11 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     renderer.info.reset()
     cast(scene,levels,shade,camera.position,rise)
     renderer.setRenderTarget(target)
-    levels.seen(camera.position)
+    camera.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    // World bounds in the blocks are rounded to centimetres.
+    for (const plane of frustum.planes) plane.constant+=.1
+    levels.seen(camera.position,performance.now(),frustum)
     renderer.render(scene,camera)
     if (ao) {
       renderer.setRenderTarget(ao.target)
