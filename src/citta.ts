@@ -135,7 +135,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const extraPaving:(()=>void)[]=[]
   const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
   const sheets=added.map(({id,tile})=>({photo:'valley',photoArea:valleyTile,area:tile,over:[{photo:id,area:tile,opacity:id+'-opacita'}]}))
-  const distant=await terrain(scene,outer.terrain,[...sheets,{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
+  const {distant,drawn}=await terrain(scene,outer.terrain,[...sheets,{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
   if (beyond) surroundings(scene,beyond,distant,mobile,extended)
@@ -164,7 +164,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
   const paths:Obstacle[]=[]
-  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
+  structures.push(...addAccesses(scene,entrances,{ground,drawn,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
     lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
       taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
   const onPath=spatialIndex(paths,.6)
