@@ -17,11 +17,11 @@ export type Crown={
 }
 
 /** Reference height and crown radius of the template of each kind, in metres: an instance scales them to its own. */
-export const reference:readonly (readonly [number,number])[]=[[10,4],[12,4.4],[10,1.3],[5,2.4],[15,2],[9,3.8],[1.4,.8],[3,.8]]
-const L=(c:V,r:V,n:number,shade=1)=>({c,r,n,shade})
+export const reference:readonly (readonly [number,number])[]=[[10,4],[12,4.4],[10,1.3],[5,2.4],[15,2],[9,3.8],[1.4,.8],[3,.8],[10,2.5]]
+const L=(c:V,r:V,n:number,shade=1,size=1)=>({c,r,n,shade,size})
 type Lobe=ReturnType<typeof L>
 type Limb={path:V[],r0:number,r1:number}
-type Mode='out'|'flat'|'up'|'down'
+type Mode='out'|'flat'|'up'|'down'|'hang'
 type Cards={tiles:number[],size:[number,number],mode:Mode,roll:number,drop?:number}
 type Species={
   trunk?:{r:number,top:number,taper:number,flare:number,wobble:number,twist?:number}
@@ -115,6 +115,15 @@ function species(kind:number,rand:()=>number):Species {
     lobes.push(L([0,.9,0],[.6,.45,.6],10,1.1))
     return {limbs,lobes,cards:{tiles:[12,1,12,4],size:[.5,.75],mode:'out',roll:3.1}}
   }
+  if (kind===8) {
+    // A fir or young cedar: tiers of hanging sprays that shorten up to the tip, the same pyramid as the far crowns in src/vegetation.ts.
+    const lobes:Lobe[]=[]
+    for (let i=0;i<9;i++) {
+      const y=2.5+i*.85, reach=2.5*Math.pow(1-(y-2)/8,.8), r=Math.max(.1,reach-.6)
+      lobes.push(L([(rand()-.5)*.15,y,(rand()-.5)*.15],[r,.45,r],Math.round(9+12*r),.9+rand()*.2,.45+.22*reach))
+    }
+    return {trunk:{r:.2,top:9.3,taper:.85,flare:.4,wobble:.03},limbs:[],lobes,cards:{tiles:[8,9],size:[1.1,1.7],mode:'hang',roll:.3},core:{c:[0,4.8,0],r:[.65,3.4,.65]},dense:2.3}
+  }
   return {limbs:[],lobes:[L([0,1.2,0],[.45,1.3,.45],16)],cards:{tiles:[15],size:[.8,1.2],mode:'up',roll:.3}}
 }
 
@@ -164,7 +173,7 @@ function ellipsoid(mesh:Mesh,centre:V,radii:V,detail:number,rand:()=>number,shad
 function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown:V,strip:boolean) {
   const {tiles:list,size,mode,roll}=sp.cards
   for (let i=0;i<count;i++) {
-    const dir=direction(rand,mode==='flat'?.9:.5)
+    const dir=direction(rand,mode==='flat' || mode==='hang'?.9:.5)
     // Most cards sit in the outer shell and some beyond it, so that the outline is a fringe of sprays; a few fill the inside.
     const rho=rand()<(sp.inner??.22) ? .3+.45*rand() : .8+.3*Math.sqrt(rand())
     const p=add(lobe.c,[dir[0]*lobe.r[0]*rho,dir[1]*lobe.r[1]*rho,dir[2]*lobe.r[2]*rho])
@@ -174,6 +183,10 @@ function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown
       n=unit([(rand()-.5)*.5,1,(rand()-.5)*.5])
       const yaw=Math.atan2(dir[2],dir[0])+(rand()-.5)*2
       v=unit(sub([Math.cos(yaw),.15,Math.sin(yaw)],mul(n,dot([Math.cos(yaw),.15,Math.sin(yaw)],n))))
+    } else if (mode==='hang') {
+      // Boughs that leave the trunk and hang: unlike flat cards, they are still seen from the side.
+      const yaw=Math.atan2(dir[2],dir[0])+(rand()-.5), x=Math.cos(yaw)*Math.SQRT1_2, z=Math.sin(yaw)*Math.SQRT1_2
+      n=[x,Math.SQRT1_2,z]; v=[x,-Math.SQRT1_2,z]
     } else if (mode==='up' || mode==='down') {
       n=unit([outward[0],outward[1]*.3,outward[2]]); v=unit(sub([0,1,0],mul(n,dot([0,1,0],n))))
       if (mode==='up') v=unit([v[0]+(rand()-.5)*.5,v[1],v[2]+(rand()-.5)*.5])
@@ -186,7 +199,7 @@ function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown
     const uu=add(mul(u,cr),mul(v,sr)), vv=sub(mul(v,cr),mul(u,sr)), nn=cross(uu,vv)
     // The normal is bent towards the outside of the crown, so that the leaves shade as one volume.
     const bent=unit(add(add(mul(dir,.5),mul(unit(sub(p,crown)),.4)),[0,.3,0]))
-    const w=mix(size[0],size[1],rand())*.5, h=w*1.04, shade:V=[Math.max(0,Math.min(1,(rho-.3)/.8)),rand(),lobe.shade]
+    const w=mix(size[0],size[1],rand())*.5*lobe.size, h=w*1.04, shade:V=[Math.max(0,Math.min(1,(rho-.3)/.8)),rand(),lobe.shade]
     const tile=list[Math.floor(rand()*list.length)], [u0,v0,u1,v1]=tileRect(tile)
     const centre=add(p,mul(vv,h*.2)), base=mesh.size
     // Two quads along the length, bent: the middle row is lifted off the plane and the tip leans the other way.

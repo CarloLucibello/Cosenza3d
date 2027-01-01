@@ -178,6 +178,6 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   return {scene,lamps,span,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
-    map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),
+    map:{roads,rivers,trees:trees.filter(([,,,crown])=>crown!==0),outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),
       ...[link.context,uptown.context,hillside.context,suburb.context].flatMap(list=>list.map(([ring])=>ring))]}}
 }

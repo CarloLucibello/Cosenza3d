@@ -10,6 +10,7 @@
 
 uv run --script scripts/alberi.py                 # everything; each step keeps its result in .cache/alberi and is not repeated
 uv run --script scripts/alberi.py --rifai         # forget the cache
+uv run --script scripts/alberi.py --specie        # only alberi-rilievi.json (species and rows), on the file as it is
 uv run --script scripts/alberi.py --figura nome x z [lato]   # crowns over the orthophoto, to check, in .cache/alberi/figure
 
 Steps, over blocks of 300 m of the explorable area (the four rectangles of src/areas.ts):
@@ -20,11 +21,13 @@ Steps, over blocks of 300 m of the explorable area (the four rectangles of src/a
 4. Height: the 1 m LiDAR (2009-2014, scripts/canopy.py) where that crown still stands (at least 40% of its cells are vegetation);
    elsewhere it is estimated from the radius and the heights of the crowns the LiDAR knows around it.
 5. Kind: that of the nearest tree of the old data if it was a pine, cypress, olive, poplar or willow; else from the shape, the colour
-   and the place (river, slope, open ground, houses).
+   and the place (river, slope, open ground, houses). Where photographs show it, alberi-rilievi.json says it inside an outline, or
+   replaces the trees there with a row of conifers (stretches `tratti`, spacing `passo`, heights `altezza` in turn, crown `raggio`).
 6. Placement: trunks leave roads, buildings and rivers (moved to the verge when it is close, dropped otherwise) and the guided walk.
 
 alberi.bin is a gzip file: "ALB1", the number of trees n as uint32, then int16 dx, int16 dz (steps of 0.25 m from the previous tree, in
-bands of 50 m of z), uint8 height (0.1 m), uint8 radius (0.05 m), uint8 kind (bits 0-2) and, in bit 3, 1 where the height is measured.
+bands of 50 m of z), uint8 height (0.1 m), uint8 radius (0.05 m), uint8 kind (bits 0-2, and bit 4 for the kinds from 8 on) and, in bit 3,
+1 where the height is measured. A radius of 0 marks a tree that a row replaced; the conifers of the rows are at the end.
 """
 import argparse
 import gzip
@@ -59,6 +62,7 @@ if not lidar.TILES.exists():
 canopy.eubucco_rings = lambda bounds: []  # the outlines of the game are enough
 
 DATA = ROOT / "public/data"
+RILIEVI = ROOT / "scripts/alberi-rilievi.json"
 CACHE = ROOT / ".cache/alberi"
 OUT = DATA / "alberi.bin"
 ORIGIN_E, ORIGIN_N = colori.ORIGIN_E, colori.ORIGIN_N
@@ -67,7 +71,7 @@ RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760),
 CORE, MARGIN = 300, 25
 SCALE, CROP, STRIDE, CELL = 0.2, 1000, 500, 0.5
 MIN_SCORE = 0.3
-KINDS = canopy.KINDS
+KINDS = dict(canopy.KINDS, conifer=8)  # 7 is the reed, only of the game; conifers only come from alberi-rilievi.json
 UNIT_XZ, UNIT_H, UNIT_R = 0.25, 0.1, 0.05
 
 
@@ -521,11 +525,68 @@ def write(t):
     assert np.abs(dx).max() < 32768 and np.abs(dz).max() < 32768
     height = np.clip(np.round(t["h"][order] / UNIT_H), 0, 255).astype(np.uint8)
     radius = np.clip(np.round(t["r"][order] / UNIT_R), 0, 255).astype(np.uint8)
-    kind = (t["kind"][order] | (t["lidar"][order].astype(int) << 3)).astype(np.uint8)
-    body = b"ALB1" + struct.pack("<I", len(x)) + dx.astype("<i2").tobytes() + dz.astype("<i2").tobytes() + height.tobytes() + radius.tobytes() + kind.tobytes()
+    kind = flags_of(t["kind"][order], t["lidar"][order].astype(int))
+    save(b"ALB1" + struct.pack("<I", len(x)) + dx.astype("<i2").tobytes() + dz.astype("<i2").tobytes() + height.tobytes() + radius.tobytes() + kind.tobytes())
+
+
+def flags_of(kind, measured):
+    return np.uint8(kind & 7 | (kind & 8) << 1 | measured << 3)
+
+
+def kinds_of(flags):
+    return flags & 7 | (flags & 16) >> 1
+
+
+def planted(row):
+    """The trunks of a row along each of its stretches, ends included; those between are a little out of step."""
+    rng = np.random.default_rng(1)
+    stretches = [np.linspace(a, b, round(math.dist(a, b) / row["passo"]) + 1) for a, b in row["tratti"]]
+    for trunks in stretches:
+        trunks[1:-1] += rng.uniform(-.15, .15, trunks[1:-1].shape) * row["passo"]
+    return np.concatenate(stretches)
+
+
+def survey(body):
+    """alberi-rilievi.json applied: inside each outline the trees take its species, or give way to the conifers of its row.
+
+    A tree that gave way stays with no crown: the game draws its random numbers without planting it, so every other tree looks as before.
+    The conifers of the rows are at the end.
+    """
+    n = struct.unpack_from("<I", body, 4)[0]
+    x, z = (np.frombuffer(body, "<i2", n, 8 + 2 * n * i).astype(np.int64).cumsum() for i in (0, 1))
+    height, radius, flags = (np.frombuffer(body, np.uint8, n, 8 + (4 + i) * n).copy() for i in range(3))
+    for row in json.loads(RILIEVI.read_text()):
+        ring = shapely.Polygon(row["ring"])
+        inside = shapely.contains_xy(ring, x * UNIT_XZ, z * UNIT_XZ)
+        kind = KINDS[row["kind"]]
+        if "tratti" not in row:
+            flags[inside] = flags_of(kind, flags[inside] >> 3 & 1)
+            continue
+        assert row["kind"] == "conifer", "i filari piantano solo conifere"
+        new = np.round(planted(row) / UNIT_XZ).astype(np.int64)
+        assert shapely.contains_xy(ring, *(new.T * UNIT_XZ)).all(), f"{row['id']}: pianta fuori dal contorno"
+        radius[inside] = 0
+        # The conifers already inside come from an earlier run.
+        keep = ~(inside & (kinds_of(flags) == kind))
+        x = np.concatenate([x[keep], new[:, 0]])
+        z = np.concatenate([z[keep], new[:, 1]])
+        height = np.concatenate([height[keep], np.resize(np.round(np.array(row["altezza"]) / UNIT_H), len(new)).astype(np.uint8)])
+        radius = np.concatenate([radius[keep], np.full(len(new), round(row["raggio"] / UNIT_R), np.uint8)])
+        flags = np.concatenate([flags[keep], np.full(len(new), flags_of(kind, 0), np.uint8)])
+    dx, dz = np.diff(x, prepend=0), np.diff(z, prepend=0)
+    assert max(np.abs(dx).max(), np.abs(dz).max()) < 32768
+    return b"".join([b"ALB1", struct.pack("<I", len(x)), dx.astype("<i2").tobytes(), dz.astype("<i2").tobytes(),
+                     height.tobytes(), radius.tobytes(), flags.tobytes()])
+
+
+def save(body):
+    body = survey(body)
     OUT.write_bytes(gzip.compress(body, 9, mtime=0))
-    counts = {name: int((t["kind"] == k).sum()) for name, k in KINDS.items()}
-    print(f"{len(x)} alberi, {OUT.stat().st_size / 1e3:.0f} kB; altezza misurata sul {t['lidar'].mean():.0%}; {counts}")
+    n = struct.unpack_from("<I", body, 4)[0]
+    radius, flags = (np.frombuffer(body, np.uint8, n, 8 + (5 + i) * n) for i in range(2))
+    flags = flags[radius > 0]
+    counts = {name: int((kinds_of(flags) == k).sum()) for name, k in KINDS.items()}
+    print(f"{len(flags)} alberi, {OUT.stat().st_size / 1e3:.0f} kB; altezza misurata sul {(flags >> 3 & 1).mean():.0%}; {counts}")
 
 
 def figure(name, cx, cz, half):
@@ -561,7 +622,10 @@ def main():
     ap.add_argument("--rifai", action="store_true")
     ap.add_argument("--blocchi", help="solo i blocchi con questo prefisso, per esempio south_-600")
     ap.add_argument("--figura", nargs="+")
+    ap.add_argument("--specie", action="store_true", help="solo specie e filari di alberi-rilievi.json, senza rifare le chiome")
     args = ap.parse_args()
+    if args.specie:
+        return save(gzip.decompress(OUT.read_bytes()))
     CACHE.mkdir(parents=True, exist_ok=True)
     if args.figura:
         return figure(args.figura[0], float(args.figura[1]), float(args.figura[2]), float(args.figura[3]) if len(args.figura) > 3 else 100)
