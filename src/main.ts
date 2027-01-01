@@ -249,11 +249,12 @@ async function start() {
     opacity.value=0
     return {id,tile,map,opacity,close:false,loading:undefined as Promise<void>|undefined,shown:0,retry:0}
   })
+  const photoApproach=mobile?480:850, photoDeparture=mobile?1200:1700
   function updateDistrictPhotos(x:number,z:number,now:number) {
     const loading:Promise<void>[]=[]
     for (const photo of districtPhotos) {
       const {id,tile,map,opacity}=photo, distance=-inset(tile,x,z)
-      photo.close=distance<1700
+      photo.close=distance<photoDeparture
       if (map.value!==valley) {
         opacity.value=clamp((now-photo.shown)/420,0,1)
         if (!photo.close) {
@@ -261,7 +262,7 @@ async function start() {
           map.value=valley
           opacity.value=0
         }
-      } else if (distance<850 && now>=photo.retry) {
+      } else if (distance<photoApproach && now>=photo.retry) {
         photo.loading??=(()=>{
           const loader=photos(renderer,new THREE.LoadingManager(),mobile)
           return loader.load(id).finally(loader.dispose)
