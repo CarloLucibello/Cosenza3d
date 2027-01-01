@@ -22,11 +22,13 @@ Le vedute aeree aiutano a controllare la forma del colle e le file di case di Re
 
 A Castrolibero la guida del borgo documenta la successione di piazze e vicoli, dal Palazzotto alla Torre dell’Orologio. [Itinerario](https://www.laportacastrolibero.it/itinerari.aspx)
 
-La selezione delle chiome conserva 7.000 piante nel foglio di Castrolibero e 8.000 in quello di Rende. Nei pendii confrontati la selezione a 4.300 e 4.500 piante tratteneva circa metà e tre quinti, rispettivamente, della superficie proiettata delle chiome misurate. Con la selezione attuale le quote salgono al 68% e al 74%. Lungo la strada a mezza costa di Rende il rilievo restituisce il pendio e la quota della carreggiata. I muri di sostegno sottili, le soglie e le fasce del selciato sono rappresentati con la geometria e i materiali del terreno.
+La selezione delle chiome conserva 7.000 piante nel foglio di Castrolibero e 8.000 in quello di Rende. Nei pendii confrontati la selezione a 4.300 e 4.500 piante tratteneva circa metà e tre quinti, rispettivamente, della somma delle aree proiettate delle chiome misurate. Con la selezione attuale le quote salgono al 68% e al 74%. Lungo la strada a mezza costa di Rende il rilievo restituisce il pendio e la quota della carreggiata. La geometria e i materiali del terreno danno una rappresentazione stimata dei muri di sostegno sottili, delle soglie e delle fasce del selciato.
+
+Dal collegamento con via degli Stadi si vede il percorso che sale da Andreotta a Castrolibero. Le due catture del collegamento usano la stessa inquadratura. [Prima](../volo/borghi-ovest/raccordo-stadi-prima.jpg) · [Dopo](../volo/borghi-ovest/raccordo-stadi-dopo.jpg) · [Andreotta](../volo/borghi-ovest/andreotta.jpg) · [Castrolibero](../volo/borghi-ovest/castrolibero.jpg) · [Rende](../volo/borghi-ovest/rende.jpg)
 
 ## Rigenerazione
 
-Con il parquet della Calabria in `.cache/edifici/ITF6.parquet` e le tavole per l’ovest in `.cache/lidar/tavole/` esegui dalla radice:
+I comandi partono dalla radice del progetto e leggono il parquet della Calabria in `.cache/edifici/ITF6.parquet` e le tavole per l’ovest in `.cache/lidar/tavole/`.
 
 ```sh
 uv run --script scripts/borghi-ovest.py
