@@ -340,7 +340,7 @@ estratti Overpass del 30 dicembre 2026. Metodo in docs/dintorni.md,
 preparazione con scripts/dintorni.py.
 
 alberi.bin
-Posizione, raggio e specie di circa 61.000 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)
+Posizione, raggio e specie di circa 79.600 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)
 con SAM 3.1 e il prompt «tree». L'altezza viene dal LiDAR MASE dove la chioma c'è ancora (31%), altrimenti è stimata.
 © AGEA, https://geoportale.agea.gov.it/ · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 La specie è una congettura; dove le foto del catalogo la mostrano diversa è corretta
