@@ -3,7 +3,9 @@ import extensionData from './estensioni.json' with {type:'json'}
 // An area with `parts` is the union of its parts: x, z, width and depth are then its bounding box.
 export type Area = { x:number, z:number, width:number, depth:number, parts?:Area[] }
 type Bounds=[number,number,number,number]
-type Extension={id:string,nome:string,riquadro:Bounds,volo:Bounds[],luoghi:{nome:string,x:number,z:number}[]}
+type Orientation={heading:number,pitch:number}
+type Departure={nome:string,x:number,z:number,pose?:Orientation & {x:number,y:number,z:number},walk?:Orientation}
+type Extension={id:string,nome:string,riquadro:Bounds,volo:Bounds[],luoghi:Departure[]}
 
 const rectangle=([west,north,east,south]:Bounds):Area=>({x:(west+east)/2,z:(north+south)/2,width:east-west,depth:south-north})
 function union(parts:Area[]):Area {

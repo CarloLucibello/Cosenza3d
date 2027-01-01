@@ -26,7 +26,7 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 
 ## Aggiornamenti nelle app
 
-La build pubblica `citta/telefono-v1.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
+La build pubblica `citta/telefono-v2.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
 
 Quando il gioco è pronto e c’è connessione, l’app legge il manifesto dal sito pubblico. Riusa i file inclusi nel pacchetto e quelli già salvati sul dispositivo. Verifica e salva in IndexedDB i file che mancano. Attiva il nuovo insieme solo dopo averli salvati tutti. Il gioco in corso continua a usare la versione con cui è partito. Al prossimo avvio, anche offline, l’app usa la nuova città. Se il download si interrompe, i file già salvati si riusano al prossimo tentativo.
 
@@ -42,7 +42,9 @@ Per pubblicare una modifica ai modelli basta la normale pubblicazione del sito. 
 - I blocchi con oggetti che fanno ombra, e la cui versione lontana non ne fa, restano in memoria finché la luce li raggiunge.
 - `userData.reach` può assegnare alle mesh del blocco un anticipo `ask` e una distanza di rilascio `drop`, in metri oltre la soglia di visibilità. I [rilievi dei prospetti](prospetti.md#rilievo-da-vicino) usano 50 e 80 m sul telefono, 100 e 230 m sul computer. `userData.square` rimpicciolisce il quadrato del blocco, `userData.block` dà un nome comune alle mesh che pescano dagli stessi vertici e vanno scaricate insieme.
 
-Sul telefono `distant()` in [lontano.ts](../src/blocchi/lontano.ts) aggiunge altri passaggi. Da lontano ogni modello prende il colore medio della propria superficie, così quelli di un quadrato diventano un solo disegno. A 600, 900, 1500 e 3300 m le versioni lontane si riuniscono in quadrati sempre più grandi: le singole escono dal primo blocco e si caricano solo vicino. Le file di balconi si dividono in celle con una versione semplice oltre 70 m.
+Sul telefono `distant()` in [lontano.ts](../src/blocchi/lontano.ts) aggiunge altri passaggi. Da lontano ogni modello prende il colore medio della propria superficie, così quelli di un quadrato diventano un solo disegno. A 600, 855, 1.500, 2.200 e 3.300 m le versioni lontane si riuniscono in quadrati sempre più grandi. Le singole escono dal primo blocco e si caricano solo vicino. Le file di balconi si dividono in celle con una versione semplice oltre 70 m.
+
+Ogni mesh del blocco conserva anche il suo ingombro nel mondo. Prima di disegnare la scena si escludono gli ingombri fuori dall’inquadratura, con 10 cm di margine per l’arrotondamento delle coordinate. Il passaggio delle ombre usa il volume visto dalla luce e solo gli oggetti che proiettano ombre. Una casa alle spalle del giocatore può ancora fare ombra sulla strada davanti a lui.
 
 All'avvio il gioco aspetta il primo blocco e ciò che si vede entro 120 m. Il resto arriva durante il volo, dal più vicino al più lontano. Se un blocco non arriva resta la versione lontana: il gioco lo richiede dopo 15 secondi, poi a intervalli più lunghi, e avvisa chi gioca se le richieste continuano a fallire. Senza il primo blocco il gioco non parte e propone di riprovare.
 
@@ -58,7 +60,7 @@ Durante il passaggio [sfuma.ts](../src/blocchi/sfuma.ts) riusa copie dei materia
 
 La mappa larga copre 1,5 km con pixel da un metro, quella nitida 80 m attorno a chi sta sotto i 9 m di quota. `userData.shadow` dice in quale delle due entra una mesh: `'sharp'` solo nella nitida, `'wide'` solo nella larga, niente in entrambe. La build lo assegna da sola: ciò che si vede entro 600 m va nella nitida, e al suo posto la larga prende la versione lontana. Un blocco resta in memoria finché la luce lo raggiunge soltanto se serve alla mappa larga. Le mesh con `solid: true` fanno eccezione, perché contengono muri veri anche se si vedono solo da vicino. Il terreno ha una versione apposta, abbassata di 1,75 m, che non si vede mai.
 
-[ombre.ts](../src/ombre.ts) disegna le mappe su un palco a parte, con la sola luce interessata. Dopo un salto la mappa larga si rifà subito. In volo si prepara a gruppi di al massimo 32 mesh per fotogramma, accanto a quella in uso, e le due si scambiano alla fine: finché `shade.busy` è vero la luce non si sposta. Le mappe del telefono sono texture di profondità a 16 bit, confrontate dalla GPU. Per provare un cambiamento usa `ombre:` in `scripts/views.mjs` e `scripts/continuita-check.mjs`.
+[ombre.ts](../src/ombre.ts) disegna le mappe su un palco a parte, con la sola luce interessata. Dopo un salto la mappa larga si rifà subito. In volo si prepara a gruppi di al massimo 32 mesh per fotogramma, accanto a quella in uso, e le due si scambiano alla fine: finché `shade.busy` è vero la luce non si sposta. Le mappe sono texture di profondità confrontate dalla GPU, a 16 bit sul telefono e a 24 sul computer. Il colore che WebGL chiede accanto alla profondità non serve a nessuno: le due mappe larghe condividono lo stesso. Per provare un cambiamento usa `ombre:` in `scripts/views.mjs` e `scripts/continuita-check.mjs`.
 
 ## Materiali e shader
 

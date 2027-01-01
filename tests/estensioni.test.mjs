@@ -20,6 +20,17 @@ test('I nuovi riquadri hanno suolo, strade, edifici e punti di partenza coerenti
   }
 })
 
+test('La SP241 segue la curva misurata e si raccorda fra i due fogli a Portapiana',()=>{
+  const {roads}=JSON.parse(data('network.json'))
+  const {network}=JSON.parse(data('portapiana.json'))
+  const common=([x,z])=>z===860 && Math.abs(x-179.2)<.1
+  const [north]=roads.find(([p])=>common(p.at(-1)))
+  const [south]=network.roads.find(([p])=>common(p[0]))
+  assert.deepEqual(north.at(-1),south[0])
+  assert.ok(north.some(([x,z])=>z===800 && Math.abs(x-157.4)<.1))
+  assert.ok(south.some(([x,z])=>z===867 && Math.abs(x-183.1)<.1))
+})
+
 test('Ogni partenza nelle nuove zone mostra il nome del luogo più vicino',()=>{
   for (const {luoghi} of extensions) for (const {nome,x,z} of luoghi) {
     assert.equal(locationName({x,z,y:0,heading:0,pitch:0}),nome)

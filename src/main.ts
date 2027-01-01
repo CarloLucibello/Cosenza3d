@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { computer, telefono } from 'virtual:citta'
 import { city, extensions, inset, westTile } from './areas.ts'
 import { Blocks } from './blocchi/flusso.ts'
+import { gridOf } from './classi.ts'
 import type { BlockHeader, Index } from './blocchi/formato.ts'
 import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
 import { openSolids } from './blocchi/collisioni.ts'
@@ -35,7 +36,7 @@ import { setPhone } from './telefono.ts'
 import { rotationHelp } from './rotazione.ts'
 import { publicSite } from './site/indirizzo.ts'
 import { inApp } from './app.ts'
-import { classReader, grass, packedClasses, roadReader } from './erba.ts'
+import { classBytes, classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
@@ -235,10 +236,7 @@ async function start() {
   function loadWest(x:number,z:number):Promise<boolean>|undefined {
     const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
     const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
-    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
-      const west=photos(renderer,new THREE.LoadingManager(),mobile,locate)
-      return west.load('ovest').finally(west.dispose)
-    })().then(async texture=>{
+    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= loadDistrict('ovest').then(async texture=>{
       texture.colorSpace=THREE.SRGBColorSpace
       texture.anisotropy=4
       await upload(renderer,[texture])
@@ -254,35 +252,53 @@ async function start() {
   const valley=maps.get('valley')!
   const districtPhotos=extensions.map(({id,tile})=>{
     const map=uniform<THREE.Texture>(id), opacity=uniform<number>(id+'-opacita')
+    const ground=uniform<THREE.DataTexture|null>('suolo-'+id)
     map.value=valley
     opacity.value=0
-    return {id,tile,map,opacity,close:false,loading:undefined as Promise<void>|undefined,shown:0,retry:0}
+    return {id,tile,map,ground,classes:undefined as Uint8Array|undefined,opacity,close:false,loading:undefined as Promise<void>|undefined,shown:0,retry:0}
   })
-  const photoApproach=mobile?480:850, photoDeparture=mobile?1200:1700
+  const photoApproach=mobile?480:850, photoDeparture=mobile?760:1700
+  let districtLoader:ReturnType<typeof photos>|undefined, loadingSheets=0
+  async function loadDistrict(id:string) {
+    const loader=districtLoader??=photos(renderer,new THREE.LoadingManager(),mobile,locate)
+    loadingSheets++
+    try { return await loader.load(id) }
+    finally {
+      loadingSheets--
+      if (!loadingSheets) { loader.dispose(); districtLoader=undefined }
+    }
+  }
   function updateDistrictPhotos(x:number,z:number,now:number) {
     const loading:Promise<void>[]=[]
     for (const photo of districtPhotos) {
-      const {id,tile,map,opacity}=photo, distance=-inset(tile,x,z)
+      const {id,tile,map,ground,opacity}=photo, distance=-inset(tile,x,z)
       photo.close=distance<photoDeparture
       if (map.value!==valley) {
-        opacity.value=clamp((now-photo.shown)/420,0,1)
+        const nearness=clamp((photoDeparture-distance)/(photoDeparture-photoApproach),0,1)
+        opacity.value=nearness*clamp((now-photo.shown)/420,0,1)
         if (!photo.close) {
           map.value.dispose()
           map.value=valley
+          ground.value?.dispose()
+          ground.value=null
+          photo.classes=undefined
           opacity.value=0
         }
       } else if (distance<photoApproach && now>=photo.retry) {
-        photo.loading??=(()=>{
-          const loader=photos(renderer,new THREE.LoadingManager(),mobile,locate)
-          return loader.load(id).finally(loader.dispose)
-        })().then(async texture=>{
+        photo.loading??=(async()=>{
+          const grid=gridOf(tile)
+          const [texture,bytes]=await Promise.all([loadDistrict(id),work('griglia',classBytes,pictureUrl('suolo-'+id),grid)])
+          const classes=new THREE.DataTexture(bytes,grid.columns,grid.rows,THREE.RedFormat)
+          classes.needsUpdate=true
           texture.colorSpace=THREE.SRGBColorSpace
           texture.anisotropy=4
-          await upload(renderer,[texture])
-          if (!photo.close) { texture.dispose(); return }
+          await upload(renderer,[texture,classes])
+          if (!photo.close) { texture.dispose(); classes.dispose(); return }
           map.value=texture
+          ground.value=classes
+          photo.classes=bytes
           photo.shown=performance.now()
-        }).catch(error=>{
+        })().catch(error=>{
           photo.retry=performance.now()+8000
           console.warn('Ortofoto della zona non disponibile · '+id,error)
         }).finally(()=>{ photo.loading=undefined })
@@ -326,7 +342,7 @@ async function start() {
   // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
   const paved=(x:number,z:number)=>onRoad(x,z,7) && airspace.footway(x,z)>airspace.floor(x,z)+.06
   let floored=(_x:number,_z:number)=>false
-  const lawns=Promise.all([work('classi',packedClasses,pictureUrl('suolo')),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classReader(classes) })
+  const lawns=Promise.all([work('classi',packedClasses,pictureUrl('suolo')),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classReader(classes,districtPhotos) })
   const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,work('foglie',leafLevels,pictureUrl('erba'),false).then(leafTexture))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
@@ -402,7 +418,11 @@ async function start() {
     light(x,z,renderer.shadowMap,performance.now(),blocks)
     blocks.update(new THREE.Vector3(x,y,z))
     await blocks.settled(metres,progress)
-    if (query.has('check')) await Promise.all(updateDistrictPhotos(x,z,performance.now()))
+    if (query.has('check')) {
+      await Promise.all(updateDistrictPhotos(x,z,performance.now()))
+      // The next frame after a test jump must show the finished sheets, even on a fast GPU.
+      for (const photo of districtPhotos) if (photo.map.value!==valley) photo.shown=performance.now()-420
+    }
     renderer.shadowMap.needsUpdate=true
   }
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,blocks,downloaded:()=>worker.total.bytes,visit,settle,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),

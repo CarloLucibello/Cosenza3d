@@ -118,6 +118,21 @@ test('Le versioni di una casa si dividono i pixel senza cambiare il materiale de
   assert.equal(back.material,material[0])
 })
 
+test('Una casa fuori campo continua a proiettare la sua ombra e torna in vista girandosi',async ()=>{
+  const {blocks,shown,go}=await game(await town(1))
+  await go(0)
+  const light=new THREE.Frustum(), view=new THREE.Frustum()
+  view.planes[0].set(new THREE.Vector3(1,0,0),-11)
+  blocks.seen(eye(0),100,view)
+  assert.ok(!shown().includes('casa 0'))
+  assert.ok(shown().includes('torre'))
+  assert.deepEqual(blocks.cast(light).map(m=>m.name),['casa 0'])
+  view.planes[0].set(new THREE.Vector3(-1,0,0),12)
+  blocks.seen(eye(0),200,view)
+  assert.ok(shown().includes('casa 0'))
+  assert.ok(!shown().includes('torre'))
+})
+
 test('Se il dettaglio arriva tardi entra gradualmente anche a camera ferma',async ()=>{
   const {scene,blocks,shown}=await game(await town(1))
   const here=eye(0)

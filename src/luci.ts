@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { cityTile } from './areas.ts'
-import { shareWithLit, skyGrid, tall, wide } from './cielo.ts'
+import { shareWithLit } from './cielo.ts'
 import { night } from './foschia.ts'
 import { lampKinds, openLamp, tints, type Span } from './lampada.ts'
 import { uniform } from './ricette.ts'
@@ -56,7 +56,7 @@ float spanLight(float s,float t,float y,vec3 facing) {
     #ifdef ON_GROUND
     float rise=5.*smoothstep(.93,.6,facing.y);
     #else
-    float rise=place.y-${skyGrid.base}.-texture2D(skyGround,((place.xz-vec2(${west}.,${north}.))/${skyGrid.step*skyGrid.coarse}.+.5)/vec2(${wide}.,${tall}.)).r;
+    float rise=overGround(skyPlace(place.xz),place.y);
     #endif
     float bridge=0.;
     #ifndef ON_GROUND

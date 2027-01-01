@@ -1,3 +1,4 @@
+import { classTile, contains } from './areas.ts'
 import type { GroundKind } from './classi.ts'
 import { clamp, dist, type Ground, type Network, type Point } from './geo.ts'
 import { pavingBounds, pavingRecord, type Paving } from './piazzali.ts'
@@ -9,10 +10,25 @@ export type StallRow={x:number,z:number,dx:number,dz:number,length:number,half:n
 type Road=Network['roads'][number]
 export type RoadKind=typeof roadKinds[number]
 export type Markings={styles:RoadKind[],crossings:[index:number,distance:number][],surfaces?:[index:number,surface:RoadKind][]}
-type Roadside={surface?: (x:number,z:number)=>GroundKind,sidewalk:Ground}
+type Roadside={surface?: (x:number,z:number)=>GroundKind,sidewalk:Ground,ground?:Ground}
 
 const record=8
 const paved=(kind:GroundKind|undefined)=>kind==='asfalto' || kind==='lastre' || kind==='cemento'
+
+// Where a winding road crosses a bank on the 5 m grid, pull the edge back from the steep part, in decimetres.
+function setback(ground:Ground,x:number,z:number,nx:number,nz:number,half:number) {
+  // Sample a strip, so a diagonal of the triangulation cannot make the painted edge jump sideways.
+  const at=(d:number)=>{
+    const u=x+nx*d, v=z+nz*d
+    return .5*ground(u,v)+.25*(ground(u+nz*1.6,v-nx*1.6)+ground(u-nz*1.6,v+nx*1.6))
+  }
+  let cut=0
+  for (let d=half;d>=.3*half;d-=.5) {
+    const grade=Math.abs(at(d+.5)-at(d-.5))
+    cut=Math.max(cut,(half-d+.5)*clamp((grade-.24)/.28,0,1))
+  }
+  return Math.round(10*Math.min(cut,half*.7,6.3))
+}
 
 // The raised pavement is already a mesh. A paved yard must meet the road at grade.
 function verge({surface,sidewalk}:Roadside,x:number,z:number,nx:number,nz:number,half:number) {
@@ -86,9 +102,15 @@ export function roadSurface(roads:Road[],{styles,crossings,surfaces=[]}:Markings
         const tx=dx+(adjacent?.dx??0), tz=dz+(adjacent?.dz??0), norm=Math.hypot(tx,tz)
         const nx=norm>1e-5?-tz/norm:-dz, nz=norm>1e-5?tx/norm:dx
         const d=length*k/steps, sx=x+dx*d, sz=z+dz*d
-        margins.push(verge(roadside,sx,sz,-nx,-nz,half) | verge(roadside,sx,sz,nx,nz,half)<<2)
+        const left=verge(roadside,sx,sz,-nx,-nz,half), right=verge(roadside,sx,sz,nx,nz,half)
+        let pair=left | right<<2
+        if (roadside.ground && !contains(classTile,sx,sz) && (kind==='street' || kind==='avenue' || kind==='single' || kind==='service')) {
+          if (left!==3) pair|=setback(roadside.ground,sx,sz,-nx,-nz,half)<<4
+          if (right!==3) pair|=setback(roadside.ground,sx,sz,nx,nz,half)<<10
+        }
+        margins.push(pair)
       }
-      const constant=margins.slice(start).every(sample=>sample===margins[start])
+      const constant=(!steps || margins[start]<16) && margins.slice(start).every(sample=>sample===margins[start])
       const profile=steps?(constant?margins[start]:start+16):0
       if (constant) margins.length=start
       insert(road,kind,x,z,dx,dz,length,half,along,profile)

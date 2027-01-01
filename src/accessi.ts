@@ -17,6 +17,7 @@ type Survey=ReturnType<typeof collectEntrances>
 
 type Surface={
   ground:Ground,sidewalk:Ground,structures:Obstacle[],barriers:Obstacle[],furniture:Obstacle[],plants:Plant[],mobile:boolean,covered:Uint8Array
+  drawn?:Ground // the near terrain as drawn, which can stand off `ground` between its nodes
   groundKind?:(x:number,z:number)=>GroundKind,wet?:(x:number,z:number)=>boolean
   /** The stepped lanes, drawn with the steps of the doors: they give way to those. */
   lanes?:(taken:Ground,sector:(x:number,z:number)=>Batch)=>Obstacle[]
@@ -107,6 +108,33 @@ function* plans(door:Entrance,half:number,shared:boolean,floor:Ground,sidewalk:G
   }
 }
 
+// The width of the door that the shader draws in its bay.
+const leaf=({type,width}:Entrance)=>type==='F'?width-.7:type==='E' || type==='O'?1.7:Math.min(1.7,Math.max(1.25,width*.5))
+
+// Where no flight fits: one or two low steps before the door, if the ground falls little enough and stays under them.
+function frontSteps(door:Entrance,{floor,drawn,free,others}:{floor:Ground,drawn:Ground,free:(p:Point)=>boolean,others:Survey['openings']}) {
+  const at=approach(door), level=door.level+.045 // like the landings, under the sill that the shader draws
+  // A step may not stand in front of another opening, around a corner or across a narrow lane.
+  const covers=([x,z]:Point)=>others.some(({at:[u,v],normal:[nx,nz],width})=>{
+    const t=(x-u)*nx+(z-v)*nz
+    return t>-.2 && t<1.3 && Math.abs((x-u)*nz-(z-v)*nx)<width/2-.05
+  })
+  for (const margin of [.2,0]) for (const depths of [[.6],[.6,.3],[.3,.3]]) {
+    const half=leaf(door)/2+margin, depth=depths.reduce((a,b)=>a+b), foot=floor(...at(depth+.14))
+    const rise=(level-foot)/(depths.length+1)
+    let to=0
+    const steps=depths.map((d,i)=>({from:to,to:to+=d,top:level-(i+1)*rise}))
+    // 55 cm out, where the threshold is measured, one stands within a step of it. Packing rounds the heights.
+    if (rise<.08 || rise>.186 || door.level-steps.find(s=>s.to>=.55)!.top>.35) continue
+    const treads=steps.flatMap(({from,to,top})=>Array.from({length:4},(_,k)=>from+(to-from)*k/3).flatMap(t=>
+      Array.from({length:9},(_,j)=>({top,t,side:j===0 || j===8 || t===depth,p:at(t,half*(j/4-1))}))))
+    // Ground climbing across the front may not cover a tread by more than 3 cm, which would leave a wedge.
+    if (treads.some(({top,t,side,p})=>Math.max(floor(...p),drawn(...p))-top>.03 || side && top-floor(...p)>.35 ||
+          t>=.49 && (!free(p) || covers(p) || (stradaVicina(p,12)?.distance??Infinity)<.08))) continue
+    return {half,steps}
+  }
+}
+
 // A row of shops has a common landing, stepped at the joints between bays.
 function rows(entries:Entrance[]) {
   const groups:Entrance[][]=[]
@@ -192,6 +220,7 @@ function pathBeside(at:ReturnType<typeof approach>,last:Step,width:number,{groun
 const face=new THREE.Color('#ada698'), stone=new THREE.Color('#d6cebb'), riser=new THREE.Color('#afa89c')
 const rim=new THREE.Color('#dad4c7'), joint=new THREE.Color('#7b7467'), iron=new THREE.Color('#534f47')
 const pathStone=new THREE.Color('#afa99b'), pathSeam=new THREE.Color('#817a70')
+const worn={stone,face,riser,rim,joint}
 
 function buildPath(out:Batch,at:ReturnType<typeof approach>,path:Path,ground:Ground) {
   const count=Math.ceil(Math.max(...path.ends.map(({to})=>to-path.from))/.48)
@@ -215,7 +244,17 @@ function buildPath(out:Batch,at:ReturnType<typeof approach>,path:Path,ground:Gro
   }
 }
 
-function buildStep(out:Batch,{normal:[nx,nz]}:Entrance,ring:Point[],top:number,bottom:number,inward:boolean,outward:boolean) {
+const grey=new THREE.Color('#93908a')
+const light=({r,g,b}:THREE.Color)=>.2126*r+.7152*g+.0722*b
+// A grey stone for the front steps, no paler than the wall beside it. Worn nosings and dark risers keep them readable in shade.
+function tint(wall:THREE.Color):typeof worn {
+  const tread=grey.clone().multiplyScalar(Math.min(1,light(wall)/light(grey)))
+  const side=tread.clone().multiplyScalar(.75)
+  return {stone:tread,face:side,riser:side,rim:tread.clone().multiplyScalar(1.15),joint:tread.clone().multiplyScalar(.6)}
+}
+
+function buildStep(out:Batch,{normal:[nx,nz]}:Entrance,ring:Point[],top:number,bottom:number,inward:boolean,outward:boolean,
+                   {stone,face,riser,rim,joint}=worn) {
   const [a,b,c,d]=ring.map(([x,z]):Vec=>[x,top,z])
   const width=dist(ring[0],ring[1]), slabs=Math.max(1,Math.round(width/.94))
   const shift=([x,y,z]:Vec,s:number):Vec=>[x+s*nz,y,z-s*nx]
@@ -279,7 +318,7 @@ function handrails(out:Batch,obstacles:Obstacle[],door:Entrance,half:number,step
 }
 
 export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obstacle[] {
-  const {ground,sidewalk,structures,barriers,furniture,plants,mobile,covered}=surface
+  const {ground,drawn=ground,sidewalk,structures,barriers,furniture,plants,mobile,covered}=surface
   survey.finish()
   const occupied=spatialIndex([...structures,...barriers,...furniture],.47), paved=coverReader(covered)
   const floor:Ground=(x,z)=>Math.max(ground(x,z),sidewalk(x,z))
@@ -293,11 +332,13 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
   }
   const ramps:Ramp[]=[]
   const paths:{ramp:Ramp,path:Path,out:Batch}[]=[]
+  const alone:Entrance[]=[]
   for (const row of rows(survey.entries)) {
     const door=row.find(e=>'PQFOE'.includes(e.type))??row[Math.floor(row.length/2)]
     const [x,z]=door.at
     if (!contains(city,x,z)) continue
     const at=approach(door), half=Math.min(door.width/2-.05,row.length>1?1.05:.82)
+    let built=false
     for (const steps of plans(door,half,row.length>1,floor,sidewalk)) {
       const parts=partsOf(row,door,half,steps)
       if (!flightFits(steps,parts,at,half,ground,floor,blocked)) continue
@@ -315,8 +356,10 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
         obstacles.push({ring,top,tread:true,edificio:entry.edificio,origine:origine(entry)})
       }
       if (row.length===1 || landing.to>.9) handrails(out,obstacles,door,half,steps,mobile)
+      built=true
       break
     }
+    if (!built) alone.push(...row)
   }
   const stepsAt=spatialIndex(obstacles,0)
   for (const {ramp,path,out} of paths) {
@@ -328,7 +371,25 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
     coverCourts(covered,[{origin:ramp.door.at,axis:ramp.door.normal,rects:[[path.from,path.from+length,-path.half,path.half]]}])
     surface.paths?.push({ring:[at(path.from,-path.half),at(path.from,path.half),at(path.ends[2].to,path.half),at(path.ends[0].to,-path.half)],top:Infinity})
   }
-  const stepped=surface.lanes?.(stepsAt,sector) ?? []
+  // Front steps come last, and leave the flights as they are.
+  const free=(p:Point)=>contains(city,...p) && !blocked(...p) && stepsAt(...p)===-Infinity
+  for (const door of alone) {
+    const at=approach(door)
+    // Only doors, portals, halls and porticoes whose threshold is left high.
+    if (!'PQFOE'.includes(door.type) || door.level-floor(...at(.55))<=.36) continue
+    const others=survey.openings.filter(v=>{ const d=dist(v.at,door.at); return d>.01 && d<4 })
+    const front=frontSteps(door,{floor,drawn,free,others})
+    if (!front) continue
+    const {half,steps}=front, out=sector(...door.at), look=tint(door.tone)
+    ramps.push({door,row:[door],steps})
+    coverCourts(covered,[{origin:door.at,axis:door.normal,rects:steps.map(({from,to})=>[from,to,-half,half])}])
+    for (const {from,to,top} of steps) {
+      const ring=[at(from,-half),at(from,half),at(to,half),at(to,-half)]
+      buildStep(out,door,ring,top,Math.min(...ring.map(p=>Math.min(ground(...p),drawn(...p))),top-.2)-.18,false,true,look)
+      obstacles.push({ring,top,tread:true,edificio:door.edificio,origine:origine(door)})
+    }
+  }
+  const stepped=surface.lanes?.(spatialIndex(obstacles,0),sector) ?? []
   const material=weather(new THREE.MeshLambertMaterial({vertexColors:true}),'plaster')
   for (const out of sectors.values()) {
     const geo=geometry([out]),mesh=new THREE.Mesh(geo,material)

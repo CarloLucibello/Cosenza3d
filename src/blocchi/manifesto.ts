@@ -1,6 +1,6 @@
 import type { Index } from './formato.ts'
 
-export const cityFormat=1
+export const cityFormat=2
 export const phoneManifest=`citta/telefono-v${cityFormat}.json`
 export type CityFile={size:number, hash:string}
 export type CityManifest={format:number, revision:number, id:string, index:string, files:Record<string,CityFile>}

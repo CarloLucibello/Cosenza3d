@@ -415,8 +415,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         if(pedestrian) {
           if(historic) for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
           for(const {pose,walk,name} of districtVisits) depart('walk',name,()=>{jump(pose);land(walk)})
-          for (const {nome,x,z} of addedVisits) depart('walk',nome,()=>{
-            if (!land({x,z,heading:flight.pose.heading,pitch:0})) status.textContent=noLanding
+          for (const {nome,x,z,walk} of addedVisits) depart('walk',nome,()=>{
+            if (!land({x,z,heading:walk?.heading??flight.pose.heading,pitch:walk?.pitch??0})) status.textContent=noLanding
           })
           return
         }
@@ -426,7 +426,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
           action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
         }
         for (const {pose,name} of districtVisits) depart('goto',name,()=>jump(pose))
-        for (const {nome,x,z} of addedVisits) depart('goto',nome,()=>flyOver(x,z))
+        for (const {nome,x,z,pose} of addedVisits) depart('goto',nome,()=>pose?jump(pose):flyOver(x,z))
       }
       atlas.onclick=e=>{
         kept=e.timeStamp-pressed>reading

@@ -1,7 +1,7 @@
-import { packSky, skyGrid, tall, wide } from '../cielo.ts'
+import { packSky, skyGrid, skyPages, tall, wide, type SkyPlanes } from '../cielo.ts'
 import type { Ground, Obstacle } from '../geo.ts'
 
-const {step,coarse,low,high,base,levels,west,north,columns,rows}=skyGrid
+const {step,coarse,low,high,base,levels,west,north,columns,rows}=skyGrid, {slot,deep,pages}=skyPages
 // Heights are sampled twice as finely as the shares, so that narrow streets stay open.
 const fine=step/2, across=2*columns, down=2*rows
 const reach=[2,4,6,8,11,15,20,28,40,60,90], directions=16
@@ -64,11 +64,39 @@ function spread(values:Float32Array,known:Uint8Array) {
 type Reuse=(parts:Uint8Array[],make:()=>Uint8Array)=>Uint8Array
 const bytesOf=({buffer,byteOffset,byteLength}:ArrayBufferView)=>new Uint8Array(buffer as ArrayBuffer,byteOffset,byteLength)
 
+/** Cuts the whole grid into the pages of src/cielo.ts. */
+export function paged(shares:Uint8Array[],heights:Uint16Array):SkyPlanes {
+  const inside=(i:number,n:number)=>Math.min(n-1,Math.max(0,i)), ground=new Uint16Array(pages.length*deep**2)
+  const cut=shares.map(plane=>{
+    const out=new Uint8Array(pages.length*slot**2)
+    let at=0
+    for (const {i,j,side} of pages) for (let y=-1;y<slot-1;y++) for (let x=-1;x<slot-1;x++) {
+      let sum=0
+      for (let b=0;b<side;b++) for (let a=0;a<side;a++) sum+=plane[inside(j+y*side+b,rows)*columns+inside(i+x*side+a,columns)]
+      out[at++]=Math.round(sum/side**2)
+    }
+    return out
+  })
+  let at=0
+  for (const {i,j,side} of pages) for (let y=0;y<deep;y++) for (let x=0;x<deep;x++) ground[at++]=heights[inside(j/coarse+y*side,tall)*wide+inside(i/coarse+x*side,wide)]
+  return {shares:cut,ground}
+}
+
+/** The share of the sky seen by each square of the grid, low and high, and the height of the ground every `coarse` squares. */
+export function wholeSky(ground:Ground,structures:Obstacle[]) {
+  const {floor,top}=relief(ground,structures)
+  return {shares:horizons(floor,top),heights:soil(ground)}
+}
+function soil(ground:Ground) {
+  const heights=new Uint16Array(wide*tall)
+  for (let j=0;j<tall;j++) for (let i=0;i<wide;i++) heights[j*wide+i]=Math.max(0,Math.round(2*(ground(west+i*coarse*step,north+j*coarse*step)-base)))
+  return heights
+}
+
 /** The file read by `hideSky`: the horizon of each square in 16 directions, from the ground and the buildings of the game. */
 export function skyFile(ground:Ground,structures:Obstacle[],reuse:Reuse=(_,make)=>make()) {
-  const {floor,top}=relief(ground,structures), heights=new Uint16Array(wide*tall)
-  for (let j=0;j<tall;j++) for (let i=0;i<wide;i++) heights[j*wide+i]=Math.max(0,Math.round(2*(ground(west+i*coarse*step,north+j*coarse*step)-base)))
-  return reuse([floor,top,heights].map(bytesOf),()=>packSky(horizons(floor,top),heights))
+  const {floor,top}=relief(ground,structures), heights=soil(ground), places=Int32Array.from(pages.flatMap(({i,j,side})=>[i,j,side]))
+  return reuse([floor,top,heights,places].map(bytesOf),()=>packSky(paged(horizons(floor,top),heights)))
 }
 
 function horizons(floor:Float32Array,top:Float32Array) {

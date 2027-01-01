@@ -79,7 +79,7 @@ export type MeshRecord={
   /** Flags: 1 casts, 2 receives, 4 lines, 8 only for the shadow map, 16 casts only in the sharp map around the camera, 32 only in the wide one. */
   flags:number
   order?:number
-  /** Box in the world, for what casts. */
+  /** Bounds in world coordinates. Older blocks have them only for shadow casters. */
   box?:number[]
   /** With `pose`, `at` is a place in the stream of poses (`long:36`, see posa.ts), not of matrices. */
   instances?:{count:number, at:number, pose?:true, tint?:number, sphere:number[], box:number[]}

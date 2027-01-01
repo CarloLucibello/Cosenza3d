@@ -147,7 +147,7 @@ export const measureComputer=(browser,url,errors)=>flights(browser,url,errors,co
 
 // Leave room for new places. For small changes compare with the measurements in docs/prova-di-volo.md. Memory is in MB.
 export const limits={calls:300,triangles:1050000,shadowFrameCalls:520,textures:180,geometries:105}
-export const computerLimits={calls:750,triangles:4000000,shadowFrameCalls:1650,textures:1050,geometries:300}
+export const computerLimits={calls:750,triangles:4000000,shadowFrameCalls:1650,textures:1000,geometries:300}
 
 export function checkLimits({centro,corso},profile='telefono') {
   const most={telefono:limits,computer:computerLimits}[profile]

@@ -25,11 +25,13 @@ Dal worktree, prepara il parquet [EUBUCCO della Calabria](../edifici.md#rigenera
 
 ```sh
 uv run --script scripts/quattromiglia-unical.py --scarica-lidar
+uv run --script scripts/profili.py --estensioni
+uv run --script scripts/suolo-classi.py --estensioni quattromiglia-unical
 uv run --script scripts/ortofoto-telefono.py quattromiglia-unical
 ```
 
 Il foglio di dettaglio va da X −4950 a 350 m e da Z −9200 a −6450 m. Nella sovrapposizione con Rende lo scarto assoluto medio sui nodi a 5 m è di 2,5 cm fra le nuove quote prima dell’arrotondamento e il foglio precedente. Il comando ammette `--tinitaly <dem.tif>` come riserva per le celle senza LiDAR. [Oltre il limite di volo](../dintorni.md)
 
-Il confronto a 1 m con il rilievo dà uno scarto assoluto medio di 0,11 m sul terreno, 0,34 m sulle case di fonte LiDAR e 0,71 m sui ponti. Per le case misurate il 90º percentile è di 0,67 m. [Controllo delle quote](../rilievo.md#controllare-il-gioco-con-il-rilievo)
+Il confronto a 1 m con il rilievo dà uno scarto assoluto medio di 0,11 m sul terreno, 0,31 m sulle case di fonte LiDAR e 0,71 m sui ponti. Per le case misurate il 90º percentile è di 0,60 m. Le 200 parti dei Cubi mantengono le proprie schede quando si rigenerano le [altre 4.315 parti](realismo-estensioni.md). [Controllo delle quote](../rilievo.md#controllare-il-gioco-con-il-rilievo)
 
 Con i 7,48 km² aggiunti, il file delle collisioni occupa 1,56 MB in gzip. Nel collaudo si apre in 107 ms. Il limite per le estensioni della mappa è di 2,2 MB. Il tempo di apertura deve restare sotto 400 ms nel collaudo locale e sotto 1 secondo sul runner GitHub, dove la misura avviene in parallelo agli altri test.

@@ -83,7 +83,7 @@ uv run --script scripts/alberi.py --specie               # solo specie e filari 
 
 Fuori dall'area esplorabile restano gli alberi del rilievo. Le piante messe a mano nei luoghi restano; un albero dei dati entro la loro chioma è lo stesso albero e non si ripete (`forest()`). I tronchi che bloccano il cammino sono quelli di `trunks()`, come prima.
 
-Risultato: 79.599 alberi (68.203 latifoglie, 7.944 ulivi, 1.537 salici, 951 pini, 561 arbusti, 322 cipressi, 48 pioppi e 33 conifere dei filari), 339 kB. I dischi coprono il 77% della chioma 2024 in città (blocchi con più dell'8% di case) e l'80% fuori.
+Risultato: 79.632 alberi (68.203 latifoglie, 7.944 ulivi, 1.537 salici, 951 pini, 561 arbusti, 322 cipressi, 48 pioppi e 66 conifere dei filari), 339 kB. I dischi coprono il 77% della chioma 2024 in città (blocchi con più dell'8% di case) e l'80% fuori.
 
 Limiti: SAM conta come chioma anche siepi e arbusti, e il suolo sotto un bosco fitto non si vede; la specie si indovina; nel bosco le chiome sono tagli regolari, non individui. Fonte e licenza dell'ortofoto in `public/data/README.txt`.
 

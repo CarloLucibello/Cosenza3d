@@ -48,7 +48,7 @@ function drawnGround(points:Float32Array,triangles:number[],ground:Ground):Groun
 
 /**
  * Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. Returns the height of
- * the far ground as it is drawn.
+ * the far and the near ground as they are drawn.
  */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
@@ -86,7 +86,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex((line,k)=>line>v || k===lines.length-1), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
     return across?ground(x,a)*(1-t)+ground(x,b)*t:ground(a,z)*(1-t)+ground(b,z)*t
   }
-  let distant=ground
+  let distant=ground, drawn=ground
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
     const xs=close?narrow(left,east):farX, zs=close?narrow(top,south):farZ
@@ -309,6 +309,11 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       distant=drawnGround(points,whole,ground)
       continue
     }
+    drawn=(x,z)=>{
+      const col=Math.floor((x-left)/5), row=Math.floor((z-top)/5), cells:number[]=[]
+      if (col>=0 && col<n-1 && row>=0 && row<rows-1 && owner[row*n+col]) cell(row*n+col,cells)
+      return drawnGround(points,cells,ground)(x,z)
+    }
     // Squares of every level, nested: a square holds the finer levels inside it, which it shows up to its distance.
     type Square={key:number, col:number, row:number, bounds:THREE.Box3, fine:THREE.Mesh[], home:THREE.Object3D, group?:THREE.Group}
     const squares=levels.map(()=>new Map<string,Square>())
@@ -433,7 +438,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
     }
   }
-  return distant
+  return {distant,drawn}
 }
 
 export function waterways(scene: THREE.Scene, channels: Channel[]) {

@@ -3,7 +3,7 @@ import { addAccesses, collectEntrances } from './accessi.ts'
 import { streetTerrain } from './sedeStradale.ts'
 import { scalinate } from './scalinate.ts'
 import { banksAlongRoads } from './scarpate.ts'
-import { type Area, center, city, contains, corsoTile, east, eastTile, extensions, linkTile, north, northTile, oldTownTile, originalCity, rende, rendeTile, valleyTile, west, westTile } from './areas.ts'
+import { type Area, center, city, classTile, contains, corsoTile, east, eastTile, extensions, linkTile, north, northTile, oldTownTile, originalCity, rende, rendeTile, valleyTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings, overBridges } from './bridges.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
@@ -48,7 +48,7 @@ export type Survey={
   edifici:IndiceEdifici
   heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est'|'rende',Int16Array>
   buildings:BuildingPart[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, suburb:LinkDistrict, pavements:Sidewalks
-  extensions?: (LinkDistrict & {id:string, heights:Int16Array, styles?:RoadKind[]})[]
+  extensions?: (LinkDistrict & {id:string, heights:Int16Array, styles?:RoadKind[], classes?:Uint8Array})[]
   /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
   prospetti?:Parameters<typeof leggiProspetti>[0]
   classes?:Uint8Array
@@ -129,13 +129,13 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
   const extensionsBuilt=added.map(({id,tile,data})=>buildExtension(scene,id,tile,data,ground,mobile))
-  const groundKind=classes && groundReader(classes), paved=pavingReader(paving)
+  const groundKind=classes && groundReader(classes,added.map(({tile,data})=>({tile,classes:data.classes}))), paved=pavingReader(paving)
   const surface=groundKind && ((x:number,z:number)=>paved(x,z)??groundKind(x,z))
-  const streets=roadSurface(roads,{...pavements,styles},{surface,sidewalk},paving)
+  const streets=roadSurface(roads,{...pavements,styles},{surface,sidewalk,ground},paving)
   const extraPaving:(()=>void)[]=[]
   const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
-  const sheets=added.map(({id,tile})=>({photo:'valley',photoArea:valleyTile,area:tile,over:[{photo:id,area:tile,opacity:id+'-opacita'}]}))
-  const distant=await terrain(scene,outer.terrain,[...sheets,{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
+  const sheets=added.map(({id,tile})=>({photo:'valley',photoArea:valleyTile,area:tile,over:[{photo:id,area:tile,opacity:id+'-opacita',classes:'suolo-'+id}]}))
+  const {distant,drawn}=await terrain(scene,outer.terrain,[...sheets,{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
   if (beyond) surroundings(scene,beyond,distant,mobile,extended)
@@ -164,7 +164,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
   const paths:Obstacle[]=[]
-  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
+  structures.push(...addAccesses(scene,entrances,{ground,drawn,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
     lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
       taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
   const onPath=spatialIndex(paths,.6)
@@ -186,7 +186,8 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   // The road up to the castle has tall grey poles instead: castello-ottagono, 2026.
   const lanterns=new Set([...streets.stone].filter(([path])=>!path.every(([x,z])=>x<35 && z>280)))
   const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,old:lanterns,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
-    free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && onPath(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
+    free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && onPath(x,z)===-Infinity &&
+      (contains(classTile,x,z)?streets.clear(road,[x,z],.25):streets.clear(undefined,[x,z],1))})
   furniture.push(...posts)
   joinModels(scene,500)
   return {scene,lamps,span,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes,

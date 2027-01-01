@@ -4,7 +4,7 @@ Ogni quadrato di 2 m attorno a chi gioca ha una classe che dà al terreno colore
 
 ## Le classi
 
-Il file `public/data/suolo.webp` (990 kB, senza perdita) ha un byte per quadrato di 2 m su `cityTile`, righe da nord a sud. Si legge con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
+Il file `public/data/suolo.webp` (990 kB, senza perdita) ha un byte per quadrato di 2 m su `classTile`, righe da nord a sud. Le estensioni hanno ciascuna un foglio `suolo-<id>.webp` nello stesso formato. Si leggono con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
 
 | Bit | Contenuto |
 |---|---|
@@ -15,6 +15,25 @@ Il file `public/data/suolo.webp` (990 kB, senza perdita) ha un byte per quadrato
 Fonti, nell'ordine in cui pesano: strade, marciapiedi, fiumi e case del gioco; ortofoto AGEA 2024 (0,46 m/px) letta per colore e texture su pixel di 1 m, con le stesse correzioni dell'alone di `scripts/colori.py`; aree di OpenStreetMap (parcheggi, campi, piazze, parchi, cantieri, ferrovia) da `.cache/osm`. Il colore dell'ortofoto si confronta con 32 prototipi trovati con k-means e battezzati a occhio su ritagli di tutta l'area. Sotto alberi e ombre vale la classe del terreno più vicino, entro 14 m; il resto è terra all'aperto e cemento fra le case. Fra le case l'erba secca diventa cemento, e l'asfalto lontano dalle strade o troppo scuro (ombra) viene riletto dai vicini. Asfalto, lastre e cemento non stanno su più di 18° (pendenza su 6 m del terreno del gioco, letto con `scripts/suolo.mjs`): sulla scarpata vale la classe del terreno vegetale o nudo più vicino entro 20 m, altrimenti «incolto». Sopra i 40°, a meno di 6 m da una strada o da una casa, è un muro di sostegno: resta cemento, con le strisce dell'acqua che scola. Le strade disegnate non cambiano. Su 1,46 milioni di quadrati oltre 18°, la quota pavimentata passa dal 7,3 % al 2,1 % (resta sotto le strade e sui muri); 120 mila quadrati (48 ha, 1,7 % dell'area) cambiano classe. Le isole sotto 80 m² spariscono.
 
 Per rigenerarlo: `uv run --script scripts/suolo-classi.py` (un minuto, scarica da AGEA i tasselli mancanti in `.cache/agea`, 25 MB per tutta l'area). Con `--debug` lascia in `.cache/suolo/` le classi senza i bit alti. Le mappe di dettaglio si rifanno con `uv run --script scripts/suolo-dettagli.py`.
+
+## I riquadri delle estensioni
+
+Per gli otto riquadri ci sono due letture della stessa ortofoto AGEA 2024. Quella a 1 m serve al colore di campi, sterrati e vegetazione. Quella a 2 m distingue i materiali, la distanza dalle case e il sottobosco. I due fogli seguono il rettangolo del terreno, compreso il margine esterno all’area di volo. Le otto griglie di classi contengono 12.022.725 celle, comprese le sovrapposizioni, e occupano in tutto 1,13 MB su disco.
+
+Il colore parte dalla tinta del materiale. Nei campi varia con la differenza di verde tra due intorni di 1,4 e 9 m. Sotto le chiome il verde è più scuro. Il disegno conserva gli appezzamenti senza imprimere i tetti, le auto o le ombre del giorno dello scatto. La griglia dei materiali usa le impronte delle case a 50 cm, le strade e i corsi d’acqua del gioco, le aree di OpenStreetMap e la pendenza del terreno. Il filtro di maggioranza è di 5 m e rimuove le isole sotto i 20 m². Fra una facciata e la carreggiata si stima un accesso minerale nei primi 8 m, fino a 11 m nelle zone dense e pianeggianti. Dove lo spazio arriva a 13 m resta una fascia sotto i 4 m al piede del muro. Le soglie sono stime. Sono esclusi il verde e i campi sportivi dichiarati in mappa e i binari.
+
+Ai bordi valgono le precedenze delle mesh. I quattro fogli di `classTile` coprono quelli aggiunti, fra questi prevale l’ultimo in [estensioni.json](../src/estensioni.json). Nella sovrapposizione si riprendono le classi originali e nei 24 m successivi si attenua la differenza fra le tinte. Sulla scarpata il margine della strada arretra in base alle quote sui due lati, senza cambiare l’asse o le collisioni. Ogni 4 m al massimo si misura il dislivello trasversale su 1 m, pesando anche due sezioni vicine. Tra il 24% e il 52% di pendenza il ciglio arretra gradualmente, fino al 70% della semilarghezza. I due arretramenti, in decimetri, occupano i bit 4–9 e 10–15 del campione del margine. Lo shader li interpola lungo la strada e attenua la striscia di vernice sul lato della scarpata.
+
+In volo la griglia del riquadro usa lo stesso campionatore della griglia centrale. Il worker la legge una volta per il materiale e per i ciuffi. Il telefono carica colore e classi a 480 m dal bordo e li libera a 760 m, il computer a 850 e 1.700 m. Prima dell’arrivo e dopo lo scaricamento resta il terreno della valle. Su telefono i fogli opachi KTX2 usano ETC2 o, dove manchi e sia disponibile S3TC sRGB, BC1. Entrambi occupano 4 bit per pixel.
+
+Dopo aver generato terreno, edifici, strade e chiome dei riquadri, usa gli estratti OpenStreetMap in `.cache/osm/<id>.json` e i tasselli AGEA in `.cache/agea`. Per rifare tutti gli otto fogli e le versioni per telefono esegui
+
+```sh
+uv run --script scripts/suolo-classi.py --estensioni
+uv run --script scripts/ortofoto-telefono.py portapiana casali-est quattromiglia-unical castrolibero rende-borgo diodato santippolito-partenope donnici
+```
+
+Il primo comando accetta anche una lista di ID dopo `--estensioni`. Per aggiornare solo le chiome aggiungi `--sottobosco` al primo comando e salta il secondo. Con `--debug` controlla il ritaglio dell’ortofoto e le pendenze in `.cache/suolo`. I [test dei riquadri](../tests/suolo-estensioni.test.mjs) verificano l’ordine di lettura, le superfici sotto le case e gli assi stradali, e la continuità del ciglio su due tratti.
 
 ## Il materiale
 

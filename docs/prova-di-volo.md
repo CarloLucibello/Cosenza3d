@@ -839,6 +839,27 @@ Con i 7,48 km² di [Quattromiglia, Arcavacata e UniCal](places/quattromiglia-uni
 | Computer · Corso | 640 | 3.108.173 | 1.373 | 868 | 219 |
 | Limite computer | 750 | 4.000.000 | 1.650 | 1.050 | 300 |
 
+## Texture più leggere con la mappa estesa
+
+Con [Andreotta, Castrolibero, Rende centro storico](https://github.com/CarloLucibello/Cosenza3d/pull/233) e [Donnici](https://github.com/CarloLucibello/Cosenza3d/pull/234) la superficie navigabile è arrivata a 46,3 km² e il volo sul Corso da telefono a 181 MB di texture, oltre il limite di 180. Due modifiche tolgono memoria senza cambiare l’immagine:
+
+- **Luce del cielo a pagine.** Le due texture coprivano tutto il rettangolo che contiene la città, 174 km². Ora tengono intere solo le parti con il terreno di gioco. [Come funziona](materiali.md#luce-fra-i-palazzi-e-ombre-vicine)
+- **Ombre sul computer come sul telefono.** La GPU confronta direttamente la profondità, a 24 bit, e non serve più una texture di colore a 4 byte per pixel. Sul telefono le due mappe larghe condividono il colore, che nessuno legge.
+
+Misure del 1º gennaio 2027 in Chromium sulla RTX 5090, rispetto a `main` a `7e92a0f`. Chiamate, triangoli e geometrie non cambiano.
+
+| Texture, MB stimati | Prima | Dopo | Limite |
+|---|---:|---:|---:|
+| Telefono · volo sul Corso | 181 | 166 | 180 |
+| Telefono · 592 pose libere | 186 | 171 | 180 |
+| Computer · 592 pose libere | 974 | 899 | 1.000 |
+
+Il limite da computer scende da 1.050 a 1.000 MB. La memoria JavaScript sul telefono cala di 26 MB, perché le copie dei dati del cielo si liberano dopo l’invio alla GPU, e resta ferma nei giri ripetuti di `scripts/flusso-check.mjs`. Il file del cielo passa da 2,9 a 2,4 MB.
+
+Trovare la pagina costa una lettura in più per pixel: il passaggio principale della scena da telefono dura fra l’1 e il 4% in più in sei viste. Sul computer le ombre compensano e dura fra l’1 e il 4% in meno.
+
+`scripts/confronta.mjs` non trova differenze visibili in 85 viste per profilo, alle 9 e alle 21:30, e sul computer anche alle 18:30. Lo stesso vale per 20 viste dai bordi della mappa verso l’esterno, dove le pagine sono meno dettagliate. Lo scarto massimo è 1,3 livelli su 255, a parte una vista sul bordo che ripetuta è rientrata nel rumore della cattura.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

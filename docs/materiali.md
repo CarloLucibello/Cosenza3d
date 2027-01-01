@@ -80,7 +80,9 @@ Per ripetere il confronto [prima](volo/ombre-balconi-prima.jpg) e [dopo](volo/om
 
 ### Luce fra i palazzi e ombre vicine
 
-In una strada stretta arriva meno luce dal cielo che in piazza. In fase di build `src/blocchi/volta.ts` misura, ogni 4 m e in 16 direzioni, quanto cielo resta visibile a 1,5 e a 10 m da terra fra gli edifici del gioco. Sotto i 30 m lo shader attenua la luce diffusa in proporzione, fino a circa il 40% dove il cielo non si vede. Il file pesa 0,8 MB compresso e arriva dopo l’avvio, con una dissolvenza di un secondo. Non contiene ombre del sole e quindi vale a ogni ora. Gli alberi non sono considerati.
+In una strada stretta arriva meno luce dal cielo che in piazza. In fase di build `src/blocchi/volta.ts` misura, ogni 4 m e in 16 direzioni, quanto cielo resta visibile a 1,5 e a 10 m da terra fra gli edifici del gioco. Sotto i 30 m lo shader attenua la luce diffusa in proporzione, fino a circa il 40% dove il cielo non si vede. Il file pesa 2,4 MB compresso e arriva dopo l’avvio, con una dissolvenza di un secondo. Non contiene ombre del sole e quindi vale a ogni ora. Gli alberi non sono considerati.
+
+I riquadri di terreno della città occupano meno di metà del rettangolo che li contiene. Per questo le due texture sono divise in pagine da 32 caselle, e una tabella in un angolo della prima dice dove sta ciascuna. Dentro i riquadri resta un valore ogni 4 m. Fuori, dove non si vola, una pagina copre un’area 2 o 4 volte più larga e contiene le medie. Un nuovo riquadro in `src/estensioni.json` aggiunge solo le proprie pagine.
 
 La luce riflessa dal suolo è più neutra e più scura di prima: colorava di arancio i soffitti dei balconi.
 

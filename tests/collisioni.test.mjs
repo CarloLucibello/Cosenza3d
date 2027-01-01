@@ -8,7 +8,7 @@ import { openSite } from '../scripts/cantiere.mjs'
 const site=await openSite(false)
 after(()=>site.close())
 const {solids}=await site.city()
-const [{packSolids},{openSolids},{Flight,neutral,tourPose,duration},{spatialIndex},{walkingSurface},{city,contains},{promenade,walkAt,walkLength},map]=await Promise.all([
+const [{packSolids},{openSolids},{Flight,neutral,tourPose,duration},{spatialIndex},{walkingSurface},{city,contains,extensions},{promenade,walkAt,walkLength},map]=await Promise.all([
   '/src/blocchi/impacchetta.ts','/src/blocchi/collisioni.ts','/src/flight.ts','/src/ostacoli.ts','/src/walk/surface.ts','/src/areas.ts','/src/walk/route.ts','/src/map.ts'
 ].map(path=>site.load(path)))
 const written=performance.now(), bytes=packSolids(solids), packing=performance.now()-written
@@ -31,20 +31,26 @@ function inCity(rand) {
   return [p.x+(rand()-.5)*p.width,p.z+(rand()-.5)*p.depth]
 }
 
-const tolerance=.01, reach=[.01,.02,.04,.065]
-const outlines=[...solids.structures,...solids.barriers,...solids.furniture].map(({ring})=>({ring,
+// A 1 cm probe can skip a tread where the drone's clearance circles of two consecutive steps overlap.
+const tolerance=.01, reach=[.005,.01,.02,.04,.065]
+const outlines=[...solids.structures,...solids.barriers,...solids.furniture].map(({ring,top})=>({ring,top,
   box:[Math.min(...ring.map(p=>p[0])),Math.min(...ring.map(p=>p[1])),Math.max(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[1]))]}))
+const within=({ring,box},x,z,r)=>x>=box[0]-r && x<=box[2]+r && z>=box[1]-r && z<=box[3]+r && ring.some((p,i)=>{
+  const q=ring[(i+1)%ring.length], dx=q[0]-p[0], dz=q[1]-p[1], t=Math.min(1,Math.max(0,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)))
+  return Math.hypot(x-p[0]-t*dx,z-p[1]-t*dz)<=r
+})
 /** Whether a point is within `r` metres of the outline of an obstacle: neighbours that are cut at the centimetre leave hairline cracks there. */
-function onOutline(x,z,r) {
-  return outlines.some(({ring,box})=>x>=box[0]-r && x<=box[2]+r && z>=box[1]-r && z<=box[3]+r && ring.some((p,i)=>{
-    const q=ring[(i+1)%ring.length], dx=q[0]-p[0], dz=q[1]-p[1], t=Math.min(1,Math.max(0,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)))
-    return Math.hypot(x-p[0]-t*dx,z-p[1]-t*dz)<=r
-  }))
-}
+const onOutline=(x,z,r)=>outlines.some(o=>within(o,x,z,r))
+/**
+ * Where two obstacles reach the margin of the drone within millimetres of each other, rounding may let in only the lower one, which no point
+ * nearby does: `top` must be that of an obstacle at the margin, with none higher well inside it.
+ */
+const surely=spatialIndex([...solids.structures,...solids.barriers],1.29)
+const atMargin=(x,z,top)=>surely(x,z)<=top+tolerance && outlines.some(o=>Math.abs(o.top-top)<=tolerance && within(o,x,z,1.31))
 /**
  * Compares a function of the file with the original at some points. A height must agree within a centimetre. Where it does not, or where
  * only one of the two is -Infinity, the packed value must be that of the original at a point a few centimetres away, or the point must be
- * within 2 cm of the outline of an obstacle: an edge has moved.
+ * within 2 cm of the outline of an obstacle, or at the margin of two: an edge has moved.
  */
 function compare(name,points) {
   const before=original[name], after=packed[name]
@@ -61,7 +67,7 @@ function compare(name,points) {
       return w===v || Number.isFinite(w) && Number.isFinite(v) && Math.abs(w-v)<=tolerance
     }).some(Boolean))
     if (near>=0) stats.edges[near]++
-    else if (onOutline(x,z,.02)) stats.outline++
+    else if (onOutline(x,z,.02) || name==='obstacle' && atMargin(x,z,v)) stats.outline++
     else { stats.lost++; if (stats.lost<4) console.log('Disaccordo',name,x,z,u,v) }
   }
   return stats
@@ -119,6 +125,7 @@ test('Lungo i bordi degli ostacoli, dove i margini fanno la differenza, i bordi 
     const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz)||1, x=a[0]+t*dx-d*dz/length, z=a[1]+t*dz+d*dx/length
     if (contains(city,x,z)) points.push([x,z])
   }
+  points.push([526.882,-990.884]) // 1.303 and 1.304 m from two barriers of different heights
   settle(compare('obstacle',points))
   settle(compare('footway',points))
 })
@@ -142,7 +149,8 @@ test('Lungo la passeggiata guidata e alle partenze a piedi i passi coincidono',(
     const {x,z,heading}=walkAt(s), a=heading*Math.PI/180
     for (const v of [-1,0,.4]) points.push([x+v*Math.cos(a),z+v*Math.sin(a)])
   }
-  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits,...map.rendeVisits]
+  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits,...map.rendeVisits,
+    ...extensions.flatMap(e=>e.luoghi.filter(p=>p.walk).map(p=>({walk:p})))]
   for (const {walk} of visits) for (let dx=-2;dx<=2;dx+=.1) for (let dz=-2;dz<=2;dz+=.1) points.push([walk.x+dx,walk.z+dz])
   settle(compare('footway',points))
   for (const {walk} of visits) {

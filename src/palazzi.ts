@@ -5,7 +5,7 @@ import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
 import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, PIETRA, plinthCode, shutterCode, tintaStrada,
   stradaDavanti, type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
-import { altezzaTerra, epoca, zonaDi } from './alzati.ts'
+import { altezzaTerra, epoca, zonaDi, type Zona } from './alzati.ts'
 import type { Front } from './segni.ts'
 import { gruppoFacciata, sagoma, type IdEdificio } from './edifici.ts'
 
@@ -14,10 +14,12 @@ type Observer=(id:string,index:number,side:Wall,bays:Campata[],edificio?:IdEdifi
 let observe:Observer|undefined
 export function osservaFronti(fn?:Observer) { observe=fn }
 
-export type Entrance={id:string,edificio?:IdEdificio,lato:number,campata:number,type:string,at:Point,normal:Point,width:number,level:number}
-const surveys=new WeakMap<Ground,{entries:Entrance[],cliffs:number}>()
+/** `tone` is the colour of the wall. */
+export type Entrance={id:string,edificio?:IdEdificio,lato:number,campata:number,type:string,at:Point,normal:Point,width:number,level:number,tone:THREE.Color}
+type Opening=Pick<Entrance,'at'|'normal'|'width'>
+const surveys=new WeakMap<Ground,{entries:Entrance[],openings:Opening[],cliffs:number}>()
 export function collectEntrances(ground:Ground) {
-  const survey={entries:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
+  const survey={entries:[] as Entrance[],openings:[] as Opening[],cliffs:0,finish:()=>surveys.delete(ground)}
   surveys.set(ground,survey)
   return survey
 }
@@ -36,6 +38,7 @@ export type Profile={
   wall:string
   cover:string
   sheet:boolean
+  zone?:Zona
   campus?:true
   hold?:boolean // waits for its photographs: keeps the rules of before the census
   origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
@@ -56,7 +59,8 @@ const white=new THREE.Color('#e7e3d9')
 const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
 const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
-export const houseKey=gruppoFacciata
+// Some Cubi share a footprint and eaves with adjoining wings of a different use.
+export const houseKey=(b:Pick<BuildingPart,'id'|'look'|'profile'>)=>gruppoFacciata(b)+(b.profile?.campus?':campus':'')
 
 function facade(era:number,use:Profile['use'],floors:number,area:number):Family {
   if (use==='industrial' || use==='agricultural' || use==='other' && floors<=2 && area>400) return 'capannone'
@@ -162,7 +166,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
   const cloths=b.profile?.hold?rand:random(Math.round(b.ring[0][0]*89+b.ring[0][1]*17))
   const continuous=look.ledge && (look.ledge.every===1 || mobile && look.ledge.wide>1)
   const era=b.profile?.era??11, hold=b.profile?.hold, seme=hash(sagoma(b.id))
-  const zona=zonaDi(b.ring.reduce(([u,v],[x,z]):Point=>[u+x/b.ring.length,v+z/b.ring.length],[0,0]),b.modern)
+  const zona=b.profile?.zone??zonaDi(b.ring.reduce(([u,v],[x,z]):Point=>[u+x/b.ring.length,v+z/b.ring.length],[0,0]),b.modern)
   // Houses and shops on the street have a taller ground floor, as on the photographs.
   const tall=hold || look.family==='capannone' || (b.profile?.use??'residential')!=='residential'?1:altezzaTerra({zona,epoca:epoca(era),piani:look.floors-1},seme)
 
@@ -264,7 +268,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
         })
         const estimated=!observed?.ground && !hole && !capannone && prospetto.side==='fronte'
-        const doors=estimated?surveys.get(ground):undefined
+        const vani=surveys.get(ground), doors=estimated?vani:undefined
         if (estimated) entries.forEach((entry,k)=>{
           if ('PQFOE'.includes(entry.ground) && stepped[bayBand[k]].enough && cliff(spot((edges[k]+edges[k+1])/2),normal,ground)) {
             entry.ground='W'
@@ -306,8 +310,10 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           survey?.push(record)
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
           // Use the same height as the shader, rounded to sixteenths of a metre.
+          const mid=(t0+t1)/2
+          if (vani && 'SPQAGHXFOER'.includes(ground)) vani.openings.push({at:spot(mid),normal,width:w})
           if (doors && 'SPQAGHXFOE'.includes(ground))
-            doors.entries.push({id:b.id,edificio:b.edificio,lato:i,campata:k,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
+            doors.entries.push({id:b.id,edificio:b.edificio,lato:i,campata:k,type:ground,at:spot(mid),normal,width:w,level:split-((code[0]>>17)&127)/16,tone:paint})
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)

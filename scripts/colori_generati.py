@@ -7,6 +7,7 @@
 profili.py calls it at the end. On its own it repaints the six sets of buildings without the EUBUCCO data:
 uv run --script scripts/colori_generati.py
 uv run --script scripts/colori_generati.py --letture             only the walls read on photographs, scripts/colori_muri.json
+uv run --script scripts/colori_generati.py --estensioni          only the sheets of src/estensioni.json
 uv run --script scripts/colori_generati.py --verifica [folder]   distance from the photos held out, for these or older data
 """
 
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
 MURI = ROOT / "scripts/colori_muri.json"
 FILES = ("buildings", "ovest", "collegamento", "nord", "est", "rende")
+ESTENSIONI = tuple(z["id"] for z in json.loads((ROOT / "src/estensioni.json").read_text()))
 ZONE = dict(ovest="ovest", collegamento="moderna", nord="nord", est="est", rende="nord")
 # These streets wait for their photographs: until then nothing about them changes (docs/foto-citta/loreto-misasi.md).
 IN_ATTESA = ("Piazza Loreto", "Via Riccardo Misasi")
@@ -37,13 +39,34 @@ def dado(testo):
 
 
 def zona(nome, b, centro):
+    if nome in ESTENSIONI:
+        if b["profile"]["era"] <= 9:
+            return "storico"
+        if nome in ("rende-borgo", "quattromiglia-unical"):
+            return "nord"
+        return "ovest" if nome == "castrolibero" else "est"
     if nome != "buildings":
         return ZONE[nome]
     return "storico" if not b.get("modern") and abs(centro.x) < 500 and abs(centro.y) < 500 else "moderna"
 
 
 def edifici(files):
-    return [b for data in files.values() for b in (data if isinstance(data, list) else data["buildings"])]
+    return [b for data in files.values() for b in (data if isinstance(data, list) else data["buildings"])
+            if not b.get("profile", {}).get("campus")]
+
+
+def estratti(estensioni):
+    # Keep the original census allocation and the nearby colours stable as the map expands.
+    names = ESTENSIONI if estensioni else FILES
+    files = {name: json.loads((DATA / f"{name}.json").read_text()) for name in FILES + ESTENSIONI}
+    letture(files)
+    edits = json.loads((ROOT / "scripts/profili_correzioni.json").read_text())
+    unknown = edits.keys() - {b["id"].split(":")[0] for b in edifici(files)}
+    if unknown:
+        raise ValueError(f"Sagome senza dati: {sorted(unknown)}")
+    selected = {name: files[name] for name in names}
+    keys = {b["id"].split(":")[0] for b in edifici(selected)}
+    return selected, {k: v for k, v in edits.items() if k in keys}
 
 
 def letture(files):
@@ -83,12 +106,17 @@ def tinte(files, correzioni):
     facciate = defaultdict(list)
     for nome, data in files.items():
         for b in data if isinstance(data, list) else data["buildings"]:
+            if b["profile"].get("campus"):
+                continue
             facciate[b["id"].split(":")[0], b.get("look")].append((nome, b, Polygon(b["ring"], b.get("holes"))))
     griglia, conti = defaultdict(list), defaultdict(Counter)
     for (chiave, look), parti in sorted(facciate.items(), key=lambda f: (f[0][0], str(f[0][1]))):
         nome, main, forma = max(parti, key=lambda p: p[2].area)
+        z = zona(nome, main, forma.centroid)
         ferma = any(p[2].intersects(attesa) for p in parti)
         for _, b, _ in parti:
+            if nome in ESTENSIONI:
+                b["profile"]["zone"] = z
             b["profile"].pop("hold", None)
             if ferma:
                 b["profile"]["hold"] = True
@@ -98,7 +126,7 @@ def tinte(files, correzioni):
         i, j = floor(centro.x / 30), floor(centro.y / 30)
         vicini = [q for u in (-1, 0, 1) for v in (-1, 0, 1) for k, p, q in griglia[i + u, j + v] if k != chiave and p.distance(centro) < 30]
         if libera:
-            z, e = zona(nome, main, centro), gruppo(main["profile"]["era"])
+            e = gruppo(main["profile"]["era"])
             colori, soglie = carte[z, e]
             muro = sum(p.length * b["h"] for _, b, p in parti)
             for giro in range(5):
@@ -152,10 +180,9 @@ def verifica(folder):
 def main():
     if "--verifica" in sys.argv:
         return verifica(Path((sys.argv + [DATA])[sys.argv.index("--verifica") + 1]))
-    files = {nome: json.loads((DATA / f"{nome}.json").read_text()) for nome in FILES}
-    letture(files)
+    files, edits = estratti("--estensioni" in sys.argv)
     if "--letture" not in sys.argv:
-        tinte(files, json.loads((ROOT / "scripts/profili_correzioni.json").read_text()))
+        tinte(files, edits)
     for nome, data in files.items():
         (DATA / f"{nome}.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
 
