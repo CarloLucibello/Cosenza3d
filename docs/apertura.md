@@ -158,6 +158,6 @@ Con la raccolta attiva, `scripts/raccolta/controlla.mjs` segnala errore anche se
 
 Ogni sei ore il workflow [Controlla la raccolta](../.github/workflows/controlla-raccolta.yml) interroga il database e la funzione e riprova gli avvisi non partiti. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. Il log, che è pubblico, dice che cosa non va. Finché la raccolta è spenta non fa nulla.
 
-GitHub fa scattare l’orario solo ogni tanto, perciò lo lancia anche un timer su arrakis, `cosenza3d-raccolta.timer`, se nelle ultime cinque ore non è già partito. Con arrakis spento il controllo può tardare, e così l’email.
+GitHub salta alcuni orari: fra il 31 dicembre 2026 e il 1° gennaio 2027 ne ha rispettati due su quattro. Per il database bastano, ma il controllo e le email possono tardare di qualche ora. Per non aspettare esegui `gh workflow run controlla-raccolta.yml -R CarloLucibello/Cosenza3d`.
 
 Nei repository pubblici GitHub disattiva i workflow programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.
