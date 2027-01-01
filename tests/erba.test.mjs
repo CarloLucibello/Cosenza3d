@@ -21,6 +21,19 @@ test('la griglia compatta restituisce la classe e la vicinanza a un muro', () =>
   assert.equal(classes.read(1e6, 0), 0)
 })
 
+test('nel sottobosco crescono gruppi radi al posto del prato', () => {
+  const forest = bytes.slice()
+  for (let z = -2; z < 10; z += step) for (let x = -2; x < 10; x += step) forest[column(x) + columns * row(z)] = 6 | (12 << 3)
+  const wooded = classReader(packClasses(forest))
+  const value = wooded.read(0, 0)
+  assert.equal(kindOf(value), 'incolto')
+  assert.ok(!nearWall(value))
+  const tuftsInWood = plantChunk(0, 0, wooded, flat, .3)
+  const tuftsInLawn = plantChunk(0, 0, classes, flat, .3)
+  assert.ok(tuftsInWood.length > 0 && tuftsInWood.length < tuftsInLawn.length * .65)
+  for (let i = 3; i < tuftsInWood.length; i += 10) assert.notEqual(tuftsInWood[i], tufts.lawn)
+})
+
 test('i ciuffi non crescono sull’asfalto né oltre ciò che il gioco blocca, e sono sempre gli stessi', () => {
   const chunks = [], all = []
   for (let i = 8; i <= 14; i++) for (let j = -3; j <= 3; j++) {

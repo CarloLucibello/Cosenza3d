@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { classGrid, groundKinds, type GroundKind } from './classi.ts'
+import { classGrid, groundKinds, isWoodland, type GroundKind } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
 import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
@@ -15,19 +15,23 @@ export const tufts={ lawn:0, dry:1, green:2, rosette:3, flower:4, stalks:5 } as 
 
 const CHUNK=8
 const STRIDE=10
-/** Packed raster: per square of the classes, the class in the low 3 bits and, in bit 3, whether a wall is within 75 cm outside. */
+// The combination 'ignoto' with the wall-foot bit is free: only outdoor squares get that bit.
+const woodlandClass=8
+
+/** Packed raster: per square, the class in the low 3 bits and the wall-foot bit, or woodlandClass. */
 export type Classes={ read:(x:number,z:number)=>number }
 
 /** What the packed value of a square says. */
-export const kindOf=(value:number):GroundKind=>groundKinds[value&7] ?? 'ignoto'
-export const nearWall=(value:number)=>(value&8)!==0
+export const kindOf=(value:number):GroundKind=>value===woodlandClass ? 'incolto' : groundKinds[value&7] ?? 'ignoto'
+export const nearWall=(value:number)=>value!==woodlandClass && (value&8)!==0
 
 /** Packs the bytes of suolo.webp (R channel of each pixel, rows from north to south) into nibbles. */
 export function packClasses(bytes:ArrayLike<number>) {
   const packed=new Uint8Array(Math.ceil(classGrid.columns*classGrid.rows/2))
   for (let i=0;i<2*packed.length;i++) {
-    const v=bytes[i]??0, wall=(v>>3)&15
-    packed[i>>1]|=((v&7)|(wall>=5 && wall<=8 ? 8 : 0))<<((i&1)*4)
+    const v=bytes[i]??0, kind=v&7, wall=(v>>3)&15
+    const value=isWoodland(v) ? woodlandClass : kind | (kind!==0 && wall>=5 && wall<=8 ? 8 : 0)
+    packed[i>>1]|=value<<((i&1)*4)
   }
   return packed
 }
@@ -94,6 +98,7 @@ const growth:Partial<Record<GroundKind,Growth>>={
 // Along kerbs, roads and walls, where it is not paved: dry grass, stalks and weeds.
 const verge:Growth=[[tufts.dry,.4,.18,.35,[1,1,1]],[tufts.stalks,.2,.12,.25,[1,1,1]],[tufts.rosette,.2,.06,.12,green],[tufts.green,.1,.12,.2,[1.3,1.1,.75]]]
 const wallFoot:Growth=[[tufts.rosette,.45,.08,.14,green],[tufts.green,.3,.15,.3,green],[tufts.dry,.25,.2,.4,[1.2,1.1,.8]]]
+const undergrowth:Growth=[[tufts.rosette,.24,.1,.22,[.85,.88,.79]],[tufts.stalks,.13,.16,.34,[1,1,.85]],[tufts.green,.1,.13,.27,[.8,.89,.76]]]
 
 /** The tufts of a square of CHUNK metres: x, y, z, kind, height, turn, phase, tone. Deterministic from its place. */
 export function plantChunk(ci:number,cj:number,classes:Classes,floor:Ground,step:number,blocked:(x:number,z:number)=>boolean=()=>false):number[] {
@@ -114,7 +119,7 @@ export function plantChunk(ci:number,cj:number,classes:Classes,floor:Ground,step
     const edge=[[1,1],[-1,1],[1,-1],[-1,-1]].some(([u,v])=>paved.has(kindOf(classes.read(mx+u*.8,mz+v*.8))))
     // Along a pavement the weeds keep a step away from it: its edge is only known to the metre.
     if (edge && [[1,1],[-1,1],[1,-1],[-1,-1]].some(([u,v])=>blocked(mx+u*.6,mz+v*.6))) continue
-    const table=nearWall(value) ? wallFoot : edge ? verge : growth[kind]
+    const table=nearWall(value) ? wallFoot : edge ? verge : value===woodlandClass ? undergrowth : growth[kind]
     if (!table) continue
     for (let i=0;i<2;i++) for (let j=0;j<2;j++) {
       const x=mx+(i-.5)*step+(rand()-.5)*step*.9, z=mz+(j-.5)*step+(rand()-.5)*step*.9
