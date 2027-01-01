@@ -12,11 +12,13 @@ body.capture {
 .capture .site-header:has(#photo-game.return) { position: sticky; top: 0; z-index: 1 }
 #photo-game.return { color: var(--gold); gap: 7px }
 #photo-game.return::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg) }
-.capture main { display: grid; grid-template-rows: auto 1fr }
 .capture svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .capture button:disabled { opacity: .48 }
-.photo-map-panel { display: grid; grid-template-rows: 1fr auto; padding-block: 16px max(16px, env(safe-area-inset-bottom)) }
-.street-map { position: relative; min-height: clamp(230px, 42svh, 380px); overflow: hidden; background: #e6ecdf }
+.photo-map-panel { display: grid; gap: 14px 24px; padding-block: 28px max(28px, env(safe-area-inset-bottom)) }
+.photo-map-panel h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem) }
+.map-details { display: grid; align-content: start; gap: 12px; min-width: 0 }
+#map-hint { color: #40545c; font-size: .95rem; line-height: 1.45 }
+.street-map { position: relative; height: clamp(230px, 46svh, 460px); overflow: hidden; background: #e6ecdf }
 #photo-map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none }
 #photo-map:active { cursor: grabbing }
 #photo-map:focus-visible { outline-offset: -4px }
@@ -33,7 +35,7 @@ body.capture {
 [data-coverage=parziale] { --coverage-color: var(--foto-parziale) }
 [data-coverage=base] { --coverage-color: var(--foto-base) }
 [data-coverage=indicativa] { --coverage-color: var(--foto-indicativa) }
-#photo-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px; text-align: left; background: #f7f8f3; border: 0; border-top: 1px solid var(--line); font-size: .76rem; font-weight: 750 }
+#photo-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px; text-align: left; background: #f0f2eb; border: 0; font-size: .76rem; font-weight: 750 }
 #photo-legend:focus-visible { outline-offset: -4px }
 #legend-action { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: .2em }
 span[data-coverage] { display: flex; align-items: center; gap: 7px }
@@ -62,7 +64,7 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 #street-card div { display: flex; flex-wrap: wrap; gap: 6px }
 #street-card button { min-height: 44px; padding: 6px 14px; border: 1.5px solid #af721f; border-radius: 99px; background: #fbf4e3; font-weight: 700 }
 #street-card button[aria-pressed="true"] { background: #edbe6b }
-#place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid var(--coverage-color, var(--foto-ignota)); border-radius: 0 8px 8px 0; background: #f5f7f2; font-size: .9rem; line-height: 1.4 }
+#place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid var(--coverage-color, var(--foto-ignota)); border-radius: 0 8px 8px 0; background: white; font-size: .9rem; line-height: 1.4 }
 #place-name { font-size: 1rem }
 #place-note, #place-approved, #coverage-places small { color: var(--muted); font-size: .82rem }
 #map-coverage { width: min(460px, 94vw); max-height: 80dvh; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink) }
@@ -109,6 +111,7 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 #thanks-codes code { font: inherit; white-space: nowrap }
 #thanks .actions .button { flex: 1 1 150px }
 #unselect, #discard { font-size: .82rem; padding: 0; min-height: 36px }
+#unselect { justify-self: start }
 #confirm-discard { max-width: min(390px, 94vw); border-radius: 16px; border: none; color: var(--ink) }
 #confirm-discard p { margin-block: 16px }
 dialog::backdrop { background: #081c2ab3 }
@@ -147,8 +150,14 @@ dialog::backdrop { background: #081c2ab3 }
 @media (max-width: 345px) {
   .capture .site-nav nav { gap: 8px }
 }
+@media (min-width: 900px), (orientation: landscape) and (min-width: 700px) {
+  .photo-map-panel { grid-template: auto auto 1fr / minmax(0, 1fr) clamp(230px, 27%, 340px) }
+  .photo-map-panel h2 { grid-column: 1 / -1 }
+  .street-map { height: clamp(290px, 70svh, 720px) }
+  .map-details { grid-area: 2 / 2 / span 2 }
+  #photo-legend { grid-column: 1; align-self: start }
+}
 @media (orientation: portrait) and (max-height: 680px) {
-  .street-map { min-height: 190px }
   .capture-panel { padding: 12px 16px }
   .capture-controls { gap: 6px }
   .capture .eyebrow { display: none }

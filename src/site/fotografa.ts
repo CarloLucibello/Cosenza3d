@@ -258,7 +258,10 @@ function render() {
   renderCard(locked ? undefined : label, hasPhotos)
   renderStreets(!invited && !locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
-  el('unselect').hidden = !label || frozen || locked
+  el('unselect').hidden = !label || frozen || locked || !!receipt
+  el('map-hint').hidden = locked || frozen || !!receipt || !el('place-card').hidden
+  el('map-hint').textContent = hasPhotos ? 'Tocca un palazzo che si vede nelle foto.'
+    : 'Tocca un edificio o un pallino per vedere quali foto mancano.'
   button('unselect').disabled = busy
   button('same').hidden = !(missing && offer && !frozen)
   button('same').disabled = busy
