@@ -18,8 +18,24 @@
     </div>
   </header>
   <main id="main" class="shell section credits-page">
-    <header class="page-heading"><div><h1>Fonti e crediti</h1><p>Cosenza3d usa dati aperti, immagini libere e software libero. Qui trovi da dove viene ogni cosa e con quale licenza. L’elenco tecnico file per file è in <a href="./data/README.txt">data/README.txt</a>.</p></div></header>
-    <nav class="credit-index" aria-label="Gruppi di fonti"><a href="#rilievi">Rilievi e terreno</a><a href="#edifici">Edifici</a><a href="#strade">Strade e fiumi</a><a href="#ortofoto">Ortofoto</a><a href="#materiali">Materiali</a><a href="#fotografie">Fotografie</a><a href="#software">Software</a></nav>
+    <header class="page-heading"><div><h1>Fonti e crediti</h1><p>Cosenza3d è un progetto di <a href="https://carlolucibello.github.io/">Carlo Lucibello</a>. Usa dati aperti, immagini libere e software libero. Qui trovi da dove viene ogni cosa e con quale licenza. L’elenco tecnico file per file è in <a href="./data/README.txt">data/README.txt</a>.</p></div></header>
+    <nav class="credit-index" aria-label="Sezioni della pagina"><a href="#modello">Usare il modello</a><a href="#rilievi">Rilievi e terreno</a><a href="#edifici">Edifici</a><a href="#strade">Strade e fiumi</a><a href="#ortofoto">Ortofoto</a><a href="#materiali">Materiali</a><a href="#fotografie">Fotografie</a><a href="#software">Software</a></nav>
+
+    <section class="credit-group" id="modello" aria-labelledby="modello-titolo">
+      <h2 id="modello-titolo">Usare il modello</h2>
+      <p>Il modello 3D della città, cioè le geometrie, le facciate e le texture create dal progetto, è a disposizione di tutti nel <a href="https://github.com/CarloLucibello/Cosenza3d">repository su GitHub</a>. Chi lo usa in un software, anche solo in parte, deve rispettare due condizioni.</p>
+      <ul class="credit-list">
+        <li>
+          <strong>Citare Cosenza3d</strong>
+          <span>In un punto visibile a chi usa il software, con un link al sito. Per esempio «Modello 3D: Cosenza3d di Carlo Lucibello, https://www.cosenza3d.it/».</span>
+        </li>
+        <li>
+          <strong>Segnalarci che il software esiste</strong>
+          <span>Scrivi a <a href="mailto:cosenza3d@gmail.com">cosenza3d@gmail.com</a> o apri una <a href="https://github.com/CarloLucibello/cosenza3d-play/issues">issue su GitHub</a>, con il nome del software e un link.</span>
+        </li>
+      </ul>
+      <p>I dati, le foto e le texture di altri autori mantengono le licenze indicate qui sotto, anche dentro il modello. Cita anche loro.</p>
+    </section>
 
     <section class="credit-group" id="rilievi" aria-labelledby="rilievi-titolo">
       <h2 id="rilievi-titolo">Rilievi e terreno</h2>
@@ -244,7 +260,7 @@
 
     <section class="credit-group" id="software" aria-labelledby="software-titolo">
       <h2 id="software-titolo">Software</h2>
-      <p>Il codice di Cosenza3d è distribuito con <a href="./LICENSE">licenza MIT</a>. Il sito usa questi componenti liberi.</p>
+      <p>Il codice di Cosenza3d è distribuito con <a href="./LICENSE">licenza MIT</a>. Per il modello della città valgono le <a href="#modello">condizioni qui sopra</a>. Il sito usa questi componenti liberi.</p>
       <ul class="credit-list">
         <li>
           <strong><a href="https://threejs.org/">Three.js</a></strong>
@@ -273,7 +289,7 @@
       </ul>
     </section>
   </main>
-  <footer class="site-footer"><div class="shell"><a class="brand" href="./index.html?sito"><img src="./drone.svg" width="30" height="30" alt="">Cosenza<b>3d</b></a><a href="./crediti.html" aria-current="page">Fonti e crediti</a><span>Ricostruzione indipendente di Cosenza</span></div></footer>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="./index.html?sito"><img src="./drone.svg" width="30" height="30" alt="">Cosenza<b>3d</b></a><a href="./crediti.html" aria-current="page">Fonti e crediti</a><span>Un progetto indipendente di <a href="https://carlolucibello.github.io/">Carlo Lucibello</a></span></div></footer>
   <script type="module" src="/src/site/link-account.ts"></script>
   <script type="module" src="/src/site/schermo-intero.ts"></script>
 </body>
