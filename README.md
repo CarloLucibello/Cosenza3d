@@ -64,6 +64,15 @@ npm run preview -- --host 0.0.0.0
 
 Per un problema di gioco usa **Pausa → Segnala un problema**. Per proporre idee puoi usare GitHub. [Issue pubbliche](https://github.com/CarloLucibello/cosenza3d-play/issues) · [Attività sul codice](https://github.com/CarloLucibello/Cosenza3d/issues)
 
-## Licenza
+## Usare il modello
 
-Il codice è distribuito con [licenza MIT](LICENSE). Dati, immagini e altri materiali di terzi seguono le licenze indicate nelle [attribuzioni](public/data/README.txt) e nel [catalogo fotografico](docs/riferimenti/README.md).
+Il modello 3D della città, cioè le geometrie, le facciate e le texture create dal progetto, è a disposizione di tutti. Chi lo usa in un software, anche solo in parte, deve rispettare due condizioni.
+
+- **Citare Cosenza3d** in un punto visibile a chi usa il software, con un link al sito. Per esempio «Modello 3D: Cosenza3d di Carlo Lucibello, https://www.cosenza3d.it/».
+- **Segnalarci che il software esiste**, con il nome e un link, scrivendo a [cosenza3d@gmail.com](mailto:cosenza3d@gmail.com) o aprendo una [issue](https://github.com/CarloLucibello/Cosenza3d/issues).
+
+## Crediti e licenze
+
+Cosenza3d è un progetto di [Carlo Lucibello](https://carlolucibello.github.io/).
+
+Il codice è distribuito con [licenza MIT](LICENSE), il modello della città alle [condizioni qui sopra](#usare-il-modello). Dati, immagini e altri materiali di terzi, anche dentro il modello, seguono le licenze indicate nelle [attribuzioni](public/data/README.txt) e nel [catalogo fotografico](docs/riferimenti/README.md).

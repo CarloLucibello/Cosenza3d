@@ -2,6 +2,7 @@
   "name": "cosenza3d",
   "version": "0.1.0",
   "private": true,
+  "author": "Carlo Lucibello",
   "license": "MIT",
   "type": "module",
   "engines": {
