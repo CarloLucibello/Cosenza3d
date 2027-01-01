@@ -222,7 +222,7 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     camera.getWorldPosition(eye)
     // From this high a tuft is a couple of pixels, right under the camera: phones save the work of planting along the whole flight.
     if (mobile && eye.y-floor(eye.x,eye.z)>30) {
-      mesh.visible=false
+      mesh.visible=mesh.userData.pending=false
       lastX=Infinity
       return
     }
@@ -253,6 +253,8 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     mesh.visible=n>0
     buffer.clearUpdateRanges(); buffer.addUpdateRange(0,Math.max(1,n)*STRIDE); buffer.needsUpdate=true
     if (!pending) { lastX=eye.x; lastZ=eye.z }
+    // A measure taken while squares are missing would count less than the scene.
+    mesh.userData.pending=pending
   }
   const settled=Promise.all([classes,atlas]).then(([c,texture])=>{ ready=c; map.value=texture },error=>console.warn('Erba · manca un dato',error))
   const previous=scene.onBeforeRender

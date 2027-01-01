@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 
-// Load of the scene with the settings for phones, measured along the two guided flights.
+// Load of the scene with the settings for phones and for computers, measured along the two guided flights.
 const times=[0,9,18,34,46,60,75,90]
 export const phone={viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}
+export const computer={viewport:{width:1440,height:900},deviceScaleFactor:1}
 
 // Bytes requested from WebGL. Drivers may use more, for padding or compression metadata.
 export function countMemory() {
@@ -54,8 +55,8 @@ export function countMemory() {
   new PerformanceObserver(list=>window.longTasks.push(...list.getEntries().map(e=>e.duration))).observe({type:'longtask',buffered:true})
 }
 
-async function start(browser,url,slowdown,errors) {
-  const context=await browser.newContext(phone), page=await context.newPage()
+async function start(browser,url,slowdown,errors,device=phone) {
+  const context=await browser.newContext(device), page=await context.newPage()
   page.on('pageerror',e=>errors.push(String(e)))
   page.on('console',m=>{ if (m.type()==='error') errors.push(m.text()) })
   await page.addInitScript(countMemory)
@@ -70,22 +71,31 @@ async function start(browser,url,slowdown,errors) {
   return {context,page,startup}
 }
 
-const flight=(page,route)=>page.evaluate(async route=>{
-  const {visit,renderer}=window.sim, samples=[], memory={}, frame=()=>new Promise(requestAnimationFrame)
+const flight=(page,route,isComputer)=>page.evaluate(async ([route,isComputer])=>{
+  const {visit,renderer,blocks,scene}=window.sim, samples=[], memory={}
   let peak=0
+  const frame=async ()=>{
+    await new Promise(requestAnimationFrame)
+    peak=Math.max(peak,renderer.info.render.calls)
+  }
   for (let t=0;t<=90;t++) {
     await visit(t,route)
-    // Shadows and trees settle in the frames after a jump.
-    for (let wait=0;wait<5;wait++) {
-      await frame()
-      peak=Math.max(peak,renderer.info.render.calls)
+    // visit() does not wait for what a computer still adds: grass, detail pages and the western orthophoto.
+    if (isComputer) {
+      const grass=scene.getObjectByName('Erba')
+      do await frame(); while (blocks.pending || grass?.userData.pending)
+      await window.sim.waitForWest()
     }
+    // Shadows and trees settle in the frames after a jump.
+    for (let wait=0;wait<5;wait++) await frame()
+    // A lost context counts nothing, and would pass any limit.
+    if (renderer.getContext().isContextLost()) throw new Error('Contesto grafico perso: la misura non vale')
     const {calls,triangles}=renderer.info.render, bytes=window.gpuBytes()
     samples.push({t,calls,triangles})
     for (const k in bytes) memory[k]=Math.max(memory[k] ?? 0,bytes[k])
   }
-  return {samples,peak,memory}
-},route)
+  return {samples,peak,memory,failedPages:blocks.pages?.failures}
+},[route,isComputer])
 
 const median=list=>list.slice().sort((a,b)=>a-b)[list.length>>1]
 
@@ -105,36 +115,46 @@ async function startupTimes(browser,url,errors) {
   return startup
 }
 
-async function load(browser,url,route,errors) {
-  const {page,context}=await start(browser,url,1,errors)
-  const {samples,peak,memory:memoryMB}=await flight(page,route)
+async function load(browser,url,route,errors,device) {
+  const {page,context}=await start(browser,url,1,errors,device)
+  const {samples,peak,memory:memoryMB,failedPages}=await flight(page,route,device===computer)
   await context.close()
+  if (failedPages) errors.push('Pagine di dettaglio non caricate: '+failedPages)
   for (const k in memoryMB) memoryMB[k]=Math.round(memoryMB[k]/1e6)
   const worst=k=>Math.max(...samples.map(s=>s[k]))
   return {calls:worst('calls'),triangles:worst('triangles'),shadowFrameCalls:peak,memoryMB,at:samples.filter(s=>times.includes(s.t))}
 }
 
+// The two flights at once, each in its own page.
+async function flights(browser,url,errors,device) {
+  const routes=['centro','corso']
+  const results=await Promise.all(routes.map(route=>load(browser,url,route,errors,device)))
+  routes.forEach((route,i)=>{
+    const {at,...worst}=results[i]
+    console.log('Volo · '+route+(device===computer?' · computer':''),worst)
+    console.table(at)
+  })
+  return Object.fromEntries(routes.map((route,i)=>[route,results[i]]))
+}
+
 /** `withTimes` false skips the startup, the only part that depends on how busy the computer is. */
 export async function measurePhone(browser,url,errors,withTimes=true) {
   const startup=withTimes?await startupTimes(browser,url,errors):undefined
-  const routes=['centro','corso']
-  const results=await Promise.all(routes.map(route=>load(browser,url,route,errors)))
-  routes.forEach((route,i)=>{
-    const {at,...worst}=results[i]
-    console.log('Volo · '+route,worst)
-    console.table(at)
-  })
-  return {startup,...Object.fromEntries(routes.map((route,i)=>[route,results[i]]))}
+  return {startup,...await flights(browser,url,errors,phone)}
 }
+
+export const measureComputer=(browser,url,errors)=>flights(browser,url,errors,computer)
 
 // Leave room for new places. For small changes compare with the measurements in docs/prova-di-volo.md. Memory is in MB.
 export const limits={calls:265,triangles:900000,shadowFrameCalls:450,textures:160,geometries:80}
+export const computerLimits={calls:650,triangles:3300000,shadowFrameCalls:1420,textures:920,geometries:240}
 
-export function checkLimits({centro,corso}) {
+export function checkLimits({centro,corso},profile='telefono') {
+  const most={telefono:limits,computer:computerLimits}[profile]
   for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {
     const values={...load,...memoryMB}
-    for (const [name,limit] of Object.entries(limits)) {
-      assert.ok(values[name]<=limit,`Scena troppo pesante per il telefono · volo ${route}, ${name}: ${values[name]}, limite ${limit}`)
+    for (const [name,limit] of Object.entries(most)) {
+      assert.ok(values[name]<=limit,`Scena troppo pesante per il ${profile} · volo ${route}, ${name}: ${values[name]}, limite ${limit}`)
     }
   }
 }

@@ -51,6 +51,8 @@ export function tools() {
     alive()
     await idle()
     await frames(8)
+    // The grass around a jump may take longer than these frames.
+    while (sim.scene.getObjectByName('Erba')?.userData.pending) await frames(1)
     if (await sim.waitForWest?.()) while ((sim.westOpacity?.()??1)<1) await frames(2)
     const frozen=freeze()
     await frames(2)
