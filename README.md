@@ -62,7 +62,7 @@ npm run preview -- --host 0.0.0.0
 | Misurare la fluidità | [Rapporto di volo](docs/prova-di-volo.md) |
 | Preparare l’app per iPhone | [Guida iOS](ios/README.md) |
 
-Per un problema di gioco usa **Pausa → Segnala un problema**. Per proporre idee puoi usare GitHub. [Issue pubbliche](https://github.com/CarloLucibello/cosenza3d-play/issues) · [Attività sul codice](https://github.com/CarloLucibello/Cosenza3d/issues)
+Per un problema di gioco usa **Pausa → Segnala un problema**. Per proporre un’idea o una modifica al codice apri una [issue su GitHub](https://github.com/CarloLucibello/Cosenza3d/issues).
 
 ## Usare il modello
 

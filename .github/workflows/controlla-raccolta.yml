@@ -1,0 +1,42 @@
+name: Controlla la raccolta
+
+# Mai aggiungere pull_request o pull_request_target.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raccolta
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/raccolta/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      # Interroga database e funzione, così Supabase non sospende il progetto, e controlla l'età del backup.
+      - name: Interroga la raccolta
+        env:
+          RACCOLTA_ULTIMO_BACKUP: ${{ vars.RACCOLTA_ULTIMO_BACKUP }}
+        run: node scripts/raccolta/controlla.mjs
+      # Anche se il controllo è fallito, riprova le email che non sono partite dopo una pubblicazione.
+      - name: Riprova gli avvisi non partiti
+        if: ${{ !cancelled() }}
+        run: node scripts/raccolta/avvisa.mjs

@@ -157,7 +157,7 @@ export default defineConfig(({ mode }) => {
     }
   }
   const commit = existsSync('.git') ? spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() : ''
-  // The number comes from the workflow of cosenza3d-play that publishes the site.
+  // The number comes from .github/workflows/pubblica.yml.
   const version = env.VITE_VERSION?.trim() || 'di sviluppo'
   return {
     base: './',
