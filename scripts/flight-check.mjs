@@ -427,7 +427,7 @@ async function connectedCity(page) {
   for (const {nome,luoghi:[first]} of extensions) {
     await page.click('#mini')
     await page.locator('#areas').getByRole('button',{name:nome,exact:true}).click()
-    await page.locator('#locations button').filter({hasText:first.nome}).click()
+    await page.locator('#locations button').filter({hasText:first.nome}).first().click()
     const p=await pose(page)
     assert.ok(Math.hypot(p.x-first.x,p.z-first.z)<140,first.nome)
   }

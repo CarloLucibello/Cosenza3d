@@ -186,6 +186,17 @@ OpenStreetMap del 1º gennaio 2027, colori delle coperture dei borghi
 dall'ortofoto AGEA 2024. Preparazione con scripts/borghi-ovest.py e
 scripts/ortofoto-telefono.py. Misure e foto in docs/places/borghi-ovest.md.
 
+diodato, santippolito-partenope e donnici, estensioni nelle frazioni a sud
+Il terreno a 5 m, i tetti e gli alberi derivano dal LiDAR del Ministero
+dell'Ambiente. I JSON uniscono sagome EUBUCCO v0.2 (Calabria ITF6), reti
+OpenStreetMap del 1º gennaio 2027 e misure laser. Le immagini WebP e KTX2
+disegnano il suolo dai dati geografici. Preparazione con scripts/frazioni-sud.py
+e scripts/ortofoto-telefono.py. I luoghi e i limiti sono in docs/places/frazioni-sud.md.
+Posizione indicativa di Pantano di Diodato da GeoNames, CC BY 4.0. Il gioco
+usa un punto di partenza sulla strada più vicina.
+https://www.geonames.org/9033286/pantano-di-diodato.html
+https://creativecommons.org/licenses/by/4.0/
+
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
 rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,

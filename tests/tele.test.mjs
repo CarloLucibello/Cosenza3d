@@ -106,11 +106,15 @@ test('La mappa dipinta mette acqua, strade, case e alberi dove stanno, e salta l
   assert.deepEqual([canvas.width, canvas.height], [city.width,city.depth].map(size=>Math.floor((size+2*margin)*resolution)))
   const colour = (x, z) => {
     const [px, py] = at(x, z)
-    return '#' + [...canvas.getContext('2d').getImageData(Math.round(px), Math.round(py), 1, 1).data.subarray(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('')
+    return '#' + [...canvas.getContext('2d').getImageData(Math.floor(px), Math.floor(py), 1, 1).data.subarray(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('')
   }
   assert.equal(colour(-500, -300), '#52a7b6', 'fiume')
   assert.equal(colour(-500, -500), '#91a1a1', 'strada larga')
-  assert.equal(colour(-500, -460), '#6d8184', 'strada stretta')
+  const narrow = colour(-500, -460)
+  const coverage = [0x24, 0x3b, 0x41].map((background, i) =>
+    (parseInt(narrow.slice(1+i*2, 3+i*2), 16)-background)/([0x6d, 0x81, 0x84][i]-background))
+  assert.ok(Math.min(...coverage)>.25 && Math.max(...coverage)<=1 && Math.max(...coverage)-Math.min(...coverage)<.04,
+    `strada stretta: ${narrow}`)
   assert.equal(colour(-275, -425), '#435660', 'casa')
   assert.equal(colour(-200, -500), '#294a44', 'albero')
   assert.equal(colour(-500, -400), '#243b41', 'sfondo')

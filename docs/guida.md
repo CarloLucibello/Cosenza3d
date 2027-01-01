@@ -33,6 +33,8 @@ Scegli **Quattromiglia e Arcavacata** per partire dalla stazione di Castiglione 
 
 A ovest scegli **Andreotta e Castrolibero** per partire da Andreotta o da Piazza Pandosia, e **Rende centro storico** per partire da Piazza degli Eroi o vicino al Castello Normanno. In volo libero puoi proseguire da via degli Stadi verso Castrolibero e da Commenda verso il borgo di Rende. [Borghi a ovest](places/borghi-ovest.md)
 
+Dalla mappa raggiungi anche **Diodato e Cozzo San Lorenzo**, **Sant’Ippolito e Borgo Partenope** e **Donnici**. Scegli un luogo per partire in volo o a piedi nell’area della frazione. A Donnici puoi seguire la provinciale del Lago Arvo fra i due borghi. [Frazioni a sud](places/frazioni-sud.md)
+
 Sotto l’elenco dei luoghi leggi l’indirizzo e le coordinate GPS (WGS 84) di dove sei. Per un altro punto tieni premuta la mappa. Tocca una delle due righe per copiarla. Al computer la minimappa mostra la via più vicina.
 
 I numeri civici vengono dall’indirizzario ufficiale ANNCSU. Il gioco cerca un civico entro 45 m sulla via più vicina, poi un altro entro 25 m. Se non c’è, scrive solo la via.
