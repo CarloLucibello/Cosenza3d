@@ -66,13 +66,13 @@ export const lattice = ({x,z,width,depth}: Area, step: number): Grid =>
   ({ x: x-width/2, z: z-depth/2, cols: width/step+1, rows: depth/step+1, step })
 export const grid = lattice(centerTile,5)
 
-function tileGround(near:Int16Array, tile:Area, valley:Ground):Ground {
+function tileGround(near:Int16Array, tile:Area, valley:Ground, beyondValley=false):Ground {
   const local=lattice(tile,5), {cols,rows,step}=local
   if (near.length!==cols*rows) throw new Error('Dati altimetrici incompleti')
   const heights=Float32Array.from(near,h=>h/10)
   for (let i=0;i<heights.length;i++) {
     const x=(i%cols)*step+local.x, z=Math.floor(i/cols)*step+local.z, margin=inset(tile,x,z)
-    if (margin<60) heights[i]=mix(valley(x,z),heights[i],smooth(margin/60))
+    if (margin<60 && (!beyondValley || contains(valleyTile,x,z))) heights[i]=mix(valley(x,z),heights[i],smooth(margin/60))
   }
   const sample=sampleGrid(heights,local)
   return (x,z)=>inset(tile,x,z)>=0 ? sample(x,z) : valley(x,z)
@@ -116,13 +116,15 @@ export function channels(rivers: River[], tile:Area|null=centerTile): Channel[] 
   })
 }
 
-export function landscape(near: Int16Array, far: Int16Array, rivers: River[], link?:Int16Array, north?:Int16Array, east?:Int16Array, rende?:Int16Array) {
+export function landscape(near: Int16Array, far: Int16Array, rivers: River[], link?:Int16Array, north?:Int16Array, east?:Int16Array, rende?:Int16Array,
+  extensions:{tile:Area,heights:Int16Array}[]=[]){
   const {cols,rows,step} = grid
   const wide = lattice(valleyTile,30)
   if (near.length !== cols*rows || far.length !== wide.cols*wide.rows) throw new Error('Dati altimetrici incompleti')
   const heights = Float32Array.from(near, x => x/10)
   const distant = sampleGrid(Float32Array.from(far, x=>x/10),wide)
-  const linked = link ? tileGround(link,linkTile,distant) : distant
+  const extended=extensions.reduce((base,{tile,heights})=>tileGround(heights,tile,base,true),distant)
+  const linked = link ? tileGround(link,linkTile,extended) : extended
   const upper = north ? tileGround(north,northTile,linked) : linked
   const lower = rende ? tileGround(rende,rendeTile,upper) : upper
   const valley = east ? tileGround(east,eastTile,lower) : lower

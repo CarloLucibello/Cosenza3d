@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Scene } from 'three'
-import { city, cityTile, contains, east, inset, north, northTile, rende, rendeTile, south } from '../src/areas.ts'
+import { city, cityTile, contains, east, inset, north, northTile, originalCity, rende, rendeTile, south } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { buildingTop } from '../src/buildings.ts'
 import { Flight, neutral } from '../src/flight.ts'
@@ -21,7 +21,7 @@ const scene=new Scene(), buildings=[...uptown.buildings,...suburb.buildings]
 const models=addPlaces(scene,buildings,ground,places)
 const solids=models.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
 const bridges=crossings(scene,[...uptown.network.bridges,...suburb.network.bridges],ground)
-const flight=new Flight(floor,[...solids,...models.obstacles,...bridges],city)
+const flight=new Flight(floor,[...solids,...models.obstacles,...bridges],originalCity)
 
 test('Il terreno di Rende continua quello della zona nord e raggiunge la valle senza gradini',()=>{
   const parts=[dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est')]

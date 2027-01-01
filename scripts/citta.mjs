@@ -70,7 +70,7 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 export function sources() {
   const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/riuso.mjs','scripts/suolo-leggi.mjs',
     'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp',
-    'docs/riferimenti/confronti/issue-61.json','dati/edifici.json'])
+    'docs/riferimenti/confronti/issue-61.json','dati/edifici.json','src/estensioni.json'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return

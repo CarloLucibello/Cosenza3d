@@ -225,11 +225,11 @@ def valley_colors(sheet):
         (x1 - x0) / cols * k, 0, (x0 - VALLEY[0]) * k, 0, (z1 - z0) / rows * k, (z0 - VALLEY[1]) * k), Image.Resampling.BILINEAR), np.float32)
 
 
-def texture(sheet, items, roads, rivers, areas, dem, cover):
+def texture(sheet, items, roads, rivers, areas, dem, cover, *, sheets=SHEETS, base=valley_colors):
     (x0, z0, x1, z1), (cols, rows) = sheet.bounds, sheet.size
     dem = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
         sheet.size, Image.Resampling.BICUBIC), np.float32)
-    color = valley_colors(sheet)
+    color = base(sheet)
 
     def xy(points):
         return [(round((x - x0) * cols / (x1 - x0)), round((z - z0) * rows / (z1 - z0)))
@@ -243,7 +243,7 @@ def texture(sheet, items, roads, rivers, areas, dem, cover):
     # Next to the valley the ground takes its colours, so that the sheets meet it without a seam.
     xs, zs = x0 + np.arange(cols) * (x1 - x0) / cols, z0 + np.arange(rows) * (z1 - z0) / rows
     across = np.maximum.reduce([np.minimum(np.minimum(xs - west, east - xs)[None, :], np.minimum(zs - north, south - zs)[:, None])
-                                for west, north, east, south in (sheet.bounds for sheet in SHEETS)])
+                                for west, north, east, south in (part.bounds for part in sheets)])
     reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
     lawns = Image.new("L", sheet.size)
     lawn_draw = ImageDraw.Draw(lawns)

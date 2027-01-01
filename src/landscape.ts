@@ -11,7 +11,7 @@ const block=128, tile=2*block
 const coarsen:Record<number,ReturnType<typeof coarsener>>={}
 
 /** A ground photograph, by name. The overlays of `over` are blended on top of it, the last one above. */
-export type Sheet={ photo:string, area:Area, over?:Overlay[] }
+export type Sheet={ photo:string, area:Area, over?:Overlay[], photoArea?:Area }
 
 /**
  * A coarse version of the near ground: squares of `size` cells simplified by `error` metres, drawn from `from` metres on.
@@ -59,10 +59,10 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:block,error:2.2,sink:2,from:330,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
-  const unit=levels.at(-1)!.size
+  const unit=levels.at(-1)!.size, stride=sheets.length
   const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
   // Squares start from the corner of the last sheet, so that few of them lie across two sheets.
-  const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-Math.ceil((corner-low)/(5*unit))*5*unit
+  const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-Math.ceil((corner-low)/unit)*unit
   const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
@@ -158,11 +158,11 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       let sheet=-1
       for (let k=0;k<crossed.length;k+=3) if (mx>=crossed[k+1] && mx<=crossed[k+2]) sheet=crossed[k]
       if ((sheet>=0)!==close) continue
-      const key=(Math.floor(row/span)*n+Math.floor(col/span))*8+Math.max(0,sheet)
+      const key=(Math.floor(row/span)*n+Math.floor(col/span))*stride+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
       if (!split.has(i) && beside(i)) stitched.push([i,sectors.get(key)!])
       else cell(i,sectors.get(key)!)
-      owner[i]=close?key%8+1:1
+      owner[i]=close?sheet+1:1
       const first=split.get(i)
       if (first===undefined) continue
       const m=parts+1
@@ -226,7 +226,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       for (let q=0;q<4;q++) direct(first+m*m+q,x,y,z)
     }
     await nextTask()
-    const materials=layer.map(({photo,area,over=[]})=>paintGround(new THREE.MeshLambertMaterial({map:named(photo)}),area,over,close && streets,mobile))
+    const materials=layer.map(({photo,area,over=[],photoArea=area})=>paintGround(new THREE.MeshLambertMaterial({map:named(photo)}),photoArea,over,close && streets,mobile))
     const slot=new Int32Array(count).fill(-1)
     // Each mesh has vertices of its own: the GPU receives only the ground that comes into view.
     const add=(key:number,indices:number[],parent:THREE.Object3D,bounds=new THREE.Box3())=>{
@@ -247,7 +247,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       geo.setAttribute('normal',new THREE.BufferAttribute(normal,3))
       if (bounds.isEmpty()) bounds.setFromBufferAttribute(geo.getAttribute('position') as THREE.BufferAttribute)
       geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
-      const mesh=new THREE.Mesh(geo,materials[key%8])
+      const mesh=new THREE.Mesh(geo,materials[key%stride])
       mesh.receiveShadow=close
       parent.add(mesh)
       return mesh
@@ -310,9 +310,9 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     type Square={key:number, col:number, row:number, bounds:THREE.Box3, fine:THREE.Mesh[], home:THREE.Object3D, group?:THREE.Group}
     const squares=levels.map(()=>new Map<string,Square>())
     for (const [key,indices] of sectors) {
-      const at=Math.floor(key/8), cells=[at%n*span,Math.floor(at/n)*span], chain:Square[]=[]
+      const at=Math.floor(key/stride), cells=[at%n*span,Math.floor(at/n)*span], chain:Square[]=[]
       for (let k=levels.length-1;k>=0;k--) {
-        const {size}=levels[k], col=Math.floor(cells[0]/size)*size, row=Math.floor(cells[1]/size)*size, name=[col,row,key%8].join()
+        const {size}=levels[k], col=Math.floor(cells[0]/size)*size, row=Math.floor(cells[1]/size)*size, name=[col,row,key%stride].join()
         if (!squares[k].has(name)) {
           const home=k+1<levels.length?chain[k+1].group!:scene, square:Square={key,col,row,bounds:new THREE.Box3(),fine:[],home}
           if (k) home.add(square.group=new THREE.Group())
@@ -340,7 +340,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
     const simplified=(key:number,col:number,row:number,{size,error,sink,bank,from}:Level)=>{
-      const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
+      const side=size+1, sheet=key%stride, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
       if (!networks.has(name)) {
         const heights=new Float32Array(side*side), up=new Float32Array(side*side), down=new Float32Array(side*side), nodeAt=new Int32Array(side*side)
@@ -417,7 +417,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       const plots=new Map<string,[key:number,col:number,row:number]>()
       for (const {key,col,row} of squares[0].values()) {
         const [c,r]=[col,row].map(v=>Math.floor(v/shade.size)*shade.size)
-        plots.set([c,r,key%8].join(),[key,c,r])
+        plots.set([c,r,key%stride].join(),[key,c,r])
       }
       for (const [key,col,row] of plots.values()) {
         const indices=simplified(key,col,row,shade)

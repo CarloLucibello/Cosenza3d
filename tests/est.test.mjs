@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
-import { city, contains, east, eastTile, inset, linkTile, north, oldTown, south } from '../src/areas.ts'
+import { city, contains, east, eastTile, inset, linkTile, north, oldTown, originalCity, south } from '../src/areas.ts'
 import { riverbanks, upstream } from '../src/banks.ts'
 import { crossings } from '../src/bridges.ts'
 import { buildingTop } from '../src/buildings.ts'
@@ -21,7 +21,7 @@ const solids=models.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop
 const networks=[network,link.network,hillside.network]
 const bridges=crossings(scene,networks.flatMap(n=>n.bridges),ground)
 const walls=riverbanks(scene,water,ground,false,upstream)
-const flight=new Flight(floor,[...solids,...models.obstacles,...bridges,...walls],city)
+const flight=new Flight(floor,[...solids,...models.obstacles,...bridges,...walls],originalCity)
 
 test('Il terreno a est continua quello della fascia intermedia e raggiunge la valle senza gradini',()=>{
   assert.throws(()=>landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),new Int16Array(30)))

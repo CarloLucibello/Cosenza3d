@@ -161,6 +161,13 @@ vettori e rilievo; rende.bin contiene quote assolute in decimetri, int16 little
 endian, 611×601 campioni a 5 m. Preparazione con scripts/rende.py, dopo
 scripts/nord.py e scripts/est.py.
 
+portapiana.bin, casali-est.bin — quote del terreno a 5 m dal rilievo LiDAR
+del Ministero dell'Ambiente. I corrispondenti file JSON contengono sagome
+EUBUCCO v0.2 (Calabria ITF6), reti OpenStreetMap del 1º gennaio 2027, quote
+degli edifici e alberi. I WebP e le versioni KTX2 disegnano il suolo dai dati
+geografici. Si rigenerano con scripts/portapiana.py e ortofoto-telefono.py.
+Fonti, limiti e luoghi in docs/places/portapiana-casali.md.
+
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
 rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,

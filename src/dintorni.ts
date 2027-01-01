@@ -130,8 +130,9 @@ const footprint=({parts}:House)=>parts.reduce((sum,p)=>sum+p.width*p.depth,0)
  * one of the phones the measured heights would leave them in the air. Computers draw every house in full from everywhere. Phones have plain
  * boxes, always in memory, and near the limit of the flight the full houses in their place.
  */
-export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,ground:Ground,mobile:boolean) {
+export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,ground:Ground,mobile:boolean,covered=(x:number,z:number)=>false) {
   const rand=random(9127), painted=houses.map(house=>({house,wall:plaster[Math.floor(rand()*plaster.length)].clone().multiplyScalar(.82+rand()*.14)}))
+    .filter(({house:{parts:[p]}})=>!covered(p.x,p.z))
   type Painted=typeof painted[number]
   const place=({house:{parts:[p]}}:Painted):[number,number]=>[p.x,p.z]
   const material=(windows:boolean)=>distantWindows(distantHouses(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),windows),windows)
@@ -173,7 +174,7 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
 
   const foliage=distantCrowns(new THREE.MeshLambertMaterial())
   const matrix=new THREE.Matrix4(), turn=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), tint=new THREE.Color(), reach=mobile?800:1500
-  const wanted=trees.filter(([x,z])=>inset(city,x,z)>-reach-100 && (!mobile || rand()<.6))
+  const wanted=trees.filter(([x,z])=>inset(city,x,z)>-reach-100 && !covered(x,z) && (!mobile || rand()<.6))
   // Fewer and fewer faces with the distance. On computers the trees of the city change at 480 m too.
   const steps:[THREE.BufferGeometry,number][]=mobile?[[new THREE.IcosahedronGeometry(1,0),400],[new THREE.OctahedronGeometry(1,0),reach]]
     :[[new THREE.IcosahedronGeometry(1,1),480],[new THREE.IcosahedronGeometry(1,0),850],[new THREE.OctahedronGeometry(1,0),reach]]

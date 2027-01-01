@@ -47,13 +47,13 @@ def new_ground(zone):
     return shapely.box(*zone.sheet.bounds).difference(zone.taken)
 
 
-def houses(zone, areas, roads):
+def houses(zone, areas, roads, *, known_ids=None):
     """Measured houses beyond the link sheet, and one outline with a height for each building around them."""
     tile = shapely.box(*zone.sheet.bounds)
     overrides = json.loads(building_data.OVERRIDES.read_text())
     kept = building_data.modelled()
     x, z = zone.center
-    around = shapely.box(x - RADIUS, z - RADIUS, x + RADIUS, z + RADIUS).intersection(VALLEY)
+    around = shapely.box(x - RADIUS, z - RADIUS, x + RADIUS, z + RADIUS).intersection(VALLEY) if known_ids is None else tile
     def near(ring, centre):
         cx, cz = (sum(p[i] for p in ring) / len(ring) for i in (0, 1))
         return (cx - centre[0]) ** 2 + (cz - centre[1]) ** 2 <= RADIUS ** 2
@@ -65,7 +65,8 @@ def houses(zone, areas, roads):
         edit = overrides.get(ident, {})
         if "ring" in edit:
             geom = Polygon(edit["ring"])
-        if edit.get("exclude") or geom.is_empty or geom.intersects(zone.taken):
+        already_drawn = geom.intersects(zone.taken) if known_ids is None else ident in known_ids
+        if edit.get("exclude") or geom.is_empty or already_drawn:
             continue
         h = building_data.estimate(height, floors)
         for poly in link.rings(geom):
@@ -74,19 +75,21 @@ def houses(zone, areas, roads):
                 if poly.area > 100 and ident not in kept and not unlikely(poly, areas, roads):
                     edit = {"new": True, **edit}
                 jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
-            elif shapely.within(poly, VALLEY) and not poly.intersects(link.DRAWN):
+            elif known_ids is None and shapely.within(poly, VALLEY) and not poly.intersects(link.DRAWN):
                 ring = building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True)
                 if near(ring, zone.center) and not any(near(ring, c) for c in zone.backgrounds) and frozenset(map(tuple, ring)) not in listed:
                     distant.append((poly, h, ring))
-    jobs.extend(building_data.additions(overrides, tile, zone.taken))
-    heights = building_data.overall([d[0] for d in distant], [d[1] for d in distant], around.bounds)
+    taken = zone.taken if known_ids is None else None
+    jobs.extend(job for job in building_data.additions(overrides, tile, taken) if known_ids is None or job[0] not in known_ids)
+    heights = building_data.overall([d[0] for d in distant], [d[1] for d in distant], around.bounds) if distant else ()
     context = [[ring, round(h)] for (_, _, ring), h in zip(distant, heights) if h]
-    x0, z0, x1, z1 = new_ground(zone).bounds
+    x0, z0, x1, z1 = (new_ground(zone) if known_ids is None else tile).bounds
     roofs.PAIRS = True
-    return building_data.assemble(jobs, (x0 - 60, z0 - 60, x1 + 60, z1 + 60), kept), context
+    buildings = building_data.assemble(jobs, (x0 - 60, z0 - 60, x1 + 60, z1 + 60), kept) if jobs else []
+    return buildings, context
 
 
-def osm(zone):
+def osm(zone, *, road_style=None):
     """Streets, waters and grounds: `roads` of the whole sheet for its texture, the network only beyond the link sheet."""
     tile = shapely.box(*zone.sheet.bounds)
     roads, rivers, areas, network = [], [], [], []
@@ -114,13 +117,18 @@ def osm(zone):
             continue
         width = 11 if kind == "motorway" or tags.get("ref") in zone.expressways else link.width_of(kind, tags)
         road = dict(w=width, kind=kind, id=way["id"], bridge=tags.get("bridge", "no") != "no", name=name)
+        if road_style is not None:
+            road["style"] = road_style(tags, kind, width)
         roads += [dict(road, p=p) for p in link.path_parts(points, tile)]
         network += [dict(road, p=p) for p in link.path_parts(points, tile, zone.drawn)]
     areas += [("parking", list(ring)) for ring in zone.paved]
     print(f"OSM: {len(network)} tratti stradali, {len(rivers)} tratti d'acqua, {len(areas)} aree")
     bridges = [r for r in network if r["bridge"] and r["w"] > 3 and r["id"] not in zone.decks]
-    return roads, rivers, areas, {"roads": [[r["p"], r["w"]] for r in network], "rivers": rivers,
-                                  "bridges": lidar_bridges(bridges, lidar_grids(zone.window)) if zone.measured else bridges}
+    out = {"roads": [[r["p"], r["w"]] for r in network], "rivers": rivers,
+           "bridges": lidar_bridges(bridges, lidar_grids(zone.window)) if zone.measured and bridges else bridges}
+    if road_style is not None:
+        out["styles"] = [r["style"] for r in network]
+    return roads, rivers, areas, out
 
 
 def write(zone):

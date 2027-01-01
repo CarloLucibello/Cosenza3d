@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { InstancedMesh, Scene, Vector3 } from 'three'
 import { readSurroundings } from '../scripts/dintorni-dati.mjs'
-import { cityTile, contains, valleyTile } from '../src/areas.ts'
+import { classTile, cityTile, contains, valleyTile } from '../src/areas.ts'
 import { surroundings } from '../src/dintorni.ts'
 import { laneKinds, laneTable, lamplit, levelLanes, lightLanes, modelled, overLanes, relayTracks } from '../src/stradeLontane.ts'
 
@@ -13,10 +13,10 @@ const slope=(x,z)=>300+.21*x-.13*z
 test('case e alberi oltre il limite restano fra i riquadri della città e il bordo della valle', () => {
   assert.ok(data.houses.length>15000 && data.trees.length>100000)
   for (const {parts:[{x,z,width,depth,height}]} of data.houses) {
-    assert.ok(contains(valleyTile,x,z) && !contains(cityTile,x,z,-20),`${x}, ${z}`)
+    assert.ok(contains(valleyTile,x,z) && !contains(classTile,x,z,-20),`${x}, ${z}`)
     assert.ok(width>=depth && depth>=1 && width<400 && height>=2.5 && height<=45)
   }
-  for (const [x,z,h,r] of data.trees) assert.ok(contains(valleyTile,x,z) && !contains(cityTile,x,z,-5) && h>2 && h<16 && r>.9 && r<7)
+  for (const [x,z,h,r] of data.trees) assert.ok(contains(valleyTile,x,z) && !contains(classTile,x,z,-5) && h>2 && h<16 && r>.9 && r<7)
 })
 
 test('le case oltre il limite poggiano sul terreno e hanno le facce verso l’esterno', () => {

@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
+import extensions from '../src/estensioni.json' with {type:'json'}
 import { readTrees } from './alberi-dati.mjs'
 import { readSurroundings } from './dintorni-dati.mjs'
 import { readClasses } from './suolo-leggi.mjs'
@@ -25,7 +26,8 @@ export function survey() {
   const shrubs=existsSync(root+'public/data/verde-basso.bin')?JSON.parse(gunzipSync(data('verde-basso.bin')).toString()):undefined
   const beyond=readSurroundings(data('dintorni.bin'))
   const cameras=JSON.parse(readFileSync(root+'docs/riferimenti/confronti/issue-61.json','utf8')).map(({camera})=>camera)
-  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,beyond,cameras,lights:json('luci-valle')}
+  const newDistricts=extensions.map(({id})=>({...json(id),id,heights:dem(id)}))
+  return {heights,buildings,network,link,district,uptown,hillside,suburb,extensions:newDistricts,pavements,paving,stalls,prospetti,alberi,shrubs,beyond,cameras,lights:json('luci-valle')}
 }
 
 /**

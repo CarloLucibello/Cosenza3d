@@ -14,6 +14,7 @@ import { addPlaces, type Place } from './places.ts'
  * A long district is drawn in halves, which leave the view one at a time.
  */
 export function standIn(scene:Scene,district:Group,area:Area,houses:BuildingPart[],ground:Ground,reach:number,mobile:boolean,whole=false) {
+  if (!houses.length) { scene.add(district); return }
   const zone=new Box3()
   for (const {ring} of houses) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
   Object.assign(district.userData,{zone,range:reach})
@@ -54,4 +55,10 @@ export function buildEast(scene:Scene,data:LinkDistrict,near:BuildingPart[],grou
   const places=import.meta.glob<Place>('./places/est/*.place.ts',{eager:true,import:'default'})
   // The guided flight over the old town passes 420 m from here: phones have no room for both.
   return buildDistrict(scene,east,places,data,near,ground,mobile,mobile?400:2600)
+}
+
+export function buildExtension(scene:Scene,id:string,area:Area,data:LinkDistrict,ground:Ground,mobile:boolean) {
+  const models=import.meta.glob<Place>('./places/estensioni/*/*.place.ts',{eager:true,import:'default'})
+  const places=Object.fromEntries(Object.entries(models).filter(([file])=>file.startsWith('./places/estensioni/'+id+'/')))
+  return buildDistrict(scene,area,places,data,[],ground,mobile,mobile?650:2600)
 }

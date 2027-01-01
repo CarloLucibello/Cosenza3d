@@ -1,0 +1,23 @@
+[
+  {
+    "id": "portapiana",
+    "nome": "Portapiana",
+    "riquadro": [-1140, 260, 1640, 1710],
+    "volo": [[-900, 500, 1400, 950], [780, 950, 1400, 1470]],
+    "luoghi": [
+      {"nome": "Via Portapiana", "x": 30, "z": 594},
+      {"nome": "Conservatorio Giacomantonio", "x": 106, "z": 737},
+      {"nome": "Torre Montechierico", "x": 635, "z": 762}
+    ]
+  },
+  {
+    "id": "casali-est",
+    "nome": "Casali est",
+    "riquadro": [1160, -1340, 2540, 1710],
+    "volo": [[1400, -1100, 2300, 1470]],
+    "luoghi": [
+      {"nome": "Cozzo Piscopani", "x": 1657, "z": -801},
+      {"nome": "Piscine comunali di Casali", "x": 1748, "z": 1219}
+    ]
+  }
+]

@@ -215,7 +215,9 @@ const rimShader=/* glsl */`
 uniform sampler2D valleyMap;
 vec3 towardsValley(vec3 c, vec2 p, float dist, float rim) {
   if (rim>170.) return c;
-  vec3 v=valleyGround(texture2D(valleyMap,vec2(.5+(p.x-(${valleyTile.x}.))/${valleyTile.width}.,.5-(p.y-(${valleyTile.z}.))/${valleyTile.depth}.)).rgb,p,dist);
+  vec2 uv=vec2(.5+(p.x-(${valleyTile.x}.))/${valleyTile.width}.,.5-(p.y-(${valleyTile.z}.))/${valleyTile.depth}.);
+  if (any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.)))) return c;
+  vec3 v=valleyGround(texture2D(valleyMap,uv).rgb,p,dist);
   return mix(v,c,smoothstep(0.,130.,rim-40.*n2(p*.021)));
 }
 `

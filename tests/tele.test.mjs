@@ -103,7 +103,7 @@ test('La mappa dipinta mette acqua, strade, case e alberi dove stanno, e salta l
   assert.equal(contains(city, -3050, -4250, 350), false)
   const canvas = createCanvas(1, 1)
   drawMap(canvas, map)
-  assert.deepEqual([canvas.width, canvas.height], [(city.width + 2 * margin) * resolution, (city.depth + 2 * margin) * resolution])
+  assert.deepEqual([canvas.width, canvas.height], [city.width,city.depth].map(size=>Math.floor((size+2*margin)*resolution)))
   const colour = (x, z) => {
     const [px, py] = at(x, z)
     return '#' + [...canvas.getContext('2d').getImageData(Math.round(px), Math.round(py), 1, 1).data.subarray(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('')

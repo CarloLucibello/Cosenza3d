@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
-import { city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
+import { city, contains, corso, east, extensions, north, oldTown, rende, west, type Area } from './areas.ts'
 import { departure, type Flight, type Pose, duration, insideArea } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
@@ -61,7 +61,7 @@ const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per 
 const creditsPage=(appIos?publicSite:'./')+'crediti.html'
 const credits=`
   <p>Cosenza3d è un progetto di <a href="https://carlolucibello.github.io/">Carlo Lucibello</a>. Il modello 3D della città è a disposizione di tutti con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: chi lo usa deve citare Cosenza3d. Se lo usi in un software, ci fa piacere saperlo. <a href="${creditsPage}#modello">Come fare</a>.</p>
-  <p>Circa 23,1 km² da esplorare in volo e a piedi, da Rende a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
+  <p>Circa 26,8 km² da esplorare in volo e a piedi, da Rende a Portapiana e alle piscine di Casali. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Numeri civici <a href="https://www.anncsu.gov.it/">ANNCSU</a>, Agenzia delle Entrate e Istat · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Rilievo laser a 1 m del <a href="https://sim.mase.gov.it/pst">Ministero dell’Ambiente e della Sicurezza Energetica</a>, Piano Straordinario di Telerilevamento, riproiettato e ricampionato · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Per i monti intorno, Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I loro colori contengono dati Copernicus <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2</a> modificati, 2022–2026.</p>
   <p>Colori dei tetti, alberi, suolo e stalli ricavati dall’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
@@ -310,6 +310,11 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         '<div id="locations" aria-live="polite"></div>'+
         '<div id="point" role="group" aria-label="Indirizzo e coordinate"><small></small><button title="Copia l’indirizzo"><b></b>'+svg('copy')+'</button><button title="Copia le coordinate GPS"><b></b>'+svg('copy')+'</button></div></div>'+
         '<i id="spot" hidden></i>'
+      for (const {nome} of extensions) {
+        const button=document.createElement('button')
+        button.textContent=nome
+        body.querySelector('#areas')!.append(button)
+      }
       const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
       const travel=body.querySelectorAll<HTMLButtonElement>('#travel button')
       const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
@@ -319,7 +324,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         departures.set(name,cb)
         action(icon,name,cb,'↗')
       }
-      const districts=[city,oldTown,corso,west,north,east,rende]
+      const districts=[city,oldTown,corso,west,north,east,rende,...extensions.map(e=>e.area)]
       let pedestrian=!!flight.walker, selected=city
       const locate=el<HTMLButtonElement>('locate'), status=el('locate-status')
       let request=0
@@ -402,9 +407,13 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         map.draw(atlas,flight.pose,area,pedestrian)
         departures.clear()
         const districtVisits=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[]),...(all || area===rende?rendeVisits:[])]
+        const addedVisits=extensions.filter(e=>all || e.area===area).flatMap(e=>e.luoghi)
         if(pedestrian) {
           if(historic) for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
           for(const {pose,walk,name} of districtVisits) depart('walk',name,()=>{jump(pose);land(walk)})
+          for (const {nome,x,z} of addedVisits) depart('walk',nome,()=>{
+            if (!land({x,z,heading:flight.pose.heading,pitch:0})) status.textContent=noLanding
+          })
           return
         }
         if (historic) {
@@ -413,6 +422,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
           action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
         }
         for (const {pose,name} of districtVisits) depart('goto',name,()=>jump(pose))
+        for (const {nome,x,z} of addedVisits) depart('goto',nome,()=>flyOver(x,z))
       }
       atlas.onclick=e=>{
         kept=e.timeStamp-pressed>reading

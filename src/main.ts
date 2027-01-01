@@ -1,7 +1,7 @@
 import './style.css'
 import * as THREE from 'three'
 import { computer, telefono } from 'virtual:citta'
-import { city, westTile } from './areas.ts'
+import { city, extensions, inset, westTile } from './areas.ts'
 import { Blocks } from './blocchi/flusso.ts'
 import type { BlockHeader, Index } from './blocchi/formato.ts'
 import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
@@ -242,6 +242,46 @@ async function start() {
     })
     return undefined
   }
+  const valley=maps.get('valley')!
+  const districtPhotos=extensions.map(({id,tile})=>{
+    const map=uniform<THREE.Texture>(id), opacity=uniform<number>(id+'-opacita')
+    map.value=valley
+    opacity.value=0
+    return {id,tile,map,opacity,close:false,loading:undefined as Promise<void>|undefined,shown:0,retry:0}
+  })
+  const photoApproach=mobile?480:850, photoDeparture=mobile?1200:1700
+  function updateDistrictPhotos(x:number,z:number,now:number) {
+    const loading:Promise<void>[]=[]
+    for (const photo of districtPhotos) {
+      const {id,tile,map,opacity}=photo, distance=-inset(tile,x,z)
+      photo.close=distance<photoDeparture
+      if (map.value!==valley) {
+        opacity.value=clamp((now-photo.shown)/420,0,1)
+        if (!photo.close) {
+          map.value.dispose()
+          map.value=valley
+          opacity.value=0
+        }
+      } else if (distance<photoApproach && now>=photo.retry) {
+        photo.loading??=(()=>{
+          const loader=photos(renderer,new THREE.LoadingManager(),mobile)
+          return loader.load(id).finally(loader.dispose)
+        })().then(async texture=>{
+          texture.colorSpace=THREE.SRGBColorSpace
+          texture.anisotropy=4
+          await upload(renderer,[texture])
+          if (!photo.close) { texture.dispose(); return }
+          map.value=texture
+          photo.shown=performance.now()
+        }).catch(error=>{
+          photo.retry=performance.now()+8000
+          console.warn('Ortofoto della zona non disponibile · '+id,error)
+        }).finally(()=>{ photo.loading=undefined })
+        loading.push(photo.loading)
+      }
+    }
+    return loading
+  }
   const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
   layStreets(roadTables)
   layLanes(streets.header.lanes,streets.streams['long:8'])
@@ -322,7 +362,7 @@ async function start() {
     const [x,y,z,heading,pitch]=view
     const [px,pz]=insideArea(city,x,z)
     // A saved flight can be half a metre lower than a fresh takeoff.
-    go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)},route,0)
+    go({x:px,y:clamp(y,180,flight.ceiling(px,pz)),z:pz,heading,pitch:clamp(pitch,-90,90)},route,0)
     if(onFoot && flight.land()) {
       flight.pose.pitch=clamp(pitch,-88,75)
       const metres=Number(query.get('metri'))
@@ -350,6 +390,7 @@ async function start() {
     light(x,z,renderer.shadowMap,performance.now(),blocks)
     blocks.update(new THREE.Vector3(x,y,z))
     await blocks.settled(metres,progress)
+    if (query.has('check')) await Promise.all(updateDistrictPhotos(x,z,performance.now()))
     renderer.shadowMap.needsUpdate=true
   }
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,blocks,downloaded:()=>worker.total.bytes,visit,settle,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),
@@ -388,6 +429,7 @@ async function start() {
     }
     const {x,y,z,heading,pitch}=flight.pose
     loadWest(x,z)
+    updateDistrictPhotos(x,z,now)
     if (westFadeStart!==undefined) {
       westOpacity.value=clamp((now-westFadeStart)/420,0,1)
       if (westOpacity.value===1) westFadeStart=undefined

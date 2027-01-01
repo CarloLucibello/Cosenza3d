@@ -129,11 +129,11 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   const part = { ...place, sagome: [shape + ':1'] }
   for (const luoghi of [{ casa: place, ala: part }, { ala: part, casa: place }])
     assert.throws(() => verifica([{ ...zone, luoghi }], new Set([shape, shape + ':1'])), /già conteggiata/)
-  assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [1401, 240, 0, 0, 0] } } }), /gioco/)
-  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -6800] } } }), /punto/)
+  assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [12000, 240, 0, 0, 0] } } }), /gioco/)
+  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -12000] } } }), /punto/)
   assert.throws(() => check({ luoghi: { casa: { ...place, tipo: 'luogo', puntoIndicativo: true } } }), /punto indicativo/)
   check({ foto: [{ ...photo, scatto: { punto: [100, 100] } }] })
-  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [0, -6800] } }] }), /punto di scatto/)
+  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [0, -12000] } }] }), /punto di scatto/)
   assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [100, 100], azimut: 360 } }] }), /azimut di scatto/)
 })
 
