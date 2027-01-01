@@ -179,6 +179,13 @@ e Omega94 (https://commons.wikimedia.org/wiki/File:Unical-ponte.jpg).
 Preparazione con scripts/quattromiglia-unical.py e scripts/ortofoto-telefono.py.
 Misure e fonti in docs/places/quattromiglia-unical.md.
 
+castrolibero.bin e rende-borgo.bin, con JSON, WebP e KTX2 corrispondenti
+Terreno LiDAR MASE a 5 m, rispettivamente 627×337 e 1081×343 campioni.
+Volumi e chiome dal LiDAR, sagome EUBUCCO v0.2 (Calabria ITF6), reti
+OpenStreetMap del 1º gennaio 2027, colori delle coperture dei borghi
+dall'ortofoto AGEA 2024. Preparazione con scripts/borghi-ovest.py e
+scripts/ortofoto-telefono.py. Misure e foto in docs/places/borghi-ovest.md.
+
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
 rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,

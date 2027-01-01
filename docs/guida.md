@@ -31,6 +31,8 @@ Scegli **Portapiana** per il Conservatorio e Torre Montechierico, oppure **Casal
 
 Scegli **Quattromiglia e Arcavacata** per partire dalla stazione di Castiglione Cosentino o dal campus UniCal. Dalle pensiline a sud del campus puoi camminare sul piano superiore del Ponte Pietro Bucci, fra i Cubi. In volo ci arrivi da Villaggio Europa. [Quattromiglia e Arcavacata](places/quattromiglia-unical.md)
 
+A ovest scegli **Andreotta e Castrolibero** per partire da Andreotta o da Piazza Pandosia, e **Rende centro storico** per partire da Piazza degli Eroi o vicino al Castello Normanno. In volo libero puoi proseguire da via degli Stadi verso Castrolibero e da Commenda verso il borgo di Rende. [Borghi a ovest](places/borghi-ovest.md)
+
 Sotto l’elenco dei luoghi leggi l’indirizzo e le coordinate GPS (WGS 84) di dove sei. Per un altro punto tieni premuta la mappa. Tocca una delle due righe per copiarla. Al computer la minimappa mostra la via più vicina.
 
 I numeri civici vengono dall’indirizzario ufficiale ANNCSU. Il gioco cerca un civico entro 45 m sulla via più vicina, poi un altro entro 25 m. Se non c’è, scrive solo la via.

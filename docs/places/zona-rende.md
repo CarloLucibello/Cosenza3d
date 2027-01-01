@@ -62,5 +62,5 @@ Oltre 900 m sul telefono e 2600 m sul computer edifici e luoghi della zona sono 
 - Le foto da terra riguardano solo i luoghi modellati. Le più utili sarebbero in via Mascagni e lungo via Kennedy e viale Principe.
 - A ovest il limite segue l'A2. Fra Rende e la zona ovest resta una rientranza non esplorabile, X da −2400 a −2000 m e Z da −4300 a −2760 m.
 - In via Mascagni gli alberi del filare centrale nascono dall'asfalto: mancano le aiuole.
-- Il centro storico di Rende resta visibile sullo sfondo.
+- Verso ovest si può proseguire fino al Castello Normanno dalla SS107. [Rende centro storico](borghi-ovest.md)
 - Il Crati usa il livello dell'acqua del terreno, senza briglie misurate.
