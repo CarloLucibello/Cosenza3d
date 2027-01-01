@@ -14,10 +14,12 @@ type Observer=(id:string,index:number,side:Wall,bays:Campata[],edificio?:IdEdifi
 let observe:Observer|undefined
 export function osservaFronti(fn?:Observer) { observe=fn }
 
-export type Entrance={id:string,edificio?:IdEdificio,lato:number,campata:number,type:string,at:Point,normal:Point,width:number,level:number}
-const surveys=new WeakMap<Ground,{entries:Entrance[],cliffs:number}>()
+/** `tone` is the colour of the wall. */
+export type Entrance={id:string,edificio?:IdEdificio,lato:number,campata:number,type:string,at:Point,normal:Point,width:number,level:number,tone:THREE.Color}
+type Opening=Pick<Entrance,'at'|'normal'|'width'>
+const surveys=new WeakMap<Ground,{entries:Entrance[],openings:Opening[],cliffs:number}>()
 export function collectEntrances(ground:Ground) {
-  const survey={entries:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
+  const survey={entries:[] as Entrance[],openings:[] as Opening[],cliffs:0,finish:()=>surveys.delete(ground)}
   surveys.set(ground,survey)
   return survey
 }
@@ -264,7 +266,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
         })
         const estimated=!observed?.ground && !hole && !capannone && prospetto.side==='fronte'
-        const doors=estimated?surveys.get(ground):undefined
+        const vani=surveys.get(ground), doors=estimated?vani:undefined
         if (estimated) entries.forEach((entry,k)=>{
           if ('PQFOE'.includes(entry.ground) && stepped[bayBand[k]].enough && cliff(spot((edges[k]+edges[k+1])/2),normal,ground)) {
             entry.ground='W'
@@ -306,8 +308,10 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           survey?.push(record)
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
           // Use the same height as the shader, rounded to sixteenths of a metre.
+          const mid=(t0+t1)/2
+          if (vani && 'SPQAGHXFOER'.includes(ground)) vani.openings.push({at:spot(mid),normal,width:w})
           if (doors && 'SPQAGHXFOE'.includes(ground))
-            doors.entries.push({id:b.id,edificio:b.edificio,lato:i,campata:k,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
+            doors.entries.push({id:b.id,edificio:b.edificio,lato:i,campata:k,type:ground,at:spot(mid),normal,width:w,level:split-((code[0]>>17)&127)/16,tone:paint})
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)

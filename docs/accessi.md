@@ -19,7 +19,32 @@ Se tra 50 cm e 3 m davanti a un portone stimato il terreno cambia quota di oltre
 - Una rampa intera copre da 1,15 a 8 m in pianta, con almeno 56 cm di dislivello. La pendenza ammessa è fra il 34% e il 62%. Per un pianerottolo condiviso o una soglia oltre il salto massimo a piedi basta il 28%. Se manca spazio si prova a superare solo il salto iniziale entro 1,65 m.
 - Il pianerottolo è profondo almeno 58 cm e sale 4,5 cm sopra la base dell’apertura. Seguono fino a 17 alzate uguali di al massimo 18,6 cm con pedata di circa 25–46 cm. Una pedata di arrivo può allungarsi sul lato alto. Dove c’è spazio, oltre 1,65 m di dislivello fra i gradini estremi, si aggiungono due corrimano.
 - Prima di costruire si campiona l’ingombro per scartare sovrapposizioni a edifici, arredi, auto, alberi e suoli modellati. Le soglie alte possono ripiegare sulla prima scala corta che supera questo controllo, provando da 85 a 165 cm a passi di 10 cm. La mesh e le collisioni delle scale usano gli stessi quadrilateri. I contorni percorribili delle pedate hanno un margine di 1 cm per evitare fessure dopo la compressione. Per i corrimani si arrotondano i vertici della collisione al centimetro già in fase di costruzione, così la compressione conserva il passaggio accanto ai montanti. Ogni tratto del corrimano blocca fino alla quota dell’estremo superiore.
+- Dove nessuna di queste scale entra si provano dei [gradini bassi davanti alla porta](#gradini-bassi-davanti-alla-porta).
 - L’ultimo gradino può proseguire con una fascia di lastre fino al marciapiede o al ciglio entro 5 m. Si verifica il bordo su tre linee, lungo l’asse e ai due lati. Terra, ghiaia, erba e incolto devono coprire almeno metà dei campioni lungo la fascia e almeno metà nei primi 40 cm. Le lastre seguono il terreno con pendenze fino al 40% lungo il percorso e al 32% di traverso. La larghezza arriva a 1,24 m. Posizione, materiale e misure dei raccordi sono stime orientate dalle foto delle soglie e dei passaggi pavimentati.
+
+## Gradini bassi davanti alla porta
+
+Il ripiego per portoni, portali, ingressi e portici la cui soglia resta oltre 36 cm sopra il terreno. Si costruisce dopo le altre scale, che restano identiche. Forme e misure sono stime, non un rilievo di queste case.
+
+- Uno o due gradini larghi quanto la porta disegnata, più 20 cm per lato dove c’è posto, profondi 60 o 90 cm in tutto. Le alzate sono uguali, da 8 a 18,6 cm, e contano fino a 4,5 cm sopra la base dell’apertura, come il pianerottolo delle altre scale. Nessuna faccia scoperta supera 35 cm e a 55 cm dal muro si sta entro 35 cm dalla soglia.
+- Il terreno, sia calpestato sia disegnato a maglie di 5 m, non può coprire una pedata per più di 3 cm: dove sale di traverso al fronte il gradino non si fa, invece di lasciare un cuneo.
+- Stanno a 8 cm o più dalla carreggiata, non coprono per 1,3 m il fronte di altre aperture dei muri generati e non attraversano edifici, arredi, alberi, suoli modellati o altre scale.
+- La pietra è grigia e mai di tono più chiaro del muro, con il bordo consumato e le alzate scure perché si leggano all’ombra.
+
+Misure su `main` a `eb78b9e`, senza e con questa modifica.
+
+| Stesse 40.124 aperture stimate, computer · telefono | Senza i gradini bassi | Con |
+|---|---:|---:|
+| Salto alla soglia oltre 36 cm | 676 · 676 | 546 · 546 |
+| Punto impraticabile | 207 · 207 | 207 · 207 |
+| Scale | 233 · 233 | 363 · 363 |
+| Aperture servite | 419 · 419 | 549 · 549 |
+| Triangoli | 63.574 · 62.614 | 68.212 · 67.252 |
+| Collisioni compresse, byte | 6.763 · 9.872 | 11.332 · 11.386 |
+
+Apertura per apertura 130 soglie rientrano nei 36 cm, nessuna ne esce o perde il varco e le 1.656 pedate delle altre scale restano identiche. [Quattro porte prima e dopo](volo/gradini-bassi/gradini.jpg), le prime di un’estrazione con seme 2028.
+
+Restano dei limiti. Il gradino porta alla porta, non alla strada: per 120 dei 130 non si trova un marciapiede o un ciglio entro 5 m in linea retta. Sui muri ocra o scuri, col sole radente, la pedata può risultare più chiara del muro.
 
 ## Controllo ripetibile
 

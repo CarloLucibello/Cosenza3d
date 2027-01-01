@@ -1,22 +1,24 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Scene } from 'three'
+import { Color, Scene } from 'three'
 import { addAccesses, collectEntrances, flight } from '../src/accessi.ts'
 import { city } from '../src/areas.ts'
 import { coveredGround, coverReader } from '../src/coperto.ts'
 import { usaStrade } from '../src/prospetto.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 
-const door={at:[0,0],normal:[1,0],width:2.2,level:100.08,id:'base',edificio:'E000001',lato:2,campata:1,type:'P'}
+const door={at:[0,0],normal:[1,0],width:2.2,level:100.08,id:'base',edificio:'E000001',lato:2,campata:1,type:'P',tone:new Color('#c8c0b0')}
 const ground=x=>100-.4*x
 const sidewalk=x=>x<5.2?-Infinity:ground(x)+.12
 const wall={ring:[[-2,-4],[0,-4],[0,4],[-2,4]],top:105}
 
 function build(entries=[door],options={}) {
   const scene=new Scene(), g=options.ground??ground, sw=options.sidewalk??sidewalk, covered=coveredGround(scene,g)
-  usaStrade([[[[8,-100],[8,100]],4]])
+  const road=options.road??8
+  usaStrade([[[[road,-100],[road,100]],4]])
   const survey=collectEntrances(g)
   survey.entries.push(...entries)
+  survey.openings.push(...entries,...options.openings??[])
   const solids=addAccesses(scene,survey,{ground:g,sidewalk:sw,structures:[wall],barriers:[],furniture:[],plants:[],mobile:false,covered,...options})
   const walk=walkingSurface({area:city,ground:g,floor:g,buildings:[wall,...solids],barriers:[],bridges:[],trees:[],furniture:[],sidewalk:sw})
   return {scene,solids,walk,paved:coverReader(covered)}
@@ -94,5 +96,41 @@ test('Il raccordo a raso attraversa la terra libera fino al marciapiede',()=>{
     assert.deepEqual(path.solids,clearSteps.solids)
     assert.ok(!clearSteps.paved(3,0))
     assert.ok(path.scene.children[0].geometry.attributes.position.count>clearSteps.scene.children[0].geometry.attributes.position.count)
+  }
+})
+
+// A raised threshold over flat ground, with a parapet that leaves no room for the flight.
+const parapet={ring:[[1.8,-4],[1.8,4],[2,4],[2,-4]],top:103}
+const raised={...door,level:100.45}, flat={ground:()=>100,sidewalk:()=>-Infinity,furniture:[parapet]}
+
+test('Davanti alla soglia alta restano i gradini bassi quando la scala non ha posto',()=>{
+  const {solids,walk}=build([raised],flat)
+  assert.deepEqual(solids.map(s=>[+s.ring[0][0].toFixed(2),+s.ring[2][0].toFixed(2),+s.top.toFixed(3)]),[[0,.6,100.33],[.6,.9,100.165]])
+  assert.ok(solids.every(s=>s.tread && Math.abs(Math.abs(s.ring[0][1])-.825)<1e-9))
+  assert.equal(walk(.55,0),solids[0].top)
+  for (const other of [{...raised,type:'S'},{...door,level:100.3}]) assert.equal(build([other],flat).solids.length,0)
+})
+
+test('Niente gradini bassi coperti dal terreno, sulla carreggiata, su un ostacolo o davanti a un’altra apertura',()=>{
+  const post={ring:[[.6,0],[.6,.4],[1,.4],[1,0]],top:103}
+  const built=options=>build([raised],{...flat,...options}).solids.length
+  assert.ok(built({ground:(x,z)=>100+.1*Math.max(0,z)}))
+  assert.equal(built({ground:(x,z)=>100+.35*Math.max(0,z)}),0)
+  assert.equal(built({ground:(x,z)=>100-.2*Math.max(0,-z)}),0)
+  assert.equal(built({road:2}),0)
+  assert.equal(built({drawn:()=>100.2}),0)
+  assert.equal(built({furniture:[parapet,post]}),0)
+  assert.equal(built({openings:[{at:[1.5,0],normal:[-1,0],width:2.2}]}),0)
+})
+
+test('La pietra dei gradini bassi non è più chiara del muro, salvo il bordo consumato',()=>{
+  const light=(r,g,b)=>.2126*r+.7152*g+.0722*b
+  for (const tone of ['#403830','#f0ead8']) {
+    const wall=new Color(tone), {scene}=build([{...raised,tone:wall}],flat)
+    const {array}=scene.children[0].geometry.attributes.color
+    let palest=0
+    for (let i=0;i<array.length;i+=3) palest=Math.max(palest,light(array[i],array[i+1],array[i+2]))
+    const grey=new Color('#93908a')
+    assert.ok(palest<=1.151*Math.min(light(wall.r,wall.g,wall.b),light(grey.r,grey.g,grey.b)))
   }
 })
