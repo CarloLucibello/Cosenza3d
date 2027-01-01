@@ -12,6 +12,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Gli invii dal menu di pausa includono la cattura. Nei rilievi include misure, lacune e condizioni d’uso. |
 | `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. Nei rilievi indica anche ordine e ruolo. Negli scatti dal vivo `byte_revisione` è vuoto: il file è uno solo e fa anche da copia per la revisione. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
+| `accettazioni` | Le versioni che ogni account ha accettato anche per gli invii successivi, con la data. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
 | `avvisi` | A chi abbiamo scritto che il suo contributo è nel gioco. |
 | `revisori` | Account autorizzati ad aprire i file privati. |
@@ -64,7 +65,9 @@ La scheda di una serie conserva luogo, modo, riferimento dell’atlante, eventua
 
 ### Condizioni dell’invio
 
-Prima di un nuovo invio si accettano le condizioni con una casella inizialmente vuota. Se aggiungi o togli foto la scelta si azzera. Il primo tentativo salva la versione nella bozza insieme a `started`. La ripresa riusa quella versione, anche per gli altri gruppi della stessa bozza. Una bozza già in invio senza versione mantiene `2026-12-28-serie`. Il database rifiuta il cambio di condizioni a parità di serie.
+Le condizioni si accettano una volta per account, con una casella inizialmente vuota che vale «per questo invio e per i prossimi». La tabella `accettazioni` conserva la versione e la data. Negli invii successivi, anche da un altro dispositivo, al posto della casella c’è una riga che ricorda di inviare solo foto proprie e permette di rileggere il testo. La casella torna quando la versione cambia o se l’accettazione non si è salvata. Le passeggiate riservate hanno un testo diverso e si accettano a parte.
+
+Il primo tentativo salva la versione nella bozza insieme a `started`. La ripresa riusa quella versione, anche per gli altri gruppi della stessa bozza. Una bozza già in invio senza versione mantiene `2026-12-28-serie`. Il database rifiuta il cambio di condizioni a parità di serie.
 
 | Versione | Uso delle foto |
 |---|---|
@@ -74,11 +77,11 @@ Prima di un nuovo invio si accettano le condizioni con una casella inizialmente 
 
 Per la futura pubblicazione nell’app seleziona solo foto approvate con versione `2026-12-30-serie`, ruolo `rilievo` e `solo_verifica` falso. Prima della pubblicazione prepara una copia senza metadati incorporati, controlla i diritti di terzi e oscura volti e targhe. Originali e copie per la revisione restano privati. [Informativa](../privacy.html#cc0)
 
-Per distribuire la modifica applica le migrazioni del [catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e delle [condizioni](../supabase/migrations/20261230170000_consenso_foto.sql), poi aggiorna la funzione Edge `contributi` prima del sito.
+Per distribuire la modifica applica le migrazioni del [catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e delle [condizioni](../supabase/migrations/20261230170000_consenso_foto.sql), poi aggiorna la funzione Edge `contributi` prima del sito. L’accettazione unica richiede `20270101090000_consenso_unico.sql`, da applicare prima del sito e del prossimo backup, che include la nuova tabella.
 
 ### Serie fotografiche
 
-La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. La legenda indica se le viste di base sono presenti, mancanti o da censire. Le sagome colorate hanno un riferimento al singolo edificio. I pallini mostrano la copertura di luoghi e isolati, comprese le posizioni indicative. Il tratteggio arancione indica le vie richieste dalla Regia. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Ogni nuovo invio richiede di accettare le [condizioni](#condizioni-dellinvio).
+La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. La legenda indica se le viste di base sono presenti, mancanti o da censire. Le sagome colorate hanno un riferimento al singolo edificio. I pallini mostrano la copertura di luoghi e isolati, comprese le posizioni indicative. Il tratteggio arancione indica le vie richieste dalla Regia. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Il primo invio richiede anche di accettare le [condizioni](#condizioni-dellinvio).
 
 **Galleria** ordina per ora locale EXIF. Separa giornate diverse, intervalli oltre 3 minuti, spostamenti oltre 45 m e immagini prive di orario. Usa il fuso dello scatto solo quando è specificato. Non usa la data di modifica del file né il GPS del telefono per le foto importate. Se mancano coordinate utili, si indica un edificio per il gruppo e **Stesso palazzo per tutte** lo assegna agli altri gruppi senza luogo. Lo ZIP locale ha lo stesso formato di quello per i revisori.
 

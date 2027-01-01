@@ -44,6 +44,18 @@ test('ognuno crea e modifica soltanto il proprio profilo', async () => {
   await invalid(as('authenticated', anna, `update profili set link = 'javascript:alert(1)'`))
 })
 
+test('ognuno accetta le condizioni una volta per versione e legge soltanto le proprie', async () => {
+  const accept = (user, versione) => as('authenticated', user, 'insert into accettazioni (versione) values ($1)', [versione])
+  await accept(anna, '2026-12-30-serie')
+  await assert.rejects(accept(anna, '2026-12-30-serie'), { code: '23505' })
+  await assert.rejects(accept(anna, 'mai pubblicato'), { code: '23503' })
+  await accept(bruno, '2026-12-30-verifica')
+  assert.deepEqual(await as('authenticated', anna, 'select utente, versione from accettazioni'), [{ utente: anna, versione: '2026-12-30-serie' }])
+  await denied(as('authenticated', anna, `insert into accettazioni (utente, versione) values ('${bruno}', '2026-12-30-serie')`))
+  await denied(as('authenticated', anna, `insert into accettazioni (versione, accettata_il) values ('2026-12-30-verifica', '2020-01-01')`))
+  await denied(as('authenticated', anna, `update accettazioni set versione = '2026-12-30-verifica'`))
+})
+
 test('chi contribuisce legge le proprie schede e non quelle altrui, le note interne o i percorsi in archivio', async () => {
   const { id, codice } = await contribution(anna)
   assert.match(codice, /^C3D-[0-9A-F]{8}$/)
@@ -95,10 +107,12 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   await db.query('insert into auth.users values ($1)', [user])
   const text = await contribution(user), shot = await contribution(user)
   await photo(shot.id, user)
+  await as('authenticated', user, `insert into accettazioni (versione) values ('2026-12-30-serie')`)
   await assert.rejects(db.query('delete from auth.users where id = $1', [user]), { code: '23503' })
   await server('delete from contributi where id = $1', [shot.id])
   await db.query('delete from auth.users where id = $1', [user])
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
+  assert.deepEqual(await server('select versione from accettazioni where utente = $1', [user]), [])
 })
 
 test('ciascuna versione del consenso coincide con il testo della pagina e dell’informativa collegata', async () => {

@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { cityPosition } from '../geo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
-import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
+import { acceptedTerms, acceptTerms, creditName, downloadCollection, sendCollection } from './invio-serie.ts'
 import { gameHref, readReference, readView, rememberPhotos, verificationHref } from './links.ts'
 import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
@@ -14,7 +14,7 @@ const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const sending = el('sending'), sent = el<HTMLProgressElement>('sent')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
-const accept = el<HTMLInputElement>('accept-photos')
+const accept = el<HTMLInputElement>('accept-photos'), terms = el<HTMLDetailsElement>('photo-consent')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
@@ -43,6 +43,7 @@ let selection: string | undefined
 let index = 0, busy = true, locating = false, asked = false
 let map: Awaited<ReturnType<typeof photoMap>> | undefined
 let session: Session | null = null
+let accepted = new Set<string>()
 let photos = new Map<string, PreparedPhoto>()
 let draft = newCollection(invitation)
 let gps: Fix | undefined, watch: number | undefined
@@ -64,7 +65,6 @@ function failure(error: unknown) {
   message(error instanceof Error ? error.message : 'Operazione non riuscita. Riprova.', true)
 }
 function save(change?: { id: string; photo: PreparedPhoto } | string) {
-  if (change) accept.checked = false
   if (!draft.owner && session) draft.owner = session.user.id
   const snapshot = structuredClone(draft)
   pending = pending.catch(() => {}).then(() => drafts.save(snapshot, change))
@@ -296,14 +296,21 @@ function render() {
   wifi.disabled = busy
   const consent = collectionEnabled ? consentFor(draft) : 'zip'
   for (const p of document.querySelectorAll<HTMLElement>('[data-consent]')) p.hidden = p.dataset.consent !== consent
-  el('accept-terms').hidden = !collectionEnabled || !session || frozen
+  const known = accepted.has(consent), shown = consent + ' ' + known
+  if (terms.dataset.shown !== shown) {
+    terms.dataset.shown = shown
+    terms.open = !known
+    terms.querySelector('summary')!.hidden = !known
+    accept.checked = false
+  }
+  el('accept-terms').hidden = !collectionEnabled || !session || frozen || known
   accept.disabled = busy
   send.disabled = busy || !hasPhotos || needsConsent()
   send.textContent = !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
     : frozen ? 'Riprendi invio' : 'Invia ' + photoCount + ' foto'
 }
 function needsConsent() {
-  return collectionEnabled && !!session && !draft.started && !accept.checked
+  return collectionEnabled && !!session && !draft.started && !accept.checked && !accepted.has(newConsent(draft))
 }
 
 function revoke(id: string) {
@@ -585,6 +592,8 @@ async function submit() {
       draft.consent = newConsent(draft)
       draft.started = Date.now()
       try { await save() } catch (error) { draft.started = null; delete draft.consent; throw error }
+      // If this fails the upload goes on, and the next one asks again.
+      if (!accepted.has(draft.consent) && await acceptTerms(draft.consent)) accepted.add(draft.consent)
     }
     render()
     // The place of each series comes from the map, which may still be loading after the login.
@@ -691,8 +700,13 @@ async function start() {
     }
     if (session && !draft.owner) await save()
   }
-  if (session && allowed() && !draft.started) {
-    draft.credit = await creditName(session.user.id, draft.credit).catch(() => '')
+  if (session) {
+    const user = session.user.id, fresh = allowed() && !draft.started
+    const [versions, name] = await Promise.all([
+      acceptedTerms(user).catch(() => []), fresh ? creditName(user, draft.credit).catch(() => '') : draft.credit,
+    ])
+    accepted = new Set(versions)
+    draft.credit = name
   }
   const place = readReference(address)
   if (draft.walk === undefined && !group() && place && !place.startsWith('settore-')) draft.hint = place

@@ -109,7 +109,7 @@ async function open(options) {
     opened.setDefaultTimeout(12_000)
     opened.on('pageerror', error => errors.push(error.message))
   })
-  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, failAt: 0 }
+  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, accepted: [], failAt: 0 }
   const headers = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'POST, PUT, GET, OPTIONS',
@@ -129,6 +129,12 @@ async function open(options) {
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
+    }
+    if (url.pathname === '/rest/v1/accettazioni') {
+      const user = request.headers().authorization.replace('Bearer ', '')
+      if (state.acceptanceDown) return route.fulfill({ status: 503, headers, json: {} })
+      if (request.method() === 'POST') state.accepted.push({ user, ...request.postDataJSON() })
+      return route.fulfill({ status: 200, headers, json: state.accepted.filter(row => row.user === user).map(({ versione }) => ({ versione })) })
     }
     if (url.pathname === '/rest/v1/contributi' && request.method() === 'GET') return route.fulfill({ headers, json: [] })
     if (url.pathname === '/rest/v1/foto' && request.method() === 'HEAD') return route.fulfill({ headers: { ...headers, 'content-range': '*/0' } })
@@ -537,6 +543,17 @@ async function acceptPhotos(page, reserved = false) {
   assert.ok(await page.locator('#send').isEnabled())
 }
 
+async function alreadyAccepted(page, reserved = false) {
+  await page.locator('#send:enabled').waitFor()
+  assert.ok(await page.locator('#accept-terms').isHidden())
+  const summary = page.locator('#photo-consent summary'), full = page.locator('#photo-consent p:visible')
+  assert.match(await summary.innerText(), /scattate da te.*già accettato/)
+  assert.equal(await full.count(), 0)
+  await summary.click()
+  assert.equal(await full.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2026-12-30-serie')
+  await summary.click()
+}
+
 async function sending(options) {
   const { context, errors, page, state } = await open(options)
   await context.addInitScript(fakeCamera)
@@ -597,7 +614,7 @@ async function sending(options) {
     await page.locator('#zoom-out').click({ clickCount: 2 })
     await tapBuilding(page, options)
     await waitText(page, '#tip', 'Palazzo selezionato')
-    await acceptPhotos(page)
+    await alreadyAccepted(page)
     await page.locator('#send').click()
     await thanks(page, 2, 'C3D-TEST0002')
     const liveSeries = state.manifests.at(-1)
@@ -613,12 +630,45 @@ async function sending(options) {
     await waitText(page, '#send', 'Invia 1 foto')
     await page.route('**/data/mappa-foto.json', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.continue() })
     await page.reload()
-    await page.locator('#accept-photos:enabled').waitFor()
-    await acceptPhotos(page)
-    await page.locator('#send:enabled').click()
+    await alreadyAccepted(page)
+    await page.locator('#send').click()
     assert.equal(await page.locator('#photo-map[data-ready]').count(), 0)
     await thanks(page, 1, 'C3D-TEST0003')
     assert.equal(state.manifests.at(-1).riferimento, wanted.id)
+    assert.ok(state.manifests.every(m => m.consenso === '2026-12-30-serie'))
+    assert.deepEqual(state.accepted, [{ user: owner, versione: '2026-12-30-serie' }])
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+// Each account accepts for itself, and an acceptance that was not saved is asked again.
+async function acceptance(options) {
+  const { context, errors, page, state } = await open(options)
+  const prepare = async count => {
+    await ready(page, '?riferimento=' + wanted.id)
+    await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
+    await waitText(page, '#send', 'Invia ' + count + ' foto')
+  }
+  try {
+    state.accepted.push({ user: other, versione: '2026-12-30-serie' }, { user: owner, versione: '2026-12-30-verifica' })
+    state.acceptanceDown = true
+    await ready(page)
+    await login(page, owner)
+    await prepare(2)
+    await acceptPhotos(page)
+    await page.locator('#strip button').first().click()
+    await waitText(page, '#send', 'Invia 1 foto')
+    assert.ok(await page.locator('#accept-photos').isChecked(), 'La scelta resta se cambiano le foto')
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0001')
+    state.acceptanceDown = false
+    await prepare(1)
+    await acceptPhotos(page)
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0002')
+    await prepare(1)
+    await alreadyAccepted(page)
+    assert.equal(state.accepted.length, 3)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -773,7 +823,7 @@ async function screenDuringUpload() {
       await ready(page, '?riferimento=' + wanted.id)
       await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
       await waitText(page, '#send', 'Invia ' + count + ' foto')
-      await acceptPhotos(page)
+      await (state.accepted.length ? alreadyAccepted(page) : acceptPhotos(page))
       assert.equal((await wake()).held, 0)
     }
 
@@ -1082,11 +1132,12 @@ try {
   }
   await screenDuringUpload()
   await resuming()
+  await acceptance(phone)
   await legacyDraft(desktop)
   await legacyDraft(desktop, true)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio, condizioni accettate una volta e conferma')
 } finally {
   await browser.close()
   await server.close()

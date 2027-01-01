@@ -96,7 +96,7 @@ async function photosReceived(page, count) {
 }
 
 // Each live shot travels and is stored as one file.
-async function liveShots(page, count = 1) {
+async function liveShots(page, count = 1, accepted = false) {
   await page.goto(new URL('fotografa.html?riferimento=marulla_stadio', site).href)
   await text(page, '#place-name', 'Marulla')
   await page.locator('#unselect').waitFor()
@@ -105,7 +105,10 @@ async function liveShots(page, count = 1) {
   const record = request => { if (request.method() === 'PUT') uploads.push(new URL(request.url()).pathname.split('/').at(-1)) }
   page.on('request', record)
   await shoot(page, count)
-  await page.locator('#accept-photos').check()
+  if (accepted) {
+    await text(page, '#photo-consent summary', 'già accettato')
+    assert.ok(await page.locator('#accept-photos').isHidden())
+  } else await page.locator('#accept-photos').check()
   await page.getByRole('button', { name: 'Invia ' + count + ' foto' }).click()
   const code = await photosReceived(page, count)
   page.off('request', record)
@@ -217,7 +220,7 @@ try {
   await mobile.goto(new URL('privacy.html', site).href)
   await mobile.locator('#privacy-collaudo').waitFor()
   const series = await seriesFromGallery(mobile)
-  await liveShots(mobile, 2)
+  await liveShots(mobile, 2, true)
   await mobile.goto(new URL('account.html', site).href)
   await saveProfile(mobile, 'Collaboratore di prova', 'https://example.com/')
   const other = await open(browser, { viewport: { width: 1440, height: 900 } })

@@ -42,7 +42,8 @@ dump() {
   pg_dump --no-password "${role[@]}" --format=custom --data-only --strict-names \
     --table=auth.users --table=auth.identities \
     --table=public.profili --table=public.contributi --table=public.foto \
-    --table=public.utilizzi --table=public.revisori --table=public.avvisi
+    --table=public.utilizzi --table=public.revisori --table=public.avvisi \
+    --table=public.accettazioni
 }
 
 if [[ ${BACKUP_CHIAVE+x} || $target == *.gpg ]]; then
