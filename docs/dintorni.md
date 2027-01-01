@@ -27,6 +27,7 @@ Un pixel di `valley.webp` è largo quanto mezza carreggiata, quindi le strade di
 
 - Ferrovie e strade larghe almeno 6,5 m arrivano al bordo della valle, le altre a 1500 m dai riquadri. Oltre restano nel disegno del suolo.
 - Dentro i riquadri, vicino al loro bordo, le stesse righe prendono il posto delle strade dettagliate oltre 250–350 m di distanza, dove quelle si dissolvono. I binari ci sono in tutta la città.
+- Dove un modello disegna i propri binari (`tracks` di un `Place`, oggi la [stazione di Casali](places/stazione-casali.md#rotaie-da-lontano)), le rotaie di OpenStreetMap si interrompono: oltre la distanza della sua massicciata lo shader disegna i binari del modello.
 - Le larghezze sono quelle degli script della città. La tabella è separata da quella di `src/roadShader.ts` perché quella ha celle da 16 m con marciapiedi, stalli e usura, inutili da lontano.
 - Il terreno lontano ha una quota ogni 30 m. Sotto le strade larghe almeno 9 m `levelLanes` lo porta al profilo mediato lungo l'asse, come fanno trincee e rilevati. I viadotti mancano: l'autostrada segue il pendio.
 - Nessuna chioma arriva a meno di 2 m dal bordo di una strada o dalla massicciata.

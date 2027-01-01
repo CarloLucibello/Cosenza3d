@@ -9,6 +9,8 @@ export interface Place {
   replace: string[]
   // Footprints that give up a strip to the model and keep their roof.
   reshape?: Record<string, Point[]>
+  // Axes of the railway tracks the model draws: the far rails of OpenStreetMap give way to them.
+  tracks?: Point[][]
   build: (ground: Ground, buildings: BuildingPart[], mobile: boolean) => { object: Object3D, obstacles: Obstacle[] }
 }
 
@@ -19,6 +21,7 @@ export function addPlaces(scene: Object3D, buildings: BuildingPart[], ground: Gr
   const replaced = new Set<string>()
   const obstacles: Obstacle[] = []
   const reshaped = new Map<string, Point[]>()
+  const tracks: Point[][] = []
   for (const [file,place] of Object.entries(modules)) {
     const invalid = place.replace.find(id => !ids.has(id) || replaced.has(id))
     if (invalid) {
@@ -40,12 +43,13 @@ export function addPlaces(scene: Object3D, buildings: BuildingPart[], ground: Gr
     modelli.push(modello(id, place.name, model.obstacles, place.replace, Object.keys(place.reshape ?? {})))
     scene.add(model.object)
     obstacles.push(...model.obstacles)
+    tracks.push(...place.tracks ?? [])
     place.replace.forEach(id => replaced.add(id))
     for (const [id, ring] of Object.entries(place.reshape ?? {})) reshaped.set(id, ring)
   }
   return {
     buildings: buildings.filter(b => !replaced.has(b.id) && !replaced.has(sagoma(b.id)))
       .map(b => reshaped.has(b.id) ? { ...b, ring: reshaped.get(b.id)!, party: undefined } : b),
-    obstacles, modelli,
+    obstacles, modelli, tracks,
   }
 }

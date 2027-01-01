@@ -50,8 +50,11 @@ COLUMNS, ROWS = -(-(X1 - X0) // CELL), -(-(Z1 - Z0) // CELL)
 
 KINDS = ["ignoto", "asfalto", "lastre", "cemento", "ghiaia", "terra", "erba", "incolto"]
 IGNOTO, ASFALTO, LASTRE, CEMENTO, GHIAIA, TERRA, ERBA, INCOLTO = range(8)
-# Ground hidden from the orthophoto or changed since, read on photographs: ditch and forecourt of the Castle, taken for asphalt.
+# Ground hidden from the orthophoto, changed since or misread, checked on photographs: ditch and forecourt of the Castle and, at the station
+# of Casali, the bed of stones (3.2 m around its tracks) and the scrub at its south-western edge, taken for asphalt and concrete.
 SOILS = [
+    (GHIAIA, [[598.0, 140.1], [620.6, 160.9], [632.4, 170.3], [665.6, 194.0], [683.4, 203.3], [706.7, 213.1], [745.3, 225.4], [760.9, 229.3], [775.9, 232.0], [850.0, 239.1], [850.0, 231.8], [833.0, 228.7], [811.5, 222.7], [780.5, 216.1], [745.2, 210.4], [722.7, 201.9], [681.3, 180.9], [679.1, 180.8], [676.0, 182.4], [618.0, 141.9], [598.0, 126.8]]),
+    (INCOLTO, [[598.0, 140.1], [620.6, 160.9], [632.4, 170.3], [665.6, 194.0], [683.4, 203.3], [706.7, 213.1], [745.3, 225.4], [760.9, 229.3], [775.9, 232.0], [775.5, 234.4], [760.4, 231.6], [744.6, 227.7], [705.9, 215.4], [682.4, 205.5], [664.3, 196.1], [631.0, 172.2], [619.0, 162.7], [596.4, 141.9]]),
     (GHIAIA, [[-109, 305.4], [-111.1, 294.3], [-98, 291.7], [-97.4, 294.7], [-90.4, 293.4], [-89.1, 290], [-83.4, 288.9], [-81.4, 299], [-88.7, 299.9]]),
     (TERRA, [[-109.8, 316.7], [-111.9, 305.9], [-88.7, 299.9], [-81.5, 299], [-80.9, 301.9], [-73.1, 301.4], [-71.7, 308.8]]),
 ]

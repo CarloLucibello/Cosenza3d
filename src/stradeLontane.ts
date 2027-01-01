@@ -10,6 +10,10 @@ export type Lane={ kind:number, width:number, path:Point[] }
 
 /** Added to the kind of a stretch with lamps along it: too little to change how it is drawn. */
 export const lamplit=.25
+/** Added to the kind of a track that a model draws: it shows only from beyond the ballast of the model. */
+export const modelled=.5
+/** Metres within which a model draws its ballast, on a computer and on a phone. */
+export const ballastRange=[420,120] as const
 /** Metres from one of those lamps to the next. */
 export const lampGap=34
 
@@ -19,7 +23,7 @@ export function lightLanes(lanes:Lane[],houses:Point[]):Lane[] {
   for (const [x,z] of houses) for (const i of [-1,0,1]) for (const j of [-1,0,1]) count.set(key(x+i*side,z+j*side),(count.get(key(x+i*side,z+j*side))??0)+1)
   const lived=([x,z]:Point)=>(count.get(key(x,z))??0)>1
   return lanes.flatMap(lane=>{
-    if (['motorway','rail'].includes(laneKinds[lane.kind])) return [lane]
+    if (['motorway','rail'].includes(laneKinds[Math.floor(lane.kind)])) return [lane]
     const found:Lane[]=[]
     let last:boolean|undefined
     lane.path.slice(1).forEach((b,i)=>{
@@ -34,6 +38,45 @@ export function lightLanes(lanes:Lane[],houses:Point[]):Lane[] {
     })
     return found
   })
+}
+
+/** Farther than any shift of a modelled track from OpenStreetMap: 5.5 m at the loading dock of Casali. */
+const beside=6.5
+
+/** Where a model draws its own tracks, those take the place of the rails of OpenStreetMap. The rails go on past the ends of the tracks. */
+export function relayTracks(lanes:Lane[],tracks:Point[][]):Lane[] {
+  if (!tracks.length) return lanes
+  const rail=laneKinds.indexOf('rail')
+  const covered=([x,z]:Point)=>tracks.some(track=>track.slice(1).some(([bx,bz],i)=>{
+    const [ax,az]=track[i], dx=bx-ax, dz=bz-az, t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz || 1)
+    if (i===0 && t<0 || i===track.length-2 && t>1) return false
+    const u=Math.max(0,Math.min(1,t))
+    return Math.hypot(x-ax-u*dx,z-az-u*dz)<beside
+  }))
+  const kept=lanes.flatMap(lane=>{
+    if (lane.kind!==rail) return [lane]
+    const pieces:Lane[]=[]
+    let path:Point[]=[]
+    const close=()=>{ if (path.length>1) pieces.push({...lane,path}); path=[] }
+    lane.path.slice(1).forEach(([bx,bz],i)=>{
+      // Tried every metre; only the vertices and the ends of a piece are kept.
+      const [ax,az]=lane.path[i], n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)))
+      let last:Point|undefined
+      for (let k=0;k<=n;k++) {
+        const p:Point=[ax+(bx-ax)*k/n,az+(bz-az)*k/n]
+        if (covered(p)) {
+          if (last) path.push(last)
+          last=undefined
+          close()
+        } else if (path.length) last=p
+        else path.push(p)
+      }
+      if (last) path.push(last)
+    })
+    close()
+    return pieces
+  })
+  return [...kept,...tracks.map(path=>({kind:rail+modelled,width:3.1,path}))]
 }
 
 /** Railways and roads wider than `wide` metres are drawn up to the edge of the valley, the others within so many metres of the sheets: beyond, they are painted in valley.webp. */
@@ -178,10 +221,16 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
     float px=max(.02,.6*length(vec2(dot(gx,n),dot(gy,n))));
     if (info.z>3.5) {
       // Rails 1.44 m apart, darker between them, on a bed of stones.
-      stones=max(stones,laneStrip(d,2.5,px));
+      #ifdef GROUND_PHONE
+      float near=${ballastRange[1]}.;
+      #else
+      float near=${ballastRange[0]}.;
+      #endif
+      float here=fract(info.z)>.4?smoothstep(near,1.3*near,range):1.;
+      stones=max(stones,here*laneStrip(d,2.5,px));
       if (s>=0. && s<=info.x) {
-        track=max(track,max(laneStrip(side-.75,.1,px),laneStrip(side+.75,.1,px)));
-        bed=max(bed,laneStrip(side,.6,px));
+        track=max(track,here*max(laneStrip(side-.75,.1,px),laneStrip(side+.75,.1,px)));
+        bed=max(bed,here*laneStrip(side,.6,px));
       }
       continue;
     }

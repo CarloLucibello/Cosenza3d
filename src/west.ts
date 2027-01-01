@@ -33,5 +33,5 @@ export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground
   })
   const solids=extra.buildings.map(b=>buildingObstacle(b,ground))
   const structures=[...solids,...extra.obstacles,...road.obstacles]
-  return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,modelli:extra.modelli,bridges}
+  return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,modelli:extra.modelli,tracks:extra.tracks,bridges}
 }
