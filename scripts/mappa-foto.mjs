@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { city } from '../src/areas.ts'
+import { city, extensions } from '../src/areas.ts'
 import { missingViews } from '../src/site/luogo.ts'
 import { catalogo, copertura } from './riferimenti.mjs'
 import { griglia } from './settori.mjs'
@@ -44,9 +44,10 @@ function publicSource({ fonte, url, autore, licenza, data, tipoData, storica, ki
 
 function geometry() {
   const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est'), suburb = read('rende')
-  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings, ...suburb.buildings]
+  const districts = [west, link, uptown, hillside, suburb, ...extensions.map(({id})=>read(id))]
+  const buildings = [...read('buildings'), ...districts.flatMap(d=>d.buildings)]
     .filter(b => visible(b.ring))
-  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network, suburb.network]
+  const networks = [read('network'), ...districts.map(d=>d.network)]
   return {
     buildings,
     roads: mapLines(networks.flatMap(n => n.roads)),

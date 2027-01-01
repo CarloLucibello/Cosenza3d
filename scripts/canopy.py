@@ -98,6 +98,9 @@ def crowns(sv, window=1.0):
         highest = ndi.maximum_filter(height, footprint=disk(radius))
         peaks |= (height >= lo) & (height < hi) & (height >= highest)
     marks, n = ndi.label(peaks & sv.veg, np.ones((3, 3)))
+    if not n:
+        return marks, {key: np.empty(0, dtype=int if key == "label" else float)
+                       for key in ("x", "z", "h", "r", "area", "label")}
     cost = np.where(sv.veg, 60000 - np.minimum(height, 50) * 1000, 65535).astype(np.uint16)
     basin = ndi.watershed_ift(cost, marks.astype(np.int32), np.ones((3, 3), int))
     basin = np.where(sv.veg, basin, 0)

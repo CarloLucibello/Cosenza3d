@@ -30,7 +30,7 @@ test('Su una curva il vertice condiviso riceve un solo attraversamento',()=>{
   assert.ok(!clear(road,[4,7],.5))
   assert.ok(!clear(branch,[5,12],.5))
   assert.ok(clear(branch,[12,12],.5))
-  assert.ok(!clear(branch,[2000,0],.5))
+  assert.ok(!clear(branch,[12000,0],.5))
 })
 
 test('Il profilo dei bordi distingue marciapiede, piazzale e terra sui due lati',()=>{

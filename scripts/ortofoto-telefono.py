@@ -86,7 +86,7 @@ def write(image: Image.Image, target: Path, normals=False) -> str:
 def encode(name: str) -> str:
     image = Image.open(DATA / f"{name}.webp").convert("RGB")
     size = image.size
-    if name in GROUND:
+    if name in GROUND or (name != "valley" and (DATA / f"{name}.bin").is_file()):
         size = tuple(-(-side // 2) for side in size)
     size = tuple(-(-side // 4) * 4 for side in size)
     if size != image.size:

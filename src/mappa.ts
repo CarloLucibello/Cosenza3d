@@ -3,7 +3,8 @@ import type { City } from './citta.ts'
 import type { Point } from './geo.ts'
 
 /** Pixels per metre of the tile, and the metres it reaches beyond the city on each side. */
-export const resolution=.75, margin=300
+export const margin=300
+export const resolution=Math.min(.75,6000/(Math.max(city.width,city.depth)+2*margin))
 
 /** The tile of the map: roads, rivers, trees and buildings on the ground of the whole city. The build paints it once, the game only shows it. */
 export function drawMap(canvas:HTMLCanvasElement,{roads,rivers,trees,outlines}:City['map']) {

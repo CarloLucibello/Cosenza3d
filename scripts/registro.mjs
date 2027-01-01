@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indicizza, sagoma } from '../src/edifici.ts'
+import extensions from '../src/estensioni.json' with {type:'json'}
 
 const root = new URL('../', import.meta.url)
 const file = new URL('dati/edifici.json', root)
@@ -10,7 +11,7 @@ export const registro = () => json(file)
 
 export function partiCitta() {
   const data = name => json(new URL('public/data/' + name + '.json', root))
-  return [...data('buildings'), ...['ovest','collegamento','nord','est','rende'].flatMap(name => data(name).buildings)]
+  return [...data('buildings'), ...['ovest','collegamento','nord','est','rende',...extensions.map(e=>e.id)].flatMap(name => data(name).buildings)]
 }
 
 export function aggiungi(reg, parti) {

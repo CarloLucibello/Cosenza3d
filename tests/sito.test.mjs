@@ -16,7 +16,7 @@ test('Fotografa e il gioco conservano la vista con percorsi relativi', () => {
   const game = new URL(gameHref(view, true), photo)
   assert.equal(game.pathname, '/cosenza/gioca.html')
   assert.ok(game.searchParams.has('piedi'))
-  for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '1401,240,0,180,0'])
+  for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '12000,240,0,180,0'])
     assert.equal(readView(new URLSearchParams({ view: input })), null)
 })
 

@@ -20,7 +20,9 @@ from scipy.ndimage import binary_erosion
 
 import lidar
 
-folder = Path(f".cache/lidar/gioco-{sys.argv[1]}" if sys.argv[1:] and sys.argv[1] in ("collegamento", "ovest", "nord", "est", "rende")
+extension_data = json.loads((Path(__file__).resolve().parents[1] / "src/estensioni.json").read_text())
+districts = ("collegamento", "ovest", "nord", "est", "rende", *(zone["id"] for zone in extension_data))
+folder = Path(f".cache/lidar/gioco-{sys.argv[1]}" if sys.argv[1:] and sys.argv[1] in districts
               else sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
 index = json.loads((folder / "indice.json").read_text())
 west, north, cols, rows = (index[k] for k in ("west", "north", "cols", "rows"))

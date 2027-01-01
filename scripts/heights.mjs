@@ -1,10 +1,10 @@
-// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [collegamento | ovest | nord | est | rende]
+// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [district name]
 // Rasterises the top of every solid of the central area, or of the district with that name, on a 1 m grid.
 // scripts/heights.py compares it with the LiDAR.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Group, Matrix4, Scene, Vector3 } from 'three'
-import { centerTile, city, contains, east, north as northArea, rende, south, west as westArea } from '../src/areas.ts'
+import { centerTile, city, contains, east, extensions, north as northArea, rende, south, west as westArea } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { addBuildings, signedArea } from '../src/buildings.ts'
 import { landscape, westGround } from '../src/geo.ts'
@@ -13,7 +13,7 @@ import { addPlaces } from '../src/places.ts'
 import { rampGround, westRoads } from '../src/westRoads.ts'
 import { streetTerrain } from '../src/sedeStradale.ts'
 
-const areas={collegamento:south,ovest:westArea,nord:northArea,est:east,rende}
+const areas={collegamento:south,ovest:westArea,nord:northArea,est:east,rende,...Object.fromEntries(extensions.map(({id,area})=>[id,area]))}
 const args=process.argv.slice(2), zone=args.find(a=>a in areas), ovest=zone==='ovest'
 const [out='.cache/lidar/gioco'+(zone?'-'+zone:'')]=args.filter(a=>a!==zone)
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
@@ -32,9 +32,11 @@ const buildings=zone ? [
   ...shared.buildings.filter(b=>inside(b.ring[0])),
   ...districts[zone].buildings.filter(b=>!assigned.some(a=>contains(a,...b.ring[0]))),
 ] : json('buildings')
-const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'),dem('rende.bin'))
+const sheets=extensions.map(({id,tile})=>({tile,heights:dem(id+'.bin')}))
+const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'),dem('rende.bin'),sheets)
 const outer=Object.values(districts).map(d=>d.network)
-const water=streetTerrain(westGround(dem('ovest.bin'),historic.ground),[centre,...outer],json('marciapiedi').styles)
+const styles=[...json('marciapiedi').styles,...extensions.flatMap(({id})=>districts[id].styles)]
+const water=streetTerrain(westGround(dem('ovest.bin'),historic.ground),[centre,...outer],styles)
 const base=rampGround(water.ground)
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.
@@ -74,9 +76,10 @@ function top(object) {
 mkdirSync(out,{recursive:true})
 const save=(name,data)=>writeFileSync(join(out,name+'.f32'),data)
 const layer=build=>{ const scene=new Scene(); const result=build(scene); return [scene,result] }
-const folder=zone ? 'places/'+zone+'/' : 'places/'
+const folder=zone ? 'places/'+(extensions.some(e=>e.id===zone)?'estensioni/':'')+zone+'/' : 'places/'
 const modules={}
-for (const name of readdirSync(new URL('../src/'+folder,import.meta.url))) {
+const models=new URL('../src/'+folder,import.meta.url)
+for (const name of existsSync(models)?readdirSync(models):[]) {
   if (name.endsWith('.place.ts')) modules[name]=(await import('../src/'+folder+name)).default
 }
 const [places,extra]=layer(scene=>addPlaces(scene,buildings,base,modules))

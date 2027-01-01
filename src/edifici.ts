@@ -145,10 +145,10 @@ export function collegaModelli(indice: IndiceEdifici, modelli: Modello[], parzia
 }
 
 type Estratto = {buildings: BuildingPart[]}
-type Estratti = Estratto & Record<'link' | 'district' | 'uptown' | 'hillside' | 'suburb', Estratto>
+type Estratti = Estratto & Record<'link' | 'district' | 'uptown' | 'hillside' | 'suburb', Estratto> & {extensions?:Estratto[]}
 
 export function identifica(registro: Registro, dati: Estratti) {
-  const parti = [dati, dati.link, dati.district, dati.uptown, dati.hillside, dati.suburb].flatMap(d => d.buildings)
+  const parti = [dati, dati.link, dati.district, dati.uptown, dati.hillside, dati.suburb, ...(dati.extensions??[])].flatMap(d => d.buildings)
   const indice = indicizza(registro, parti)
   for (const b of parti) b.edificio = indice.perParte.get(b.id)!
   return indice

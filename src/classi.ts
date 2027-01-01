@@ -1,16 +1,16 @@
-import { cityTile } from './areas.ts'
+import { classTile } from './areas.ts'
 
 /** What covers the ground, as written by scripts/suolo-classi.py. 'ignoto' is inside a building footprint. */
 export const groundKinds=['ignoto','asfalto','lastre','cemento','ghiaia','terra','erba','incolto'] as const
 export type GroundKind=typeof groundKinds[number]
 
 /**
- * The raster of the classes: one byte per square of `step` metres, rows from north to south, from the north-west corner of `cityTile`.
+ * The raster of the classes: one byte per square of `step` metres, rows from north to south, from the north-west corner of `classTile`.
  * Bits 3 to 6 hold the distance from the nearest wall, see `wallDistance`. A square whose centre lies in a house is 'ignoto'.
  */
 export const classGrid={
-  step:2, west:cityTile.x-cityTile.width/2, north:cityTile.z-cityTile.depth/2,
-  columns:Math.ceil(cityTile.width/2), rows:Math.ceil(cityTile.depth/2)
+  step:2, west:classTile.x-classTile.width/2, north:classTile.z-classTile.depth/2,
+  columns:Math.ceil(classTile.width/2), rows:Math.ceil(classTile.depth/2)
 }
 
 /** Reads the raster at a point, in metres. */

@@ -8,7 +8,7 @@ La zona va da X 500 a 1400 m e da Z −1100 a 500 m, circa 1,4 km². Comprende i
 
 ## I limiti
 
-Dal Castello e da Piazza Duomo si vedono il colle del cimitero, Casali e il versante di Serra Sottana. Il limite a X 1400 passa subito dopo il parcheggio del cimitero: oltre ci sono boschi, uliveti e case sparse, fino a Cozzo Piscopani. A sud la zona si ferma a Z 500, come il centro storico. Portapiana e le piscine di Casali fanno parte della [striscia sud](https://github.com/CarloLucibello/Cosenza3d/issues/46).
+Dal Castello e da Piazza Duomo si vedono il colle del cimitero, Casali e il versante di Serra Sottana. Il foglio originale arriva fino al parcheggio del cimitero. La [zona di Portapiana e Casali est](portapiana-casali.md) continua sui versanti fino a Cozzo Piscopani e a sud fino alle piscine comunali.
 
 ## Come è fatta
 

@@ -112,6 +112,10 @@ export class Flight {
   get floor() { return this.airspace.floor }
   get obstacle() { return this.airspace.obstacle }
 
+  ceiling(x:number,z:number) {
+    return Math.max(550,this.floor(x,z)+150,this.obstacle(x,z)+1.5)
+  }
+
   private minimumAltitude(x:number,z:number) {
     return Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)
   }
@@ -248,13 +252,13 @@ export class Flight {
       }
       if (pass(p.x,z)) p.z=z
       else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
-      const min=this.minimumAltitude(p.x,p.z)
+      const min=this.minimumAltitude(p.x,p.z), max=this.ceiling(p.x,p.z)
       const y=p.y+this.vy*h, from=Math.max(p.y,min)
-      p.y=clamp(y,min,550)
+      p.y=clamp(y,min,max)
       if (this.lean) this.follow(from,p.y)
-      if (y<min || y>550) {
+      if (y<min || y>max) {
         this.vy=0
-        if (k.climb) this.warning=y>550?'Quota massima':'Quota minima'
+        if (k.climb) this.warning=y>max?'Quota massima':'Quota minima'
       }
     }
     this.speed=Math.hypot(this.vx,this.vy,this.vz)

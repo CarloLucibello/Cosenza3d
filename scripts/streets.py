@@ -173,7 +173,7 @@ def lidar_grids(window=None):
     LIDAR_WINDOW = window or LIDAR_WINDOW
     x0, z0, x1, z1 = LIDAR_WINDOW
     # GDAL approximates the projection over each window: the east is read apart to leave the centre as it was measured.
-    windows = [(x0, z0, SEAM, z1), (SEAM + 1, z0, x1, z1)] if x1 > SEAM else [LIDAR_WINDOW]
+    windows = [(x0, z0, SEAM, z1), (SEAM + 1, z0, x1, z1)] if x0 <= SEAM < x1 else [LIDAR_WINDOW]
     return {kind: np.hstack([lidar.grid(kind, w, 1) for w in windows]) for kind in ("dtm", "last")}
 
 

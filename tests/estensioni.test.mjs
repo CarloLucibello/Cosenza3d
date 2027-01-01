@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { city, contains, extensions } from '../src/areas.ts'
+import { Flight } from '../src/flight.ts'
+
+const data = file => readFileSync(new URL('../public/data/'+file,import.meta.url))
+
+test('I nuovi riquadri hanno suolo, strade, edifici e punti di partenza coerenti',()=>{
+  for (const {id,tile,area,luoghi} of extensions) {
+    const dem=data(id+'.bin'), {buildings,network,styles}=JSON.parse(data(id+'.json'))
+    assert.equal(dem.length,2*(tile.width/5+1)*(tile.depth/5+1),id)
+    assert.ok(data(id+'.webp').length && data('telefono/'+id+'.ktx2').length,id)
+    assert.ok(buildings.length && network.roads.length,id)
+    if (styles) assert.equal(styles.length,network.roads.length,id)
+    for (const {x,z,width,depth} of area.parts) for (const dx of [-width/2,width/2]) for (const dz of [-depth/2,depth/2])
+      assert.ok(contains(tile,x+dx,z+dz),id)
+    for (const {nome,x,z} of luoghi) assert.ok(contains(area,x,z) && contains(city,x,z),nome)
+  }
+})
+
+test('Il drone può prendere quota anche sopra un borgo più alto di 550 m',()=>{
+  const flight=new Flight(()=>610,[])
+  flight.reset({x:0,z:0,y:620,heading:0,pitch:0})
+  const climb={forward:0,right:0,climb:1,turn:0,tilt:0,boost:true}
+  for (let i=0;i<100;i++) flight.step(.1,climb)
+  assert.equal(flight.pose.y,760)
+  assert.equal(flight.warning,'Quota massima')
+})

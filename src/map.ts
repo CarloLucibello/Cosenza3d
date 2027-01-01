@@ -1,6 +1,6 @@
 import type { Pose } from './flight.ts'
 import { rad, clamp } from './geo.ts'
-import { center, city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
+import { center, city, contains, corso, east, extensions, north, oldTown, rende, west, type Area } from './areas.ts'
 import { margin } from './mappa.ts'
 import { type Caption, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './visite.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
@@ -22,6 +22,8 @@ export const visits = [
 const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)) || Math.hypot(p.x+222,p.z+425)<66
 
 export function locationName(p:Pose,walking=false) {
+  const extension=extensions.find(({area})=>contains(area,p.x,p.z))
+  if (extension) return extension.luoghi.find(({x,z})=>Math.hypot(x-p.x,z-p.z)<90)?.nome ?? extension.nome
   if(walking && contains(center,p.x,p.z)) {
     const {along,distance}=nearestWalk(p.x,p.z)
     if(distance<18) {
@@ -88,13 +90,15 @@ export function chart(tile:Promise<CanvasImageSource>) {
   const northWalkPins=northVisits.map(({walk,name,label})=>({...walk,name,label}))
   const eastWalkPins=eastVisits.map(({walk,name,label})=>({...walk,name,label}))
   const rendeWalkPins=rendeVisits.map(({walk,name,label})=>({...walk,name,label}))
-  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins,...rendeWalkPins]
-  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits]
+  const newPins=new Map(extensions.map(({area,luoghi})=>[area,luoghi.map(({nome,x,z}):Pin=>({name:nome,x,z,label:[nome,0,-28]}))]))
+  const extensionPins=[...newPins.values()].flat()
+  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins,...rendeWalkPins,...extensionPins]
+  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits,...extensionPins]
   const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione','Via Mascagni','Stadio Lorenzon'])
   const pinsOf=(full:Area|undefined,walking:boolean):Pin[]=>full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits)
     : full===north ? (walking?northWalkPins:northVisits) : full===east ? (walking?eastWalkPins:eastVisits)
     : full===rende ? (walking?rendeWalkPins:rendeVisits)
-    : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
+    : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (full && newPins.get(full)) ?? (walking?walkPins:airPins)
   /** Pixels per metre of a large map, and the metres that its symbols are measured in. */
   function fit({width,height}:HTMLCanvasElement,full:Area) {
     const scale=Math.min(width/(full.width+120),height/(full.depth+120))

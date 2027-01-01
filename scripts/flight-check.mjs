@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { launch, launchProfile } from './browser.mjs'
 import { go, tools } from './misure.mjs'
 import { checkLimits, measureComputer, measurePhone } from './phone.mjs'
+import extensions from '../src/estensioni.json' with {type:'json'}
 
 const args=process.argv.slice(2)
 const out=process.env.FLIGHT_OUTPUT || '.cache/flight'
@@ -33,8 +34,9 @@ const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
 // A point of the large map, given in metres. `district` is the area on show, as in src/areas.ts.
-async function mapPixel(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
+async function mapPixel(page,x,z,district) {
   return await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
+    district??=window.sim.flight.area
     const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
     const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
     return [r.x+r.width/2+(x-district.x)*shown,r.y+r.height/2+(z-district.z)*shown]
@@ -340,7 +342,7 @@ async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
   const area=await page.evaluate(()=>window.sim.flight.area)
-  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-860,-3100,4520,7200,4])
+  assert.ok(area.parts.some(p=>p.x===-1310 && p.z===-1130 && p.width===3620 && p.depth===3260))
   await page.evaluate(()=>window.sim.visit({x:-590,y:460,z:-1498,heading:0,pitch:-12}))
   await page.keyboard.down('w')
   await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
@@ -360,14 +362,14 @@ async function connectedCity(page) {
     for (let i=0;i<1500;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
     return f.pose.z
   })
-  assert.ok(reached< -6650 && reached>=-6700,'Il volo passa a nord e a Rende senza interruzioni e si ferma al nuovo limite: z='+reached)
+  assert.ok(reached< -6650,'Il volo passa a nord e a Rende senza interruzioni: z='+reached)
   const upstream=await page.evaluate(()=>{
     const f=window.sim.flight
     window.sim.visit({x:400,y:420,z:100,heading:75,pitch:-12})
     for (let i=0;i<900;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
     return f.pose.x
   })
-  assert.ok(upstream>1350 && upstream<=1400,'Il volo passa a est senza interruzioni e si ferma al nuovo limite: x='+upstream)
+  assert.ok(upstream>1350,'Il volo passa a est senza interruzioni: x='+upstream)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
 
@@ -378,7 +380,7 @@ async function connectedCity(page) {
   assert.equal(await tabs.first().textContent(),'Tutta Cosenza')
   assert.equal(await tabs.first().getAttribute('aria-pressed'),'true')
   assert.equal(await page.locator('#atlas').count(),1)
-  assert.equal(await page.locator('#locations button').count(),28)
+  assert.equal(await page.locator('#locations button').count(),28+extensions.flatMap(e=>e.luoghi).length)
   await shot(page,'mappa-unica')
   for (const [i,name] of names.entries()) {
     if (i) await page.click('#mini')

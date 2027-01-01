@@ -1,5 +1,6 @@
 // The buildings and the ground of the whole city, from the data of the game.
 import { readFileSync } from 'node:fs'
+import { extensions } from '../../src/areas.ts'
 import { landscape, westGround } from '../../src/geo.ts'
 import { ottica, parete } from './geometria.mjs'
 
@@ -9,8 +10,10 @@ let pronta
 
 export function citta() {
   if (pronta) return pronta
-  const historic = landscape(quote('terrain'), quote('valley'), json('network').rivers, quote('collegamento'), quote('nord'), quote('est'), quote('rende'))
-  const edifici = [...json('buildings'), ...['collegamento', 'ovest', 'nord', 'est', 'rende'].flatMap(name => json(name).buildings)]
+  const sheets=extensions.map(({id,tile})=>({tile,heights:quote(id)}))
+  const historic = landscape(quote('terrain'), quote('valley'), json('network').rivers, quote('collegamento'), quote('nord'), quote('est'), quote('rende'), sheets)
+  const districts=['collegamento','ovest','nord','est','rende',...extensions.map(e=>e.id)]
+  const edifici = [...json('buildings'), ...districts.flatMap(name => json(name).buildings)]
   return pronta = { edifici, ground: westGround(quote('ovest'), historic.ground) }
 }
 

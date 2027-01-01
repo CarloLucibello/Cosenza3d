@@ -27,6 +27,8 @@ La linea verde sulla minimappa segue la passeggiata di **823 m** dalla confluenz
 
 Apri la mappa con **M** o toccando la minimappa. Scegli un quartiere e se andare in volo o a piedi, poi tocca un luogo o un altro punto. In volo il drone ti ci porta davanti, a piedi parti dal punto libero più vicino.
 
+Scegli **Portapiana** per il Conservatorio e Torre Montechierico, oppure **Casali est** per Cozzo Piscopani e le piscine comunali. Puoi arrivarci anche in volo libero dalla città.
+
 Sotto l’elenco dei luoghi leggi l’indirizzo e le coordinate GPS (WGS 84) di dove sei. Per un altro punto tieni premuta la mappa. Tocca una delle due righe per copiarla. Al computer la minimappa mostra la via più vicina.
 
 I numeri civici vengono dall’indirizzario ufficiale ANNCSU. Il gioco cerca un civico entro 45 m sulla via più vicina, poi un altro entro 25 m. Se non c’è, scrive solo la via.
