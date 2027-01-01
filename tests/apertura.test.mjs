@@ -124,7 +124,7 @@ else sed s/cifrati/dati/ "\${!#}"; fi`)
   assert.doesNotMatch(readFileSync(log, 'utf8'), /password-di-prova|chiave-di-prova/)
 })
 
-test('il controllo distingue raccolta spenta, attiva, ferma e backup vecchio', async t => {
+test('il controllo distingue raccolta spenta, attiva, ferma, senza backup e con backup vecchio', async t => {
   let database = { status: 401, body: { code: '42501' } }
   const server = createServer((request, response) => {
     const { status, body } = request.url.startsWith('/rest/v1/') ? database : { status: 405, body: {} }
@@ -142,8 +142,8 @@ test('il controllo distingue raccolta spenta, attiva, ferma e backup vecchio', a
 
   assert.match((await check({})).output, /::notice::/)
   const unregistered = await check(active)
-  assert.equal(unregistered.code, 1)
-  assert.match(unregistered.output, /::error::Backup/)
+  assert.equal(unregistered.code, 0)
+  assert.match(unregistered.output, /::warning::Backup/)
   assert.equal((await check({ ...active, RACCOLTA_ULTIMO_BACKUP: hoursAgo(20) })).code, 0)
   assert.equal((await check({ ...active, RACCOLTA_ULTIMO_BACKUP: hoursAgo(20).replace(/\.\d+Z$/, 'Z') })).code, 0)
   for (const backup of [hoursAgo(60), hoursAgo(-2), 'illeggibile']) {
