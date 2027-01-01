@@ -99,6 +99,7 @@ export function shapeOf(b:BuildingPart,ground:Ground):Shape {
 
 export function buildingTop(b:BuildingPart,ground:Ground) {
   const {top,kind}=shapeOf(b,ground)
+  if (b.profile?.campus) return top+(kind==='flat'?.16:0)
   return top+(b.modern && kind==='flat'?2.85:.95)
 }
 

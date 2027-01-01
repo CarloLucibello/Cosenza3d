@@ -88,11 +88,13 @@ async function largeMap(page) {
   await closed()
   assert.deepEqual([(await pose(page)).x,(await pose(page)).z],[-118,-3150],'La scritta di Vaglio Lise')
   await page.click('#mini')
-  await tapMap(page,-900,-1100)
+  const [x,z]=[-1850,-930], [px]=await mapPixel(page,x,z), [aside]=await mapPixel(page,x+100,z)
+  const metresPerPixel=100/(aside-px)
+  await tapMap(page,x,z)
   await closed()
   const p=await pose(page), a=p.heading*Math.PI/180
-  // A pixel of the whole city is 19 m, and clicks come in whole pixels.
-  assert.ok(Math.hypot(p.x+110*Math.sin(a)+900,p.z-110*Math.cos(a)+1100)<30,'Un punto qualsiasi finisce davanti al drone')
+  // Click coordinates are rounded to whole pixels.
+  assert.ok(Math.hypot(p.x+110*Math.sin(a)-x,p.z-110*Math.cos(a)-z)<2*metresPerPixel,'Un punto qualsiasi finisce davanti al drone')
   assert.ok(p.pitch<-25)
   await page.click('#mini')
   await tapMap(page,900,-3000)

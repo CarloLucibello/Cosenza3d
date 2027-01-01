@@ -6,7 +6,7 @@ Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade
 
 ![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
 
-La città copre circa 26,8 km², dal centro storico e Portapiana a Villaggio Europa, da via degli Stadi fino a Cozzo Piscopani e alle piscine di Casali. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi da OpenStreetMap, i palazzi più noti dalle foto. Le facciate di molte case sono verosimili, non misurate.
+La città copre circa 34,2 km², da Portapiana e dal centro storico fino a Quattromiglia e al campus UniCal, da via degli Stadi fino a Cozzo Piscopani e alle piscine di Casali. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi da OpenStreetMap, i palazzi più noti dalle foto. Le facciate di molte case sono verosimili, non misurate.
 
 ## Comandi
 

@@ -36,6 +36,7 @@ export type Profile={
   wall:string
   cover:string
   sheet:boolean
+  campus?:true
   hold?:boolean // waits for its photographs: keeps the rules of before the census
   origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
 }
@@ -152,7 +153,7 @@ function streetBands(edges:number[],length:number,groundAt:(t:number)=>number) {
 export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
   const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
-  const {paint,wall}=look, parapet=kind==='flat'?.85:0
+  const campus=b.profile?.campus, {paint,wall}=look, parapet=kind==='flat'?(campus?.16:.85):0
   const tile=kind!=='flat' && !(b.profile?.sheet??b.sheet)
   const colour=new THREE.Color(b.profile?.cover??b.cover??look.deck)
   const cover=tile?tileTint(colour):colour
@@ -218,7 +219,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         if (y1>y0+.02) bare(point(0,y0),point(1,y0),point(1,y1),point(0,y1),shade)
       }
       if (model) (sector.fronts??=[]).push(model(side,hidden,cuts,tops))
-      else if (shared && !upper || length<2) plain(hidden,low)
+      else if (shared && !upper || length<2 || campus && Math.abs(normal[1])>.8) plain(hidden,low)
       else {
         const streetAt=(t:number)=>{
           const [x,z]=spot(t)
@@ -351,7 +352,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           }
         })
         if (!upper && !capannone && (ledged[i] || !hold)) plans[i]={top,storey,edges,prospetto,letterOf,facing,bands:stepped,front}
-        sector.notes?.push(front)
+        if (!campus) sector.notes?.push(front)
       }
       const exposed=!shared || next!=null && low>next+.6
       if (model?.parapet || !exposed || kind==='flat' || mobile && !tile) return
@@ -471,6 +472,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
   }
 
 
+  if (campus) return
   const area=Math.abs(signedArea(b.ring))
   if (kind==='flat') {
     // Even-odd over the outline and the courtyards together.
