@@ -70,16 +70,17 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   // the large roads need it.
   function wide(low:number,high:number,edges:number[],middleOfAll:number,size:number) {
     const middle=(low+high)/2, rim=mobile?120:1200, from=Math.floor(Math.min(low-rim,middle-1500)/60)*60, to=Math.ceil(Math.max(high+rim,middle+1500)/60)*60
-    const values:number[]=[]
-    for (let x=middleOfAll-size/2;x<=middleOfAll+size/2;x+=x<from || x>=to?60:30) values.push(x)
+    const start=middleOfAll-size/2, end=middleOfAll+size/2, values:number[]=[]
+    for (let x=start;x<=end;x+=x<from || x>=to?60:30) values.push(x)
     // It has a line along every edge, also where an edge falls between two of its steps.
-    return [...new Set([...values,...edges])].sort((a,b)=>a-b)
+    return [...new Set([...values,...edges.filter(x=>x>=start && x<=end)])].sort((a,b)=>a-b)
   }
   const farX=wide(west,east,edgesX,valleyTile.x,valleyTile.width), farZ=wide(north,south,edgesZ,valleyTile.z,valleyTile.depth)
   // Along such an edge the far grid is straight between two of its lines, so the sheet is too.
   const oddX=new Set(edgesX.filter(v=>v%30)), oddZ=new Set(edgesZ.filter(v=>v%30))
   const covered=(x:number,z:number)=>sheets.some(({area})=>contains(area,x,z))
   function height(x:number,z:number) {
+    if (!contains(valleyTile,x,z)) return ground(x,z)
     const across=oddX.has(x) && !(covered(x-1,z) && covered(x+1,z)), down=oddZ.has(z) && !(covered(x,z-1) && covered(x,z+1))
     if (across===down) return ground(x,z)
     const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex((line,k)=>line>v || k===lines.length-1), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
