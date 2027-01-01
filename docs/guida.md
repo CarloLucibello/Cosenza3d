@@ -1,6 +1,18 @@
 # Guida al gioco
 
-[Gioca](https://www.cosenza3d.it/gioca.html) · [Comandi principali](../README.md#comandi)
+[Mappa 3D](https://www.cosenza3d.it/gioca.html?mappa3d) · [Gioca](https://www.cosenza3d.it/gioca.html) · [Comandi principali](../README.md#comandi)
+
+## Mappa 3D
+
+Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto. Trascina la città con il dito o con il mouse. Per avvicinarti o allontanarti usa **+** e **−**, due dita o la rotella del mouse.
+
+Tocca un nome per vedere il luogo da vicino. Puoi anche toccare una casa o un altro punto senza nome. Se c’è un indirizzo nelle vicinanze lo leggi in basso. Trascina per guardarti intorno. **Torna alla mappa** ripristina la posizione e lo zoom di prima.
+
+Per andare lontano, apri **Luoghi** e scegli dall’elenco. Quando torni alla mappa puoi esplorare i dintorni del luogo scelto. **Centro storico** ti riporta alla vista iniziale.
+
+Con la tastiera puoi usare le frecce per spostare la mappa o guardarti intorno, **+** e **−** per lo zoom, **Esc** per tornare alla mappa e **Home** per ritrovare il centro storico.
+
+[La mappa sul telefono](volo/mappa-3d/telefono.jpg) · [Il Duomo da vicino](volo/mappa-3d/duomo.jpg) · [La mappa sul computer](volo/mappa-3d/computer.jpg)
 
 ## In volo
 
@@ -53,11 +65,11 @@ Nel **[Parco del Benessere](places/parco-benessere.md)** segui la pista verso no
 
 ## Ora del giorno
 
-Si parte alle 18:30, con il sole basso. Tocca il sole o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena. [Alba, giorno, tramonto e notte](volo/ora-del-giorno/alba-notte.jpg)
+La Mappa 3D mostra la città alle 15. Con **Gioca** si parte alle 18:30, con il sole basso. Tocca il sole o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena. [Alba, giorno, tramonto e notte](volo/ora-del-giorno/alba-notte.jpg)
 
 ## Sul telefono
 
-Il gioco si carica anche in verticale, ma si gioca in orizzontale. Se giri il telefono si ferma e riprende dallo stesso punto. Se lo schermo non gira, attiva la rotazione automatica: il gioco indica dove trovarla.
+La **Mappa 3D** funziona in entrambi gli orientamenti. Per volare e camminare tieni il telefono in orizzontale. Se giri il telefono il gioco si ferma e riprende dallo stesso punto. Se lo schermo non gira, attiva la rotazione automatica. Il gioco indica dove trovarla.
 
 - Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
 - Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
@@ -71,6 +83,7 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 
 | Parametro | Effetto |
 |---|---|
+| `?mappa3d` | Apre la Mappa 3D sul centro storico alle 15 |
 | `?luogo=marulla` | Parte da un luogo: `piazza-bilotti`, `citta-2000`, `via-degli-stadi`, `marulla`, `campo-scuola`, `torre-alta`, `parco-green`, `piscina`, `vaglio-lise`, `via-mascagni`, `municipio-rende`, `palapirossigeno`, `lorenzon`, `cimitero`, `palasport`, `stazione-casali` |
 | `?piedi` | Parte a piedi dalla confluenza. Con `=telesio`, `=duomo` o `=rendano` da un altro punto della passeggiata, con `&luogo=…` da un luogo |
 | `?corso&piedi` | Parte a piedi da Piazza dei Bruzi |

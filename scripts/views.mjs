@@ -22,7 +22,7 @@ async function siteView(page, base, value, path) {
   await page.goto(target.href)
   if (await page.locator('#view').count()) {
     await page.waitForFunction(()=>document.body.dataset.ready==='true')
-    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(
+    if (!target.searchParams.has('mappa3d')) await page.waitForFunction(()=>performance.getEntriesByType('resource').some(
       entry=>entry.name.includes('/citta/mappa-') && performance.now()-entry.responseEnd>200,
     ))
   }

@@ -22,6 +22,7 @@ import { lightStreets, streetLamps } from './luci.ts'
 import type { Span } from './lampada.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
+import { map3d } from './mappa3d.ts'
 import { work } from './officina.ts'
 import { horizon, horizonLayer, mountains, openRing } from './orizzonte.ts'
 import { uniform } from './ricette.ts'
@@ -46,6 +47,7 @@ import './superfici.ts'
 import './verde-basso.ts'
 
 const appIos=import.meta.env.MODE==='ios'
+const mapMode=query.has('mappa3d')
 // Reloaded after starting from the site, the game still shares its history with that page: see site/schermo-intero.ts.
 const address=location.pathname
 window.addEventListener('popstate',()=>{ if (location.pathname!==address) location.reload() })
@@ -103,17 +105,26 @@ async function start() {
     if (inApp) return
     const version=await newVersion()
     if (!version) return
-    if (document.body.dataset.ready) instruments.offerUpdate(version)
+    if (document.body.dataset.ready) pilot?.offerUpdate(version)
     else updateTo(version)
   }
   void lookForUpdate()
   const touch=inApp || matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
   el('loading-hint').hidden=query.has('piedi')
+  if (mapMode) {
+    document.title='Mappa 3D · Cosenza3d'
+    el('view').setAttribute('aria-label','Vista di Cosenza sulla mappa 3D')
+    const hint=touch?'Trascina la mappa o tocca un luogo':'Trascina la mappa o clicca su un luogo'
+    el('map-hint').textContent=hint
+    el('loading-hint').textContent=hint+' per vederlo da vicino.'
+    el('loading').querySelector('use')!.setAttribute('href','#i-map')
+  }
+  if (inApp) el<HTMLAnchorElement>('map-credits').href=publicSite+'crediti.html'
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const loading=el('loading'), status=el('loading-status')
-  if (inApp) for (const id of ['turn-home','loading-home']) {
+  if (inApp) for (const id of ['turn-home','loading-home','map-home']) {
     const link=el<HTMLAnchorElement>(id)
     link.href=publicSite
     link.target='_blank'
@@ -125,7 +136,7 @@ async function start() {
   let last=0, first=true
   let clearInput=()=>{}
   function orientation() {
-    const blocked=touch && vertical.matches
+    const blocked=!mapMode && touch && vertical.matches
     if (blocked && !rotate.open) {
       clearInput()
       status.hidden=loading.hidden
@@ -160,13 +171,13 @@ async function start() {
     renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
-    camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
+    if (!mapMode) camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
     camera.updateProjectionMatrix()
   }
   window.addEventListener('resize',resize)
   resize()
   const canvas=renderer.domElement
-  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
+  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
   patchChunks()
@@ -304,7 +315,7 @@ async function start() {
   lightStreets()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
-  const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
+  const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,mapMode && !query.has('ora') && !query.has('check')?15:hour,day)
   scene.add(...readLights(index))
   const lamps=streetLamps(scene,renderer,mobile,async ()=>{
     const {header:{span},streams}=await worker.read<{span?:Span}>(files.luci)
@@ -344,7 +355,7 @@ async function start() {
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
   if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown; await surrounded }
-  const opening=await introduce(scene)
+  const opening=mapMode?undefined:await introduce(scene)
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro',extraHeight?:number) {
     flight.reset(start,route,extraHeight)
@@ -363,37 +374,42 @@ async function start() {
       return captureFrame(canvas)
     } catch { return null }
   }
-  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView,day,locate)
-  const view=query.get('view')?.split(',').map(Number)
-  const at=query.has('t')?Number(query.get('t')):NaN
-  const place=query.get('luogo')
-  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
-  const route=query.has('corso')?'corso':'centro'
-  const onFoot=query.has('piedi')
-  if (onFoot && !view && !destination && route==='centro') {
-    const stop=walkStops.find(s=>s.id===query.get('piedi'))??walkStops[0]
-    flight.land(walkAt(stop.at))
-  } else if (view?.length===5 && view.every(Number.isFinite)) {
-    const [x,y,z,heading,pitch]=view
-    const [px,pz]=insideArea(city,x,z)
-    // A saved flight can be half a metre lower than a fresh takeoff.
-    go({x:px,y:clamp(y,180,flight.ceiling(px,pz)),z:pz,heading,pitch:clamp(pitch,-90,90)},route,0)
-    if(onFoot && flight.land()) {
-      flight.pose.pitch=clamp(pitch,-88,75)
-      const metres=Number(query.get('metri'))
-      if (flight.walker && Number.isFinite(metres) && metres>0) flight.walker.distance=metres
+  const pilot=mapMode?null:hud(flight,camera,chart(tile),go,hour,setTime,captureView,day,locate)
+  const map=mapMode?map3d(flight,camera,locate):null, instruments=(pilot??map)!
+  // The map looks at ground that is far ahead of the camera.
+  const seen=():{x:number,z:number}=>map?.seen()??flight.pose
+  if (pilot) {
+    const view=query.get('view')?.split(',').map(Number)
+    const at=query.has('t')?Number(query.get('t')):NaN
+    const place=query.get('luogo')
+    const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
+    const route=query.has('corso')?'corso':'centro'
+    const onFoot=query.has('piedi')
+    if (onFoot && !view && !destination && route==='centro') {
+      const stop=walkStops.find(s=>s.id===query.get('piedi'))??walkStops[0]
+      flight.land(walkAt(stop.at))
+    } else if (view?.length===5 && view.every(Number.isFinite)) {
+      const [x,y,z,heading,pitch]=view
+      const [px,pz]=insideArea(city,x,z)
+      // A saved flight can be half a metre lower than a fresh takeoff.
+      go({x:px,y:clamp(y,180,flight.ceiling(px,pz)),z:pz,heading,pitch:clamp(pitch,-90,90)},route,0)
+      if(onFoot && flight.land()) {
+        flight.pose.pitch=clamp(pitch,-88,75)
+        const metres=Number(query.get('metri'))
+        if (flight.walker && Number.isFinite(metres) && metres>0) flight.walker.distance=metres
+      }
+    } else if (destination) {
+      go(destination.pose)
+      if(onFoot) flight.land(destination.walk)
+    } else if(onFoot && route==='corso') {
+      go(0,'corso')
+      flight.land(corsoVisits[0].walk)
+    } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
+    // Repeatable camera movement for captures without the HUD.
+    if (!onFoot && query.has('check') && query.get('hud')==='0' && query.has('tour')) {
+      go(0,route)
+      flight.elapsed=0
     }
-  } else if (destination) {
-    go(destination.pose)
-    if(onFoot) flight.land(destination.walk)
-  } else if(onFoot && route==='corso') {
-    go(0,'corso')
-    flight.land(corsoVisits[0].walk)
-  } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  // Repeatable camera movement for captures without the HUD.
-  if (!onFoot && query.has('check') && query.get('hud')==='0' && query.has('tour')) {
-    go(0,route)
-    flight.elapsed=0
   }
   // Resolves when what the pose shows has arrived and its shadows are drawn.
   async function visit(start:number|Pose,route?:Route) {
@@ -406,7 +422,8 @@ async function start() {
     blocks.update(new THREE.Vector3(x,y,z))
     await blocks.settled(metres,progress)
     if (query.has('check')) {
-      await Promise.all(updateDistrictPhotos(x,z,performance.now()))
+      const ground=seen()
+      await Promise.all(updateDistrictPhotos(ground.x,ground.z,performance.now()))
       // The next frame after a test jump must show the finished sheets, even on a fast GPU.
       for (const photo of districtPhotos) if (photo.map.value!==valley) photo.shown=performance.now()-420
     }
@@ -424,7 +441,7 @@ async function start() {
   const lookForCity=()=>{ if (document.body.dataset.ready && !document.hidden && navigator.onLine) void appCity?.refresh() }
   if (appCity) window.addEventListener('online',lookForCity)
   document.addEventListener('visibilitychange',()=>{
-    instruments.input.clear()
+    clearInput()
     last=0
     if (!document.hidden) {
       if (appCity) lookForCity()
@@ -432,7 +449,7 @@ async function start() {
     }
   })
   let lastWalker=flight.walker, asked=-Infinity, warned=false, outside=!!opening
-  instruments.introduce(outside)
+  pilot?.introduce(outside)
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
@@ -446,15 +463,16 @@ async function start() {
         resize()
       }
     }
-    if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
+    if (dt>0 && pilot) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,pilot.input.read())
     const nearPlane=flight.walker || outside ? .12 : .4
     if(camera.near!==nearPlane) {
       camera.near=nearPlane
       camera.updateProjectionMatrix()
     }
     const {x,y,z,heading,pitch}=flight.pose
-    loadWest(x,z)
-    updateDistrictPhotos(x,z,now)
+    const ground=seen()
+    loadWest(ground.x,ground.z)
+    updateDistrictPhotos(ground.x,ground.z,now)
     if (westFadeStart!==undefined) {
       westOpacity.value=clamp((now-westFadeStart)/420,0,1)
       if (westOpacity.value===1) westFadeStart=undefined
@@ -467,7 +485,7 @@ async function start() {
     if (outside && opening) {
       if (flight.walker) opening.end()
       outside=!flight.walker && opening.step(dt,camera,flight.pose)
-      if (!outside) instruments.introduce(false)
+      if (!outside) pilot?.introduce(false)
     }
     sky.position.copy(camera.position)
     haze.hazeEye.value=camera.position.y
@@ -494,11 +512,11 @@ async function start() {
         el('loading-meter').hidden=true
         el('loading-phase').textContent='Il gioco è pronto.'
       }
-      el('hud').hidden=query.get('hud')==='0'
+      el(mapMode?'map3d':'hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
       if (appIos) forgetAppStart()
       performance.mark('flight-ready')
-      play()
+      if (pilot) play()
       if (appCity) setTimeout(lookForCity,0)
       if (!shaded) void shadeSky()
       last=0
@@ -520,5 +538,5 @@ function fail(message:string) {
 start().catch(e=>{
   if (leaving) return
   console.error(e)
-  fail(inApp?'Impossibile avviare il volo. Riprova a caricare il gioco.':'Impossibile avviare il volo. Controlla che WebGL 2 sia disponibile e i file del gioco siano raggiungibili.')
+  fail(inApp?'Impossibile avviare il volo. Riprova a caricare il gioco.':'Impossibile caricare la città. Controlla che WebGL 2 sia disponibile e i file del gioco siano raggiungibili.')
 })

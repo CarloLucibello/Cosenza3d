@@ -39,6 +39,7 @@ async function home(page) {
   await page.locator('.hero-image').evaluate(img => img.decode())
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
+  assert.equal(await link(page, 'Mappa 3D').getAttribute('href'), './gioca.html?mappa3d')
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
   assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
   assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/Cosenza3d/issues')
@@ -129,6 +130,103 @@ async function referenceLocation(page) {
 const isFull = () => document.fullscreenElement === document.documentElement
 const gameReady = page => page.waitForFunction(() => document.body.dataset.ready === 'true')
 
+// The map ignores for a moment the taps that follow a change of view.
+const pause = page => page.waitForTimeout(450)
+
+async function mapTouches(page, back) {
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await page.locator('#map-out').evaluate(button => button.addEventListener('click', () => { button.dataset.pressed = 'true' }))
+  await touch('touchStart', [{ x: 300, y: 500 }])
+  for (const x of [220, 140, 60]) await touch('touchMove', [{ x, y: 500 }])
+  await touch('touchEnd', [])
+  await page.locator('#map-out').tap()
+  await page.waitForTimeout(100)
+  assert.equal(await page.locator('#map-out').getAttribute('data-pressed'), 'true', 'I comandi rispondono subito dopo una strisciata')
+  await page.touchscreen.tap(160, 45)
+  await pause(page)
+  assert.ok(await back.isVisible(), 'Un tocco accanto a Home apre la vista da vicino e la lascia aperta')
+  const { x, y, height } = await back.boundingBox()
+  await page.touchscreen.tap(x + 40, y + height / 2)
+  await page.waitForTimeout(120)
+  await page.touchscreen.tap(x + 40, y + height / 2)
+  await pause(page)
+  assert.ok(await page.locator('#map-home').isVisible(), 'Un doppio tocco su Torna alla mappa non apre la home')
+}
+
+async function mapHistory(page, back) {
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+  await pause(page)
+  assert.ok(await page.locator('#map-centre').isVisible(), 'Premendo due volte Esc si resta sulla mappa')
+  await page.goForward()
+  await back.waitFor()
+  await page.reload({ waitUntil: 'commit' })
+  const loading = await page.waitForFunction(() => {
+    if (!document.querySelector('#map-surface button')) return null
+    history.back()
+    return { ready: document.body.dataset.ready === 'true' }
+  })
+  assert.deepEqual(await loading.jsonValue(), { ready: false })
+  await gameReady(page)
+  assert.ok(await back.isHidden(), 'Tornando indietro durante il caricamento si apre la mappa')
+}
+
+async function cityMap(page, options, press) {
+  const portrait = { width: 390, height: 844 }
+  if (options.hasTouch) await page.setViewportSize(portrait)
+  await page.goto(url)
+  await press(link(page, 'Mappa 3D'))
+  await gameReady(page)
+  assert.ok(await page.locator('#hud').isHidden())
+  assert.ok(await page.locator('#rotate').isHidden())
+  const duomo = page.locator('#map-surface').getByRole('button', { name: 'Duomo' })
+  const back = page.getByRole('button', { name: 'Torna alla mappa' })
+  await duomo.waitFor()
+  assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
+  if (options.hasTouch) {
+    await mapTouches(page, back)
+    await press(page.locator('#map-centre'))
+    await pause(page)
+  }
+  const pin = await duomo.elementHandle()
+  const start = await duomo.boundingBox()
+  if (options.hasTouch) {
+    await press(page.getByRole('button', { name: 'Avvicina' }))
+  } else {
+    const x = start.x + start.width / 2, y = start.y + start.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x - 100, y)
+    await page.mouse.up()
+  }
+  await page.waitForFunction(({ pin, x }) => Math.abs(pin.getBoundingClientRect().x - x) > 10, { pin, x: start.x })
+  assert.ok(await back.isHidden(), 'Trascinare un nome sposta la mappa senza aprire il luogo')
+  const before = await duomo.boundingBox()
+  await press(duomo)
+  await back.waitFor()
+  assert.equal(await page.locator('#map-name').innerText(), 'Duomo')
+  if (options.hasTouch) {
+    await page.setViewportSize(options.viewport)
+    await pause(page)
+    await press(back)
+    await duomo.waitFor()
+    await page.setViewportSize(portrait)
+  } else await mapHistory(page, back)
+  await duomo.waitFor()
+  await page.waitForFunction(({ pin, x }) => pin.getBoundingClientRect().x === x, { pin: await duomo.elementHandle(), x: before.x })
+  await pause(page)
+  await press(page.locator('#map-list'))
+  await press(page.getByRole('button', { name: 'Campus UniCal' }))
+  await back.waitFor()
+  await page.goBack()
+  await page.locator('#map-surface').getByText('Campus UniCal').waitFor()
+  await pause(page)
+  await press(page.locator('#map-centre'))
+  await duomo.waitFor()
+  await press(link(page, 'Home'))
+  await page.locator('.hero h1').waitFor()
+}
+
 // The game takes the place of the page it is opened from, because a change of page would leave fullscreen.
 async function fullscreenGame(options) {
   const context = await launchProfile(options)
@@ -215,6 +313,7 @@ async function fullscreenGame(options) {
       await page.locator('#hud.walking').waitFor()
     }
     assert.ok(await page.locator('#panel').isHidden())
+    await cityMap(page, options, press)
   } finally {
     await context.close()
   }
@@ -356,7 +455,7 @@ try {
       fullscreenGame({ viewport: { width: 1440, height: 900 } }),
       fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
     ])
-    console.log('Gioca OK · schermo intero, ritorno al sito e Fotografa qui da mouse e touch')
+    console.log('Gioca OK · schermo intero, Mappa 3D, ritorno al sito e Fotografa qui da mouse e touch')
   }
   assert.deepEqual(errors, [])
 } finally {

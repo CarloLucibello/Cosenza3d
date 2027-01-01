@@ -205,7 +205,7 @@ summary { cursor: pointer; font-weight: 750 }
   .site-nav nav a { font-size: .79rem; min-height: 42px }
   .hero { min-height: 530px; align-items: end }
   .hero-image { object-position: 45% 20%; height: 100% }
-  .hero::before { background: linear-gradient(0deg,#102531 2%,#142a36ed 28%,#142a369c 57%,transparent 95%) }
+  .hero::before { background: linear-gradient(0deg,#102531 2%,#142a36ed 28%,#142a36b8 72%,transparent 95%) }
   .hero-content { padding-block: 135px 45px }
   .hero-content .eyebrow { font-size: .65rem; margin-bottom: 12px }
   .hero h1 { font-size: clamp(2.35rem,9vw,3.3rem) }
