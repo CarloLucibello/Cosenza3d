@@ -96,7 +96,7 @@ export function aperture(m:Campata) {
   return apertures
 }
 
-export type AperturaMisurata=Apertura&{kind:number,sporgenza?:number,parapetto?:Contorno,fondo?:Contorno}
+export type AperturaMisurata=Apertura&{kind:number,sporgenza?:number,parapetto?:Contorno,fondo?:Contorno,contorno:Contorno}
 /** Measured rows count from the top. Each bit in skip suppresses a generated row counted from the bottom. */
 export type MisureCampata={aperture:Map<number,AperturaMisurata>,skip:number}
 export type AperturaShader={misura?:AperturaMisurata,piano?:number,skip:number}
@@ -150,11 +150,26 @@ export function apertureMisurate(m:Campata,row:(piano:number)=>string|undefined,
     const estimated=l==='V'?.05:'Ll'.includes(l)?1.35:m.family===2?.34:m.family===1?.12:.24
     const depth=out!==undefined && Number.isFinite(out) && out<=0?-out:estimated
     const sill=m.sill && 'WAN'.includes(l)?m.sill>1?.1:.06:0
-    measured.set(j,{...mouth,depth,rise,frame:!loggia,sill,kind:upperCode(l),
+    measured.set(j,{...mouth,contorno:mouth,depth,rise,frame:!loggia,sill,kind:upperCode(l),
       parapetto:front,fondo:loggia?vano:undefined,
       sporgenza:l==='B' && sporgenza!==undefined && sporgenza>0 && Number.isFinite(sporgenza)?sporgenza:undefined})
     if (j<m.floors) skip|=1<<(m.floors-1-j)
     for (const a of estimatedOpenings) if (a.floor!==undefined && overlaps(a,mouth)) skip|=1<<a.floor
+  }
+  // The shader draws the casing, hood and sill on the wall outside the glass.
+  const holes=[...measured.values(),...estimatedOpenings.filter(a=>a.floor===undefined || !(skip&(1<<a.floor)))]
+  for (const a of measured.values()) {
+    if (!a.frame) continue
+    let left=Math.max(0,a.left-.14), right=Math.min(width,a.right+.14)
+    let bottom=Math.max(foot-split,a.bottom-.42), head=Math.min(top,a.head+.22)
+    for (const b of holes) {
+      if (b===a) continue
+      if (b.head<=a.bottom) bottom=Math.max(bottom,(b.head+a.bottom)/2)
+      else if (b.bottom>=a.head) head=Math.min(head,(b.bottom+a.head)/2)
+      else if (b.right<=a.left) left=Math.max(left,(b.right+a.left)/2)
+      else if (b.left>=a.right) right=Math.min(right,(b.left+a.right)/2)
+    }
+    a.contorno={left,right,bottom,head}
   }
   return {aperture:measured,skip}
 }

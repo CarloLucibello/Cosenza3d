@@ -91,7 +91,11 @@ try {
         const x=darkBounds(row,from,to)
         const column=new Uint8Array(4*300)
         gl.readPixels([155,470][i],0,1,300,gl.RGBA,gl.UNSIGNED_BYTE,column)
-        return [...x,...darkBounds(column,15,285)]
+        const y=darkBounds(column,15,285)
+        const lintel=new Uint8Array(4*30)
+        gl.readPixels(x[0]-26,y[1]+8,30,1,gl.RGBA,gl.UNSIGNED_BYTE,lintel)
+        if (lintel[4*22]<lintel[0]+3) throw Error(name+' · cornice mancante sopra la finestra '+(i+1))
+        return [...x,...y]
       })
       window.drawAperture(name,4.5)
       const sample=(s,y)=>{

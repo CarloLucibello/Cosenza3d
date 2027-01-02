@@ -742,8 +742,12 @@ function dividiProspetti(batch:Sector['prospetti']):Bays {
       }
     }
     const wall={skip:m.skip}
-    pareteForata(width,bottom,top,[...m.aperture.values()],(l,r,low,high)=>rect(l,r,low,high,wall))
-    for (const [piano,a] of m.aperture) rect(a.left,a.right,a.bottom,a.head,{skip:m.skip,piano,misura:a})
+    const contorni=Array.from(m.aperture.values(),a=>a.contorno)
+    pareteForata(width,bottom,top,contorni,(l,r,low,high)=>rect(l,r,low,high,wall))
+    for (const [piano,misura] of m.aperture) {
+      const {left,right,bottom,head}=misura.contorno
+      rect(left,right,bottom,head,{skip:m.skip,piano,misura})
+    }
   }
   return out
 }

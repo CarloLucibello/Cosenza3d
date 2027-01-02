@@ -71,8 +71,8 @@ function model(b:Bay,wall:Surface,trim:Surface) {
   const jamb={...b,color:b.color.clone().multiplyScalar(.78)}
   const stone={...b,color:m.material&2?new THREE.Color(PIETRA):b.color.clone().multiplyScalar(1.05).addScalar(.035)}
   const style=misure && {skip:misure.skip}
-  const rect=(x0:number,x1:number,y0:number,y1:number)=>{
-    if (y1>y0+.001) wall.face(b,quads(x0,x1,y0,y1),flip,code,style)
+  const rect=(x0:number,x1:number,y0:number,y1:number,opening=style)=>{
+    if (x1>x0 && y1>y0+.001) wall.face(b,quads(x0,x1,y0,y1),flip,code,opening)
   }
   const finish=(a:Apertura,opening:AperturaShader|undefined=style)=>{
     const {left,right,head,depth,rise,sill}=a, low=a.bottom
@@ -108,9 +108,17 @@ function model(b:Bay,wall:Surface,trim:Surface) {
     left>=.015 && right<=width-.015 && head<=top-.005 && right-left>=.22 && head-low>=.24 && (!rise || head-low>=rise+.05))
   if (misure) {
     const estimates=generated.filter(a=>a.bottom>=bottom && (a.floor===undefined || !(misure.skip&(1<<a.floor))))
-    pareteForata(width,bottom,top,[...estimates,...misure.aperture.values()],rect)
+    const contorni=Array.from(misure.aperture.values(),a=>a.contorno)
+    pareteForata(width,bottom,top,[...estimates,...contorni],rect)
     for (const a of estimates) finish(a)
-    for (const [piano,misura] of misure.aperture) finish(misura,{skip:misure.skip,piano,misura})
+    for (const [piano,a] of misure.aperture) {
+      const opening={skip:misure.skip,piano,misura:a}, c=a.contorno
+      rect(c.left,c.right,c.bottom,a.bottom,opening)
+      rect(c.left,a.left,a.bottom,a.head,opening)
+      rect(a.right,c.right,a.bottom,a.head,opening)
+      rect(c.left,c.right,a.head,c.head,opening)
+      finish(a,opening)
+    }
     return
   }
   for (const a of generated) {

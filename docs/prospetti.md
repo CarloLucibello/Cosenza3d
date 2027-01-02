@@ -36,7 +36,7 @@ Per una loggia (`L`), i quattro bordi e `out` descrivono il vano sulla parete di
 
 Il prospetto piatto e la geometria vicino al muro usano le stesse misure, anche sul telefono. Il vano può attraversare la divisione stimata tra due piani o stare del tutto al di sotto. Sostituisce la stima del suo piano e lascia intatte le altre finestre che non interseca. Se il vano esce dalla campata, si sovrappone a un’altra misura o a un’apertura del piano terra, oppure è nascosto dal terreno, conserva la resa generata. Il rettangolo di una finestra ad arco dà l’ingombro dell’apertura, mentre la curva rimane quella del tipo `A`.
 
-Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm e una loggia, salva i blocchi e li rilegge nel browser. Controlla i bordi delle finestre e la posizione del vetro sul fondo della loggia in entrambe le versioni. Salva le immagini in `.cache/aperture-misurate/`.
+Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm e una loggia, salva i blocchi e li rilegge nel browser. Controlla i bordi e le cornici delle finestre e la posizione del vetro sul fondo della loggia in entrambe le versioni. Salva le immagini in `.cache/aperture-misurate/`.
 
 ## Tinte contate sulle foto
 
