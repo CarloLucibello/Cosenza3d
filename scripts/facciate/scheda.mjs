@@ -62,7 +62,7 @@ export function pianiComuni(muro, viste) {
   const levels = []
   for (const r of rows) {
     const floor = mediana(r.map(w => w.low)) - .6, last = levels.at(-1) ?? basso
-    if (floor - last > 2.6 && alto - floor > 2.3) levels.push(round(floor, 1))
+    if (round(floor - last) >= 2.6 && round(alto - floor) >= 2.3) levels.push(round(floor, 1))
   }
   if (!levels.length) for (let y = basso + 4; alto - y > 2.4; y += 3.3) levels.push(round(y, 1))
   // A row the photo hides leaves a floor twice as high as the others.

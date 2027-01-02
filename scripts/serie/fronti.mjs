@@ -133,7 +133,11 @@ function osservazioniDirette(scatti, lettura) {
     for (const [bersaglio, [prima, altra]] of Map.groupBy(associazioni, a => a.bersaglio)) {
       if (altra) continue
       const { contorno, riquadro } = prima.o
-      bersaglio.osservazioni.push({ foto: id, contorno, riquadro })
+      // Older caches store rounded box corners when SAM returned no mask.
+      const soloRiquadro = prima.o.soloRiquadro ?? (contorno?.length === 4 && contorno.every(([x, y]) =>
+        [riquadro[0], riquadro[2]].some(v => Math.abs(x - v) < 1) &&
+        [riquadro[1], riquadro[3]].some(v => Math.abs(y - v) < 1)))
+      bersaglio.osservazioni.push({ foto: id, contorno: soloRiquadro ? undefined : contorno, riquadro })
     }
   }
   return { aperture: osservazioni, balconi: [...balconi.values()] }
@@ -164,6 +168,7 @@ export function correggiLettura(lettura, scatti) {
     const b = misura.balcone
     return r ? { ...a, tipo: misura.tipo ?? a.tipo, s: misura.s, larghezza: misura.larghezza, basso: r.basso, alto: r.alto,
       rettangolo: r, ...misura.profondita.stato === 'stimata' && { out: misura.out },
+      ...misura.tipo === 'L' && { parapetto: b.correzione },
       ...b?.correzione && b.profondita.stato === 'stimata' && b.out > 0 && { sporgenza: b.out },
       foto: misura.residui.filter(r => r.usata).map(r => r.foto),
       scartoCentriM: misura.scartoM,

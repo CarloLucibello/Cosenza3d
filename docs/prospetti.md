@@ -32,9 +32,11 @@ Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. L
 
 Una misura in `aperture` identifica il vano con `piano` (dal primo piano alto) e `campata` (da zero). `sinistra` e `destra` sono le distanze dal bordo sinistro del muro visto dalla strada. `basso` e `alto` sono quote assolute nel gioco. Se presente, `out` è la distanza del vano dal piano della facciata, con segno negativo per un rientro. Per un balcone isolato (`B`), `sporgenza` misura la distanza del bordo dal piano della facciata.
 
-Il prospetto piatto e la geometria vicino al muro usano la stessa misura, anche sul telefono. Le campate vengono divise in altezza solo dove servono le misure. Un vano può attraversare la divisione stimata tra due piani. Se esce dalla campata, si sovrappone al vano sottostante, è nascosto dal terreno o ha il centro fuori dal piano assegnato conserva la resa generata. Il rettangolo di una finestra ad arco dà l'ingombro dell'apertura, mentre la curva rimane quella del tipo `A`.
+Per una loggia (`L`), i quattro bordi e `out` descrivono il vano sulla parete di fondo. Il campo `parapetto` contiene i quattro bordi della ringhiera a filo facciata, nello stesso sistema di coordinate. L’apertura esterna comprende entrambi i rettangoli. La quota dell’architrave esterno resta stimata.
 
-Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm, salva i blocchi e li rilegge nel browser. Controlla i bordi sullo schermo in entrambe le versioni e salva le immagini in `.cache/aperture-misurate/`.
+Il prospetto piatto e la geometria vicino al muro usano le stesse misure, anche sul telefono. Il vano può attraversare la divisione stimata tra due piani o stare del tutto al di sotto. Sostituisce la stima del suo piano e lascia intatte le altre finestre che non interseca. Se il vano esce dalla campata, si sovrappone a un’altra misura o a un’apertura del piano terra, oppure è nascosto dal terreno, conserva la resa generata. Il rettangolo di una finestra ad arco dà l’ingombro dell’apertura, mentre la curva rimane quella del tipo `A`.
+
+Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm e una loggia, salva i blocchi e li rilegge nel browser. Controlla i bordi delle finestre e la posizione del vetro sul fondo della loggia in entrambe le versioni. Salva le immagini in `.cache/aperture-misurate/`.
 
 ## Tinte contate sulle foto
 

@@ -187,12 +187,13 @@ def describe(seg, classe, score, box, prob, w, h):
     size = (max(round(h * scale), 1), max(round(w * scale), 1))
     soft = torch.nn.functional.interpolate(prob[None, None], size=size, mode="bilinear", align_corners=False)[0, 0]
     contour = trace((soft > 0.5).cpu().numpy().astype(np.uint8))
-    if contour is None:
+    solo_riquadro = contour is None
+    if solo_riquadro:
         contour = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     else:
         contour = [(x / scale, y / scale) for x, y in contour]
     return {"classe": classe, "punteggio": round(float(score), 3),
-            "riquadro": [round(v, 1) for v in (x0, y0, x1, y1)],
+            "riquadro": [round(v, 1) for v in (x0, y0, x1, y1)], "soloRiquadro": solo_riquadro,
             "contorno": [[min(max(round(x), 0), w), min(max(round(y), 0), h)] for x, y in contour]}
 
 
