@@ -3,11 +3,12 @@ import { applica, inversa, omografiaDaPosa, ottica, parete, risoluzione } from '
 import { divario } from '../facciate/posa.mjs'
 import { edificiDavanti, spigoli } from '../facciate/spigoli.mjs'
 import { ricerca, stimaCamera } from './camera.mjs'
+import { esclusioni, otticaAffidabile } from './correzione.mjs'
 import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
 import { multivista } from './multivista.mjs'
 import { misuraFile } from './prospetti.mjs'
 import { confermaBasso, misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
-import { attraversa } from './viste.mjs'
+import { attraversa, distinta } from './viste.mjs'
 
 const minimoOrdinario = 4
 
@@ -146,23 +147,36 @@ async function calibra(scelta, scatti, legami, pose, manifest, consulta) {
   const { riferimento, sagoma, lato, lettura, foto } = scelta, { muro } = lettura
   const base = scatti.find(f => f.id === riferimento), H = omografiaDaPosa(foto.camera, foto.size, muro)
   const { viste } = visteSulMuro(base, scatti, legami, muro, H)
+  const esclusa = esclusioni(scatti), { coordinate } = parete(muro)
+  const centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
+  const pianta = ({ camera: { pose: [x, , z] } }) => [x, z]
   const disponibili = []
+  let coppia = []
   for (const f of [base, ...viste.filter(f => f !== base)]) {
-    if (f.riservata || f.esclusaStime || disponibili.some(v => v.sha256 === f.sha256)) continue
+    if (esclusa(f) || f.esclusaStime || f.sha256 && disponibili.some(v => v.sha256 === f.sha256)) continue
     const dati = ricerca(f, manifest.edificio)
     if (!dati) continue
     const posa = pose.has(f.id) ? pose.get(f.id) : await consulta(f, dati)
     const camera = posa?.candidate?.[0]
     if (!camera || posa.livello !== 'sicura' || camera.specchiata) continue
-    if (parete(muro).coordinate(camera.pose).out <= 1) continue
+    const scatto = { ...f, size: dati.size, camera, livello: posa.livello }
+    if (!otticaAffidabile(scatto) || coordinate(camera.pose).out <= 1) continue
     const { motivi, visibile } = controlla(f, dati, posa, { sagoma, muro }, true)
     if (motivi.length) continue
-    disponibili.push({ ...f, size: dati.size, camera, visibile, livello: posa.livello })
-    if (disponibili.length >= 5) break
+    scatto.visibile = visibile
+    if (!coppia.length) {
+      const altra = disponibili.find(v => distinta(pianta(v), pianta(scatto), centro))
+      if (altra) coppia = [altra, scatto]
+    }
+    disponibili.push(scatto)
+    if (coppia.length && disponibili.length >= 5) break
   }
-  if (disponibili.length < 2) return scelta
-  const { lettura: nuova, ...rapporto } = multivista(muro, disponibili, sagoma, true)
-  const correzione = { ...rapporto, foto: disponibili.map(f => f.id) }
+  if (!coppia.length) return scelta
+  const selezione = new Set(coppia)
+  for (const v of disponibili) if (selezione.size < 5) selezione.add(v)
+  const utilizzate = disponibili.filter(v => selezione.has(v))
+  const { lettura: nuova, ...rapporto } = multivista(muro, utilizzate, sagoma, true)
+  const correzione = { ...rapporto, foto: utilizzate.map(f => f.id) }
   if (!rapporto.prospetto) return { ...scelta, prospetto: undefined, correzione }
   const { prospetto, centriConcordi, perPiano } = rapporto
   return { ...scelta, motivi: [], centriConcordi, perPiano, prospetto, correzione, lettura: { ...lettura, ...nuova } }

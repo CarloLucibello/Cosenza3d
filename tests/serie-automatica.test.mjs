@@ -91,14 +91,17 @@ test('rifiuta una posa ambigua, un GPS incompatibile o punti concentrati in un a
 test('usa la posa indipendente già disponibile e passa il prospetto verificato alla Regia', async () => {
   const [a, b] = [foto('a'), foto('b')], size = [a.larghezza, a.altezza]
   const altra = { ...camera, pose: [-502.67, 237.07, -1223.30, 172.51, 7.03] }
-  const versoA = prodotto(omografiaDaPosa(camera, size, muro), inversa(omografiaDaPosa(altra, size, muro)))
-  const versoB = inversa(versoA)
-  b.allineamento.relativa = versoA
-  b.proposte.cielo = { y: [0] }
-  b.proposte.oggetti = oggetti.map(o => {
-    const contorno = o.contorno.map(p => applica(versoB, p)), xs = contorno.map(p => p[0]), ys = contorno.map(p => p[1])
-    return { ...o, contorno, riquadro: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }
-  })
+  const inquadra = nuova => {
+    const versoA = prodotto(omografiaDaPosa(camera, size, muro), inversa(omografiaDaPosa(nuova, size, muro)))
+    const versoB = inversa(versoA)
+    b.allineamento.relativa = versoA
+    b.proposte.cielo = { y: [0] }
+    b.proposte.oggetti = oggetti.map(o => {
+      const contorno = o.contorno.map(p => applica(versoB, p)), xs = contorno.map(p => p[0]), ys = contorno.map(p => p[1])
+      return { ...o, contorno, riquadro: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }
+    })
+  }
+  inquadra(altra)
   const chiamate = [], consultate = []
   const leggi = (candidate, consulta) => automatizza([a, b], [coppia], manifest,
     f => { chiamate.push(f.id); return posa },
@@ -135,6 +138,15 @@ test('usa la posa indipendente già disponibile e passa il prospetto verificato 
   assert.ok(nonConcorde.correzione.motivi.length)
   assert.equal(nonConcorde.correzione.prospetto, undefined)
   assert.equal(cartaSerie(a, resto, nonConcorde, {}).fiducia, 'media')
+
+  const vicina = { ...camera, pose: [camera.pose[0] - 1.3, ...camera.pose.slice(1)] }
+  inquadra(vicina)
+  const { gruppi: [ordinario] } = await automatizza([a, b], [coppia], manifest, () => posa)
+  const { gruppi: [inCache], fronti: [pareteVicino] } = await leggi(vicina)
+  assert.deepEqual(inCache.prospetto?.rows, Array(6).fill('WWWWW'))
+  assert.deepEqual(inCache.prospetto, ordinario.prospetto)
+  assert.equal(inCache.correzione, undefined)
+  assert.equal(cartaSerie(a, pareteVicino, inCache, {}).fiducia, 'alta')
 })
 
 test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {

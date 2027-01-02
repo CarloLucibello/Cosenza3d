@@ -45,6 +45,29 @@ test('stima un rientro con angoli e ignora una vista discordante', () => {
   assert.deepEqual(r.profondita.foto, ['a', 'b', 'c'])
 })
 
+test('stima la profondità da tre pose indipendenti anche con uno scatto vicino a due di loro', () => {
+  const scatti = [8, 6, 10, 15].map((x, i) => fotoDa(String(i), x, 15))
+  const osservazioni = scatti.map(f => osserva(f, .86))
+  for (const ordine of [osservazioni, [...osservazioni].reverse()]) {
+    const r = calcola(scatti, ordine, { classe: 'balcone' })
+    assert.equal(r.profondita.stato, 'stimata')
+    assert.equal(r.out, .86)
+    assert.deepEqual(r.profondita.foto.toSorted(), ['1', '2', '3'])
+  }
+})
+
+test('il confronto con il modello precedente tiene conto del solo cambio di profondità', () => {
+  const scatti = foto.slice(0, 3), osservazioni = scatti.map(f => osserva(f, -.72))
+  const precedente = { sinistra: 8, destra: 10, basso: 5.9, alto: 7 }
+  const aFilo = calcola(scatti, osservazioni, { precedente })
+  assert.equal(aFilo.out, -.72)
+  assert.deepEqual(aFilo.correzione, precedente)
+  assert.ok(aFilo.residui.every(r => r.precedente.medioPx > 0 && r.indipendente.medioPx === 0))
+  const rientrante = calcola(scatti, osservazioni, { precedente: { ...precedente, out: -.72 } })
+  assert.equal(rientrante.correzione, undefined)
+  assert.ok(rientrante.residui.every(r => r.precedente.medioPx === 0))
+})
+
 test('torna al piano con misura planare, poca parallasse, due viste o foto riservate', () => {
   const piana = calcola(foto, foto.map(f => osserva(f, 0, { rumore: 1 })))
   assert.equal(piana.profondita.stato, 'incerta')

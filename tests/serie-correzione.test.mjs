@@ -73,6 +73,16 @@ test('rifiuta foto riservate, copie, pose incerte e pose quasi coincidenti', () 
   assert.match(raffica.difetti[0].motivo, /Punto di scatto troppo vicino/)
 })
 
+test('sceglie le tre pose indipendenti anche se il primo scatto è vicino a due di loro', () => {
+  const scatti = [4, 2, 6, 11].map((x, i) => fotoDa(String(i), x, 14))
+  const osservazioni = scatti.map(f => osservazione(f))
+  for (const ordine of [osservazioni, [...osservazioni].reverse()]) {
+    const r = calcola(scatti, ordine)
+    assert.deepEqual(r.correzione, { sinistra: 4, destra: 5.4, basso: 5.2, alto: 7 })
+    assert.deepEqual(r.residui.filter(v => v.usata).map(v => v.foto).sort(), ['1', '2', '3'])
+  }
+})
+
 test('rettifica i riquadri su viste oblique e rifiuta i riquadri tagliati', () => {
   const scatola = f => {
     const p = angoli(f), xs = p.map(v => v[0]), ys = p.map(v => v[1])
