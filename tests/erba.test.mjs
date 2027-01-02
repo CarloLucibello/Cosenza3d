@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { PerspectiveCamera, Scene, Texture } from 'three'
 import { classGrid } from '../src/classi.ts'
 import { cell, columns as cellColumns, north as cellNorth, rows as cellRows, west as cellWest } from '../src/roadShader.ts'
-import { classReader, kindOf, nearWall, packClasses, plantChunk, roadReader, tufts } from '../src/erba.ts'
+import { classReader, grass, kindOf, nearWall, packClasses, plantChunk, roadReader, tufts } from '../src/erba.ts'
 
 // A raster of grass with an asphalt road 6 m wide, a wall strip beside it, and one square of concrete.
 const {columns, rows, step, west, north} = classGrid
@@ -69,4 +70,33 @@ test('il lettore delle strade trova l’asse di una via nelle tavole', () => {
   const onRoad = roadReader({ offsets, segments })
   assert.ok(onRoad(0, 10, 0) && onRoad(2.5, 10, 0) && onRoad(3.5, 10, .9))
   assert.ok(!onRoad(5, 10, .9) && !onRoad(0, 60, .9))
+})
+
+test('l’arrivo di un settore corregge i ciuffi già piantati', async () => {
+  const scene = new Scene(), camera = new PerspectiveCamera(), renderer = { shadowMap: { needsUpdate: false } }
+  camera.position.set(12, 202, 12)
+  const inSector = (x, z) => x >= 0 && x < 8 && z >= 0 && z < 8
+  let paved = false
+  const lawn = grass(scene, flat, (x, z) => paved && inSector(x, z), true, Promise.resolve(classes), Promise.resolve(new Texture()))
+  await lawn.ready
+  const mesh = scene.getObjectByName('Erba'), positions = mesh.geometry.getAttribute('offset')
+  const render = () => {
+    for (let frame = 0; frame < 100; frame++) {
+      scene.onBeforeRender(renderer, scene, camera)
+      if (!mesh.userData.pending) return
+    }
+    assert.fail('L’erba vicino alla camera non è pronta')
+  }
+  const sectorTufts = () => {
+    let count = 0
+    for (let i = 0; i < mesh.geometry.instanceCount; i++) if (inSector(positions.getX(i), positions.getZ(i))) count++
+    return count
+  }
+  render()
+  assert.ok(sectorTufts() > 0)
+  paved = true
+  lawn.invalidate(0, 0, 8)
+  render()
+  assert.equal(sectorTufts(), 0)
+  assert.ok(mesh.geometry.instanceCount > 0)
 })

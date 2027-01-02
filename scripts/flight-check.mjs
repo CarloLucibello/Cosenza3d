@@ -449,6 +449,20 @@ async function connectedCity(page) {
   await direct.keyboard.press('g')
   assert.equal(await direct.evaluate(()=>window.sim.flight.elapsed),null)
   assert.deepEqual(await pose(direct),parked)
+  const collision=Promise.withResolvers()
+  await direct.route('**/citta/ostacoli-*.bin',async route=>{
+    await collision.promise
+    await route.continue()
+  })
+  try {
+    await direct.keyboard.press('r')
+    await direct.locator('#notice').filter({hasText:'Caricamento della zona…'}).waitFor()
+    await direct.keyboard.press('p')
+    await direct.getByRole('heading',{name:'Volo in pausa'}).waitFor()
+  } finally { collision.resolve() }
+  await direct.waitForFunction(({x,z})=>window.sim.flight.airspace.available(x,z),origin)
+  assert.ok(await direct.locator('#panel').isVisible(),'L’arrivo dei dati non chiude la pausa')
+  assert.deepEqual(await pose(direct),parked,'La pausa annulla il rientro ancora in caricamento')
   await direct.close()
   const bilotti=await open('&luogo=piazza-bilotti')
   await ready(bilotti)
@@ -1100,26 +1114,37 @@ async function progressiveStart() {
   const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true})
   try {
     const page=await context.newPage()
-    const withoutNorth=[]
+    const fullSheets=[], missing='ortofoto-collaudo-nord.webp'
+    let triedPreview=false
+    await context.route('**/citta/indice-*.json',async route=>{
+      const response=await route.fetch(), index=await response.json()
+      index.orthophotos.nord=missing
+      await route.fulfill({response,json:index})
+    },{times:1})
+    await context.route('**/citta/'+missing,route=>{
+      triedPreview=true
+      return route.fulfill({status:404,body:''})
+    })
     await context.route('**/data/telefono/{nord,rende}.ktx2',route=>{
-      withoutNorth.push(route.request().url())
+      fullSheets.push(new URL(route.request().url()).pathname.split('/').at(-1))
       return route.continue()
     })
     page.on('pageerror',error=>errors.push(String(error)))
     const game=new URL('gioca.html',url)
     await page.goto(game.href,{waitUntil:'domcontentloaded'})
     await ready(page)
-    assert.deepEqual(withoutNorth,[],'Il centro parte con le anteprime delle ortofoto a nord')
+    assert.ok(triedPreview)
+    assert.deepEqual(fullSheets,['nord.ktx2'],'Tiene l’anteprima di Rende e recupera l’ortofoto del Nord')
     await page.tap('#mini')
     await page.getByRole('button',{name:'Rende',exact:true}).tap()
     await page.getByRole('button',{name:'A piedi',exact:true}).tap()
     await page.locator('#locations button').first().tap()
     await page.waitForFunction(()=>document.querySelector('#mode').textContent==='A piedi')
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/rende.ktx2')))
-    assert.ok(withoutNorth.some(u=>u.endsWith('/rende.ktx2')))
+    assert.ok(fullSheets.includes('rende.ktx2'))
     assert.equal(await page.locator('#loading').isHidden(),true)
   } finally { await context.close() }
-  console.log('Avvio progressivo OK · anteprime nel centro e arrivo a piedi a Rende')
+  console.log('Avvio progressivo OK · recupero dell’anteprima mancante e arrivo a piedi a Rende')
 }
 
 try {

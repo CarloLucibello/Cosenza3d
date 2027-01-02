@@ -33,6 +33,16 @@ const groups:[string,Place[]][]=[
   ...extensions.map(({nome,luoghi}):[string,Place[]]=>[nome,luoghi.map(({nome:name,x,z})=>({name,x,z,pose:views.get(name)}))]),
 ]
 
+const surroundings=({x,z}:Target,floor:Ground)=>facing({x,y:floor(x,z),z},400)
+
+export function mapOpening(floor:Ground) {
+  const saved=(history.state as Partial<View>|null)?.pose
+  if (saved) return saved
+  const name=gameQuery.get('mappa3d')
+  const place=name && groups.flatMap(([,items])=>items).find(item=>item.name===name)
+  return place?surroundings(place,floor):start(floor)
+}
+
 /** Metres over the ground under which the view is that of a place, and over which it is that of the map again. */
 const entering=100, leavingAt=350
 
@@ -44,7 +54,6 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   const still=matchMedia('(prefers-reduced-motion: reduce)'), address=location.pathname
   // Outside the city the ground is as high as at its nearest point.
   const floor:Ground=(x,z)=>flight.floor(...insideArea(city,x,z))
-  const surroundings=({x,z}:Target)=>facing({x,y:floor(x,z),z},400)
   const top:Ground=(x,z)=>Math.max(floor(x,z),flight.obstacle(x,z))
   /** Lowest altitude of the camera, as for the drone. */
   const clear:Ground=(x,z)=>Math.max(floor(x,z)+2.5,flight.obstacle(x,z)+1.5)
@@ -277,7 +286,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
       choice.onclick=()=>{
         places.close()
         // The way back leads to the map of the surroundings.
-        returnTo=surroundings(item)
+        returnTo=surroundings(item,floor)
         see(item,list)
       }
     }
@@ -559,9 +568,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   }
 
   const saved=history.state as Partial<View>|null
-  const destination=gameQuery.get('mappa3d')
-  const initial=pins.find(({place})=>place.name===destination)?.place
-  goal=saved?.pose??(initial?surroundings(initial):start(floor))
+  goal=mapOpening(floor)
   flight.pose={...goal}
   show(saved?.place)
   return {update,input:{clear:clearPointers},back:goBack,say,paused:()=>places.open,seen:()=>focus(flight.pose,floor)}

@@ -119,14 +119,15 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     lastMap=lastUpdate=-Infinity
   }
   let destination=0
+  const loadingZone='Caricamento della zona…'
   async function navigate({x,z}:Pick<Pose,'x'|'z'>,radius:number,action:()=>boolean) {
     const request=++destination
     if (territory.readyAt(x,z,radius)) return action()
     const status=dialog.open?document.getElementById('locate-status'):null
     const panel=dialog.open?el('content').firstChild:null
     const current=()=>request===destination && (!panel || dialog.open && panel===el('content').firstChild)
-    if (status) status.textContent='Caricamento della zona…'
-    else notify('Caricamento della zona…',4000)
+    if (status) status.textContent=loadingZone
+    else notify(loadingZone,4000)
     try { await territory.prepareAt(x,z,radius) }
     catch {
       if (current()) {
@@ -297,6 +298,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   else window.addEventListener('pageshow',backFromPhotos)
   el('contribute').onclick=contribute
   function open(page:Page) {
+    destination++
+    if (notice===loadingZone) noticeUntil=0
     input.clear()
     const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo',report:'Segnala un problema'}
     text('title',heading[page])

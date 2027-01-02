@@ -6,11 +6,13 @@ import { layStreetSector, streetTables, type StreetHeader } from './strade.ts'
 import { layStreets } from '../roadShader.ts'
 import { layLanes } from '../stradeLontane.ts'
 
+type Arrived=(x:number,z:number,side:number)=>void
+
 function visualLoad(pending:Promise<void>|undefined,label:string,check:boolean) {
   return check?pending:pending?.catch(error=>console.warn(label+' · '+error.message))
 }
 
-export function collisionStream(bytes:Uint8Array,index:Index,read:ReturnType<typeof reader>['plain']) {
+export function collisionStream(bytes:Uint8Array,index:Index,read:ReturnType<typeof reader>['plain'],arrived:Arrived) {
   const region=index.regions?.collisions
   if (!region) {
     const solids=openSolids(bytes)
@@ -22,6 +24,7 @@ export function collisionStream(bytes:Uint8Array,index:Index,read:ReturnType<typ
   const tiles=new Sectors(region,async (file,x,z)=>{
     const local=relief.open(await read(file),[x,z,region.side])
     local.prepare()
+    arrived(x,z,region.side)
     return local
   })
   return {
@@ -35,13 +38,14 @@ export function collisionStream(bytes:Uint8Array,index:Index,read:ReturnType<typ
   }
 }
 
-export function streetStream(streets:Unpacked<StreetHeader>,index:Index,read:ReturnType<typeof reader>['read'],check:boolean) {
+export function streetStream(streets:Unpacked<StreetHeader>,index:Index,read:ReturnType<typeof reader>['read'],check:boolean,arrived:Arrived) {
   const tables=streetTables(streets), changed=layStreets(tables)
   layLanes(streets.header.lanes,streets.streams['long:8'])
   const region=index.regions?.streets
-  const tiles=region && new Sectors(region,async file=>{
+  const tiles=region && new Sectors(region,async (file,x,z)=>{
     layStreetSector(tables,await read(file))
     changed()
+    arrived(x,z,region.side)
   })
   return {
     tables,

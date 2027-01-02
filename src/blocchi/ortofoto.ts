@@ -45,13 +45,14 @@ export function orthophotos(renderer:THREE.WebGLRenderer,assets:THREE.LoadingMan
         const preview=previews?.[name]
         const reduced=preview && tile && !check && !points.some(p=>distance(p,tile)<reach)
         const valley=name==='valley' && !mobile && !check
-        const load=()=>loadTexture(blockUrl(preview!),assets)
-        const texture=reduced?await load():await fine(name,valley).then(texture=>{
+        const small=()=>loadTexture(blockUrl(preview!),assets)
+        const full=()=>fine(name,valley).then(texture=>{
           if (!valley) detail.add(name)
           return texture
-        }).catch(error=>{
+        })
+        const texture=reduced?await small().catch(full):await full().catch(error=>{
           if (!preview || check) throw error
-          return load()
+          return small()
         })
         set(name,texture)
       }))

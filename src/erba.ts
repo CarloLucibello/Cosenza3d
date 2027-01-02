@@ -193,7 +193,7 @@ const cardShader=/* glsl */`
 /** Grass and weeds around the camera, on the classes of the ground, with the floor of the walk. `classes` may arrive late. */
 export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)=>boolean,mobile:boolean,classes:Promise<Classes>,atlas:Promise<THREE.Texture>) {
   const range=mobile?12:22, step=mobile?.4:.3, load=range+4, capacity=mobile?3200:22000
-  const chunks=new Map<number,Float32Array>()
+  const chunks=new Map<number,{x:number,z:number,tufts:Float32Array}>()
   const geometry=template()
   const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*STRIDE),STRIDE)
   buffer.setUsage(THREE.DynamicDrawUsage)
@@ -231,6 +231,14 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
 
   let ready:Classes|undefined, lastX=Infinity, lastZ=Infinity, pending=false, loaded:number|undefined
   const eye=new THREE.Vector3()
+  function invalidate(x:number,z:number,side:number) {
+    // Checks around the edge of a square reach into its neighbours.
+    for (const [key,chunk] of chunks) {
+      if (chunk.x+CHUNK+1<x || chunk.x-1>x+side || chunk.z+CHUNK+1<z || chunk.z-1>z+side) continue
+      chunks.delete(key)
+      lastX=Infinity
+    }
+  }
   /** Missing squares near the camera are made a few at a time, so that a step never costs more than a frame can spare. */
   function update(camera:THREE.Camera) {
     if (!ready || !map.value) return
@@ -254,12 +262,13 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     pending=false
     for (let j=d0;j<=d1;j++) for (let i=c0;i<=c1;i++) {
       const key=(i+4096)+(j+4096)*8192
-      let list=chunks.get(key)
-      if (!list) {
+      let chunk=chunks.get(key)
+      if (!chunk) {
         if (performance.now()-start>1.5) { pending=true; continue }
-        list=Float32Array.from(plantChunk(i,j,ready,floor,step,blocked))
-        chunks.set(key,list)
+        chunk={x:i*CHUNK,z:j*CHUNK,tufts:Float32Array.from(plantChunk(i,j,ready,floor,step,blocked))}
+        chunks.set(key,chunk)
       }
+      const {tufts:list}=chunk
       for (let k=0;k<list.length && n<capacity;k+=STRIDE) {
         const dx=list[k]-eye.x, dz=list[k+2]-eye.z
         if (dx*dx+dz*dz>load*load) continue
@@ -283,5 +292,5 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     // Shadow passes draw the scene again from another camera: the tufts do not cast.
     if (!args[0].shadowMap.needsUpdate) update(args[2])
   }
-  return settled
+  return {ready:settled,invalidate}
 }

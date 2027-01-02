@@ -24,7 +24,7 @@ import { lightStreets, streetLamps } from './luci.ts'
 import type { Span } from './lampada.ts'
 import { loadTexture, nextTask, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
-import { map3d } from './mappa3d.ts'
+import { map3d, mapOpening } from './mappa3d.ts'
 import { work } from './officina.ts'
 import { horizon, horizonLayer, mountains, openRing } from './orizzonte.ts'
 import { uniform } from './ricette.ts'
@@ -38,7 +38,7 @@ import { publicSite } from './site/indirizzo.ts'
 import { inApp } from './app.ts'
 import { classBytes, classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
-import { focus, start as mapStart } from './vistaMappa.ts'
+import { focus } from './vistaMappa.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
 import './dintorniShader.ts'
@@ -212,19 +212,21 @@ async function start() {
   const tour=check && query.get('hud')==='0' && query.has('tour') && !onFoot
   const startFlight=Number.isFinite(at)?clamp(at,0,duration):undefined
   const flat=()=>200
-  const mapEye=mapMode ? (history.state?.pose as Pose|undefined)??mapStart(flat) : undefined
+  const mapEye=mapMode?mapOpening(flat):undefined
   const startAt=mapEye??(tour?tourPose(0,route):walk??saved??destination?.pose??(startFlight===undefined?departure:tourPose(startFlight,route)))
   const ortho=orthophotos(renderer,assets,mobile,locate,blockUrl,index.orthophotos,check)
   const pictures=ortho.first(mapEye?[mapEye,focus(mapEye,flat)]:[startAt])
   const trees=treeStream(index,worker.read,mobile,check)
   const planted=trees.prime(startAt.x,startAt.z)
+  let grassLayer:ReturnType<typeof grass>|undefined
+  const groundArrived=(x:number,z:number,side:number)=>grassLayer?.invalidate(x,z,side)
   const roads=counted(files.strade,file=>worker.read<StreetHeader>(file)).then(async file=>{
-    const streets=streetStream(file,index,worker.read,check)
+    const streets=streetStream(file,index,worker.read,check,groundArrived)
     await streets.prime(startAt.x,startAt.z)
     return streets
   })
   const collide=counted(files.collisioni,worker.plain).then(async bytes=>{
-    const airspace=collisionStream(bytes,index,worker.plain)
+    const airspace=collisionStream(bytes,index,worker.plain,groundArrived)
     await airspace.prepareAt(startAt.x,startAt.z,onFoot?46:0)
     return airspace
   })
@@ -351,7 +353,7 @@ async function start() {
   const lawns=background.then(()=>Promise.all([work('classi',packedClasses,pictureUrl('suolo')),worker.plain(files.coperto)]))
     .then(([classes,covered])=>{ floored=coverReader(covered); return classReader(classes,districtPhotos) })
   const grassAtlas=background.then(()=>work('foglie',leafLevels,pictureUrl('erba'),false)).then(leafTexture)
-  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,grassAtlas)
+  grassLayer=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,grassAtlas)
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
@@ -361,7 +363,7 @@ async function start() {
   // Not worth waiting for, except where captures must be repeatable.
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
-  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown; await surrounded }
+  if (check) { await shadeSky(); fadeSky(0,true); await grassLayer.ready; await surrounded }
   const opening=mapMode?undefined:await introduce(scene)
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro',extraHeight?:number) {
