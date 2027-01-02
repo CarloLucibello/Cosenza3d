@@ -114,7 +114,11 @@ Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di
 
 Sotto i comandi per le foto, in **Mappatura fotografica**, trovi la mappa e la scheda dell’edificio scelto. Tocca **Come leggere la mappa** per capire i colori.
 
-Se una serie è senza posizione, premi **Scegli il palazzo sulla mappa** e tocca la sagoma di un edificio visibile nelle foto. Se più serie mostrano lo stesso edificio, dopo la prima scelta puoi usare **Stesso palazzo per tutte**. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
+Se una serie è senza posizione, premi **Scegli il palazzo sulla mappa** e tocca la sagoma di un edificio visibile nelle foto. Se sei ancora sul posto, con **Consenti l’accesso alla posizione** puoi centrare la mappa su di te prima di toccare il palazzo. Le foto già scattate mantengono i dati originali.
+
+Se Safari ha bloccato la posizione, apri **Come riattivare la posizione su iPhone** e segui le indicazioni. Se l’avviso rimane, verifica che Safari possa usare [Localizzazione su iPhone](https://support.apple.com/it-it/102647) e tocca **Ricarica e riprova**. Le foto restano in bozza.
+
+Se più serie mostrano lo stesso edificio, dopo la prima scelta puoi usare **Stesso palazzo per tutte**. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
 
 Puoi inviare le foto anche con i dati mobili. Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
 

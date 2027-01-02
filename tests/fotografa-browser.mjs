@@ -341,11 +341,21 @@ async function photoLogin(options) {
     assert.equal(saved.original, photo.buffer.length)
     assert.ok(saved.review > 0 && saved.preview > 0)
     await waitText(page, '#send', 'Scegli il palazzo sulla mappa')
+    if (options.hasTouch) {
+      await page.evaluate(() => {
+        navigator.geolocation.watchPosition = (_, fail) => { window.refuseLocation = () => fail({ code: 1 }); return 1 }
+      })
+      await page.locator('#allow-location').tap()
+    }
     await send()
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-map')
     assert.ok(await onScreen(page, '#map-hint'))
     await tapBuilding(page, options)
     await waitText(page, '#send', 'Accedi per inviare')
+    if (options.hasTouch) {
+      await page.evaluate(() => window.refuseLocation())
+      assert.ok(await page.locator('#location-access').isHidden(), 'Un rifiuto tardivo non interrompe la scelta manuale')
+    }
     assert.ok(await onScreen(page, '#send'))
     await send()
     await page.waitForURL(new URL('account.html?foto', site).href)
@@ -479,6 +489,45 @@ async function gpsErrors(options) {
     await page.locator('#locate').click()
     await waitText(page, '#capture-status', 'negato')
     assert.ok(await page.evaluate(() => __gps.cleared) >= 2)
+    await page.evaluate(() => { window.__gps.code = 3 })
+    await page.locator('#allow-location').click()
+    await page.waitForFunction(() => window.__gps.fixes > 0 && document.activeElement?.id === 'photo-map')
+    assert.ok(await page.locator('#location-access').isHidden())
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function locationPermission() {
+  const geolocation = { latitude: 39.30132, longitude: 16.25314, accuracy: 5 }
+  const { context, errors, page, state } = await open({ ...phone, geolocation, permissions: [] })
+  await context.addInitScript(fakeCamera)
+  try {
+    await ready(page)
+    await login(page, owner)
+    await ready(page)
+    await shoot(page)
+    const allow = page.getByRole('button', { name: 'Consenti l’accesso alla posizione' })
+    await allow.tap()
+    await waitText(page, '#capture-status', 'Accesso alla posizione negato')
+    assert.ok(await onScreen(page, '#allow-location') && await onScreen(page, '#location-help'))
+    await page.locator('#location-help summary').tap()
+    await waitText(page, '#location-help p', 'Impostazioni sito web')
+    await waitText(page, '#send', 'Scegli il palazzo sulla mappa')
+
+    await context.grantPermissions(['geolocation'])
+    const reload = page.waitForEvent('framenavigated')
+    await page.getByRole('button', { name: 'Ricarica e riprova' }).tap()
+    await reload
+    await page.waitForFunction(() => document.activeElement?.id === 'photo-map')
+    assert.ok(await onScreen(page, '#map-hint') && await page.locator('#location-access').isHidden())
+    const { x, y, width, height } = await page.locator('#photo-map').boundingBox()
+    assert.deepEqual(await colorAt(page, x + width / 2, y + height / 2), [23, 122, 186, 255])
+    await tapBuilding(page, phone)
+    await waitText(page, '#send', 'Invia 1 foto')
+    await acceptPhotos(page)
+    await page.locator('#send').tap()
+    await thanks(page, 1, 'C3D-TEST0001')
+    assert.equal(state.manifests[0].foto[0].latitudine, undefined)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -1178,6 +1227,7 @@ try {
   await legacyDraft(desktop, true, '2026-12-30-serie')
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
+  await locationPermission()
   console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio, condizioni accettate una volta e conferma')
 } finally {
   await browser.close()

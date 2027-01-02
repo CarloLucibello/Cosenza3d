@@ -51,6 +51,16 @@
           <input type="file" id="gallery" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden>
         </div>
         <p id="capture-status" role="status"></p>
+        <div id="location-access" hidden>
+          <button type="button" class="button secondary" id="allow-location" aria-describedby="location-note">Consenti l’accesso alla posizione</button>
+          <p id="location-note">Se sei sul posto, usa la tua posizione per trovare il palazzo sulla mappa.</p>
+          <details id="location-help" hidden>
+            <summary>Come riattivare la posizione su iPhone</summary>
+            <p>In Safari apri il menu della pagina accanto all’indirizzo e scegli <strong>Impostazioni sito web → Posizione → Consenti</strong>.</p>
+            <p>Se l’avviso rimane, ricarica la pagina. Le foto restano in bozza.</p>
+            <button type="button" class="text-link" id="retry-location">Ricarica e riprova</button>
+          </details>
+        </div>
         <div id="submission" hidden>
           <details id="photo-consent" open>
             <summary hidden>Invia solo foto scattate da te. Valgono le condizioni che hai già accettato.</summary>
