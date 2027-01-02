@@ -27,7 +27,13 @@ export class Walker {
   paused:number|null=null
   detour=new Detour()
   distance=0
-  constructor(surface:Ground) { this.surface=surface }
+  private readonly available?:(x:number,z:number)=>boolean
+  private readonly approach?:(x:number,z:number)=>void
+  constructor(surface:Ground,available?:(x:number,z:number)=>boolean,approach?:(x:number,z:number)=>void) {
+    this.surface=surface
+    this.available=available
+    this.approach=approach
+  }
 
   follow(along:number,p:Pose) {
     this.guided=along
@@ -45,7 +51,12 @@ export class Walker {
     const speed=(k.boost?30:20)/3.6
     if(this.guided!==null) {
       const along=Math.min(walkLength,this.guided+speed*dt)
-      const next=walkAt(along), y=this.surface(next.x,next.z)+eyeHeight
+      const next=walkAt(along)
+      if (this.available?.(next.x,next.z)===false) {
+        this.approach?.(next.x,next.z)
+        return 0
+      }
+      const y=this.surface(next.x,next.z)+eyeHeight
       this.detour.look(k.turn*dt*87,k.tilt*dt*64)
       if(Number.isFinite(y) && Math.abs(y-p.y)<.5) {
         this.distance+=along-this.guided

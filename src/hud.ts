@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
 import { city, contains, corso, east, extensions, north, oldTown, rende, west, type Area } from './areas.ts'
-import { departure, type Flight, type Pose, duration, insideArea } from './flight.ts'
+import { departure, type Flight, type Pose, duration, insideArea, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
@@ -72,7 +72,8 @@ const credits=`
 type Page='pause'|'help'|'map'|'info'|'results'|'report'
 
 export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
-  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day?:string,locate?:(path:string)=>string) {
+  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day:string,locate:(path:string)=>string,
+  territory:{readyAt:(x:number,z:number,radius:number)=>boolean, prepareAt:(x:number,z:number,radius:number)=>Promise<void>}) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const close=el<HTMLButtonElement>('close')
@@ -117,21 +118,49 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
-  function jump(t:number|Pose=departure) {
-    go(t)
-    arrive()
-  }
-  function land(view:Omit<Pose,'y'>) {
-    if (!flight.land(view)) {
-      if (!dialog.open) notify(noLanding,2400)
+  let destination=0
+  async function navigate({x,z}:Pick<Pose,'x'|'z'>,radius:number,action:()=>boolean) {
+    const request=++destination
+    if (territory.readyAt(x,z,radius)) return action()
+    const status=dialog.open?document.getElementById('locate-status'):null
+    const panel=dialog.open?el('content').firstChild:null
+    const current=()=>request===destination && (!panel || dialog.open && panel===el('content').firstChild)
+    if (status) status.textContent='Caricamento della zona…'
+    else notify('Caricamento della zona…',4000)
+    try { await territory.prepareAt(x,z,radius) }
+    catch {
+      if (current()) {
+        const message='Zona non disponibile · Riprova'
+        if (status) status.textContent=message
+        else notify(message,3500)
+      }
       return false
     }
-    arrive()
-    return true
+    if (!current()) return false
+    if (status) status.textContent=''
+    return action()
+  }
+  function jump(t:number|Pose=departure) {
+    return navigate(typeof t==='number'?tourPose(t):t,0,()=>{
+      go(t)
+      arrive()
+      return true
+    })
+  }
+  function land(view:Omit<Pose,'y'>) {
+    return navigate(view,46,()=>{
+      if (!flight.land(view)) {
+        const status=dialog.open?document.getElementById('locate-status'):null
+        if (status) status.textContent=noLanding
+        else notify(noLanding,2400)
+        return false
+      }
+      arrive()
+      return true
+    })
   }
   function walkFrom(at=0) {
-    jump()
-    land(walkAt(at))
+    return land(walkAt(at))
   }
   /** Brings the point to the middle of the view, seen from the side the drone faces now if there is room. */
   function flyOver(x:number,z:number) {
@@ -157,8 +186,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     samples=null
     flight.elapsed=flight.paused=null
   }
-  function measure() {
-    jump(0)
+  async function measure() {
+    if (!await jump(0)) return
     flight.elapsed=0
     samples=[]
     sizes.clear()
@@ -342,10 +371,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         if (!coords) { status.textContent=error; return }
         const point=cityPosition(coords.latitude,coords.longitude)
         if (!point) { status.textContent='La posizione è fuori dall’area esplorabile di Cosenza.'; return }
-        if (!land({...point,heading:flight.pose.heading,pitch:0})) {
-          status.textContent=noLanding
-          return
-        }
+        if (!await land({...point,heading:flight.pose.heading,pitch:0})) return
         const offset=Math.round(Math.hypot(flight.pose.x-point.x,flight.pose.z-point.z))
         const message=offset?'Punto libero a '+offset+' m':locationName(flight.pose,true)
         notify(message+' · Precisione ±'+Math.ceil(coords.accuracy)+' m',3500)
@@ -414,9 +440,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         const addedVisits=extensions.filter(e=>all || e.area===area).flatMap(e=>e.luoghi)
         if(pedestrian) {
           if(historic) for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
-          for(const {pose,walk,name} of districtVisits) depart('walk',name,()=>{jump(pose);land(walk)})
+          for(const {walk,name} of districtVisits) depart('walk',name,()=>land(walk))
           for (const {nome,x,z,walk} of addedVisits) depart('walk',nome,()=>{
-            if (!land({x,z,heading:walk?.heading??flight.pose.heading,pitch:walk?.pitch??0})) status.textContent=noLanding
+            void land({x,z,heading:walk?.heading??flight.pose.heading,pitch:walk?.pitch??0})
           })
           return
         }
@@ -437,7 +463,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         if (name) departures.get(name)!()
         else if (!contains(city,x,z)) status.textContent='Questo punto è fuori dall’area esplorabile.'
         else if (!pedestrian) flyOver(x,z)
-        else if (!land({x,z,heading:flight.pose.heading,pitch:0})) status.textContent=noLanding
+        else void land({x,z,heading:flight.pose.heading,pitch:0})
       }
       districts.forEach((d,i)=>{ buttons[i].onclick=()=>display(d) })
       travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;display(selected)})

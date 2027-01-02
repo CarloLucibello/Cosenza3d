@@ -1081,10 +1081,37 @@ async function desktop() {
   }
 }
 
+async function progressiveStart() {
+  const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true})
+  try {
+    const page=await context.newPage()
+    const withoutNorth=[]
+    await context.route('**/data/telefono/{nord,rende}.ktx2',route=>{
+      withoutNorth.push(route.request().url())
+      return route.continue()
+    })
+    page.on('pageerror',error=>errors.push(String(error)))
+    const game=new URL('gioca.html',url)
+    await page.goto(game.href,{waitUntil:'domcontentloaded'})
+    await ready(page)
+    assert.deepEqual(withoutNorth,[],'Il centro parte con le anteprime delle ortofoto a nord')
+    await page.tap('#mini')
+    await page.getByRole('button',{name:'Rende',exact:true}).tap()
+    await page.getByRole('button',{name:'A piedi',exact:true}).tap()
+    await page.locator('#locations button').first().tap()
+    await page.waitForFunction(()=>document.querySelector('#mode').textContent==='A piedi')
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/rende.ktx2')))
+    assert.ok(withoutNorth.some(u=>u.endsWith('/rende.ktx2')))
+    assert.equal(await page.locator('#loading').isHidden(),true)
+  } finally { await context.close() }
+  console.log('Avvio progressivo OK · anteprime nel centro e arrivo a piedi a Rende')
+}
+
 try {
   const flown=args.includes('--benchmark') || args.includes('--soak')
   const onlyPhone=args.includes('--phone') || args.includes('--phone-load'), onlyComputer=!onlyPhone && args.includes('--computer-load')
   if (!onlyPhone && !onlyComputer) await desktop()
+  if (!flown && !onlyPhone && !onlyComputer) await progressiveStart()
   if (!flown) {
     // Together in the full run: these counts do not depend on how busy the computer is.
     const [onPhone,onComputer]=await Promise.all([

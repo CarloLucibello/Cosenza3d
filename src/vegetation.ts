@@ -527,10 +527,11 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
 /** Plants with a trunk, which stop whoever walks. */
 export const trunks=(plants:Plant[])=>plants.filter(p=>p[3]!==kinds.shrub && p[3]!==kinds.reed)
 
-const CELL=96
+export const plantCell=96
+const CELL=plantCell
 
 /** The plants sorted by square of CELL metres, with the box that holds each square and what hangs from it. */
-export function gridOf(data: Float32Array) {
+export function gridOf(data: Float32Array,origin?:[number,number]) {
   const n=data.length/STRIDE
   let x0=Infinity, z0=Infinity, x1=-Infinity, z1=-Infinity
   for (let i=0;i<n;i++) {
@@ -538,6 +539,10 @@ export function gridOf(data: Float32Array) {
     if (x<x0) x0=x; if (x>x1) x1=x; if (z<z0) z0=z; if (z>z1) z1=z
   }
   if (!n) { x0=z0=x1=z1=0 }
+  else if (origin) {
+    x0=origin[0]+Math.floor((x0-origin[0])/CELL)*CELL
+    z0=origin[1]+Math.floor((z0-origin[1])/CELL)*CELL
+  }
   const cols=Math.floor((x1-x0)/CELL)+1, rows=Math.floor((z1-z0)/CELL)+1
   const where=new Uint32Array(n), count=new Uint32Array(cols*rows+1)
   for (let i=0;i<n;i++) {
@@ -564,9 +569,10 @@ export function gridOf(data: Float32Array) {
 }
 
 /** Draws the plants of forest(), written one after the other in `data`. `branches` is the atlas of src/foglie.ts. */
-export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture) {
-  const {data,cells,boxes}=gridOf(source)
-  const n=data.length/STRIDE
+export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture,
+  count=source.length/STRIDE,origin?:[number,number]) {
+  let {data,cells,boxes}=gridOf(source,origin)
+  const n=count
   // On phones the wide shadow map fades out within 600 m.
   const litRange=mobile?760:Infinity
   const nearRange=mobile?34:60, nearCap=mobile?25:160, lobeRange=200, midRange=mobile?168:480, farRange=mobile?1100:1500
@@ -589,6 +595,10 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   let lastLens=0
   const turn=Math.cos((mobile?3:1.4)*Math.PI/180), step=mobile?9:4, slack=mobile?.05:.025
   let nextStep=step
+  function replace(source:Float32Array) {
+    ;({data,cells,boxes}=gridOf(source,origin))
+    position.x=Infinity
+  }
   type TreeSet=typeof sets.far
   function put(set:TreeSet,o:number,from=0,to=0) {
     if (set.count>=set.capacity) return
@@ -705,4 +715,5 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
     }
     update(camera,camera)
   }
+  return replace
 }

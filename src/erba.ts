@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { classGrid, extraByte, groundKinds, isWoodland, type GroundKind, type GroundSheet } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
-import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
+import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, unloadedRoad, west as roadWest } from './roadShader.ts'
 import { uniform } from './ricette.ts'
 
 /**
@@ -80,7 +80,7 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
     const bucket=row*roadColumns+col
     for (let j=offsets[bucket];j<offsets[bucket+1];j++) {
       const index=offsets[j]
-      if (index<0) continue
+      if (index<0 || index===unloadedRoad) continue
       const i=index*4, length=segments[i+4], half=segments[i+5]
       if (!length || segments[i+6]<0) continue
       const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3], t=clamp(u*dx+v*dz,0,length)

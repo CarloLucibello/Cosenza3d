@@ -5,6 +5,7 @@ import type { Channel, Obstacle, Point } from '../geo.ts'
 import { sampleGrid } from '../numeri.ts'
 import type { Lattice } from '../riverbed.ts'
 import { contexts, corners, empty, hole, kerb, layout, lay, openSurvey, rasterAt, regular, stops, tables, unary, version, wide, type Grid, type Meta, type Raster } from './collisioni.ts'
+import { corner, square, type Region } from './settore.ts'
 
 /** Writes a number sequence as bytes. */
 export class Bytes {
@@ -355,8 +356,9 @@ export function obstacles(solids:Solids,range:Area) {
 }
 
 /** Trunks that can stop whoever walks in the area, in decimetres. */
-export function trunks(solids:Solids) {
-  const list=solids.trunks.filter(([x,,z])=>contains(city,x,z,1)).map(p=>({p,key:hilbert(p[0],p[2])})).sort((a,b)=>a.key-b.key).map(({p})=>p)
+export function trunks(solids:Solids,range=city) {
+  const list=solids.trunks.filter(([x,,z])=>contains(city,x,z,1) && contains(range,x,z,3))
+    .map(p=>({p,key:hilbert(p[0],p[2])})).sort((a,b)=>a.key-b.key).map(({p})=>p)
   const [xLo,xHi,overflow,zLo,zHi,heights,gaps,moves]=Array.from({length:8},()=>new Bytes())
   let tx=0, tz=0, th=0, last=-1
   list.forEach(([x,,z,,h],i)=>{
@@ -372,7 +374,7 @@ export function trunks(solids:Solids) {
 }
 
 /** Sections of the strips of the sidewalks, from their triangles: the kerb, the inner edge of the kerbstone and the edge towards the houses. */
-export function pavements(solids:Solids,heights:Float32Array,grid:Grid) {
+export function pavements(solids:Solids,heights:Float32Array,grid:Grid,range?:Area) {
   const t=solids.sidewalk.triangles, relief=sampleGrid(heights,grid)
   const P=(i:number,k:number)=>[t[i*9+3*k],t[i*9+3*k+1],t[i*9+3*k+2]]
   const same=(a:number[],b:number[])=>a[0]===b[0] && a[1]===b[1] && a[2]===b[2]
@@ -381,6 +383,11 @@ export function pavements(solids:Solids,heights:Float32Array,grid:Grid) {
   let last:Section|undefined
   for (let g=0;g<t.length/36;g++) {
     const a:Section={k:P(4*g,0),c:P(4*g,1),b:P(4*g+2,1)}, b:Section={k:P(4*g,2),c:P(4*g+1,2),b:P(4*g+3,2)}
+    if (range) {
+      const points=[a.k,a.b,b.k,b.b], xs=points.map(p=>p[0]), zs=points.map(p=>p[2])
+      if (Math.min(...xs)>range.x+range.width/2+.02 || Math.max(...xs)<range.x-range.width/2-.02 ||
+          Math.min(...zs)>range.z+range.depth/2+.02 || Math.max(...zs)<range.z-range.depth/2-.02) continue
+    }
     if (!same(P(4*g+1,0),b.k) || !same(P(4*g+1,1),a.c) || !same(P(4*g+2,0),a.c) || !same(P(4*g+2,2),b.c) || !same(P(4*g+3,0),b.c) || !same(P(4*g+3,1),a.b))
       throw new Error('Marciapiedi: triangoli in un ordine inatteso')
     if (last && same(last.k,a.k) && same(last.c,a.c) && same(last.b,a.b)) ribbons.at(-1)!.push(b)
@@ -441,16 +448,47 @@ export function decks(solids:Solids) {
   return [out.bytes]
 }
 
-/** The file of the collisions of the city: what `openSolids` of ./collisioni.ts reads. It takes a few seconds to write. */
-export function packSolids(solids:Solids):Uint8Array {
+function surveyOf(solids:Solids) {
   const lattice=solids.lattice, grid:Grid={x:lattice.x,z:lattice.z,cols:lattice.cols,rows:lattice.rows,step:lattice.step}
   const range=spans(grid,city,20), t=terrain(lattice,range)
   const survey=[t.columns,riverbed(lattice),water(lattice)]
   const meta:Meta={version,grid,weights:t.weights,rice:t.rice,area:(city.parts??[city]).map(p=>[p.x,p.z,p.width,p.depth]),counts:{}}
-  const {heights}=openSurvey(meta,survey).lattice
-  const o=obstacles(solids,city), tr=trunks(solids), pv=pavements(solids,heights,grid)
-  Object.assign(meta.counts,o.counts,{trunks:tr.count,sections:pv.count})
-  const sections=[...survey,...o.sections,tr.columns,pv.columns,decks(solids)]
+  return {meta,survey,heights:openSurvey(meta,survey).lattice.heights,bridges:decks(solids)}
+}
+
+function packParts(info:object,sections:Uint8Array[][]) {
+  return join([new TextEncoder().encode(JSON.stringify(info)),...sections.map(join)])
+}
+
+function solidParts(solids:Solids,heights:Float32Array,grid:Grid,range?:Area) {
+  const o=obstacles(solids,range??city), tr=trunks(solids,range), pv=pavements(solids,heights,grid,range)
+  return {counts:{...o.counts,trunks:tr.count,sections:pv.count},parts:[...o.sections,tr.columns,pv.columns]}
+}
+
+/** When requested, writes the single file for older apps from the same survey. */
+export function packCollisionSectors(solids:Solids,legacy=false) {
+  const {meta,survey,heights,bridges}=surveyOf(solids)
+  const region:Region={side:640,origin:[-320,-320],files:{}}, keys=new Set<string>()
+  for (const {x,z,width,depth} of city.parts??[city]) {
+    const [left,top]=square(region,x-width/2,z-depth/2), [right,bottom]=square(region,x+width/2,z+depth/2)
+    for (let row=top;row<=bottom;row++) for (let col=left;col<=right;col++) keys.add([col,row].join())
+  }
+  const tiles=new Map<string,Uint8Array>(), {side}=region
+  for (const key of keys) {
+    const [x,z]=corner(region,key.split(',').map(Number) as [number,number])
+    const {counts,parts}=solidParts(solids,heights,meta.grid,{x:x+side/2,z:z+side/2,width:side,depth:side})
+    tiles.set(key,packParts(counts,parts))
+  }
+  return {region,tiles,relief:packParts(meta,[...survey,bridges]),legacy:legacy?assembleSolids(solids,{meta,survey,heights,bridges}):undefined}
+}
+
+function assembleSolids(solids:Solids,{meta,survey,heights,bridges}:ReturnType<typeof surveyOf>) {
+  const {counts,parts}=solidParts(solids,heights,meta.grid)
+  const sections=[...survey,...parts,bridges]
   if (sections.length!==layout.length) throw new Error('Sezioni inattese')
-  return join([new TextEncoder().encode(JSON.stringify(meta)),...sections.map(join)])
+  return packParts({...meta,counts},sections)
+}
+
+export function packSolids(solids:Solids):Uint8Array {
+  return assembleSolids(solids,surveyOf(solids))
 }

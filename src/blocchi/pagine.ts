@@ -12,7 +12,7 @@ export function pageSource(renderer:THREE.WebGLRenderer,base:string):PageSource 
   let decoder:ReturnType<typeof transcoder>|undefined
   return {
     async read(file,received) {
-      const support=await (decoder??=transcoder(renderer,new THREE.LoadingManager(),2))
+      const support=await (decoder??=transcoder(renderer,new THREE.LoadingManager())).ready
       if (!support) throw new Error('Texture compresse non disponibili')
       const response=await fetch(base+file,{signal:AbortSignal.timeout(20000)})
       if (!response.ok) throw new Error('Dati mancanti · '+file)
@@ -21,7 +21,7 @@ export function pageSource(renderer:THREE.WebGLRenderer,base:string):PageSource 
       return within(20000,support.decode(buffer))
     },
     dispose() {
-      decoder?.then(support=>support?.loader.dispose())
+      decoder?.dispose()
       decoder=undefined
     },
   }

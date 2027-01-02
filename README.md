@@ -58,6 +58,8 @@ npm run dev
 
 Apri l’indirizzo stampato nel terminale e scegli **Mappa 3D** o **Gioca**. La prima volta la costruzione della città richiede qualche minuto.
 
+All’apertura del gioco arrivano prima il paesaggio e i dettagli della zona di partenza. Le immagini delle zone più lontane si affinano quando ti avvicini. [Come funziona il caricamento](docs/blocchi.md#che-cosa-si-carica-allavvio)
+
 Per provare sul telefono la versione pubblicabile, collegalo alla stessa rete Wi-Fi del computer e apri l’indirizzo indicato accanto a **Network**.
 
 ```sh

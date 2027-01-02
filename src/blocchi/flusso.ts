@@ -39,7 +39,9 @@ export class Blocks implements Levels {
   private since:Float64Array
   private fades=new Fades()
   private common:Common=[]
-  private boxes:(THREE.Box3|null)[]
+  private boxes:THREE.Box3[]
+  private view?:THREE.Frustum
+  private opening?:{views:THREE.Frustum[],metres:number,blocks:Set<number>}
   private lit=new Set<number>()
   private arrivals=0
   private small:THREE.Box3[]=[]
@@ -75,7 +77,7 @@ export class Blocks implements Levels {
     this.width=gates.map(({at})=>Math.min(at/2,2*Math.sqrt(at)))
     this.since=new Float64Array(gates.length).fill(-Infinity)
     this.zones=gates.map(({zone})=>zone.length===4?new THREE.Sphere(new THREE.Vector3(...zone),zone[3]):box(zone))
-    this.boxes=blocks.map(b=>b.cast?box(b.box):null)
+    this.boxes=blocks.map(b=>b.box.length?box(b.box):new THREE.Box3())
   }
 
   /** Places the first block, which the others need: without it there is no city. */
@@ -93,12 +95,21 @@ export class Blocks implements Levels {
   }
 
   private wanted() {
+    if (this.opening) return [...this.opening.blocks]
     const list:number[]=[]
     for (let b=1;b<this.state.length;b++) if (this.lit.has(b) || this.slack[b]<this.range(b).ask) list.push(b)
     return list
   }
 
   private range(b:number) { return this.index.blocks[b].reach??this.reach }
+
+  /** While the loading screen is up, reserve the connection for the opening view. */
+  startAt(eye:THREE.Vector3,views:THREE.Frustum[],metres:number) {
+    this.opening={views,metres,blocks:new Set()}
+    this.update(eye)
+  }
+
+  finishStart() { this.opening=undefined }
 
   /** Asks for the blocks around a point and drops the others. */
   update(eye:THREE.Vector3) {
@@ -113,6 +124,21 @@ export class Blocks implements Levels {
         this.slack[b]=Math.min(this.slack[b],distance-at)
       }
     }
+    if (this.opening) {
+      const {views,metres,blocks}=this.opening
+      blocks.clear()
+      for (let b=1;b<this.state.length;b++) {
+        if (this.slack[b]>=0) continue
+        const near=this.away[b]<metres
+        // Small foreground details such as bridge railings can stand out against the river beyond the nearest buildings.
+        const small=this.index.blocks[b].bytes<=64*1024 && this.away[b]<metres+60
+        if (near && this.lit.has(b) || (near || small) && views.some(view=>view.intersectsBox(this.boxes[b]))) blocks.add(b)
+      }
+      const visible=new Set(blocks)
+      for (const gate of gates) {
+        if (gate.blocks.some(b=>visible.has(b))) for (const b of gate.blocks) if (b) blocks.add(b)
+      }
+    }
     this.fetch()
     for (let b=1;b<this.state.length;b++) if (this.state[b]==='here' && this.slack[b]>this.range(b).drop && !this.lit.has(b)) this.drop(b)
     this.pages?.update(eye,b=>this.state[b]==='here')
@@ -122,8 +148,10 @@ export class Blocks implements Levels {
     const now=performance.now(), missing=this.wanted().filter(b=>this.state[b]==='absent' && this.retry[b]<=now)
     // First what shows already, from the nearest, then what is about to, then what only casts shadows.
     const urgency=(b:number)=>this.slack[b]<0?this.away[b]:this.slack[b]<this.range(b).ask?1e4+this.slack[b]:1e5
-    missing.sort((a,b)=>urgency(a)-urgency(b))
-    for (const b of missing) {
+    const ordered=missing.map(b=>({
+      b,score:urgency(b)+(this.view && !this.view.intersectsBox(this.boxes[b])?160:0),
+    })).sort((a,b)=>a.score-b.score)
+    for (const {b} of ordered) {
       if (this.coming>=10) break
       void this.ask(b)
     }
@@ -175,7 +203,7 @@ export class Blocks implements Levels {
   /** The light covers another area: from now on the blocks it needs are wanted. */
   shine(light:THREE.Frustum) {
     this.lit.clear()
-    this.boxes.forEach((area,b)=>{ if (area && light.intersectsBox(area)) this.lit.add(b) })
+    this.boxes.forEach((area,b)=>{ if (this.index.blocks[b].cast && light.intersectsBox(area)) this.lit.add(b) })
     if (this.eye.x<Infinity) this.update(this.eye)
   }
 
@@ -209,6 +237,7 @@ export class Blocks implements Levels {
   }
 
   seen(eye:THREE.Vector3,now=performance.now(),view?:THREE.Frustum) {
+    this.view=view
     const {gates}=this.index
     if (!(eye.distanceTo(this.from)<around)) {
       this.from.copy(eye)

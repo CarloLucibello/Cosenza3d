@@ -45,6 +45,8 @@ Per una deviazione dalla passeggiata, cerca **via San Tommaso** sulla mappa. Sal
 
 Apri la mappa con **M** o toccando la minimappa. Scegli un quartiere e se andare in volo o a piedi, poi tocca un luogo o un altro punto. In volo il drone ti ci porta davanti, a piedi parti dal punto libero più vicino.
 
+Le immagini lontane si vedono prima a risoluzione ridotta e si affinano quando ti avvicini. Se scegli una zona nuova su una rete lenta, il gioco aspetta di avere i dati del punto di arrivo.
+
 Scegli **Portapiana** per il Conservatorio e Torre Montechierico, oppure **Casali est** per Cozzo Piscopani e le piscine comunali. Puoi arrivarci anche in volo libero dalla città.
 
 Scegli **Quattromiglia e Arcavacata** per partire dalla stazione di Castiglione Cosentino o dal campus UniCal. Dalle pensiline a sud del campus puoi camminare sul piano superiore del Ponte Pietro Bucci, fra i Cubi. In volo ci arrivi da Villaggio Europa. [Quattromiglia e Arcavacata](places/quattromiglia-unical.md)

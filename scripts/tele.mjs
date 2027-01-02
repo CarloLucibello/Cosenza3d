@@ -94,3 +94,16 @@ function makeTexture(canvas,quality) {
   const cheap=file(lossy)
   return damage(canvas,cheap.bytes)<=blemished?cheap:exact
 }
+
+export function previewSheet(name,side=512) {
+  const src=readFileSync(new URL('../public/data/'+name+'.webp',import.meta.url))
+  return reuse('ortofoto',[recipe,String(side),src],()=>{
+    const image=new Image()
+    image.src=src
+    const scale=side/Math.max(image.width,image.height)
+    const canvas=createCanvas(Math.round(image.width*scale),Math.round(image.height*scale)), g=canvas.getContext('2d')
+    g.imageSmoothingQuality='high'
+    g.drawImage(image,0,0,canvas.width,canvas.height)
+    return canvas.encodeSync('webp',82)
+  })
+}

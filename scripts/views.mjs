@@ -1,6 +1,7 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres | name=walk:x,z,heading,pitch ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // Use name=pagina:fotografa.html?riferimento=settore-d1 for site pages, or name=pagina:gioca.html for the game with the HUD.
+// name=avvio takes the first game frame with normal loading. name=avvio:mappa3d takes the first 3D map frame.
 // Prefix a game pose with ombre: to capture the exact frame that redraws the shadow maps.
 // name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
@@ -34,6 +35,15 @@ async function siteView(page, base, value, path) {
     await Promise.all(images.map(img=>img.decode()))
   })
   await page.screenshot({path,quality:90})
+}
+
+async function firstView(page,base,params,path) {
+  const view=new URL('gioca.html',base)
+  view.search=params
+  await page.goto(view.href)
+  await page.waitForFunction(()=>window.firstGameFrame)
+  const jpeg=await page.evaluate(()=>window.firstGameFrame)
+  await writeFile(path,Buffer.from(jpeg,'base64'))
 }
 
 async function gameView(page, value) {
@@ -99,6 +109,16 @@ export async function captureViews(out, views, { photographic=false }={}) {
       if (phoneMode==='portrait') phoneOptions.viewport={width:390,height:844}
       const page=await browser.newPage(phoneMode?phoneOptions:{viewport:{width:1440,height:900}})
       await page.addInitScript(tools)
+      if (views.some(([,view])=>view==='avvio' || typeof view==='string' && view.startsWith('avvio:'))) {
+        await page.addInitScript(()=>{
+          const mark=performance.mark.bind(performance)
+          performance.mark=(name,options)=>{
+            const entry=mark(name,options)
+            if (name==='flight-ready') window.firstGameFrame=document.querySelector('#view').toDataURL('image/jpeg',.9).split(',')[1]
+            return entry
+          }
+        })
+      }
       let renderError
       page.on('console',m=>{
         if (m.type()==='error' && m.text().includes('THREE.WebGLProgram: Shader Error')) renderError ??= new Error(m.text())
@@ -109,6 +129,12 @@ export async function captureViews(out, views, { photographic=false }={}) {
       const base=host.resolvedUrls.local[0]
       for (const [name,value] of views) {
         const path=join(out,name+'.jpg')
+        if (!photographic && (value==='avvio' || value.startsWith('avvio:'))) {
+          await firstView(page,base,value.slice(6),path)
+          if (renderError) throw renderError
+          playing=null
+          continue
+        }
         if (!photographic && value.startsWith('pagina:')) {
           await siteView(page,base,value,path)
           if (renderError) throw renderError
