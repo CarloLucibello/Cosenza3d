@@ -943,6 +943,8 @@ async function mobile(phone) {
   assert.ok(await instructions.isHidden(),'Dopo il ritorno in orizzontale l’aiuto si richiude')
   await help.tap()
   assert.match(await instructions.innerText(),/Rotazione automatica/)
+  assert.ok(await instructions.evaluate(el=>innerHeight-el.getBoundingClientRect().bottom>=96),
+    'L’aiuto aperto a 320 × 568 lascia spazio per un avviso in basso')
   assert.ok(await page.locator('#rotate').evaluate(d=>[...d.children].filter(e=>!e.hidden).every(e=>{
     const r=e.getBoundingClientRect()
     return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
