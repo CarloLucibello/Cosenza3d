@@ -15,8 +15,8 @@ function section(path:Channel, k:number, x:number, z:number):Section {
     if (from>=best) continue
     best=from
     const side=dz*tx-dx*tz>0?1:0, inner=path.at(-1)!.along===0?1:0, along=mix(a.along,b.along,t)
-    const fork=side===inner && along>-11 && along<40, u=a.walls?.[side], v=b.walls?.[side]
-    found={from,side,y:mix(a.y,b.y,t),half:mix(a.half,b.half,t),wall:!fork && u && v?[mix(u[0],v[0],t),mix(u[1],v[1],t)]:undefined}
+    const fork=side===inner && along>-11 && along<40, u=a.walls?.[side], v=b.walls?.[side], shelf=u?.[2]!==undefined && v?.[2]!==undefined
+    found={from,side,y:mix(a.y,b.y,t),half:mix(a.half,b.half,t),wall:!fork && u && v?[mix(u[0],v[0],t),mix(u[1],v[1],t),...shelf?[mix(u[2]!,v[2]!,t)]:[]] as Wall:undefined}
   }
   return found
 }
@@ -27,8 +27,10 @@ function bankHeight(h:number, paths:Map<Channel,number>, x:number, z:number) {
   for (const [path,k] of paths) {
     const {from,y,half,wall}=section(path,k,x,z), beyond=from-half
     // The terrain passes from the bed to the street under the body of the wall.
-    const behind=wall?from-wall[0]-1.5:-1
+    const behind=wall?from-wall[0]-(wall[2]!==undefined?1.6:1.5):-1
     if (wall && behind>=0) h=Math.max(h,mix(wall[1]-.27,h,smooth((behind-1)/3)))
+    // A bank with a shelf has it from close to the water up to the foot of the wall, whatever the survey says.
+    else if (wall?.[2]!==undefined) return y+Math.max(-.5,Math.min(wall[2],(beyond+.3)*.9))
     else beds.push(wall?Math.min(h,y+bedAt(beyond)):mix(Math.min(h,y+bedAt(beyond)),h,smooth((beyond-3)/4)))
   }
   return Math.min(h,...beds)

@@ -227,9 +227,10 @@ function build(ground: Ground, _: unknown, mobile = false) {
   for (const s of [-.55, FRONT + .55]) n.side('stone', s, 21.28, TOP, -.35, .55, Math.sign(s))
   n.side('stone', FRONT, CORNICE, 21.28, -.35, .02, 1); e.side('stone', 0, 21.28, TOP, -.35, .55, -1)
 
-  // East front: pink slabs around a smooth panel three storeys high, a granite plinth with a barred window on every column.
+  // East front: pink slabs around a smooth panel three storeys high, a granite plinth with a barred window on every column, except the last one at the south
+  // corner, which is blind (C3D-102EAAFD foto 5: dark stone plinth 5 m high and large travertine slabs above it, no windows on this side).
   // C3D-102EAAFD foto 2-4: windows two leaves wide between deep dark jambs, a row of small vents at the pavement and a travertine bench along the foot.
-  const J = 41.6, rows4 = [6.85, 10.45, 14.15, 17.75], columns = Array.from({ length: 10 }, (_, i) => 37 - 3.92 * i), ww = 1.3, wh = 1.9
+  const J = 41.6, rows4 = [6.85, 10.45, 14.15, 17.75], columns = Array.from({ length: 9 }, (_, i) => 37 - 3.92 * i), ww = 1.3, wh = 1.9
   const openings = rows4.flatMap(h => columns.map(s => [s - ww / 2, s + ww / 2, h, h + wh])), corner = [[45.2, 46.3, 13.7, 15.6], [45.2, 46.3, 17.2, 19.15], [45, 46.5, 5.85, 10.2]]
   const high = openings.filter(o => o[2] > 17), low = openings.filter(o => o[2] < 17), deep = mobile ? -.02 : -.3
   e.pierced('slabs', J, e.L, 5, CORNICE, mobile ? [] : corner); e.pierced('slabs', 0, J, 17.5, CORNICE, mobile ? [] : high)

@@ -168,6 +168,8 @@ function build(ground: Ground, _: unknown, mobile = false) {
   palm(k, -229.5, -476.5, ground, 17, 22, 16)
   palm(k, -240.5, -480, ground, 14, 20, 17)
   palm(k, -203.5, -459, ground, 1.8, 14, 18, true)
+  // C3D-1FFE4FA6 foto 4: a dwarf palm about 2.5 m high in the corner bed at the south end of the Corso, to the right of the camera (position +-3 m).
+  palm(k, -252.4, -498.6, ground, 1.1, 14, 19, true)
   if (!mobile) {
     for (const [x, z, a] of [[-186, -478, 73], [-178.6, -479.6, 253], [-190.4, -475.5, 73], [-181.4, -476, 253]] as [number, number, number][]) bench(k, x, z, a, ground)
   }

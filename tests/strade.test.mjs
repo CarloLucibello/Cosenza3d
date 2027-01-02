@@ -125,8 +125,11 @@ test('Il fondo in pietra cambia il disegno della strada, non ciò che le sta att
   assert.equal(tipo([[0,'fasce']]).kinds.get(road),'street')
 })
 
-test('Ogni fondo letto indica foto del catalogo e nel file delle strade ci sono solo fondi in pietra',()=>{
-  const {vie,stimate}=JSON.parse(readFileSync('scripts/fondi_rilievi.json','utf8')), foto=new Set(catalogo().flatMap(z=>z.foto.map(f=>f.id))), pietra=['fasce','cubetti','ciottoli','lastre']
+test('Ogni fondo letto indica foto del catalogo o ricevute e nel file delle strade ci sono solo fondi in pietra',()=>{
+  const {vie,stimate}=JSON.parse(readFileSync('scripts/fondi_rilievi.json','utf8')), pietra=['fasce','cubetti','ciottoli','lastre']
+  // A received photo is its series and number, as in letture.json.
+  const letture=JSON.parse(readFileSync('scripts/raccolta/letture.json','utf8'))
+  const foto=new Set([...catalogo().flatMap(z=>z.foto.map(f=>f.id)),...Object.entries(letture).flatMap(([serie,scatti])=>Object.keys(scatti).map(n=>serie+'/'+n))])
   for (const [via,{fondo,foto:ids}] of Object.entries(vie)) assert.ok(pietra.includes(fondo) && ids.length && ids.every(id=>foto.has(id)),via)
   assert.ok(pietra.includes(stimate.fondo))
   assert.ok(data.surfaces.length>50 && data.surfaces.every(([i,fondo])=>i<roads.length && pietra.includes(fondo)))

@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { instances, sectors, type Spot } from './instances.ts'
 import { weather } from './materials.ts'
 import { type Ground, type Network, type Point, type Obstacle, random } from './geo.ts'
-import { bridgePlan, campusBridge, castleFootbridge, line, makeDeckY, type Path } from './impalcati.ts'
+import { bridgePlan, campusBridge, castleFootbridge, line, makeDeckY, measuredBridge, type Path } from './impalcati.ts'
+import { martireBridge } from './martire.ts'
 import { accendi, sulPonte } from './lampade.ts'
 import { fromBridge, stairLevel, stairs } from './lungofiume.ts'
 
@@ -401,7 +402,66 @@ function stairway(batch:Batch):Obstacle[] {
   return [0,1,2].map(k=>{ const [u,v]=[a+(b-a)*k/3,a+(b-a)*(k+1)/3]; return {ring:[[i,u],[j,u],[j,v],[i,v]].map(([s,w]):Point=>[...fromBridge(s,w)]),top:at(u)} })
 }
 
-function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, name:string, ground:Ground, measured?:Point[],grating:Point[]=[]) {
+type Martire = { plaster: Batch, paved: Batch, bricks: Batch }
+
+/**
+ * The Ponte Mario Martire, on the photographs of 2 January 2027 (C3D-E014CA93, 3 and 4): pavements of herringbone bricks 3 m wide behind a pale
+ * kerb, and a concrete parapet of 45 cm square posts every 2 m with four horizontal slabs between them, a coping and, at each end, a post of red
+ * brick. Widths and the axis are read on the LiDAR and the orthophoto; heights (1.06 m of parapet over the pavement, slabs of 12 cm, posts every
+ * 2.05 m) are estimated from the photographs. See docs/ponti.md.
+ */
+function martire({plaster,paved,bricks}:Martire, path:Path, yAt:(s:number)=>number, w:number) {
+  const concrete=new THREE.Color('#c9c6bd'), kerbTint=new THREE.Color('#bab6ac'), brick=new THREE.Color('#8b6353'), pole=new THREE.Color('#b9b7ad'), panel=new THREE.Color('#5e6e82')
+  const length=path.length, half=w/2, road=3.05, kerb=.2, walk=.18, inner=half-.45, pier=1.3, top=1.1, coping=top+.15
+  // Runs are cut every 2 m, to follow the swell of the deck.
+  const cuts=(s0:number,s1:number,f:(a:number,b:number)=>void)=>{ const n=Math.max(1,Math.ceil((s1-s0)/2)); for(let i=0;i<n;i++) f(s0+(s1-s0)*i/n,s0+(s1-s0)*(i+1)/n) }
+  const flat=(to:Batch,s0:number,s1:number,a:number,b:number,h:number,color:THREE.Color)=>cuts(s0,s1,(u,v)=>quad(to,[position(path,u,a,yAt(u)+h),position(path,u,b,yAt(u)+h),position(path,v,b,yAt(v)+h),position(path,v,a,yAt(v)+h)],color))
+  for(const side of [-1,1]) {
+    const [a,b]=[road+kerb,inner].map(t=>t*side).sort((x,y)=>x-y), t=side*(half-.225)
+    cuts(0,length,(u,v)=>strip(plaster,path,yAt,u,v,side*(road+kerb/2),0,walk,kerb,kerbTint,Infinity,false))
+    flat(paved,0,length,a,b,walk+.004,new THREE.Color('#8a6a58'))
+    for(const s of [0,length]) quad(plaster,[position(path,s,a,yAt(s)),position(path,s,b,yAt(s)),position(path,s,b,yAt(s)+walk),position(path,s,a,yAt(s)+walk)],concrete)
+    cuts(0,length,(u,v)=>{ block(plaster,path,yAt,u,v,t,walk,walk+.15,.45,concrete); block(plaster,path,yAt,u,v,t,top,coping,.6,concrete) })
+    const run=length-2*pier, bays=Math.max(1,Math.round((run-.42)/2.05)), gap=(run-.42)/bays
+    for(let i=0;i<=bays;i++) {
+      const s=pier+.21+gap*i
+      block(plaster,path,yAt,s-.21,s+.21,t,walk,top,.45,concrete)
+      if(i<bays) for(let k=0;k<4;k++) block(plaster,path,yAt,s+.21,s+gap-.21,t,.36+.2*k,.48+.2*k,.26,concrete)
+    }
+    for(const s0 of [0,length-pier]) {
+      block(bricks,path,yAt,s0,s0+pier,t,walk,1.3,.5,brick)
+      block(plaster,path,yAt,s0-.04,s0+pier+.04,t,1.3,1.38,.6,concrete)
+    }
+  }
+  // Beyond each end the pavements and the kerbs go down to the street over 3 m, between the wing walls of the bank: see places/ponte-martire.place.ts.
+  const tip=[path.at(0),path.at(length)]
+  const out=(end:0|1,d:number,t:number,y:number):Vec=>{ const e=tip[end], k=end?1:-1; return [e.x+e.tx*k*d-e.tz*t,y,e.z+e.tz*k*d+e.tx*t] }
+  for(const end of [0,1] as const) for(const side of [-1,1]) {
+    const y=yAt(end?length:0), low=y+.004
+    for(const [a,b,high,to,color] of [[road+kerb,half-.1,walk,paved,new THREE.Color('#8a6a58')],[road,road+kerb,walk,plaster,kerbTint]] as const) {
+      const [t0,t1]=[a,b].map(t=>t*side)
+      quad(to,[out(end,0,t0,y+high+.004),out(end,0,t1,y+high+.004),out(end,3,t1,low),out(end,3,t0,low)],color)
+      for(const t of [t0,t1]) quad(plaster,[out(end,0,t,y),out(end,0,t,y+high),out(end,3,t,low),out(end,3,t,y)],concrete)
+    }
+  }
+  // A lamp post on each corner: the one at the north west also carries two solar panels and a camera.
+  const at=(s:number,t:number,h:number):Vec=>position(path,s,t,yAt(s)+h)
+  for(const [s,side] of [[.35,1],[.35,-1],[length-.35,1],[length-.35,-1]] as const) {
+    const t=side*(half-.35), high=9.2
+    beam(plaster,at(s,t,walk),at(s,t,high),.17,.17,pole)
+    const [x,,z]=at(s,t-side*1.3,high-.15)
+    beam(plaster,at(s,t,high-.2),[x,at(s,0,0)[1]+high-.15,z],.08,.08,pole)
+    beam(plaster,[x-.4,at(s,0,0)[1]+high-.2,z-.2],[x+.4,at(s,0,0)[1]+high-.2,z+.2],.4,.14,new THREE.Color('#d9d6c8'))
+    accendi('street',[x,at(s,0,0)[1]+high-.6,z],{radius:0})
+    sulPonte(at(s,t-side*2.4,0),14)
+    if(s<1 && side===1) {
+      for(const [h0,h1,lean] of [[4.9,5.9,.35],[6.15,7.25,.4]] as const) beam(plaster,at(s+.5,t+.15,h0),at(s+.5,t+.15+lean,h1),.55,.04,panel)
+      beam(plaster,at(s-.2,t-.1,6.8),at(s-.2,t-.1,7.4),.09,.09,pole)
+    }
+  }
+}
+
+function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, name:string, ground:Ground, measured?:Point[],grating:Point[]=[],details?:Martire,brickArches=false) {
   const campus=name===campusBridge, plan=bridgePlan(p,w,kind,ground,measured,campus)
   if(!plan) return
   const {a,b,axis,length,point,at,motorway,approach:ramp,curved}=plan
@@ -418,13 +478,13 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     m.setPosition(start.lerp(end,.5));shapes.push([m,tint])
   }
   const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number)=>{
-    const n=Math.max(1,Math.ceil((s2-s1)/(curved?12:30))), joint=curved && n>1?.2:0
+    const n=Math.max(1,Math.ceil((s2-s1)/(details?6:curved?12:30))), joint=curved || details ? n>1?.2:0 : 0
     for(let k=0;k<n;k++) beamLegacy(pos(s1+(s2-s1)*k/n-joint,t,h),pos(s1+(s2-s1)*(k+1)/n+joint,t,h),width,depth,tint)
   }
   const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number)=>strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
-  const block=campus?0xa9a59a:0x9c9081,stone=0xc4b49d,steel=campus?0x626963:0x504a42,rust=0x884b31
-  strip(0,length,0,-.55,w,1.05,railway || campus?steel:block)
-  strip(0,length,0,0,w-.2,.09,railway?0x604e40:campus?0x737875:0x817e79)
+  const block=campus?0xa9a59a:details?0xa8a49a:brickArches?0x7e6454:0x9c9081,stone=details?0xb9b5aa:brickArches?0x8a7160:0xc4b49d,steel=campus?0x626963:0x504a42,rust=0x884b31
+  strip(0,length,0,-.55,w,1.05,(railway && !brickArches) || campus?steel:block)
+  strip(0,length,0,0,w-.2,.09,railway?0x604e40:campus?0x737875:details?0x747377:0x817e79)
   for (const [a,b] of grating) {
     for (const offset of [-w*.33,-w*.16,w*.16,w*.33]) strip(a,b,offset,.049,.048,.01,0x939892)
     for (let s=a+.8;s<b-.1;s+=1.55) strip(s-.034,s+.034,0,.053,w-.24,.014,0xa9ada7)
@@ -434,7 +494,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-at(s)-3
     pillar(s,0,bottom,-.9,w*.87,2,block)
     pillar(s,0,-1.7,-.85,w+1,3.3,stone)
-    if(i===spans||railway||motorway||campus||segment<13)continue
+    if(i===spans||railway&&!brickArches||motorway||campus||segment<13)continue
     for(const side of [-1,1]) {
       // The chords stay within 5 cm of the arch.
       for(let j=0;j<8;j++) {
@@ -446,7 +506,14 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   for(const side of [-1,1]) {
     if(railway) {
       strip(0,length,side*.475,.17,.1,.17,0x302a26)
-      strip(0,length,side*w*.47,.49,.11,.15,rust)
+      if(brickArches) {
+        // Railing of thin posts and two rails, as on C3D-FB247B65 foto 2.
+        const t=side*w*.47
+        for(const h of [.55,1.08])strip(0,length,t,h,.04,.04,steel)
+        for(let s=0;s<=length+.01;s+=2)pillar(Math.min(s,length),t,.1,1.1,.06,.06,steel)
+      } else strip(0,length,side*w*.47,.49,.11,.15,rust)
+    } else if(details) {
+      strip(0,length,side*w/2,-.55,.25,.49,stone)
     } else {
       const t=side*(w/2-.16),sidewalk=w>6?1.18:.43
       if (!campus) strip(0,length,side*(w-sidewalk)/2,.115,sidewalk,.23,stone)
@@ -464,7 +531,8 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   }
   if(railway) for(let s=.5;s<length;s+=.9)beamLegacy(pos(s,-.9,.09),pos(s,.9,.09),.2,.11,0x9c7d5f)
   else if(w>=7)for(let s=2;s<length-3;s+=6)strip(s,s+3,0,.056,.14,.026,0xe7d8b8)
-  for(const side of [-1,1]) {
+  if(details) martire(details,line(plan.axis),at,w)
+  else for(const side of [-1,1]) {
     const s=side<0?0:length,approach=ramp(side<0?a:b,s)
     const [x,z]=point(s+side*approach,0),h=ground(x,z)-at(s)
     beamLegacy(pos(s,0,-.37),pos(s+side*approach,0,h-.33),w,.76,railway?steel:0x918b82)
@@ -474,7 +542,8 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   for(let i=0;i<parts;i++) {
     const s0=length*i/parts, s1=length*(i+1)/parts
     const peak=Math.max(...Array.from({length:Math.ceil((s1-s0)/2)+1},(_,k)=>at(Math.min(s1,s0+k*2))))
-    obstacles.push({ring:[point(s0,-w/2-.5),point(s0,w/2+.5),point(s1,w/2+.5),point(s1,-w/2-.5)],top:peak+1.28})
+    const out=details?.05:.5
+    obstacles.push({ring:[point(s0,-w/2-out),point(s0,w/2+out),point(s1,w/2+out),point(s1,-w/2-out)],top:peak+(details?1.25:1.28)})
   }
 }
 
@@ -482,7 +551,9 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch(), masonry=makeBatch(), bollards:THREE.Vector3[]=[]
-  for(const {p,w,kind,id,name,y,grating} of bridges) {
+  // Phones draw the bricks of the Ponte Martire with the plaster, in their colour: two calls fewer.
+  const paved=mobile?detailed:makeBatch(), bricks=mobile?detailed:makeBatch()
+  for(const {p,w,kind,id,name,y,grating} of bridges.map(measuredBridge)) {
     if(id===castleFootbridge)continue
     if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
     if(id===112628063) {
@@ -497,9 +568,9 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
       const path=line(p)
       if(path.length<3)continue
       obstacles.push(...pignatari(detailed,bollards,p,w,ground,y))
-    } else legacyBridge(shapes,obstacles,p,w,kind,name,ground,y,grating)
+    } else legacyBridge(shapes,obstacles,p,w,kind,name,ground,y,grating,id===martireBridge?{plaster:detailed,paved,bricks}:undefined,id===112627732)
   }
-  for(const [batch,look] of [[detailed,'plaster'],[masonry,'conci']] as const) if(batch.indices.length) {
+  for(const [batch,look] of [[detailed,'plaster'],[masonry,'conci'],...mobile?[]:[[paved,'spina'],[bricks,'brick']] as const] as const) if(batch.indices.length) {
     const mesh=new THREE.Mesh(geometry(batch),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),look))
     mesh.castShadow=mesh.receiveShadow=true
     scene.add(mesh)

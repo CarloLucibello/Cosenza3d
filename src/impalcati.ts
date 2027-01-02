@@ -1,6 +1,7 @@
 // The axis and the heights of every bridge, without anything to draw: the scripts that decide what a photo shows read them too, and run without npm packages.
-import { dist, type Ground, type Network, type Point } from './geo.ts'
+import { dist, type Bridge, type Ground, type Network, type Point } from './geo.ts'
 import { fromBridge, stairLevel, stairs } from './lungofiume.ts'
+import { martire, martireBridge } from './martire.ts'
 import { deckProfile, deckSurface, type Deck } from './walk/deck.ts'
 
 export type Path = {
@@ -10,6 +11,10 @@ export type Path = {
 
 export const castleFootbridge = 1271724653 // The entrance and walking surface are in castle.ts.
 export const campusBridge = 'Ponte Pietro Bucci'
+
+/** See martire.ts: the axis and the width of the Ponte Mario Martire as measured, in place of those of OpenStreetMap. */
+export const measuredBridge = (b: Bridge): Bridge =>
+  b.id === martireBridge ? { ...b, p: martire.axis, w: martire.width, y: martire.profile } : b
 
 export function line(points: Point[]): Path {
   const cumulative = [0]
@@ -69,7 +74,7 @@ export function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured
 
 /** The decks that carry whoever walks over the bridges. */
 export function deckPlans(bridges:Network['bridges'], ground:Ground):Deck[] {
-  return bridges.flatMap(({p,w,kind,id,name,y})=>{
+  return bridges.map(measuredBridge).flatMap(({p,w,kind,id,name,y})=>{
     if(p.length<2 || id===castleFootbridge || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
     const plan=bridgePlan(p,w,kind,ground,y,name===campusBridge)
     if(!plan) return []

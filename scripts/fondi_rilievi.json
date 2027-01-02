@@ -1,5 +1,5 @@
 {
-  "nota": "Di che cosa sono fatte le strade che non sono di asfalto. In «vie» il fondo letto nelle foto del catalogo, per nome della via o ID OpenStreetMap. «stimate» vale per le altre vie dentro il contorno: tutte le foto di quei vicoli mostrano pietra, ma non ogni vicolo ha una foto. Si applica con `uv run --script scripts/marciapiedi.py --fondi`.",
+  "nota": "Di che cosa sono fatte le strade che non sono di asfalto. In «vie» il fondo letto nelle foto del catalogo o in quelle ricevute (serie/numero), per nome della via o ID OpenStreetMap. «stimate» vale per le altre vie dentro il contorno: tutte le foto di quei vicoli mostrano pietra, ma non ogni vicolo ha una foto. Si applica con `uv run --script scripts/marciapiedi.py --fondi`.",
   "vie": {
     "Corso Bernardino Telesio": { "fondo": "ciottoli", "foto": ["telesio-balconi", "fotoamatori-vicolo-con-motociclo-nel-centro-storico"] },
     "Via del Castello": { "fondo": "fasce", "foto": ["castello-salita", "castello-normanno-svevo-cosenza-136", "castello-ottagono"] },
@@ -11,7 +11,10 @@
     "Via del Liceo": { "fondo": "cubetti", "foto": ["cosenza-ex-chiesa-di-santa-chiara-00", "cosenza-ex-chiesa-di-santa-chiara-01"] },
     "Salita Liceo": { "fondo": "cubetti", "foto": ["cosenza-ex-chiesa-di-santa-chiara-00"] },
     "Via Giostra Vecchia": { "fondo": "ciottoli", "foto": ["cosenza-via-giostra-vecchia-12-portale-in-stile-catalano-01"] },
-    "Via San Giovanni Battista": { "fondo": "ciottoli", "foto": ["chiesa-di-san-giovanni-battista-cosenza-03", "chiesa-di-san-giovanni-battista-cosenza-01"] }
+    "Via San Giovanni Battista": { "fondo": "ciottoli", "foto": ["chiesa-di-san-giovanni-battista-cosenza-03", "chiesa-di-san-giovanni-battista-cosenza-01"] },
+    "1368772224": { "fondo": "fasce", "foto": ["C3D-E014CA93/9", "C3D-E014CA93/10"] },
+    "1368825367": { "fondo": "fasce", "foto": ["C3D-E014CA93/9", "C3D-E014CA93/10"] },
+    "539700026": { "fondo": "fasce", "foto": ["C3D-E014CA93/10"] }
   },
   "stimate": {
     "fondo": "ciottoli",

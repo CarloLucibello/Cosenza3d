@@ -2,8 +2,9 @@ import type { GroundKind } from './classi.ts'
 import type { Point } from './geo.ts'
 import { spatialIndex } from './ostacoli.ts'
 
-const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli','quindici-marzo','lastroni'] as const
-const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre','lastre','lastre']
+const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli','quindici-marzo','lastroni',
+  'pietra-chiara','lastroni-chiari','travertino-spina','mattoni-rossi'] as const
+const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre','lastre','lastre','lastre','lastre','lastre','lastre']
 
 export type Paving={id:string, kind:typeof kinds[number], axis:Point, ring:Point[], holes:Point[][]}
 
@@ -59,6 +60,16 @@ vec3 squareOfTelesio(vec2 point, float px, float broad) {
 }
 `
 export const pavingShader=quindiciMarzo+kinds.map((kind,i)=>`const int paving_${kind.replaceAll('-','_')}=${i};`).join('\n')+/* glsl */`
+// Bricks of travertine laid in herringbone, a unit being half the short side: the zigzag runs along the axis of the paving.
+float herringbone(vec2 uv, float unit, float px) {
+  vec2 cell=vec2(uv.x-uv.y,uv.x+uv.y)*.70711/unit, id=floor(cell), origin=id;
+  float phase=mod(id.x-id.y,4.);
+  if (phase>.5 && phase<1.5) origin.x-=1.;
+  else if (phase>1.5 && phase<2.5) origin.y-=1.;
+  vec2 size=phase<1.5?vec2(2.,1.):vec2(1.,2.), edge=min(cell-origin,origin+size-cell)*unit;
+  float seam=min(edge.x,edge.y);
+  return 1.+(1.-smoothstep(.035,.18,px))*((h21(origin)-.5)*.2-.4*band(seam,.008,px)+.1*band(seam-.014,.005,px));
+}
 vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, float luma) {
   vec4 box=texelFetch(streetData,streetAddress(index),0);
   if (any(lessThan(point,box.xy-1.)) || any(greaterThan(point,box.zw+1.))) return vec4(0.);
@@ -116,6 +127,22 @@ vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, fl
     float cover=smoothstep(-.045,.04,edge);
     relief=mix(1.,mix(.57,.84+.57*stone,cover),1.-smoothstep(.012,.065,px));
     grit+=.32*(detail.b-.5);
+  } else if (kind==paving_lastroni_chiari) {
+    // Slabs of 1.5 m in mid grey, with joints paler than the stone (Piazza Cenisio, C3D-102EAAFD 5–8).
+    vec2 grid=uv/1.5, gap=(.5-abs(fract(grid)-.5))*1.5;
+    relief=1.+.3*band(min(gap.x,gap.y),.012,px)+.12*(h21(floor(grid))-.5);
+    tone=vec3(.27,.26,.24);
+  } else if (kind==paving_travertino_spina) {
+    relief=herringbone(uv,.2,px);
+    tone=vec3(.36,.335,.29);
+  } else if (kind==paving_mattoni_rossi) {
+    // Red bricks of 23 × 11.5 cm in herringbone, as on the island of Piazza dei Valdesi (C3D-E014CA93/10) and the pavements of the Ponte Martire.
+    relief=herringbone(uv,.115,px);
+    tone=vec3(.22,.085,.06);
+  } else if (kind==paving_pietra_chiara) {
+    // Slabs of pale limestone in regular courses of 62 × 31 cm.
+    relief=slabs(uv,vec2(.62,.31),px);
+    tone=vec3(.34,.305,.26);
   } else if (kind==paving_ghiaia_compatta) {
     tone=vec3(.223,.217,.207);
     grit=1.5*(detail.b-.5);

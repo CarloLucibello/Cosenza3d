@@ -124,14 +124,14 @@ export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
         shopOpenings:[2.35,2.9,2.9],rollers:['200','010','301']},
         {...angolo,shops:'SS',rows:['WW','BB','DD'],frames:'#4a3026',hood:true,shopAwnings:[null,null],
           fascia:{labels:['CIRCOLO DEL POPOLO'],color:'#d8dde6',background:'#1d2533',start:.3},shopOpenings:[2.95,2.9],rollers:['01','00','00']},11.3),
-      3:casa({...angolo,first:3.04,shops:'HSPQ',rows:['W.DD','..BB','..DD'],bayWidths:[4.1,2.8,3.2,3],
+      3:casa({...angolo,first:3.04,shops:'W.PQ',rows:['W.DD','..BB','..DD'],bayWidths:[4.1,2.8,3.2,3],
         shopWidths:[4.1,2.8,3.2,3],airConditioners:[[2],[3]],shopAwnings:[null,null,null,null]}),
     },
     '65c88bd2534f486a-0:1': {
       0:casa({wall:'#eadcc6',first:3.1,shops:'QHHQAQA',rows:['W..WW.WW','WWWWWWWW'],bands:false,
         shopOpenings:[1.72,1.6,1.6,1.73,1.55,1.7,1.55],sill:.59,
         openingWidths:Array(8).fill(.94),bayWidths:[4.1,2,2.4,2.8,2,3.6,2.1,3.76],head:2.24,
-        rollers:['5..00.30','31000052'],trim:'#c6b29a'}),
+        rollers:['7..77.77','76777767'],trim:'#c6b29a',shutters:'#74513a',shutterPanels:true}),
     },
     // The neoclassical palace on Piazza dei Valdesi: rusticated ground floor, balconies in stone, arched windows under the cornice (C3D-E014CA93, foto 2, 3).
     '60820916aa634760-1:1': {

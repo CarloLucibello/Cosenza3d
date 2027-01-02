@@ -449,6 +449,27 @@ def straight_walls(record):
     return record
 
 
+# Right bank of the Busento below the Ponte Mario Martire, on the photographs C3D-E014CA93 (4, 6, 7): vertex, then distance of the face, height of the
+# top and, where the water leaves a grass shelf at the foot of the wall, its height over the water.
+WALLS_ON_PHOTOS = {"Busento": [
+    (-115.3, -220.4, [13.6, 233.26]), (-111.6, -222.1, [12.6, 233.3]), (-97.0, -228.6, [15, 233.2, 1.25]),
+    (-93.3, -230.2, [15.5, 233.2, 1.25]), (-89.7, -231.8, [14, 233.0, 1.25]), (-86.0, -233.5, [13.8, 233.0, 1.25]),
+    (-82.4, -235.1, [14.2, 233.1, 1.25]), (-78.7, -236.7, [14.6, 233.3, 1.25]), (-75.1, -238.4, [15.4, 233.3, 1.25]),
+    (-71.4, -240.0, [15.2, 233.3, 1.25]), (-67.8, -241.7, [16, 233.3, 1.25]), (-64.1, -243.3, [15.6, 233.4, 1.25]),
+    (-61.4, -244.5, [16, 233.4, 1.25]),
+]}
+
+
+def observed_walls(record):
+    """Puts the walls read on photographs in place of those the survey finds, or misses, on the right bank."""
+    p = np.array(record["p"])
+    for x, z, wall in WALLS_ON_PHOTOS.get(record["name"], []):
+        gaps = np.hypot(p[:, 0] - x, p[:, 1] - z)
+        assert gaps.min() < 2.5, (record["name"], x, z)
+        record["r"][int(gaps.argmin())] = list(wall)
+    return record
+
+
 def join_river(pieces):
     """The piece through the confluence with the pieces that continue it at either end, and the indices of all of them."""
     start = next(i for i, r in enumerate(pieces) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]))
@@ -486,7 +507,7 @@ def lidar_rivers(rivers, grids):
         path, used = join_river(pieces)
         consumed |= {id(pieces[i]) for i in used}
         river = dict(name=name, p=[list(p) for p in path], w=pieces[0]["w"])
-        measured[name] = straight_walls(river_record(river, measure_river(river, grids)))
+        measured[name] = observed_walls(straight_walls(river_record(river, measure_river(river, grids))))
     level = measured["Crati"]["y"][measured["Crati"]["node"]]
     busento = measured["Busento"]
     for i in (busento["node"] - 1, busento["node"]):

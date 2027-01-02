@@ -3,7 +3,7 @@ import { mix, type Obstacle } from '../geo.ts'
 import { palazzi } from '../corso/palazzo.ts'
 import type { Look, Palazzo } from '../corso/types.ts'
 import type { Place } from '../places.ts'
-import { Kit, paint, type P2 } from './kit.ts'
+import { Kit, nearby, paint, type P2 } from './kit.ts'
 
 /**
  * House with a roof loggia at the bend of Via dei Martiri. C3D-FB247B65, photos 2 and 4: front, loggia and raised walk. Plan from the cadastral
@@ -65,7 +65,7 @@ export default {
       obstacles.push({ ring, top, tread: true })
     }
     const extra = k.build({ quoins: paint(0xb79a72), stone: paint(0x8f897c, 'stone'), opening: paint(0x2a2826, 'smooth') })
-    extra.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 200 : 600 })
+    nearby(extra, mobile ? 200 : 600)
     model.object.add(extra)
     model.obstacles.push(...obstacles)
     return model

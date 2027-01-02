@@ -47,6 +47,7 @@ export type Prospetto={
   sill:0|1|2                   // none, flat stone, projecting stone
   hood:0|1|2                   // none, flat lintel, moulded hood
   dirt:number                  // 0 clean … 7 neglected
+  gable?:string                // colour of the triangle of wall above the eaves, where it is not the plaster of the building
 }
 
 /** What the generator knows about the wall before it invents it. */

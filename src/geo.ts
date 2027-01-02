@@ -14,8 +14,11 @@ export type Obstacle = {
 }
 /** `y` is the deck height measured by the LiDAR, as [distance from the first vertex, height] pairs. */
 export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string, y?: Point[], grating?: Point[] }
-/** Distance of the face of a bank wall from the axis, and height of its top. */
-export type Wall = [number, number]
+/**
+ * Distance of the face of a bank wall from the axis, and height of its top. A third number says that the water leaves a shelf at the foot of the
+ * wall, so many metres over its level, with a footpath along the wall.
+ */
+export type Wall = [number, number, number?]
 /**
  * Measured rivers have, for every vertex of `p`, the water level `y`, the widest half-width `h` the channel allows and the
  * walls `l` and `r` to the left and right of the flow in the x, z plane (null outside the measured stretch or where
@@ -66,7 +69,7 @@ export function channels(rivers: River[], tile:Area|null=centerTile): Channel[] 
     for (let i=1;i<p.length;i++) s.push(s[i-1]+dist(p[i-1],p[i]))
     const wall = (list:(Wall|null)[]|undefined, i:number, t:number):Wall|undefined => {
       const a = list?.[i-1], b = list?.[i]
-      return a && b ? [mix(a[0],b[0],t),mix(a[1],b[1],t)] : undefined
+      return a && b ? [mix(a[0],b[0],t),mix(a[1],b[1],t),...a[2]!==undefined && b[2]!==undefined ? [mix(a[2],b[2],t)] : []] as Wall : undefined
     }
     const result = [] as WaterPoint[] as Channel
     for (let i=1;i<p.length;i++) {

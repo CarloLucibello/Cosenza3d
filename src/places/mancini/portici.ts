@@ -1,6 +1,7 @@
 import { accendi } from '../../lampade.ts'
 import { elevation } from '../alzato.ts'
 import { facciata } from '../facciata.ts'
+import type { P2 } from '../kit.ts'
 import { volume, type Tratto } from './rilievo.ts'
 
 const depot = '958439d334a140ae-0:13'
@@ -197,5 +198,45 @@ export function vetrine({ k, ground, part, obstacles }: Tratto) {
   for (const [left, right] of [[v, u], [u, a]]) {
     const f = facciata(k, left, right, base)
     for (const y of [1.32, 5.34, 9.71]) for (const x of [-4, 0, 4]) f.panel('glass', x, y, 1.84, 1.28, .05)
+  }
+}
+
+/**
+ * The north end of the tall block, which looks at the workshops and the car park: nine floors of loggias behind parapets of glass, each with its slab,
+ * and under the north corner a portico of white piers with a glass canopy (C3D-EBC330D3 photo 17, C3D-3EE0F3FE photo 17). The floors are counted on the
+ * photographs, the depth of the loggias is that of the west front.
+ */
+export function testata(t: Tratto) {
+  const { k, part, ground, obstacles } = t, high = part(tower), { ring } = high
+  const step = 3.3, from = 3.3
+  // The east return stands over the low buildings that lean against it: its loggias start above their roofs.
+  for (const [i, low, rows] of [[8, from, 9], [9, from, 9], [5, 8.6, 7], [0, from, 9], [2, from, 9]]) {
+    const a = ring[i], b = ring[i + 1], base = ground(...a), f = elevation(k, a, b, base)
+    f.rect('charcoal', 0, f.L, low, low + rows * step, .05)
+    obstacles.push({ ring: facciata(k, a, b, base).footprint(0, f.L, 1.2), top: base + low + rows * step, overhead: true, edificio: high.edificio })
+    const n = Math.max(2, Math.round(f.L / 3.6))
+    for (let r = 0; r < rows; r++) {
+      const y = low + r * step
+      f.box('white', 0, f.L, y + step - .3, y + step - .06, 0, 1.2)
+      f.rect('glass', .25, f.L - .25, y + .1, y + 1.02, 1.15)
+      f.rect('steel', .25, f.L - .25, y + 1.0, y + 1.06, 1.17)
+      for (let j = 0; j < n; j++) {
+        const x = (j + .5) * f.L / n
+        f.rect((j + r) % 4 === 1 ? 'blue' : 'glass', x - .9, x + .9, y + .25, y + step - .5, .08)
+      }
+    }
+    for (let j = 0; j <= n; j++) f.box('white', Math.max(0, j * f.L / n - .09), Math.min(f.L, j * f.L / n + .09), low, low + rows * step, 0, 1.2)
+  }
+  // The portico: four piers and a canopy of glass, along the north face and at the corner of the south one.
+  for (const i of [8, 2]) {
+    const a = ring[i], b = ring[i + 1], base = ground(...a), f = elevation(k, a, b, base), face = facciata(k, a, b, base), reach = 2.2
+    f.rect('charcoal', 0, f.L, 0, from, .04)
+    f.rect('glass', .5, f.L - .5, .05, from - .35, .07)
+    for (const x of [.2, f.L * .36, f.L * .68, f.L - .2]) {
+      f.box('white', x - .26, x + .26, 0, from, reach - .5, reach)
+      obstacles.push({ ring: face.footprint(x - f.L / 2, .52, reach, reach - .5), top: base + from, edificio: high.edificio })
+    }
+    f.box('glass', 0, f.L, from, from + .07, 0, reach)
+    f.box('steel', 0, f.L, from - .03, from + .1, reach - .06, reach)
   }
 }

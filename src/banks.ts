@@ -36,8 +36,9 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
     for (let i=0;i<6;i++) colors.push(color.r,color.g,color.b)
   }
   const varied=()=>.93+rand()*.14
-  // Pieces added at a bridge do not draw from the sequence that also places rocks and plants.
-  let shade=varied
+  // Pieces added at a bridge, and the banks that a measure has given a shelf, do not draw from the sequence that also places rocks and plants.
+  const shelved=random(9113), shelvedTint=()=>.93+shelved()*.14
+  let shade=varied, tints=varied
   const quad=(to:Shell,a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>put(to,a,b,c,d,tint.setHex(hex).multiplyScalar(shade()))
   const cap=(rib:Vec[],{full,rough}=square(rib[0]))=>{
     quad(full,rib[0],rib[1],rib[8],rib[9],courses[1])
@@ -59,7 +60,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
   for (const river of rivers) for (const side of [-1,1]) {
     const busento=river.at(-1)!.along===0
     const insideFork=busento?side===1:side===-1
-    let previous:Vec[]|undefined, whole:Vec[]|undefined
+    let previous:Vec[]|undefined, whole:Vec[]|undefined, walk:[Vec,Vec]|undefined
     for (let i=1;i<river.length-1;i++) {
       const {x,z,half,y,along,walls}=river[i]
       if (!within(x,z)) continue
@@ -68,9 +69,11 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
       const dx=-Math.sin(angle)*side, dz=Math.cos(angle)*side
       const point=(d:number,h:number):Vec=>[x+dx*d,h,z+dz*d]
       const floor=(d:number)=>ground(x+dx*d,z+dz*d)
+      const walled=walls?.[side<0?0:1], mine=walled?.[2]!==undefined, rnd=mine?shelved:rand
+      shade=tints=mine?shelvedTint:varied
       const open=insideFork && along> -11 && along<40
       // The wall stands where the survey finds one: its face and the height of its top.
-      const wall=open?undefined:walls?.[side<0?0:1]
+      const wall=open?undefined:walled
       const quay=wall!==undefined
       if (wall) {
         const [d,top]=wall
@@ -106,43 +109,51 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
           cap(lowered(last))
           previous=undefined
           build(lowered(next))
-          shade=varied
+          shade=tints
         }
         build(lowered(rib))
         whole=rib
+        // The footpath of concrete along the foot of a wall with a shelf.
+        if (wall[2]!==undefined && below(rib)===undefined) {
+          const next:[Vec,Vec]=[point(wall[0]-1.55,y+wall[2]+.06),point(wall[0]-.35,y+wall[2]+.06)]
+          if (walk) put(square(next[0]).full,walk[0],walk[1],next[1],next[0],tint.setHex(0xb5b0a3))
+          walk=next
+        } else walk=undefined
       } else if (previous) {
         flush()
         cap(previous)
         previous=whole=undefined
+        walk=undefined
       }
       if (open || floor(half+2.6)<y-.1) continue
       if (Math.abs(x)<285 && z<180) {
-        const count=quay?5:1
+        const count=mine?0:quay?5:1
         for (let j=0;j<count;j++) {
-          const d=half+.65+rand()**2*1.6
-          const t=(j+rand())/count
+          const d=half+.65+rnd()**2*1.6
+          const t=(j+rnd())/count
           const u=mix(x,river[i+1].x,t)+dx*d, v=mix(z,river[i+1].z,t)+dz*d
           const base=ground(u,v)
           if (base<y-.56) continue
-          const r=.2+rand()**.85*.67
+          const r=.2+rnd()**.85*.67
           dummy.position.set(u,base+.02,v)
-          dummy.rotation.set(rand()*.7,angle+rand(),rand()*.8)
-          dummy.scale.set(r*1.2,r*(.58+rand()*.43),r*.9)
+          dummy.rotation.set(rnd()*.7,angle+rnd(),rnd()*.8)
+          dummy.scale.set(r*1.2,r*(.58+rnd()*.43),r*.9)
           dummy.updateMatrix()
           rocks.push(dummy.matrix.clone())
         }
       }
-      if (rand()<.36) {
-        const d=half+.2+rand()*1.65, u0=x+dx*d, v0=z+dz*d
+      // On a shelf the reeds grow in a thick bed along the water.
+      if (mine || rnd()<.36) {
+        const d=half+(mine?.8:.2)+rnd()*(mine?1.4:1.65), u0=x+dx*d, v0=z+dz*d
         for (let j=0;j<3;j++) {
-          const u=u0+(rand()-.5)*1.4, v=v0+(rand()-.5)*1.4
-          plants.push(plant(u,ground(u,v)-.1,v,kinds.reed,8+Math.floor(rand()*15),rand))
+          const u=u0+(rnd()-.5)*(mine?2.6:1.4), v=v0+(rnd()-.5)*(mine?2.6:1.4)
+          plants.push(plant(u,ground(u,v)-.1,v,kinds.reed,(mine?9:8)+Math.floor(rnd()*(mine?11:15)),rnd))
         }
       }
-      if (rand()<(quay?.22:.42)) {
-        const d=half+.9+rand()*(quay?2:5)
-        const u=x+dx*d+rand()-.5, v=z+dz*d+rand()-.5
-        if (ground(u,v)>=y-.3) plants.push(plant(u,ground(u,v)-.1,v,kinds.shrub,10+Math.floor(rand()*22),rand,1.1))
+      if (rnd()<(quay?.22:.42)) {
+        const d=half+.9+rnd()*(quay?2:5)
+        const u=x+dx*d+rnd()-.5, v=z+dz*d+rnd()-.5
+        if (ground(u,v)>=y-.3) plants.push(plant(u,ground(u,v)-.1,v,kinds.shrub,10+Math.floor(rnd()*22),rnd,1.1))
       }
     }
     if (previous) {

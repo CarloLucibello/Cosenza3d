@@ -1,8 +1,9 @@
 import * as THREE from 'three'
-import type { Ground } from '../geo.ts'
+import { random, type Ground } from '../geo.ts'
 import { weather } from '../materials.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { poster } from '../places/ovest/insegne.ts'
+import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 import sud from './sud.ts'
 import { rise } from './palazzo.ts'
 import type { Palazzo, Side } from './types.ts'
@@ -141,6 +142,15 @@ export function dettagli(ground: Ground, mobile = false) {
         s = right + .22
       }
       box(k, 'zoccolo-bianco', w, s, w.length, 0, .1, -.4, .9)
+      // The plate of the square on the corner pier, left of the newsstand (photo 13).
+      if (i === 5) {
+        const [x, y, z] = w.at(.6, .11, 2.05)
+        poster(boards, [x, z], w.n, y, .56, .34, 'Targa piazza Mancini', '#efece5', (g, W, H) => {
+          g.strokeStyle = '#8b8780'; g.lineWidth = 2; g.strokeRect(2, 2, W - 4, H - 4)
+          g.fillStyle = '#3a3a3a'; g.font = `bold ${Math.floor(H * .2)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'
+          ;['PIAZZA', 'GIACOMO', 'MANCINI'].forEach((t, j) => g.fillText(t, W / 2, H * (.22 + .28 * j), W * .8))
+        })
+      }
       if (i === 5) for (const [j, sign] of signs.entries()) if (sign) {
         const { left, right } = openings[j], [x, y, z] = w.at((left + right) / 2, .1, 3.3)
         poster(boards, [x, z], w.n, y, right - left, .46, sign[0], sign[2], (g, W, H) => { g.fillStyle = sign[1]; g.font = `bold ${Math.floor(H * .6)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sign[0], W / 2, H / 2, W * .94) })
@@ -313,6 +323,19 @@ export function dettagli(ground: Ground, mobile = false) {
     const w = wall(north, 0, ground), y = e + .1
     for (const h of [.42, .8]) box(k, 'fregi', w, 6.3, 13.6, -.35, -.31, y + h, y + h + .04)
     for (let s = 6.3, n = mobile ? 6 : 24, d = 7.26 / n; s < 13.7; s += d) box(k, 'fregi', w, s, s + .03, -.35, -.31, y, y + .8)
+  }
+
+  // Viale Trieste (C3D-1D170BAF, photo 7): maples in pits of soil along the kerb, about 8 m apart, in front of the white house and the yellow one.
+  {
+    const rand = random(1774), maples: Plant[] = []
+    for (const [p, i, from, to] of [[find('Casa bianca'), 5, 5.5, 17], [find('Casa gialla a balconi'), 5, 3, 40]] as const) {
+      const w = wall(p, i, ground)
+      for (let s = from; s < Math.min(to, w.length - 1); s += 8.2) {
+        const [x, , z] = w.at(s, 2.1, 0)
+        maples.push(plant(x, ground(x, z) + .1, z, kinds.broadleaf, 70 + Math.floor(rand() * 10), rand, .9, 26 + Math.floor(rand() * 4)))
+      }
+    }
+    addPlants(maples)
   }
 
   const group = k.build({

@@ -190,12 +190,14 @@ const palazzi: Block['palazzi'] = [
     {
       name: 'Palazzo basso a tetto rosso, lato est di Piazza dei Bruzi',
       ring: [[-166.85, -412.5], [-160.43, -392.41], [-173.72, -387.84], [-180.99, -407.42], [-183.39, -406.57]],
-      ground: 4.5, floor: 3.57, floors: 3,
+      ground: 4.5, floor: 3.6, floors: 4,
       bay: 4.0,
-      // Finestre strette e senza cornice a gruppi di tre, contate nelle foto del 2009 e del 2024 sui primi 11 m.
-      look: { wall: '#dccfae', trim: undefined, slabs: '#e6e0d0', base: '#8b8377', shutters: null, blind: '#c9c3b2', frames: '#d8d2c2', sill: .75, head: 2.55 },
+      // Finestre strette e senza cornice a gruppi di tre, contate nelle foto del 2009 e del 2024 sui primi 11 m. Nel 2027 (C3D-102EAAFD foto 1): tapparelle e
+      // ringhiere a barre a filo ai piani bassi, portefinestre con balconcino all'ultimo, fasce marcapiano; cinque piani come nel rilievo LiDAR (18,9 m).
+      look: { wall: '#dccfae', trim: undefined, slabs: '#e6e0d0', base: '#8b8377', shutters: null, blind: '#c9c3b2', frames: '#d8d2c2', sill: .75, head: 2.55, rail: 'bars', railColor: '#3b3936', bands: true },
       sides: {
-        2: { shops: 'GSSG', rows: ['WWWWWWWWWWW'], openingWidths: Array(11).fill(.98) },
+        2: { shops: 'GSSG', rows: ['DDDDDDDDDDD', 'DDDDDDDDDDD', 'DDDDDDDDDDD', 'BBBBBBBBBBB'], openingWidths: Array(11).fill(.98), balconyWidth: 1.6, balconyOut: .7,
+          rollers: ['12121212121', '21212121212', '12121212121', '00000000000'] },
       },
       roof: { kind: 'hip', color: '#b0603f', pitch: 0.12, over: 0.35 },
     },

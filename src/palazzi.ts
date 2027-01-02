@@ -216,7 +216,8 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
       const facing:Vec=[normal[0],0,normal[1]]
       const at=([x,z]:Point,y:number):Vec=>[x,y,z]
       const point=(t:number,y:number)=>at(spot(t),y)
-      const color=shared && !upper?wall.clone().multiplyScalar(.82):wall
+      const gable=hole?undefined:osservato(b.id,i)?.gable
+      const color=gable?new THREE.Color(gable):shared && !upper?wall.clone().multiplyScalar(.82):wall
       const bare=(p:Vec,q:Vec,r:Vec,s:Vec,shade:THREE.Color)=>{
         if (!district) quad(details,p,q,r,s,shade,facing)
         else sheet(walls,[p,q,r,s],shade,facing)

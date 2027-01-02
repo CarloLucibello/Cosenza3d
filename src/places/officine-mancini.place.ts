@@ -1,6 +1,6 @@
 import { Group, IcosahedronGeometry, Matrix4 } from 'three'
 import { shapeOf } from '../buildings.ts'
-import { pavement, type Slab } from '../corso/paving.ts'
+import { oval, pavement, type Slab } from '../corso/paving.ts'
 import { random, type Obstacle } from '../geo.ts'
 import { accendi } from '../lampade.ts'
 import type { Place } from '../places.ts'
@@ -11,6 +11,7 @@ import { paint, type P2, type P3 } from './kit.ts'
 import { volume, type Tratto } from './mancini/rilievo.ts'
 import { chiazze, crepa } from './mancini/terra.ts'
 import { poster } from './ovest/insegne.ts'
+import { addPlants, kinds, plant } from '../vegetation.ts'
 
 const officine = 'a7a43e1eb5c84b5f-1', rimessa = '780f36f8e3614382-0', vetrata = 'f0028e0c67944e99-0', fondo = '5f0433231ecd418c-0:3'
 const replace = [officine, rimessa, vetrata, fondo]
@@ -637,6 +638,10 @@ function suolo(): Slab[] {
     ...chiazze(yard, 91, 18, ['#9c917d', '#958e7f', '#a39883'], .02, [2, 6]),
     ...chiazze(yard, 37, 26, ['#706e69', '#787670', '#68676a'], .026, [.8, 3]),
     crepa([-214, -1345], [-226, -1325], 5, .03, '#524f4b'), crepa([-200, -1340], [-194, -1330], 9, .03, '#524f4b'),
+    // C3D-3EE0F3FE, photo 1: a disc about 11 m wide painted on the beaten earth of the garden, in rings of blue, red and green on a pale ground,
+    // in front of the jug. Centre from the camera (18 m ahead at 327°), size from the angle it fills.
+    ...([[5.5, '#b9ab97'], [4.8, '#6c86a3'], [4.2, '#b9ab97'], [3.5, '#ad6a60'], [2.6, '#b9ab97'], [2.1, '#6f9a78'], [1.2, '#b9ab97']] as [number, string][])
+      .map(([r, color], i): Slab => ({ ring: oval([-247, -1394], r, r, 0, 28), color, kind: 'seamless', lift: .03 + .0008 * i })),
     // C3D-71F8A555, photos 1 to 7 and 9: a footway of grey aggregate edged in dark stone, then gravel and earth up to the wall.
     { ring: strip(-1338, -1262, off(0), off(2.9)), color: '#8b8883', kind: 'seamless', lift: .03 },
     { ring: strip(-1338, -1262, off(.25), off(.6)), color: '#b08275', kind: 'inlay', lift: .034 },
@@ -659,6 +664,8 @@ export default {
       const roof = !b.sheet && west ? 'tegole' : b.cover ? 'lamiera' : 'zinco'
       volume(site, b, west ? 'calce' : 'chiaro', roof)
     }
+    // The tree of the survey at the edge of the painted disc, which would take it away, stays (C3D-3EE0F3FE, photo 1).
+    addPlants([plant(-251, ground(-251, -1396) - .1, -1396, kinds.broadleaf, 88, random(5131), 1, 41)])
     parco(site)
     cortile(site)
     capannone(site)

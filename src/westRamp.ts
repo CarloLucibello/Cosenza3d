@@ -4,6 +4,7 @@ import { churchGround } from './sagrato.ts'
 import { terraceGround } from './sanTommaso.ts'
 import { castleGround } from './castle/terreno.ts'
 import { quayGround } from './lungofiume.ts'
+import { martireGround } from './martire.ts'
 
 export const x0=-1353.9, z0=-2248.4, angle=106, length=110
 const rad=Math.PI/180
@@ -30,7 +31,7 @@ export function rampGround(ground:Ground):Ground {
     const [u,v]=axes(x,z)
     if (u<-8 || u>124 || v<-17 || v>22) {
       const street=terraceGround(x,z,ground(x,z))
-      return quayGround(x,z,castleGround(x,z,churchGround(x,z,street)))
+      return martireGround(x,z,quayGround(x,z,castleGround(x,z,churchGround(x,z,street))))
     }
     const level=ground(x,z)
     if (v<wall) return mix(level,along(sides,u),within(u,-8,124,8)*within(v,-17,wall+4,4))

@@ -143,6 +143,22 @@ const ageing={
     float tint=.86+.25*speck(floor(course));
     diffuseColor.rgb*=mix(1.,tint,detail);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.19,1.29,1.34),.75*joint*detail);`,
+  // Bricks of 23 × 11.5 cm laid in herringbone on a level surface, with the zigzag along the axis of the Ponte Mario Martire (tangent .2137,.9769).
+  spina:`
+    vec2 lay=vec2(dot(vSpot.xz,vec2(.2137,.9769)),dot(vSpot.xz,vec2(-.9769,.2137)));
+    vec2 cell=vec2(lay.x-lay.y,lay.x+lay.y)*.70711/.115, id=floor(cell);
+    float step_=mod(id.x-id.y,4.);
+    vec2 origin=id;
+    if (step_>.5 && step_<1.5) origin.x-=1.;
+    else if (step_>1.5 && step_<2.5) origin.y-=1.;
+    vec2 size=step_<1.5?vec2(2.,1.):vec2(1.,2.), edge=min(cell-origin,origin+size-cell);
+    float pixel=max(fwidth(cell.x),fwidth(cell.y)), detail=1.-smoothstep(.3,.9,pixel);
+    float joint=1.-smoothstep(.035,.065+pixel*.5,min(edge.x,edge.y));
+    float worn=patches(vSpot.xz*.6)*.5+patches(vSpot.xz*.11+5.)*.5;
+    diffuseColor.rgb*=mix(vec3(.86,.85,.83),vec3(1.08),worn);
+    float own=speck(origin+1.3), warm=speck(origin+7.);
+    diffuseColor.rgb*=mix(vec3(1.),(.66+.68*own)*vec3(1.+.16*(warm-.5),1.,1.-.14*(warm-.5)),detail);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.2,1.3,1.33),.7*joint*detail);`,
   courses:`
     // Brick cladding in bands of 25 cm, each closed by a recessed course. A line thinner than a pixel keeps its average weight.
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));

@@ -32,6 +32,17 @@ Cinque serie, 79 foto di lavoro e 9 di verifica, coprono il corso da piazza dei 
 | Piazza dei Valdesi | Casa di due piani con intonaco scrostato e serrande | Tinte |
 | Palazzo sul lotto demolito | Tre piani e tre colonne di balconi in ferro, senza persiane | La terza colonna ripete la seconda |
 
+**Terzo giro, 2 gennaio 2027:**
+
+| Dove | Che cosa è cambiato | Stimato |
+|---|---|---|
+| Passaggio di via Agostino Casini | Arco, pilastro di conci con nicchia, volta e 12 gradini: si percorre a piedi fino al muro di fondo | Larghezza e quota della volta |
+| Largo Franco Dionesalvi | Lastre, paletti con catena, candelabro a tre globi, lampade fra gli archi, targhe, bottega con tettoia | Posizione dei singoli arredi sul fronte |
+| Piazzetta del Pesce | Striscia acciottolata rialzata, rovina in pietra, serrande dipinte, lanterne | I volti sulle serrande sono semplificati |
+| Muro sul lotto demolito | Pietra con i resti d’intonaco delle stanze | Forma delle chiazze |
+| Via Bombini | Palazzo con portale ad arco fra due tondi | Larghezza delle campate |
+| Piazza San Giovanni | Ciottoli e scala in pietra con parapetto | Otto gradini |
+
 Le case con una bottega erano disegnate con le vecchie facciate dipinte, piatte ma più macchiate. Ora hanno finestre, portoni e serrande con il loro spessore, e un intonaco più uniforme di quello che si vede nelle foto.
 
 A Largo Dionesalvi il GPS sbaglia di oltre 20 m: il largo è il rientro della sagoma `37ab3237bb5d477b-0:12` sul lato est, riconosciuto dalla targa e dalla forma.

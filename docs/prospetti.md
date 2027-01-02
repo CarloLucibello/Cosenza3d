@@ -25,6 +25,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 | `balcony`, `depth` | `pietra`, `ferro`, `barre`, `pieno`, `mattoni` o `vetro`; sporgenza in metri |
 | `plinth`, `plinthHeight` | `nessuno`, `pietra` (lastre sottili), `fascia`, `bugnato` (tutto il piano terra) |
 | `cornice`, `top`, `bands`, `pilasters`, `sill`, `hood`, `dirt` | cornice, ultimo piano, fasce marcapiano, lesene, davanzali, architravi e sporco da 0 a 7 |
+| `gable` | facoltativo: colore del triangolo di muro sopra la gronda, dove non ha l’intonaco dell’edificio |
 
 Le lettere sono quelle di `Row` in `src/corso/types.ts`. Piani alti: `W` finestra, `D` portafinestra con ringhiera a filo, `B` portafinestra con balcone proprio, `C` balcone continuo con le `C` vicine, `L` loggia, `S` nastro di vetro, `A` finestra ad arco, `.` muro cieco, `-` cieco dietro un balcone condiviso. Aggiunte: `N` finestrella del vano scale, `V` veranda chiusa, `l` la loggia come viene costruita, con parapetto e muro di fondo (`L` nelle descrizioni). Piano terra: `S` vetrina, `P` portone, `Q` portone ad arco, `A` vetrina ad arco, `G` serranda, `H` serranda con lunetta, `O` portico, `W` finestra con grata, `F` portale, `.` muro cieco. Aggiunte: `R` autorimessa, `E` androne aperto, `X` negozio chiuso.
 
