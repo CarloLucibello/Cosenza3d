@@ -1,5 +1,4 @@
-// Which buildings each received photo shows, decided without anybody: a calculation, corrected by whoever looked at the photo.
-// Nothing here is final. A decision keeps the method it came from, and a better method makes it again.
+// The buildings predicted for each photo and the method that produced the prediction.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,8 +9,6 @@ import { radice } from '../facciate/archivio.mjs'
 import { SOGLIE } from '../serie/inquadrati.mjs'
 
 export const VISTE = ['incerta', 'frontale', 'scorcio', 'dettaglio', 'alto'], ASSENTE = 'assente'
-/** Somebody looked and could not tell: the calculation decides, and nobody is asked again. */
-export const IRRISOLTO = '?'
 export const edificioDi = soggetto => soggetto?.startsWith('edificio-') ? soggetto.slice('edificio-'.length) : null
 
 /** A photo as the service lists it, with its position in the metres of the game. */
@@ -47,76 +44,42 @@ export function ripiegoDi({ posizione, riferimento, edificio, modo, ordine }, at
   return noti.has(soggetto) ? { soggetto, vista: 'incerta' } : null
 }
 
-/**
- * The subjects of a photo, the most evident first. `esito` is what the phone framed, null when it cannot be known, `revisione` the answers of
- * whoever looked at it, `{ soggetto: vista }`, `ripiego` the subject and view it gets when it shows no building. `p` has the confidence in every building.
- */
-export function decidi({ esito, revisione = {}, ripiego = null, soglia = SOGLIE.sicuro }) {
-  const calcolati = new Map(esito?.palazzi?.map(b => ['edificio-' + b.sagoma, b])), quadro = s => calcolati.get(s)?.quadro ?? 0
+/** The calculated subjects of a photo, the most evident first. The fallback covers photos with no recognized building. */
+export function decidi({ esito, ripiego = null, soglia = SOGLIE.sicuro }) {
+  const palazzi = esito?.palazzi ?? [], calcolati = new Map(palazzi.map(b => ['edificio-' + b.sagoma, b]))
   const p = s => calcolati.get(s)?.p ?? (esito && edificioDi(s) ? 0 : null)
-  const soggetti = [
-    ...[...calcolati].filter(([s, b]) => b.p >= soglia && !Object.hasOwn(revisione, s)).map(([soggetto, { vista }]) => ({ soggetto, vista, origine: 'calcolo', p: p(soggetto) })),
-    ...Object.entries(revisione).map(([soggetto, vista]) => ({ soggetto, vista, origine: 'revisione', p: p(soggetto) })),
-  ].sort((a, b) => (a.vista === ASSENTE) - (b.vista === ASSENTE) || quadro(b.soggetto) - quadro(a.soggetto))
-  if (ripiego && soggetti.every(s => s.vista === ASSENTE && s.soggetto !== ripiego.soggetto)) soggetti.unshift({ ...ripiego, origine: 'calcolo', p: null })
+  const soggetti = palazzi.filter(b => b.p >= soglia).sort((a, b) => b.quadro - a.quadro)
+    .map(b => ({ soggetto: 'edificio-' + b.sagoma, vista: b.vista, origine: 'calcolo', p: b.p }))
+  if (ripiego && !soggetti.length) soggetti.push({ ...ripiego, origine: 'calcolo', p: null })
   return { soggetti, p }
 }
 
-/** The buildings of a photo for the fronts to work on: who looked at it says what it shows, the calculation how well. `viste` are its decisions. */
+/** An explicit exclusion in Regia applies to the choice of fronts. Scores still come from the calculation. */
 export function vedute(palazzi, viste) {
-  const detto = new Map(viste.filter(v => v.origine !== 'calcolo').map(v => [edificioDi(v.soggetto), v.vista]))
-  return palazzi?.filter(b => detto.get(b.sagoma) !== ASSENTE)
-    .map(b => detto.has(b.sagoma) ? { ...b, p: 1, lati: b.lati.map(l => ({ ...l, p: Math.min(1, l.p / b.p) })) } : b)
+  const esclusi = new Set(viste.filter(v => v.origine === 'persona' && v.vista === ASSENTE).map(v => edificioDi(v.soggetto)))
+  return palazzi?.filter(b => !esclusi.has(b.sagoma))
 }
 
-/** How often a confidence agrees with who looked at the photo. `coppie` are `{ presente, p }`. */
-export function accordo(coppie, soglia = SOGLIE.sicuro) {
-  const conta = prova => coppie.filter(prova).length
-  return { giuste: conta(c => c.presente && c.p >= soglia), sbagliate: conta(c => !c.presente && c.p >= soglia), perse: conta(c => c.presente && c.p < soglia), coppie: coppie.length }
-}
-const errori = a => a.sbagliate + a.perse
-
-/**
- * Decides every photo that is new, was looked at since, or was decided with another method. `scatti` is the list of the service, `calcola(scatti)`
- * gives what each shot framed by id, `revisioni` the answers by code and number of the shot, `ripiego(scatto)` its subject without a building.
- * A method that disagrees more than the one in force with the photos somebody looked at does not touch what is already decided.
- */
-export async function rivedi(scatti, { metodo, calcola, revisioni, ripiego, soglia = SOGLIE.sicuro }) {
-  const revisione = s => Object.fromEntries(Object.entries(revisioni[s.codice]?.[s.ordine] ?? {}).filter(([, vista]) => vista !== IRRISOLTO))
-  const breve = metodo.slice(0, 32), impronta = s => breve + '.' + createHash('sha256').update(JSON.stringify(revisione(s))).digest('hex').slice(0, 16)
-  const daFare = scatti.filter(s => s.decisa_con !== impronta(s)), esiti = daFare.length ? await calcola(daFare) : new Map()
-  const decise = daFare.map(s => ({ s, ...decidi({ esito: esiti.get(s.foto), revisione: revisione(s), ripiego: ripiego(s), soglia }) }))
-
-  const prima = [], dopo = []
-  for (const { s, p } of decise) for (const { soggetto, vista, origine, p: vecchia } of s.viste) {
-    if (origine === 'calcolo' || !edificioDi(soggetto) || vecchia == null || p(soggetto) == null) continue
-    const presente = (revisione(s)[soggetto] ?? vista) !== ASSENTE
-    prima.push({ presente, p: vecchia })
-    dopo.push({ presente, p: p(soggetto) })
-  }
-  const vecchio = accordo(prima, soglia), nuovo = accordo(dopo, soglia), peggiora = errori(nuovo) > errori(vecchio) + Math.max(1, .05 * prima.length)
-  const altroMetodo = s => s.decisa_con?.split('.')[0] !== breve, riviste = s => s.decisa_con?.split('.')[1] !== impronta(s).split('.')[1]
-  const valide = decise.filter(({ s }) => !peggiora || !s.decisa_con || riviste(s) || !altroMetodo(s))
-
-  const riconosciute = new Set(valide.filter(d => d.soggetti.some(v => edificioDi(v.soggetto) && v.vista !== ASSENTE)).map(d => d.s.contributo))
-  return {
-    decisioni: valide.map(({ s, soggetti, p }) => ({
-      foto: s.foto, metodo: impronta(s), soggetti,
-      p: Object.fromEntries([...soggetti, ...s.viste].map(v => [v.soggetto, p(v.soggetto)]).filter(([, n]) => n != null)),
-    })),
-    // A series that shows known buildings of the city is welcomed without waiting. Who refuses one in the Regia has the last word.
-    accolte: [...new Set(scatti.filter(s => s.stato === 'ricevuto' && riconosciute.has(s.contributo)).map(s => s.contributo))],
-    peggiora, prima: vecchio, dopo: nuovo,
-  }
-}
-
-/** The answers of whoever looked at the photos, checked: a typing error must not reach the map. `noti` are the subjects of the atlas. */
-export function controllaRevisioni(revisioni, noti) {
-  for (const [codice, scatti] of Object.entries(revisioni)) {
-    if (!/^C3D-[0-9A-F]{8}$/.test(codice)) throw Error('Codice non valido: ' + codice)
-    for (const [ordine, soggetti] of Object.entries(scatti)) for (const [soggetto, vista] of Object.entries(soggetti)) {
-      if (!/^[1-9]\d?$/.test(ordine) || ![...VISTE, ASSENTE, IRRISOLTO].includes(vista) || !noti.has(soggetto)) throw Error(`Risposta non valida: ${codice} ${ordine} ${soggetto} ${vista}`)
+/** Recalculate new photos and photos decided by an older method, including the former revision-based fingerprints. */
+export async function rivedi(scatti, { metodo, calcola, ripiego, soglia = SOGLIE.sicuro }) {
+  const daFare = scatti.filter(s => s.decisa_con !== metodo), esiti = daFare.length ? await calcola(daFare) : new Map()
+  const decisioni = daFare.map(s => {
+    const { soggetti, p } = decidi({ esito: esiti.get(s.foto), ripiego: ripiego(s), soglia })
+    const scelte = s.viste.filter(v => v.origine === 'persona')
+    return {
+      foto: s.foto, metodo, soggetti,
+      p: Object.fromEntries([...soggetti, ...scelte].map(v => [v.soggetto, p(v.soggetto)]).filter(([, n]) => n != null)),
     }
+  })
+  const nuove = new Map(decisioni.map(d => [d.foto, d.soggetti]))
+  const accolte = new Set()
+  for (const s of scatti.filter(s => s.stato === 'ricevuto')) {
+    const scelte = new Map(s.viste.filter(v => v.origine === 'persona').map(v => [v.soggetto, v.vista]))
+    const calcolate = nuove.get(s.foto) ?? s.viste
+    const riconosciute = calcolate.some(v => v.origine === 'calcolo' && v.p >= soglia && edificioDi(v.soggetto) &&
+      v.vista !== ASSENTE && scelte.get(v.soggetto) !== ASSENTE)
+    const confermate = [...scelte].some(([soggetto, vista]) => edificioDi(soggetto) && vista !== ASSENTE)
+    if (riconosciute || confermate) accolte.add(s.contributo)
   }
-  return revisioni
+  return { decisioni, accolte: [...accolte] }
 }

@@ -317,7 +317,14 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       if (scelti.size && (scheda.senzaPosto || (perId.has(c.edificio) ? !scelti.has(c.edificio) : !conPosizione(c)))) edificio = edificioDi(chiave)
       const risultato = await raccolta.approvaCatalogo(c, chiave, scelte)
       if (risultato.stato !== nuovo) throw new Errore(409, 'Serie cambiata. Aggiorna la pagina.')
-      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: scelte, edificio: edificio ?? c.edificio })
+      const aggiornate = Object.fromEntries(Object.entries(scelte).map(([foto, voci]) => {
+        const precedenti = new Map(c.viste?.[foto]?.map(v => [v.soggetto, v]))
+        return [foto, voci.map(v => {
+          const precedente = precedenti.get(v.soggetto)
+          return { ...v, origine: precedente?.vista === v.vista ? precedente.origine : 'persona' }
+        })]
+      }))
+      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: aggiornate, edificio: edificio ?? c.edificio })
     } else if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
     graduatoria = null
     if (edificio) Object.assign(scheda, { edificio, letto: false, nota: null, senzaPosto: false })

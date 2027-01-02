@@ -45,7 +45,7 @@ Se nessun palazzo è spuntato compare **Vista della foto**, e la foto conta per 
 
 La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo e la Regia non ne calcola i palazzi.
 
-Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. Un palazzo che togli resta registrato come assente: non torna spuntato, e serve a controllare il calcolo.
+Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. Un palazzo che togli resta registrato come assente e continua a essere escluso dal catalogo.
 
 ### Trovare il palazzo in Foto
 

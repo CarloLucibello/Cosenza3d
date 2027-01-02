@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto'
 import fs, { readdirSync, readFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { after, before, beforeEach, test } from 'node:test'
-import { atlante, esegui, leggiRevisioni, racconta } from '../scripts/raccolta/decidi.mjs'
-import { controllaRevisioni, decidi, fileMetodo, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
-import { dubbi, fotoDelFronte, scriviRevisioni, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
+import { atlante, esegui, racconta } from '../scripts/raccolta/decidi.mjs'
+import { decidi, fileMetodo, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
+import { controllaAppunti, dubbi, fotoDelFronte, scriviAppunti, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
 import { allowed, handle } from '../supabase/functions/decisioni/gestore.ts'
 import { LATO, SAGOMA } from './regia-lettore.mjs'
 import { scattoVerso } from './regia-servizio.mjs'
@@ -26,67 +26,69 @@ test('il fronte conserva le ottiche della serie e le impronte delle copie senza 
   assert.equal(scattoDi(dati).focale35, 24)
 })
 
-test('decide il calcolo, chi ha guardato la foto lo corregge, e senza palazzi conta il luogo', () => {
+test('il calcolo ordina i palazzi sopra soglia e usa il luogo per una foto senza palazzi', () => {
   const calcolo = esito(visto(A, .9, 'frontale', .1), visto(B, .55, 'scorcio', .3), visto(C, .4))
   assert.deepEqual(brevi(decidi({ esito: calcolo, ripiego: luogo }).soggetti), [[B, 'scorcio', 'calcolo'], [A, 'frontale', 'calcolo']])
-  assert.deepEqual(brevi(decidi({ esito: calcolo, revisione: { [B]: 'assente', [C]: 'dettaglio' } }).soggetti), [[C, 'dettaglio', 'revisione'], [A, 'frontale', 'calcolo'], [B, 'assente', 'revisione']])
-  assert.deepEqual(brevi(decidi({ esito: esito(visto(A, .9)), revisione: { [A]: 'assente' }, ripiego: luogo }).soggetti), [['settore-d1', 'incerta', 'calcolo'], [A, 'assente', 'revisione']])
+  assert.deepEqual(brevi(decidi({ esito: esito(visto(C, .4)), ripiego: luogo }).soggetti), [['settore-d1', 'incerta', 'calcolo']])
   assert.deepEqual(decidi({ esito: null }).soggetti, [])
-  assert.deepEqual(brevi(decidi({ esito: null, revisione: { [A]: 'assente' }, ripiego: { soggetto: A, vista: 'incerta' } }).soggetti), [[A, 'assente', 'revisione']])
   const { p } = decidi({ esito: calcolo })
   assert.deepEqual([p(C), p('edificio-altrove'), p('settore-d1'), decidi({ esito: null }).p(A)], [.4, 0, null, null])
 })
 
-test('una foto si decide di nuovo solo se cambiano il metodo o le risposte, e un metodo peggiore non tocca ciò che è deciso', async () => {
-  const scatti = Array.from({ length: 6 }, (_, i) => ({ foto: 'f' + i, codice: 'C3D-0000000A', ordine: i + 1, contributo: 'serie', stato: i ? 'approvato' : 'ricevuto', decisa_con: null, viste: [] }))
-  let chieste, calcolo = () => esito(visto(A, .8), visto(B, .6))
-  const giro = (metodo, revisioni = {}) => rivedi(scatti, { metodo, revisioni, ripiego: () => luogo, calcola: async s => { chieste = s.map(x => x.foto); return new Map(s.map(x => [x.foto, calcolo(x)])) } })
-  const salva = ({ decisioni }) => { for (const d of decisioni) Object.assign(scatti.find(s => s.foto === d.foto), { decisa_con: d.metodo, viste: d.soggetti }) }
-
-  const primo = await giro('uno')
-  assert.deepEqual([primo.decisioni.length, primo.accolte, primo.peggiora], [6, ['serie'], false])
-  salva(primo)
-  chieste = null
-  assert.deepEqual([(await giro('uno')).decisioni, chieste], [[], null])
-
-  const risposte = { 'C3D-0000000A': Object.fromEntries(scatti.map(s => [s.ordine, { [B]: 'assente' }])) }
-  const guardate = await giro('uno', { 'C3D-0000000A': { 2: { [B]: 'assente', [C]: '?' } } })
-  assert.deepEqual([chieste, brevi(guardate.decisioni[0].soggetti)], [['f1'], [[A, 'frontale', 'calcolo'], [B, 'assente', 'revisione']]])
-  salva(await giro('uno', risposte))
-
-  // The second method sees the building that is not there, and the third no longer.
-  calcolo = () => esito(visto(A, .8), visto(B, .95))
-  scatti.push({ ...scatti[0], foto: 'nuova', ordine: 7, decisa_con: null, viste: [] })
-  for (const s of scatti) for (const v of s.viste) if (v.soggetto === B) v.p = .1
-  const peggiore = await giro('due', risposte)
-  assert.deepEqual([peggiore.peggiora, peggiore.decisioni.map(d => d.foto), peggiore.dopo.sbagliate, peggiore.prima.sbagliate], [true, ['nuova'], 6, 0])
-  assert.match(racconta({ ...peggiore, totale: {}, scatti: 7 }).join('\n'), /::warning::/)
-  calcolo = () => esito(visto(A, .8))
-  const migliore = await giro('tre', risposte)
-  assert.deepEqual([migliore.peggiora, migliore.decisioni.length, migliore.dopo.sbagliate], [false, 7, 0])
+test('le ipotesi storiche non cambiano le predizioni e il metodo nuovo aggiorna anche le foto già decise', async () => {
+  const scatti = [
+    { foto: 'storica', contributo: 'serie', stato: 'approvato', decisa_con: 'vecchio.impronta', viste: [
+      { soggetto: A, vista: 'assente', origine: 'revisione', p: .1 }, { soggetto: B, vista: 'scorcio', origine: 'revisione', p: .9 },
+    ] },
+    { foto: 'nuova', contributo: 'nuova', stato: 'ricevuto', decisa_con: null, viste: [] },
+  ]
+  const calcola = scatti => new Map(scatti.map(s => [s.foto, esito(visto(A, .85), visto(B, .32))]))
+  const giro = (metodo, calcolo = calcola) => rivedi(scatti, { metodo, ripiego: () => luogo, calcola: calcolo })
+  const primo = await giro('attuale')
+  assert.deepEqual(primo.accolte, ['nuova'])
+  assert.deepEqual(primo.decisioni.map(d => brevi(d.soggetti)), Array(2).fill([[A, 'frontale', 'calcolo']]))
+  assert.deepEqual(primo.decisioni[0].p, primo.decisioni[1].p)
+  for (const [i, d] of primo.decisioni.entries()) Object.assign(scatti[i], { decisa_con: d.metodo, viste: d.soggetti })
+  assert.deepEqual(await giro('attuale', () => assert.fail('foto già decise')), { decisioni: [], accolte: ['nuova'] })
+  const nuovo = await giro('nuovo', scatti => new Map(scatti.map(s => [s.foto, esito(visto(A, .35), visto(B, .9))])))
+  assert.deepEqual(nuovo.decisioni.map(d => brevi(d.soggetti)), Array(2).fill([[B, 'frontale', 'calcolo']]))
+  assert.doesNotMatch(racconta({ totale: { decise: 2, cambiate: 2, accolte: 0 }, scatti: 2 }), /giuste|sbagliate|warning/)
 })
 
-test('le risposte nel repository sono valide, scritte in ordine e riferite a palazzi della mappa', () => {
-  const { noti } = atlante(), testo = readFileSync(new URL('../scripts/raccolta/revisioni.json', import.meta.url), 'utf8')
-  assert.equal(scriviRevisioni(controllaRevisioni(leggiRevisioni(), noti)), testo)
+test('la mappa rispetta le esclusioni della Regia e il ripiego non basta per accogliere una serie', async () => {
+  const scatti = [
+    { foto: 'proposta', stato: 'ricevuto', contributo: 'esclusa', viste: [{ soggetto: A, vista: 'assente', origine: 'persona' }] },
+    { foto: 'senza-posizione', stato: 'ricevuto', contributo: 'ripiego', viste: [] },
+  ]
+  const { decisioni, accolte } = await rivedi(scatti, { metodo: 'attuale',
+    ripiego: () => ({ soggetto: A, vista: 'incerta' }), calcola: () => new Map([['proposta', esito(visto(A, .85))]]) })
+  assert.deepEqual(accolte, [])
+  assert.deepEqual(decisioni.map(d => d.soggetti[0].p), [.85, null], 'la scelta operativa è separata dai punteggi')
+})
+
+test('il formato degli appunti si controlla su esempi sintetici', () => {
+  const validi = { 'C3D-0000000A': { 1: { [A]: 'alto', [B]: 'assente', [C]: '?' } } }
+  assert.deepEqual(JSON.parse(scriviAppunti(controllaAppunti(validi, new Set([A, B, C])))), validi)
   for (const errata of [{ 'C3D-1': {} }, { 'C3D-0000000A': { 0: { [A]: 'alto' } } }, { 'C3D-0000000A': { 1: { [A]: 'bella' } } }, { 'C3D-0000000A': { 1: { [B]: 'alto' } } }])
-    assert.throws(() => controllaRevisioni(errata, new Set([A])), JSON.stringify(errata))
+    assert.throws(() => controllaAppunti(errata, new Set([A])), JSON.stringify(errata))
 })
 
-test('si chiedono solo i palazzi in dubbio mai guardati, e le risposte per lettera diventano viste', () => {
-  const s = { foto: 'f', codice: 'C3D-0000000A', ordine: 3, viste: [{ soggetto: C, vista: 'alto', origine: 'persona' }] }, esiti = new Map([['f', esito(visto(A, .95), visto(B, .6, 'scorcio'), visto(C, .5))]])
-  const [{ nome, domande }] = dubbi([s], esiti, {})
+test('i provini usano le stime correnti, gli appunti non cambiano i punteggi dei fronti', () => {
+  const s = { foto: 'f', codice: 'C3D-0000000A', ordine: 3, viste: [
+    { soggetto: B, vista: 'assente', origine: 'revisione' }, { soggetto: C, vista: 'alto', origine: 'persona' },
+  ] }, esiti = new Map([['f', esito(visto(A, .95), visto(B, .6, 'scorcio'), visto(C, .5))]])
+  const [{ nome, domande }] = dubbi([s], esiti)
   assert.deepEqual([nome, domande.map(d => [d.lettera, d.soggetto])], ['C3D-0000000A/3', [['A', B]]])
-  assert.deepEqual(dubbi([s], esiti, {}, { tutti: true })[0].domande.map(d => d.soggetto), [A, B])
   const rispondi = (A, prima = {}) => unisciRisposte(prima, { [nome]: { A } }, { [nome]: domande })
   assert.deepEqual(['si', 'no', 'dettaglio', '?'].map(r => rispondi(r)['C3D-0000000A'][3][B]), ['scorcio', 'assente', 'dettaglio', '?'])
+  const appunti = rispondi('?')
+  assert.deepEqual(dubbi([s], esiti, { appunti }), [])
+  assert.deepEqual(dubbi([s], esiti, { appunti, tutti: true })[0].domande.map(d => d.soggetto), [A, B])
   assert.deepEqual(rispondi(''), {})
-  assert.deepEqual(dubbi([s], esiti, rispondi('?')), [])
   assert.throws(() => rispondi('boh'))
   assert.throws(() => unisciRisposte({}, { [nome]: { Z: 'si' } }, { [nome]: domande }))
-  // For the fronts a building somebody saw is certain, and one that is not there is gone.
-  const [b] = vedute([visto(A, .9), visto(B, .5)], [{ soggetto: A, vista: 'assente', origine: 'revisione' }, { soggetto: B, vista: 'scorcio', origine: 'persona' }])
-  assert.deepEqual([b.sagoma, b.p, b.lati[0].p], [B.slice(9), 1, 1])
+  const palazzi = [visto(A, .9), visto(B, .6), visto(C, .5), visto('edificio-dddddddd-0', .75)]
+  assert.deepEqual(vedute(palazzi, [...s.viste, { soggetto: A, vista: 'assente', origine: 'persona' }]), palazzi.slice(1))
 })
 
 test('senza un palazzo la foto va al suo settore, senza posizione al palazzo indicato', () => {
@@ -173,7 +175,7 @@ test('le decisioni si registrano, si rifanno, e quelle di una persona restano', 
 test('una serie nuova si accoglie da sola e un secondo giro non rifà nulla', async () => {
   const scatto = scattoVerso(SAGOMA, LATO), cielo = { ...scatto, inclinazione: 85 }, s = await serie({ modo: 'libera', scatti: [scatto, cielo, { larghezza: 1200, altezza: 800 }] })
   chieste = []
-  const { totale } = await esegui(servizio, { revisioni: {} })
+  const { totale } = await esegui(servizio)
   assert.deepEqual(totale, { decise: 3, cambiate: 2, accolte: 1 })
   const [primo] = await viste(s.foto[0])
   assert.deepEqual([primo.soggetto, primo.origine, primo.principale], ['edificio-' + SAGOMA, 'calcolo', true])
@@ -183,11 +185,18 @@ test('una serie nuova si accoglie da sola e un secondo giro non rifà nulla', as
   assert.doesNotMatch(JSON.stringify(chieste.slice(1)), /latitudine|39\.\d{3}/)
 
   chieste = []
-  assert.deepEqual([(await esegui(servizio, { revisioni: {} })).totale.decise, chieste], [0, [{}]])
-  const corretto = await esegui(servizio, { revisioni: { [s.codice]: { 1: { ['edificio-' + SAGOMA]: 'assente' } } } })
-  assert.deepEqual([corretto.totale.decise, (await viste(s.foto[0])).find(v => v.soggetto === 'edificio-' + SAGOMA).vista], [1, 'assente'])
-  await assert.rejects(esegui(servizio, { revisioni: {}, metodo: 'x'.repeat(64), calcola: async () => { throw Error('calcolo interrotto') } }))
-  assert.equal((await viste(s.foto[0])).find(v => v.soggetto === 'edificio-' + SAGOMA).vista, 'assente', 'un calcolo rotto non cancella nulla')
+  assert.deepEqual([(await esegui(servizio)).totale.decise, chieste], [0, [{}]])
+  const soggetto = 'edificio-' + SAGOMA, [foto] = s.foto
+  await data.db.query("update foto set decisa_con = 'precedente.impronta' where id = $1", [foto])
+  await data.db.query("update viste set origine = 'revisione', vista = 'assente', principale = false, p = .1 where foto = $1 and soggetto = $2", [foto, soggetto])
+  await data.db.query("insert into viste (foto, soggetto, vista, origine) values ($1,$2,'dettaglio','persona')", [foto, C])
+  const migrato = await esegui(servizio)
+  const riga = (await viste(foto)).find(v => v.soggetto === soggetto)
+  assert.deepEqual([migrato.totale.decise, riga.vista, riga.origine, riga.p], [1, primo.vista, 'calcolo', primo.p])
+  assert.ok((await viste(foto)).some(v => v.soggetto === C && v.origine === 'persona'))
+  assert.equal((await mappa())[soggetto][primo.vista], 1)
+  await assert.rejects(esegui(servizio, { metodo: 'x'.repeat(64), calcola: async () => { throw Error('calcolo interrotto') } }))
+  assert.deepEqual((await viste(foto)).find(v => v.soggetto === soggetto), riga, 'un calcolo rotto non cancella nulla')
 })
 
 test('l’impronta del metodo copre i file da cui dipende il calcolo', async t => {

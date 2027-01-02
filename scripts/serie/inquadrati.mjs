@@ -5,8 +5,7 @@ import { ottica, parete } from '../facciate/geometria.mjs'
 import { occupato, spigoli } from '../facciate/spigoli.mjs'
 import { muriVisti } from './viste.mjs'
 
-/** `sicuro`: share of the plausible cameras that see a building before the photo counts for it, `possibile` before it is mentioned.
- * On the photos somebody looked at, 35 buildings out of 39 between .5 and .7 were there, and the four wrong ones were one house behind another. */
+/** Minimum share of plausible camera poses that see a building for cataloging (`sicuro`) or listing it as a candidate (`possibile`). */
 export const SOGLIE = { sicuro: .5, possibile: .3, quadro: .02 }
 /** Degrees from magnetic to true north in Cosenza in 2027. Phones give the magnetic one unless they say otherwise. */
 export const DECLINAZIONE = 4.5

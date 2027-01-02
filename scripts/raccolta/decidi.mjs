@@ -1,11 +1,9 @@
 // The job that decides what the received photos show. It runs on GitHub after each publication and every six hours, and never waits for anybody.
 // The logs are public: only totals, never codes, positions or addresses.
-import { appendFileSync, readFileSync } from 'node:fs'
+import { appendFileSync } from 'node:fs'
 import { mappaFoto } from '../mappa-foto.mjs'
-import { controllaRevisioni, improntaMetodo, ripiegoDi, rivedi, scattoDi } from './decisioni.mjs'
+import { improntaMetodo, ripiegoDi, rivedi, scattoDi } from './decisioni.mjs'
 import { apriPalazzi, calcolabile } from './palazzi.mjs'
-
-export const leggiRevisioni = () => JSON.parse(readFileSync(new URL('revisioni.json', import.meta.url), 'utf8'))
 
 /** The public map and the subjects it knows. */
 export function atlante() {
@@ -27,10 +25,10 @@ export async function calcola(scatti) {
 
 /** `servizio(corpo)` reads the list with `{}` and saves `{ decisioni, accolte }`. */
 export async function esegui(servizio, opzioni = {}) {
-  const { mappa, noti } = atlante(), revisioni = controllaRevisioni(opzioni.revisioni ?? leggiRevisioni(), noti)
+  const { mappa, noti } = atlante()
   const { scatti } = await servizio({})
   const esito = await rivedi(scatti, {
-    metodo: opzioni.metodo ?? improntaMetodo(), calcola: opzioni.calcola ?? calcola, revisioni,
+    metodo: opzioni.metodo ?? improntaMetodo(), calcola: opzioni.calcola ?? calcola,
     ripiego: s => ripiegoDi({ ...s, posizione: scattoDi(s).posizione }, mappa, noti),
   })
   const totale = { decise: 0, cambiate: 0, accolte: 0 }, LOTTO = 400
@@ -42,13 +40,8 @@ export async function esegui(servizio, opzioni = {}) {
   return { ...esito, totale, scatti: scatti.length }
 }
 
-export function racconta({ totale, scatti, dopo, prima, peggiora }) {
-  const voti = a => `${a.giuste} giuste, ${a.sbagliate} sbagliate, ${a.perse} perse`
-  return [
-    `Foto nella raccolta: ${scatti}. Decise ora: ${totale.decise}, di cui ${totale.cambiate} con un esito diverso. Serie accolte: ${totale.accolte}.`,
-    dopo.coppie && `Confronto con ${dopo.coppie} risposte di chi ha guardato le foto. Prima: ${voti(prima)}. Ora: ${voti(dopo)}.`,
-    peggiora && '::warning::Il nuovo metodo sbaglia più del precedente: ho deciso solo le foto nuove, le altre restano come prima.',
-  ].filter(Boolean)
+export function racconta({ totale, scatti }) {
+  return `Foto nella raccolta: ${scatti}. Decise ora: ${totale.decise}, di cui ${totale.cambiate} con un esito diverso. Serie accolte: ${totale.accolte}.`
 }
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
@@ -66,8 +59,8 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
     return risposta.json()
   }
   try {
-    const righe = racconta(await esegui(servizio))
-    console.log(righe.join('\n'))
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, righe.filter(r => !r.startsWith('::')).join('\n\n') + '\n')
+    const riga = racconta(await esegui(servizio))
+    console.log(riga)
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, riga + '\n')
   } catch (e) { ferma(e.cause?.code ?? e.message) }
 }

@@ -174,17 +174,11 @@ Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENT
 
 Nessuno deve classificare le foto a mano. Dopo ogni pubblicazione e ogni sei ore il workflow [`decidi.yml`](../.github/workflows/decidi.yml) prende le foto ricevute, calcola i palazzi inquadrati, registra il risultato e accoglie le serie in cui ne riconosce almeno uno. Chi respinge una serie nella [Regia](regia.md#classificare-le-viste) ha l’ultima parola.
 
-Il calcolo usa posizione, bussola, inclinazione del telefono e, quando disponibile, focale equivalente, senza guardare l’immagine. Prova 48 pose plausibili e conta da quante si vede ogni palazzo. La frazione ottenuta è la sua **fiducia**. Sopra il 50% il palazzo entra nella mappa. Una foto senza palazzi riconosciuti conta per il luogo o la zona in cui è stata scattata.
+Il calcolo usa posizione, bussola, inclinazione del telefono e, quando disponibile, focale equivalente, senza guardare l’immagine. Prova 48 pose plausibili e conta da quante si vede ogni palazzo. La frazione ottenuta è la sua **fiducia**. Dal 50% in su il palazzo entra nella mappa. Una foto senza palazzi riconosciuti conta per il luogo o la zona in cui è stata scattata.
 
-Ogni decisione ricorda da dove viene, e la più affidabile prevale:
+Il workflow registra le proprie viste come `calcolo`. Le correzioni esplicite dalla Regia hanno origine `persona` e restano in vigore finché la Regia le cambia. Ogni foto conserva l’impronta del metodo e dei dati della città. Una nuova impronta fa ricalcolare anche le foto già elaborate e sostituisce le vecchie viste `revisione`. I log del workflow contano foto elaborate, esiti cambiati e serie accolte.
 
-| Origine | Chi decide | Si cambia |
-|---|---|---|
-| `persona` | Chi corregge dalla Regia | Solo dalla Regia |
-| `revisione` | Chi ha guardato la foto, in [revisioni.json](../scripts/raccolta/revisioni.json) | Con una pull request |
-| `calcolo` | Il workflow | Da sola, a ogni calcolo nuovo |
-
-**Le decisioni si rivedono da sole.** Ogni foto conserva l’impronta del metodo e dei dati della città con cui è stata decisa. Se cambiano sagome, quote, codice o risposte, il workflow la ricalcola. Prima di salvare confronta il metodo nuovo e quello vecchio con le foto già guardate: se il nuovo sbaglia di più, decide solo le foto nuove o riviste, lascia le altre come sono e mostra un avvertimento nel log.
+Gli appunti in [revisioni.json](../scripts/raccolta/revisioni.json) documentano ipotesi sui singoli scatti. Restano disponibili per consultazione. Le predizioni e la scelta dei fronti usano i punteggi calcolati, e il workflow decide ogni foto senza confrontarsi con l’archivio. I test del flusso usano scatti e risultati attesi costruiti per la prova. Per stimare l’accuratezza sulle foto reali serve un riferimento indipendente dal calcolo.
 
 ### Guardare i casi dubbi
 
@@ -202,15 +196,13 @@ npm run raccolta -- serie C3D-XXXXXXXX   # scarica le foto di una serie
 
 1. `rivedi` scarica in `.cache/raccolta/rivedi/` le foto con un palazzo fra il 30 e il 90% e le mette in fogli da otto. Ogni palazzo in dubbio ha una lettera, un contorno sulla foto e lo stesso colore sulla pianta, orientata come lo scatto. Confronta l’ordine dei palazzi sulla pianta con quello nella foto: il contorno può essere spostato.
 2. In `risposte.json` scrivi accanto a ogni lettera `si`, `no`, la vista giusta (`frontale`, `scorcio`, `dettaglio`, `alto`) oppure `?` se non si capisce. Lascia vuote quelle che non hai guardato.
-3. `salva` controlla le risposte e le aggiunge a `revisioni.json`. Metti il file nella pull request dell’aggiornamento. Contiene solo codici di serie, numeri degli scatti e sagome.
+3. `salva` controlla le risposte e le archivia in `revisioni.json`. Il file conserva codici di serie, numeri degli scatti, sagome e ipotesi sulle viste.
 
-Una serie senza posizione o senza bussola non ha palazzi calcolati, quindi non si accoglie da sola: il primo comando ne mostra il codice. Scarica le foto con `serie` e, se riconosci un palazzo, aggiungi a mano la riga in `revisioni.json`.
+Una serie senza posizione o senza bussola non ha palazzi calcolati, quindi non si accoglie da sola: il primo comando ne mostra il codice. Puoi scaricare le foto con `serie`. Se serve una correzione operativa, usa la Regia.
 
-Un `no` resta come vista `assente`: non si conta, ma serve a misurare il calcolo. Con `rivedi --tutti` guardi anche i palazzi sopra il 90%. Le foto sono private: restano su questo computer e si cancellano a lavoro finito.
+Un `no` resta nell’archivio come appunto di assenza. La coda dei provini dà priorità ai casi senza appunti. Con `rivedi --tutti` puoi rivedere anche i casi annotati e i palazzi dal 90% in su. Le foto sono private: restano su questo computer e si cancellano a lavoro finito.
 
 `pronti 1` sceglie fino a [tre viste complementari per muro](regia.md#pronti-da-rifare) e salva in `.cache/raccolta/fronte/fronte.json` l’elenco, le impronte delle copie scaricate e i dati ottici per `posa`. Con `--aperture` segmenta con SAM solo gli scatti utili ad almeno un confronto. Riusa la posa di ciascuna foto per tutti i suoi muri. In `aperture.json` trovi le [misure in metri](foto-citta/README.md#misurare-le-aperture), le viste scartate, gli scarti per foto e, quando tutte le file superiori sono confermate, una proposta per il muro generico. Nessuna modifica al gioco è automatica. Elimina l’intera cartella privata del fronte a lavoro finito.
-
-**Prima revisione, 1 gennaio 2027.** Nelle 137 foto ricevute i casi dubbi erano 143: 86 palazzi c’erano, 8 no, 49 non si distinguono. Sei degli otto errori riguardano la stessa casa, nascosta dietro il Foor Nada. Fra il 50 e il 70% di fiducia i palazzi giusti erano 35 su 39, perciò la soglia è scesa dal 70 al 50%. Le risposte sono state date guardando i contorni calcolati, quindi la misura può essere un po’ ottimista.
 
 ### Il permesso di leggere le foto
 
