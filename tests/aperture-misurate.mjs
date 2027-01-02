@@ -18,4 +18,3 @@ export function city(mobile,measurements,{height=12,rows=patch.rows,prospetto}={
   finally { leggiProspetti(undefined) }
   return scene
 }
-

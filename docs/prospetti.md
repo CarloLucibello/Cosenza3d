@@ -18,7 +18,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 | `bayWidths` | larghezze delle campate in metri, da sinistra a destra guardando il muro da fuori; la somma è la lunghezza del muro |
 | `ground` | una lettera per campata, piano terra |
 | `rows` | una stringa per piano alto, dal primo in su, una lettera per campata |
-| `aperture` | misure facoltative dei vani ai piani alti; quote e distanze in metri |
+| `aperture` | misure facoltative dei vani ai piani alti, con quote e distanze in metri |
 | `floors` | piani alti disegnati |
 | `stair` | campata del vano scale, `-1` se manca |
 | `shutter`, `shutterColor`, `frame` | persiane, tapparelle o niente; colore nella tavolozza dello shader; telaio bianco, crema, legno o metallo scuro |
@@ -32,7 +32,9 @@ Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. L
 
 Una misura in `aperture` identifica il vano con `piano` (dal primo piano alto) e `campata` (da zero). `sinistra` e `destra` sono le distanze dal bordo sinistro del muro visto dalla strada. `basso` e `alto` sono quote assolute nel gioco. Se presente, `out` è la distanza del vano dal piano della facciata, con segno negativo per un rientro. Per un balcone isolato (`B`), `sporgenza` misura la distanza del bordo dal piano della facciata.
 
-Il prospetto piatto e la geometria vicino al muro usano la stessa misura, anche sul telefono. Le campate vengono divise in altezza solo dove servono le misure. Un vano fuori campata, nascosto dal terreno o con il centro fuori dal piano assegnato conserva la resa generata. Il rettangolo di una finestra ad arco dà l'ingombro dell'apertura, mentre la curva rimane quella del tipo `A`.
+Il prospetto piatto e la geometria vicino al muro usano la stessa misura, anche sul telefono. Le campate vengono divise in altezza solo dove servono le misure. Un vano può attraversare la divisione stimata tra due piani. Se esce dalla campata, si sovrappone al vano sottostante, è nascosto dal terreno o ha il centro fuori dal piano assegnato conserva la resa generata. Il rettangolo di una finestra ad arco dà l'ingombro dell'apertura, mentre la curva rimane quella del tipo `A`.
+
+Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm, salva i blocchi e li rilegge nel browser. Controlla i bordi sullo schermo in entrambe le versioni e salva le immagini in `.cache/aperture-misurate/`.
 
 ## Tinte contate sulle foto
 

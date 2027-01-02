@@ -7,14 +7,13 @@ import { misuraAperture } from '../scripts/serie/correzione.mjs'
 
 const caso = JSON.parse(readFileSync(new URL('../docs/foto-citta/valdesi-aperture.json', import.meta.url)))
 
-test('Valdesi riporta in metri le finestre da due pose documentate e indipendenti', async () => {
+test('Valdesi controlla la coerenza interna delle stime archiviate e gli scatti esclusi', async () => {
   const misure = await apertureDelCaso(caso, 'persiane')
   const [sinistra, destra] = misure.aperture
   for (const a of misure.aperture) {
     assert.ok(a.correzione, JSON.stringify(a))
-    assert.ok(Math.abs(a.larghezza - 2.3) < .05)
-    assert.ok(Math.abs(a.altezza - 2.13) < .01)
-    assert.ok(Math.abs(a.rettangolo.basso - 241.60) < .03)
+    assert.ok(Math.abs(a.larghezza - (a.rettangolo.destra - a.rettangolo.sinistra)) < .002)
+    assert.ok(Math.abs(a.altezza - (a.rettangolo.alto - a.rettangolo.basso)) < .002)
     assert.ok(a.residui.every(r => r.usata && r.residuo.medioPx < 2 && r.indipendente.massimoPx < 4))
   }
   // With a nearly correct model even a good fit may not be an improvement.

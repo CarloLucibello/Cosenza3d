@@ -18,9 +18,21 @@ const daRiquadro = ([s, b, d, a]) => ({ sinistra: s, destra: d, basso: b, alto: 
 const taglia = (a, b) => Math.max(...CAMPI.map(k => Math.abs(a[k] - b[k])))
 const rettangoloMediano = misure => coord(misure[0].rettangolo, (_, k) => mediana(misure.map(m => m.rettangolo[k])))
 
+const riservata = f => f.riservata || f.uso === 'verifica' || f.ruolo === 'verifica'
+
+// An ordinary burst can retain one frame. A reserved image excludes all its copies.
+export function esclusioni(foto, riservate = []) {
+  const vietate = new Set(riservate)
+  for (const f of foto) if (riservata(f) || vietate.has(f.id)) {
+    vietate.add(f.id)
+    if (f.sha256) vietate.add(f.sha256)
+  }
+  return f => vietate.has(f.id) || vietate.has(f.sha256)
+}
+
 export function otticaAffidabile(f) {
   const { camera, size } = f
-  if (f.riservata || f.esclusaStime || f.uso === 'verifica' || f.ruolo === 'verifica' || f.livello !== 'sicura' ||
+  if (riservata(f) || f.esclusaStime || f.livello !== 'sicura' ||
       !puntoValido(size) || size.some(v => v <= 0) || !Array.isArray(camera?.pose) ||
       camera.pose.length !== 5 || !camera.pose.every(Number.isFinite) || !Number.isFinite(camera.fov) || !(camera.fov > 0 && camera.fov < 130) ||
       !Number.isFinite(camera.roll ?? 0) || (camera.centro && !puntoValido(camera.centro))) return
@@ -166,10 +178,10 @@ export function misuraAperture({ muro, foto, aperture, tolleranzaPx = 5, tollera
       !muro.da.some((v, i) => v !== muro.a[i])) throw Error('Muro non valido')
   if (![tolleranzaPx, tolleranzaM].every(v => Number.isFinite(v) && v > 0)) throw Error('Tolleranze non valide')
   const piano = parete(muro), centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
-  const escluse = new Set([...riservate, ...foto.filter(f => f.riservata || f.uso === 'verifica' || f.ruolo === 'verifica').flatMap(f => [f.id, f.sha256].filter(Boolean))])
+  const esclusa = esclusioni(foto, riservate)
   const viste = new Map(foto.map(f => {
-    const riservata = escluse.has(f.id) || escluse.has(f.sha256), vista = !riservata && otticaAffidabile(f)
-    return [f.id, { sha256: f.sha256, vista, motivo: riservata ? 'Foto riservata' : 'Posa non affidabile' }]
+    const vietata = esclusa(f), vista = !vietata && otticaAffidabile(f)
+    return [f.id, { sha256: f.sha256, vista, motivo: vietata ? 'Foto riservata' : 'Posa non affidabile' }]
   }))
   return { unita: { muro: 'm', residui: 'px originali', tolleranza: 'px su lato lungo di 1280' }, tolleranzaPx, tolleranzaM,
     aperture: aperture.map(a => misuraConProfondita(a, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro })) }

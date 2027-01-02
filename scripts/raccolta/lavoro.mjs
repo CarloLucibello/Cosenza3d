@@ -159,8 +159,12 @@ async function principale([comando = 'stato', opzione, misura]) {
       const { misuraFronte } = await import('./aperture.mjs')
       const rapporto = await misuraFronte(f, selezionate, { generico })
       writeFileSync(join(dove, 'aperture.json'), JSON.stringify(rapporto, null, 1), { mode: 0o600 })
-      console.table(rapporto.map(({ sagoma, lato, aperture, motivi }) => ({ sagoma, lato,
-        confermate: aperture.filter(a => a.correzione).length, note: motivi.join(' · ') })))
+      const esito = (prove = []) => ['discordante', 'compatibile'].find(s => prove.some(p => p.stato === s)) ?? 'insufficiente'
+      console.table(rapporto.map(({ sagoma, lato, aperture, spigoli, serie, motivi }) => ({
+        sagoma, lato, confermate: aperture.filter(a => a.correzione).length,
+        profondità: aperture.filter(a => a.correzione && (a.profondita.stato === 'stimata' || a.balcone?.profondita.stato === 'stimata')).length,
+        spigoli: esito(spigoli), serie: esito(serie), note: motivi.join(' · '),
+      })))
     }
     return console.log(testo(f) + `\n${sue.size} foto in ${dove}, con il nome in fronte.json. Sono private: cancellale a lavoro finito.`)
   }

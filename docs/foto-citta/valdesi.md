@@ -36,7 +36,7 @@ npm run posa -- docs/foto-citta/valdesi-aperture.json --aperture persiane --sam
 | Sinistra | 2,262 × 2,132 m | 2,225 × 2,061 m |
 | Destra | 2,340 × 2,128 m | 2,314 × 2,094 m |
 
-Con i vertici annotati, misurando su una foto e verificando sull’altra, lo scarto massimo sugli angoli è di 3,84 px alla risoluzione originale. Sulle due finestre SAM si discosta dalle annotazioni fino a 3,7 cm sulla larghezza e 7,1 cm sull’altezza. Le due viste danno indicazioni diverse sul tipo di apertura. Il rapporto propone le misure e lascia incerto il tipo. Il palazzo conserva il suo modello dedicato.
+Con i vertici annotati, misurando su una foto e verificando sull’altra, lo scarto massimo sugli angoli è di 3,84 px alla risoluzione originale. Sulle due finestre SAM si discosta dalle annotazioni fino a 3,7 cm sulla larghezza e 7,1 cm sull’altezza. Questi scarti confrontano due stime ricavate dalle stesse foto. Le annotazioni sono dell’agente e manca una misura indipendente sul posto. Le due viste danno indicazioni diverse sul tipo di apertura. Il rapporto propone le misure e lascia incerto il tipo. Il palazzo conserva il suo modello dedicato.
 
 ## Ripetere le catture
 

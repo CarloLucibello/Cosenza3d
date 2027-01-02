@@ -278,7 +278,7 @@ export async function apertureDelCaso(caso, nome, sam = false) {
         if (larghezza.stato === 'compatibile' && gronda.stato === 'compatibile' && gronda.indipendente) camera = fonte.foto.camera
       }
     }
-    return { id: f.id, size: f.size, sha256: impronteFoto.get(f.id), camera, livello: camera ? 'sicura' : 'incerta' }
+    return { id: f.id, serie: f.serie, size: f.size, sha256: impronteFoto.get(f.id), camera, livello: camera ? 'sicura' : 'incerta' }
   })
   if (aperture) {
     const { misuraAperture } = await import('./serie/correzione.mjs')

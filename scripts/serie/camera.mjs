@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { trovaCamera } from '../facciate/automatica.mjs'
 import { radice } from '../facciate/archivio.mjs'
-import { sagome } from '../facciate/citta.mjs'
+import { citta, sagome } from '../facciate/citta.mjs'
+import { riservaSpigoli, verificaSpigoli } from './spigoli-controllo.mjs'
 import { lente } from './inquadrati.mjs'
 
 const cache = join(radice, '.cache/serie/camere')
@@ -15,7 +16,7 @@ function versionePosa() {
   const dati = ['buildings.json', 'network.json', 'terrain.bin', 'valley.bin',
     ...['ovest', 'nord', 'est', 'rende', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])]
   const terreno = ['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo']
-  for (const file of [...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
+  for (const file of ['scripts/serie/camera.mjs', 'scripts/serie/spigoli-controllo.mjs', ...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
     ...['segmenti.py', 'automatica.mjs', 'citta.mjs', 'geometria.mjs', 'spigoli.mjs', 'posa.mjs'].map(x => 'scripts/facciate/' + x)])
     hash.update(readFileSync(join(radice, file)))
   return hash.digest('hex')
@@ -49,7 +50,10 @@ export async function stimaCamera(f, dati, { soloCache = false } = {}) {
   execFileSync('uv', ['run', '--script', 'scripts/facciate/segmenti.py', f.file], { cwd: radice, stdio: ['ignore', 'ignore', 'inherit'] })
   const segmenti = JSON.parse(readFileSync(join(radice, '.cache/facciate/segmenti', f.sha256.slice(0, 16) + '.json')))
   if (segmenti.size[0] !== f.larghezza || segmenti.size[1] !== f.altezza) throw Error('Scala errata dei segmenti di ' + f.id)
-  const risultato = await trovaCamera({ ...dati, segmenti: segmenti.segmenti }, { prove: ['strada'] })
+  const { calcolo, controllo } = riservaSpigoli(segmenti.segmenti, dati.size)
+  const risultato = await trovaCamera({ ...dati, segmenti: calcolo }, { prove: ['strada'] })
+  risultato.spigoli = verificaSpigoli(risultato.candidate[0], dati.size, controllo, citta())
+  if (risultato.spigoli.stato === 'discordante') risultato.livello = 'incerta'
   mkdirSync(cache, { recursive: true })
   const temp = file + '.' + process.pid
   writeFileSync(temp, JSON.stringify(risultato))
