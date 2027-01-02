@@ -796,12 +796,16 @@ async function mobile(phone) {
     await route.continue()
   },{times:1})
   const page=await open('',phone)
+  const help=page.getByText('Lo schermo non gira?',{exact:true}), instructions=page.locator('#turn-lock')
   try {
     await page.locator('#rotate[open]').waitFor()
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#rotate').isVisible())
     await loading(page,'#rotate')
     await shot(page,'verticale')
+    assert.ok(await instructions.isHidden())
+    await help.tap()
+    assert.ok(await instructions.isVisible())
   } finally {index.resolve()}
   await ready(page)
   assert.ok(await page.locator('#rotate').isVisible())
@@ -936,7 +940,9 @@ async function mobile(phone) {
   await page.getByRole('heading',{name:'2/2 · Guardati intorno'}).waitFor()
   await page.setViewportSize({width:320,height:568})
   await page.locator('#rotate[open]').waitFor()
-  assert.match(await page.locator('#turn-lock').innerText(),/Rotazione automatica/)
+  assert.ok(await instructions.isHidden(),'Dopo il ritorno in orizzontale l’aiuto si richiude')
+  await help.tap()
+  assert.match(await instructions.innerText(),/Rotazione automatica/)
   assert.ok(await page.locator('#rotate').evaluate(d=>[...d.children].filter(e=>!e.hidden).every(e=>{
     const r=e.getBoundingClientRect()
     return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth

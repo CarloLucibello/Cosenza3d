@@ -333,10 +333,12 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 #turn-name{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.8px}
 #turn-name strong{font-weight:800}
 #rotate #turn-name svg{width:32px;height:32px;margin:0}
+#turn-title{outline:0}
 #turn-home{margin-bottom:auto}
 #rotate p{max-width:270px;line-height:1.55;color:#e3edf2}
 #rotate #loading-status{gap:8px}
-#turn-lock{font-size:14px;padding:12px 14px;border:1px solid #ffffff30;border-radius:13px;background:#0d192166}
+#turn-help{font-size:14px;color:#b9cad5}
+#turn-help summary{padding:12px;line-height:20px;cursor:pointer}
 #rotate a,#loading a{color:var(--gold);padding:10px;font-weight:650}
 @media (pointer:coarse) and (orientation:landscape){
   .flight-actions{bottom:max(24px,env(safe-area-inset-bottom))}

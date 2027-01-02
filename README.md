@@ -18,7 +18,7 @@ Con **Mappa 3D** puoi tenere il telefono anche in verticale. Trascina la città 
 
 Con **Gioca** puoi pilotare il drone e scendere a piedi.
 
-| Azione | Computer | Telefono, in orizzontale |
+| Azione | Computer | [Telefono, in orizzontale](docs/guida.md#sul-telefono) |
 |---|---|---|
 | Muoversi | W A S D | Leva sinistra |
 | Salire e scendere in volo | ↑ ↓ (anche E Q) | Leva destra, in alto e in basso |
