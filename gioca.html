@@ -42,20 +42,24 @@
     <main id="map3d" aria-label="Mappa 3D di Cosenza" hidden>
       <div id="map-surface"></div>
       <div id="map-overview">
-        <a id="map-home" class="map-home" href="./index.html?sito"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a>
-        <button id="map-list" class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-pin"/></svg>Luoghi</button>
-        <button id="map-centre"><svg aria-hidden="true"><use href="#i-locate"/></svg>Centro storico</button>
-        <p id="map-hint"></p>
+        <a id="map-home" data-solid class="map-home" href="./index.html?sito"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+        <button id="map-centre" data-solid><svg aria-hidden="true"><use href="#i-locate"/></svg>Centro storico</button>
       </div>
       <div id="map-detail" hidden>
-        <button id="map-back" class="primary"><span aria-hidden="true">←</span> Torna alla mappa</button>
-        <h1 id="map-name" aria-live="polite"></h1>
+        <button id="map-back" data-solid class="primary"><span aria-hidden="true">←</span> Torna alla mappa</button>
+        <h1 id="map-name" data-solid aria-live="polite"></h1>
       </div>
-      <div id="map-zoom">
+      <button id="map-list" data-solid class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-pin"/></svg>Luoghi</button>
+      <button id="map-turn" data-solid aria-label="Nord in alto. Trascina per girare e inclinare la vista" title="Trascina per girare e inclinare la vista. Al centro, nord in alto">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M12 29l-6 7 6 7M60 29l6 7-6 7M29 12l7-6 7 6M29 60l7 6 7-6"/></svg>
+        <svg id="map-needle" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2l8 20H14Z"/><path d="M22 42l8-20H14Z"/></svg>
+      </button>
+      <div id="map-zoom" data-solid>
         <button id="map-out" aria-label="Allontana">−</button>
         <button id="map-in" aria-label="Avvicina">+</button>
       </div>
-      <a id="map-credits" href="./crediti.html" target="_blank" rel="noopener" title="Fonti e crediti">© OpenStreetMap · EUBUCCO · MASE · INGV</a>
+      <a id="map-credits" data-solid href="./crediti.html" target="_blank" rel="noopener" title="Fonti e crediti">© OpenStreetMap · EUBUCCO · MASE · INGV</a>
+      <p id="map-hint" data-solid></p>
       <p id="map-status" role="status"></p>
       <dialog id="map-places" aria-labelledby="map-title">
         <div><h2 id="map-title">Scegli un luogo</h2><button id="map-close" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>

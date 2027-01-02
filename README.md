@@ -14,7 +14,16 @@ Per vedere il [Castello Normanno e il Rosario](docs/places/rende-piazza.md), apr
 
 ## Comandi
 
-Con **Mappa 3D** puoi tenere il telefono anche in verticale. Trascina la città e tocca un luogo per vederlo da vicino. Con **+** e **−** regoli lo zoom. **Torna alla mappa** ti riporta al punto da cui guardavi.
+Con **Mappa 3D** passi dalla vista d’insieme della città alle singole strade, anche con il telefono in verticale.
+
+| Azione | Computer | Telefono |
+|---|---|---|
+| Spostarsi | Trascina | Trascina con un dito |
+| Avvicinarsi e allontanarsi | Rotella, **+** e **−** | Due dita, **+** e **−** |
+| Girare e inclinare la vista | Trascina con il tasto destro, o trascina la bussola | Trascina con due dita insieme, o trascina la bussola |
+| Andare in un punto | Clic | Tocco |
+
+**Torna alla mappa** ti riporta al punto da cui guardavi.
 
 Con **Gioca** puoi pilotare il drone e scendere a piedi.
 

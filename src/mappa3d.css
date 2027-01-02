@@ -14,14 +14,21 @@
   color:white;background:var(--dark);box-shadow:var(--shadow);border:1px solid #fff4;
 }
 #map3d .primary { color:var(--ink);background:var(--gold);border-color:transparent }
-.map-home,#map-back,#map-list,#map-zoom,#map-centre,#map-name,#map-hint,#map-status,#map-credits { position:absolute }
+.map-home,#map-back,#map-list,#map-zoom,#map-turn,#map-centre,#map-name,#map-hint,#map-status,#map-credits { position:absolute }
 .map-home,#map-back,#map-list { top:var(--top) }
 .map-home,#map-back,#map-centre,#map-name,#map-credits { left:var(--left) }
 .map-home { display:flex;align-items:center;gap:8px;font-weight:750;border-radius:13px;text-decoration:none;padding:0 15px }
-#map-list,#map-zoom { right:var(--right) }
-#map-zoom,#map-centre,#map-name,#map-hint { bottom:var(--bottom) }
+#map-list,#map-zoom,#map-turn { right:var(--right) }
+#map-zoom,#map-centre,#map-name { bottom:var(--bottom) }
+#map-hint { top:var(--top) }
 #map-back span { font-size:24px;line-height:1 }
 #map-zoom { display:flex;gap:8px }
+#map3d #map-turn { bottom:calc(var(--bottom) + 60px);width:72px;height:72px;padding:0;border-radius:50%;touch-action:none;cursor:grab;perspective:160px }
+#map3d #map-turn:active { cursor:grabbing }
+#map-turn svg { position:absolute;inset:0;margin:auto;width:100%;height:100%;stroke:#fffa;stroke-width:2.5 }
+#map3d #map-needle { width:44px;height:44px;stroke:none }
+#map-needle path:first-of-type { fill:var(--gold) }
+#map-needle path:last-of-type { fill:#fffc }
 #map3d #map-zoom button { width:52px;font:500 32px Manrope }
 #map3d button:disabled { opacity:.63;cursor:default }
 #map-name,#map-hint,#map-status {
@@ -42,7 +49,6 @@
   width:3px;height:18px;
 }
 #map-surface button::after { top:calc(100% + 10px);width:11px;height:11px;border-radius:50%;background:var(--gold);border:3px solid var(--ink) }
-#map-surface.detail button { display:none }
 #map-places { padding:0 20px 20px;background:#172b38;max-width:min(500px,94vw);scroll-padding-top:80px }
 #map-places>div { display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#172b38;padding:12px 0 }
 #map-places h2 { font-size:23px }
@@ -57,12 +63,12 @@
   #map3d #map-places section button:hover { color:var(--gold) }
 }
 @media (max-width:840px) {
-  #map-hint { bottom:calc(var(--bottom) + 60px);min-height:0;font-size:16px }
+  #map-hint { top:calc(var(--top) + 62px);min-height:0;font-size:16px }
 }
 @media (max-width:360px) {
   #map3d button,.map-home { padding-inline:10px;font-size:16px }
   #map3d #map-zoom button { width:48px }
 }
-@media (max-height:480px) {
+@media (max-height:480px) and (max-width:780px) {
   #map-hint { display:none }
 }

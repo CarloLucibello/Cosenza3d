@@ -172,7 +172,7 @@ async function start() {
     renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
-    if (!mapMode) camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
+    camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
     camera.updateProjectionMatrix()
   }
   window.addEventListener('resize',resize)
