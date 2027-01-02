@@ -1,8 +1,12 @@
 import * as THREE from 'three'
 import { palazzi } from '../corso/palazzo.ts'
 import type { Look, Palazzo } from '../corso/types.ts'
+import { random } from '../geo.ts'
 import type { Place } from '../places.ts'
-import { Kit, paint, type P2, type P3 } from './kit.ts'
+import { palazzinaCrema, replace as crema } from './mancini/palazzina-crema.ts'
+import { Kit, nearby, paint, type P2, type P3 } from './kit.ts'
+import { poster } from './ovest/insegne.ts'
+import { addPlants, kinds, plant } from '../vegetation.ts'
 
 /**
  * The old railway station on Piazza Mancini and the low railway building across the road (C3D-1D170BAF, photos 8, 16, 17 and 18).
@@ -42,9 +46,9 @@ const volumi: Palazzo[] = [
 
 export default {
   name: 'vecchia-stazione',
-  replace: ['45d986a40d114a4d-0', '8c91a94844ab4870-0'],
-  build: (ground, _, mobile) => {
-    const model = palazzi([{ replace: [], palazzi: volumi.slice(0, 3) }], ground, mobile), peeling = palazzi([{ replace: [], palazzi: volumi.slice(3) }], ground, mobile, true), k = new Kit()
+  replace: ['45d986a40d114a4d-0', '8c91a94844ab4870-0', ...crema],
+  build: (ground, buildings, mobile) => {
+    const model = palazzi([{ replace: [], palazzi: [...volumi.slice(0, 3), palazzinaCrema(ground, buildings)] }], ground, mobile), peeling = palazzi([{ replace: [], palazzi: volumi.slice(3) }], ground, mobile, true), k = new Kit()
     const plinth = (a: P2, b: P2, out: P2, high: number, colour = 'plinth') => k.panel(colour, a, b, ground(...a) - .2, ground(...a) + high, out, .04)
     // Grey stone at the foot of the walls, interrupted by the doors.
     const north: P2 = [-along[0], -along[1]], east: P2 = [-west[0], -west[1]]
@@ -76,8 +80,28 @@ export default {
     const low = volumi[3].ring as P2[]
     plinth(low[3], low[0], west, 1, 'foot')
     plinth(low[0], low[1], along, 1, 'foot')
-    const extra = k.build({ plinth: paint(0x9d9488, 'stone'), foot: paint(0x857a6d, 'plaster'), canopy: paint(0x5f534a, 'smooth'), iron: paint(0x3a302a, 'smooth') })
-    extra.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 220 : 700 })
+    // C3D-1D170BAF, photo 16: the board «Isola ecologica · Vecchia stazione», about 3 × 2.2 m with its lower edge at 2.5 m, over a green board with a white arrow,
+    // on a single post in front of the north-west corner of the low wing, left of the tree. The tree of the survey stays where the photograph has it.
+    const sx = -169.4, sz = -561.2, sy = ground(sx, sz), facing: P2 = [-.79, -.61]
+    k.prism('pole', [[sx - .06, sz - .06], [sx + .06, sz - .06], [sx + .06, sz + .06], [sx - .06, sz + .06]], sy - .05, sy + 4.85)
+    model.obstacles.push({ ring: [[sx - .08, sz - .08], [sx + .08, sz - .08], [sx + .08, sz + .08], [sx - .08, sz + .08]], top: sy + 4.85 })
+    addPlants([plant(-170.5, ground(-170.5, -558.2) - .05, -558.2, kinds.broadleaf, 71, random(5512), 1, 31)])
+    const extra = k.build({ plinth: paint(0x9d9488, 'stone'), foot: paint(0x857a6d, 'plaster'), canopy: paint(0x5f534a, 'smooth'), iron: paint(0x3a302a, 'smooth'), pole: paint(0x6d7275, 'smooth') })
+    const front: P2 = [sx + facing[0] * .1, sz + facing[1] * .1]
+    poster(extra, front, facing, sy + 3.6, 3, 2.2, 'Isola ecologica', '#f5f4ef', (g, W, H) => {
+      g.strokeStyle = '#8a8d8c'; g.lineWidth = H * .035; g.strokeRect(H * .02, H * .02, W - H * .04, H - H * .04)
+      g.fillStyle = '#3b3b3b'; g.textAlign = 'center'; g.textBaseline = 'middle'
+      g.font = `bold ${Math.floor(H * .24)}px serif`; g.fillText('Isola Ecologica', W * .56, H * .28, W * .7)
+      g.fillText('"Vecchia Stazione"', W * .56, H * .54, W * .78)
+      g.font = `${Math.floor(H * .07)}px sans-serif`
+      for (const [i, t] of ['Area di ingresso', 'riservata ai mezzi dei soci', 'Vietato il conferimento di rifiuti non domestici'].entries()) g.fillText(t, W * .56, H * (.72 + .09 * i), W * .8)
+      g.fillStyle = '#9a8a5a'; g.fillRect(W * .04, H * .08, W * .08, H * .18)
+    })
+    poster(extra, [front[0] + facing[0] * .02, front[1] + facing[1] * .02], facing, sy + 1.7, 1, 1.6, 'Isola ecologica freccia', '#1f7a44', (g, W, H) => {
+      g.fillStyle = '#f5f4ef'; g.beginPath(); g.moveTo(W * .12, H * .18); g.lineTo(W * .36, H * .06); g.lineTo(W * .36, H * .13); g.lineTo(W * .88, H * .13); g.lineTo(W * .88, H * .23); g.lineTo(W * .36, H * .23); g.lineTo(W * .36, H * .30); g.fill()
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(W * (.35 + .12 * i), H * (.55 + .12 * (i % 2)), W * .07, H * .1, .5, 0, 2 * Math.PI); g.fill() }
+    })
+    nearby(extra, mobile ? 220 : 700)
     model.object.add(peeling.object, extra)
     model.obstacles.push(...peeling.obstacles)
     return model

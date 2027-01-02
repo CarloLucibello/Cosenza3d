@@ -36,4 +36,9 @@ Scarti in metri sulla parte interna degli edifici, misurati con [gli script dell
 - **Vialetto** rosso-bruno con striscia tattile, colonnine luminose, canale con ringhiera e muretto curvo ([`viale.ts`](../../src/places/mancini/viale.ts)). L'asse viene dalle camere e dall'ortofoto AGEA 2024, con un errore di 3–4 m.
 - **Capanno con i graffiti** e uffici di fronte con il corpo bordeaux e il blocco grigio su colonne (`C3D-3DE0B9FF`, foto 9 e 10).
 
-Mancano il palazzo di sette od otto piani a destra della torre, quello di dieci piani oltre la strada e il complesso `03b191005f8c4d18-0`, ancora una scatola bianca: nelle foto serali non si misurano.
+
+## Viale Mancini, secondo giro del 2 gennaio 2027
+
+- **Edifici.** Logge con parapetti in vetro sul palazzo di nove piani, che era un blocco liscio. Pannelli scuri sulla faccia sud del condominio di via Marini. Palazzina bianca e ocra accanto alla torre: impronta dall’ortofoto AGEA 2024, piani stimati da una sola foto.
+- **Suolo.** Fasce di ghiaia compatta fra ciclabile e strada, in [`piazzali.json`](../suolo.md).
+- **Verde e arredo.** Muretti, colonnine luminose e alberelli con il tutore. Nessun albero adulto è stato tolto, tranne due che nelle foto sono alberelli.

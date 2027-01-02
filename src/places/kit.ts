@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Obstacle } from '../geo.ts'
+import { joinModels } from '../join.ts'
 import { surface, tileTint, weather } from '../materials.ts'
 
 export type P2 = [number, number]
@@ -18,6 +19,13 @@ export function treadTriangle(a: P3, b: P3, c: P3): Obstacle {
   const tread = (x: number, z: number) => y0 - ((x - x0) * n.x + (z - z0) * n.z) / n.y
   return { ring: [a, b, c].map(([x, , z]) => [x, z]), top: Math.max(y0, b[1], c[1]), tread }
 }
+
+/** Point `s` metres along a wall from a to b. */
+export const along = (a: P2, b: P2, s: number): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l] }
+/** Unit vector pointing away from the wall, on the left of a to b in the x, z plane, or on the right with `flip` -1. */
+export const away = (a: P2, b: P2, flip = 1): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l * flip, (a[0] - b[0]) / l * flip] }
+/** Azimuth of a direction, as `frame` wants it. */
+export const azimuth = (out: P2) => Math.atan2(out[0], -out[1]) * 180 / Math.PI
 
 /** Local frame: u along the azimuth direction (degrees clockwise from north), v to its right. */
 export function frame(x: number, z: number, azimuth: number) {
@@ -149,6 +157,16 @@ function drape(g: THREE.BufferGeometry, repeat = 4.8) {
     q.forEach((v, j) => { uv[2 * (i + j)] = v.dot(t) / repeat; uv[2 * (i + j) + 1] = v.dot(n) / repeat })
   }
   return g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+}
+
+/** Shows a model only within `range` metres. Its meshes that look alike are joined first: a mesh with a range of its own is a draw call of its own. */
+export function nearby(object: THREE.Object3D, range: number) {
+  const { parent } = object, scene = new THREE.Group().add(object)
+  joinModels(scene, Infinity)
+  for (const mesh of scene.children.filter(o => o !== object)) object.add(mesh)
+  object.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = range })
+  if (parent) parent.add(object)
+  else object.removeFromParent()
 }
 
 /** Offsets a simple ring outwards (positive) or inwards (negative), mitred corners. */

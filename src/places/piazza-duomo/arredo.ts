@@ -4,7 +4,7 @@ import { brink, parapet } from '../../duomo/piazza.ts'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
 import { accendi } from '../../lampade.ts'
 import { facciata } from '../facciata.ts'
-import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
+import { Kit, nearby, frame, paint, type P2, type P3 } from '../kit.ts'
 import { lanternaABraccio } from '../fronti/braccio.ts'
 import { poster } from '../ovest/insegne.ts'
 import block from './case.ts'
@@ -92,6 +92,15 @@ export function furnish(ground: Ground, mobile: boolean) {
     for (let i = 1; i <= 5; i++) slab(s, s1, deck + (i - 1) * run, deck + i * run, top - riser * i)
   }
 
+  // A band of large slabs at the foot of the steps, and beyond it the cobbles of the square (C3D-61476AA8, foto 27). Laid on the ground,
+  // only where the steps are.
+  for (let s = .3; s < 14.9; s += 1.5) {
+    const s1 = Math.min(s + 1.44, 15), o0 = deck + 5 * run + .05, o1 = o0 + 1.3
+    if (ground(...front((s + s1) / 2, deck + 4.5 * run)) > top - riser * 5 - .04) continue
+    const corner = (u: number, o: number): P3 => { const [x, z] = front(u, o); return [x, ground(x, z) + .014, z] }
+    k.face('lastra', up, corner(s, o0), corner(s1, o0), corner(s1, o1), corner(s, o1))
+  }
+
   const fioriera = (at: (s: number, out: number) => P2, s: number, y: number, out: number) => {
     const ring = [at(s - .43, out), at(s + .43, out), at(s + .43, out - .26), at(s - .43, out - .26)]
     k.prism('bordo', ring, y, y + .21, 'terra')
@@ -103,6 +112,8 @@ export function furnish(ground: Ground, mobile: boolean) {
   for (const s of [3.95, 8, 11.65]) fioriera(front, s, top, .88)
   const giallo = side('Palazzo giallo di Piazza Duomo')
   for (const s of [9.07, 15.98]) fioriera(giallo, s, 247 + 4.32 + 2 * 4.06 + .78, .68)
+  // Plants on the balconies of the first and second floors too (C3D-61476AA8, foto 17).
+  for (const s of [9.07, 12.7, 15.98]) for (const floor of [0, 1]) fioriera(giallo, s, 247 + 4.32 + floor * 4.06 + .78, .68)
 
   // Dormers and downpipes of Palazzo Campagna.
   const west = side('Palazzo Campagna'), long = side('Palazzo Campagna', 2)
@@ -164,6 +175,38 @@ export function furnish(ground: Ground, mobile: boolean) {
     panel('scuro', 1.65, .05, 2.2, 2.85, .09)
   }
 
+  // Seven low steps and a landing in front of the shutter closed by the reed blind, with an iron railing that bows out over the flight
+  // (C3D-61476AA8, foto 13). The shutters of this front stand at 2.0 m (the reed blind) and 5.9 m (the dark doorway) from its north end;
+  // the flight climbs from the doorway to the landing, a metre over the podium. Heights and the bow are stimati.
+  {
+    const base = top, rise = 1, risers = 7, sTop = 3.3, sBottom = 5.4, o1 = 1.15, run1 = (sBottom - sTop) / risers
+    for (let i = 0; i < risers - 1; i++) {
+      const y = base + rise * (i + 1) / risers, far = sBottom - i * run1, near = far - run1, ring = [front(near, 0), front(far, 0), front(far, o1), front(near, o1)]
+      k.prism('pietra', ring, base - .05, y)
+      obstacles.push({ ring, top: y, tread: () => y })
+    }
+    const landing = [front(.6, 0), front(sTop, 0), front(sTop, o1), front(.6, o1)]
+    k.prism('pietra', landing, base - .05, base + rise)
+    obstacles.push({ ring: landing, top: base + rise, tread: () => base + rise })
+    const path: P3[] = []
+    for (let i = 0; i <= 12; i++) {
+      const s = sBottom - (sBottom - sTop) * i / 12, [x, z] = front(s, o1 + .06 + .34 * Math.sin(Math.PI * i / 12))
+      path.push([x, base + rise * (i / 12) * (risers - 1) / risers + .05, z])
+    }
+    for (const s of [sTop - .8, .65]) { const [x, z] = front(s, o1 + .06); path.push([x, base + rise, z]) }
+    const rod = (a: P3, b: P3, r: number) => {
+      const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b), axis = end.clone().sub(start)
+      k.add('ferro', new THREE.BoxGeometry(r, axis.length(), r), new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize())).setPosition(start.lerp(end, .5)))
+    }
+    path.forEach((p, i) => {
+      rod(p, [p[0], p[1] + .95, p[2]], .03)
+      if (!i) return
+      const q = path[i - 1]
+      for (const h of [.95, .5, .12]) rod([q[0], q[1] + h, q[2]], [p[0], p[1] + h, p[2]], .028)
+      obstacles.push({ ring: [[q[0] - .03, q[2] - .03], [p[0] - .03, p[2] - .03], [p[0] + .03, p[2] + .03], [q[0] + .03, q[2] + .03]], top: Math.max(p[1], q[1]) + .95 })
+    })
+  }
+
   // The yellow house north of the arches (C3D-61476AA8, foto 3, 14, 15, 26): brick rings round the two glazed arches, two oval windows under
   // the eave, a white oval sign, and the masonry stair that climbs north from the podium to the first floor.
   {
@@ -208,13 +251,11 @@ export function furnish(ground: Ground, mobile: boolean) {
     foglie: paint(0x394b25, 'smooth'), panca: paint(0x4b4a47, 'smooth'), mattone: paint(0x9a5d44, 'stone'), stuoia: paint(0xb38a50, 'smooth'), scuro: paint(0x24201d, 'smooth'), bianco: paint(0xe8e4d8, 'smooth'), vaso: paint(0x5a3a2a, 'smooth'), pannello: paint(0xd9d6cc, 'smooth'),
     terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),
     muro: paint(0x8f887a), pietra: paint(0x8a8577, 'stone'), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'),
-    intonaco: paint(0xc4a184), coppi: paint(0x94806a, 'tiles'), vetro: paint(0x75858c, 'smooth'),
+    lastra: paint(0xa8a496, 'stone'), intonaco: paint(0xc4a184), coppi: paint(0x94806a, 'tiles'), vetro: paint(0x75858c, 'smooth'),
   })
-  for (const mesh of object.children) {
-    mesh.userData.range = mobile ? 170 : 620
-    // On phones the shadow map is already close to its limit of draw calls.
-    if (mobile) mesh.castShadow = false
-  }
+  // On phones the shadow map is already close to its limit of draw calls.
+  if (mobile) for (const mesh of object.children) mesh.castShadow = false
+  nearby(object, mobile ? 170 : 620)
 
   const signs = new THREE.Group(), house = side('Casa del ristorante Calabria Bella'), p = house(1.35, .1), q = house(1.35, 1.1)
   const a = shop(shopCentre, .25), b = shop(shopCentre, 1.25)
@@ -242,7 +283,7 @@ export function furnish(ground: Ground, mobile: boolean) {
     g.font = `italic ${Math.floor(h * .27)}px Georgia, serif`
     g.fillText('ristorante', w / 2, h * .8, w * .6)
   }, 384)
-  for (const sign of signs.children) sign.userData.range = mobile ? 150 : 500
+  nearby(signs, mobile ? 150 : 500)
   object.add(signs)
   return { object, obstacles }
 }

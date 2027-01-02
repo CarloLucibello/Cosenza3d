@@ -23,6 +23,8 @@ La testata nord, con il grande cartello «I 2 fiumi» e il muro di sostegno, vie
 
 **Nessuna foto mostra** il lato est del centro commerciale né le vetrine a nord-ovest: ripetono lo stesso passo, senza insegne. Anche i retri delle case sono ipotesi.
 
+Oltre la piazza c’è la [palazzina crema](../../src/places/mancini/palazzina-crema.ts) di due piani con la pensilina, dalla foto 24. L’aiuola, il portale in ferro all’imbocco della griglia e il cartello dell’isola ecologica vengono dalle foto 16–20; la posizione del portale è stimata entro 5 m.
+
 ## Che cosa manca
 
 - Le rampe del parcheggio sono disegnate sul terreno, che non si può forare: la ringhiera c'è, la discesa no.

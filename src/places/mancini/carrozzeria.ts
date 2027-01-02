@@ -73,7 +73,7 @@ export function carrozzeria({ ground, k, part, obstacles }: Tratto, group: Group
   obstacles.push({ ring: post, top: y + 7.9 })
 }
 
-export function condominio({ ground, part, obstacles, k }: Tratto, group: Group, mobile: boolean) {
+export function condominio({ ground, part, obstacles, k }: Tratto): Palazzo {
   const [south, middle, north] = house.map(part)
   const ring = [south.ring[1], south.ring[2], north.ring[2], north.ring[3], north.ring[0], middle.ring[0]]
   const street = ground(...ring[1])
@@ -85,10 +85,11 @@ export function condominio({ ground, part, obstacles, k }: Tratto, group: Group,
       rail: 'glass', railColor: '#83898a', loggiaColor: '#878787', boards: false, frames: '#787776',
     },
     sides: {
+      // C3D-EBC330D3 photo 14: the left face is clad in dark grey panels from the ground floor to the top, with one narrow window the height of the storey in
+      // each bay; at its foot a white plinth, a grey shutter with its sign and a door.
       0: {
-        shops: 'SGSP', rows: ['WWWWWW', 'WWWWWW', 'SSSWWW', 'SSSWWW', 'WWWWWW'],
-        bayWalls: ['#e1dfd7', '#e1dfd7', '#e1dfd7'], bayWidths: [3, 3, 3, 2.1, 2.1, 2.1],
-        storeys: [undefined, undefined, { wall: '#aca9a4' }, { wall: '#aca9a4' }],
+        shops: 'SGSP', rows: ['WWWWWW'], wall: '#4b484c', bayWidths: [2.87, 2.87, 2.87, 2.87, 2.87, 2.87], gate: '#8d8f91',
+        openingWidths: [.78, .78, .78, .78, .78, .78], sill: .3, head: 2.75,
       },
       1: {
         shops: 'SPSGSS', rows: ['LLL.LL', 'CCCCCC', '...CCC', '...CCC', 'CCCCCC', 'CC.WWW', 'CC.WWW'],
@@ -99,9 +100,6 @@ export function condominio({ ground, part, obstacles, k }: Tratto, group: Group,
     },
     roof: { kind: 'flat', color: '#a49e97', attic: .75, equipment: false },
   }
-  const model = palazzi([{ replace: house, palazzi: [p] }], ground, mobile, false, mobile ? 145 : 450)
-  group.add(model.object)
-  obstacles.push(...model.obstacles)
   const f = facciata(k, ring[1], ring[2], street), left = -f.width / 2
   const bay = f.width * 12.7 / 26.2, mid = left + bay / 2
   f.block('silver', mid, 10.16, bay, 6.4, 1.61)
@@ -115,10 +113,43 @@ export function condominio({ ground, part, obstacles, k }: Tratto, group: Group,
   for (const x of [left + .21, left + bay - .21]) f.block('white', x, 19.54, .42, 6.63, 1.91)
   for (const y of [19.54, 25.9]) f.block('white', mid, y, bay, .34, 1.91)
   obstacles.push({ ring: f.footprint(mid, bay, 1.91), top: street + 26.24, overhead: true, edificio: south.edificio })
+  // Warm wall lights on the white foot of the front, beside the door and the shutter (C3D-EBC330D3, photo 14).
+  for (const s of [1.8, 5.2, 7.2, 10.8]) {
+    const pos = s - f.width / 2, [x, z] = f.at(pos, .3)
+    f.block('lit', pos, 2.7, .16, .34, .24)
+    accendi('hung', [x, street + 2.9, z], { tint: 'amber', strength: .6, radius: 5.5 })
+  }
   const side = facciata(k, ring[0], ring[1], street)
   for (const t of [.035, .26, .51, .76, .97]) {
     const pos = (t - .5) * side.width, [x, z] = side.at(pos, .32)
     side.block('lit', pos, 3.06, .18, .4, .26)
     accendi('hung', [x, street + 3.28, z], { tint: 'white', strength: .74, radius: 6.5 })
   }
+  return p
+}
+
+export const nuovo = [14, 15, 16, 17].map(n => '958439d334a140ae-0:' + n)
+
+/**
+ * The residential block beside the tower, to the east. The orthophoto of June 2024 shows its frame standing on the lot of four old houses of the survey
+ * (about 15 × 30 m); six floors above a ground floor of shops, white walls with ochre-orange bands at the sides and balconies with blue glass parapets
+ * (C3D-91C30C91, photo 9). The number of floors is estimated from the photograph, the bays of the east front from its width.
+ */
+export function palazzina({ ground, part }: Tratto): Palazzo {
+  const ring: P2[] = [[-173.1, -921.4], [-158.6, -920.4], [-156.3, -950.8], [-171.4, -944.5]], ochre = '#c98a4e'
+  const p: Palazzo = {
+    name: 'Palazzina a est della torre', ring, street: ground(...ring[1]), edificio: part(nuovo[2]).edificio,
+    ground: 3.8, floor: 3, floors: 6,
+    look: {
+      wall: '#ebe8e0', trim: '#f0ede6', base: '#b3aba0', shutters: null, blind: '#8a8782', boards: false, frames: '#5b5855',
+      rail: 'glass', railColor: '#5f9fd0', railBase: { height: .3, color: '#f0ede6' }, balconyOut: 1.4,
+    },
+    sides: {
+      0: { shops: 'SPS', rows: Array(6).fill('CCC'), bayWidths: [4.8, 4.9, 4.8], bayWalls: [ochre, undefined, ochre] },
+      1: { shops: 'SSPSSSS', rows: Array(6).fill('CCCCCCC'), bayWalls: [ochre, undefined, undefined, undefined, undefined, undefined, ochre] },
+      2: { rear: true }, 3: { rear: true },
+    },
+    roof: { kind: 'flat', color: '#a49e97', attic: .9, equipment: false },
+  }
+  return p
 }

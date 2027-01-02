@@ -31,5 +31,10 @@
    ],
    "passo": 2.8, "altezza": [9.5, 7.5, 10.5, 8.5, 9, 7, 10, 8, 11, 8.5, 9.5], "raggio": 2.5,
    "fonti": ["palazzetto-ovest", "palazzetto-stadio", "LiDAR 2009-2014"],
-   "nota": "Il filare fitto delle foto del 2009-2010, sull'asse del LiDAR. Nell'ortofoto 2024 non c'è più: qui il suolo è nudo, e a sud di Z -3571 c'è un campetto, dove il filare non si ripianta. Passo e altezza stimati da palazzetto-ovest."}
+   "nota": "Il filare fitto delle foto del 2009-2010, sull'asse del LiDAR. Nell'ortofoto 2024 non c'è più: qui il suolo è nudo, e a sud di Z -3571 c'è un campetto, dove il filare non si ripianta. Passo e altezza stimati da palazzetto-ovest."},
+  {"id": "cedro-piazzetta-busento", "kind": "conifer",
+   "ring": [[-65.8,-206.8], [-61.8,-206.8], [-61.8,-202.8], [-65.8,-202.8]],
+   "tratti": [[[-63.8,-204.8], [-63.8,-204.8]]], "passo": 5, "altezza": [14], "raggio": 3.4,
+   "fonti": ["C3D-E014CA93/4", "C3D-E014CA93/7", "ortofoto AGEA 2024"],
+   "nota": "Il cedro di circa 14 m, con le luci di Natale, al centro della piazzetta a sud del Busento: direzione dalle foto 4 e 7, posizione sull'olivo di 8 m dei dati, che era l'unico albero lì. Altezza e raggio stimati dalle foto."}
 ]

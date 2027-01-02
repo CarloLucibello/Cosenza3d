@@ -5,7 +5,7 @@ import { weather } from '../materials.ts'
 import type { Place } from '../places.ts'
 import { pavement, ribbon, type Slab } from '../corso/paving.ts'
 import { corners, region, vetrine } from '../corso/vetrine.ts'
-import { frame, Kit, offset, paint, type P2, type P3 } from './kit.ts'
+import { frame, Kit, nearby, offset, paint, type P2, type P3 } from './kit.ts'
 import { poster } from './ovest/insegne.ts'
 
 /**
@@ -208,6 +208,24 @@ function furniture(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   // The lawns themselves are in scripts/suolo-classi.py, so that trees and grass stay.
   kerb([[-202, -664.8], [-192.4, -604.6], [-195.6, -602.2], [-198.6, -607.5], [-200.4, -612]])
   kerb([[-195.6, -597.2], [-189.6, -598.2], [-189.2, -595.4]])
+  // Grey-green iron portal at the mouth of the long grating: two posts 3.2 m high with balls, a bar with a scroll above and a ring (C3D-1D170BAF, photo 20).
+  {
+    const [x, z] = [-191.5, -603.5], y = ground(x, z), d: P2 = [.987, .157], w = .75, at = (s: number): P2 => [x + d[0] * s, z + d[1] * s]
+    for (const s of [-w, w]) {
+      const [px, pz] = at(s)
+      k.prism('ferro', [[px - .04, pz - .04], [px + .04, pz - .04], [px + .04, pz + .04], [px - .04, pz + .04]], y - .05, y + 3.2)
+      k.add('ferro', new THREE.SphereGeometry(.09, 8, 6), new THREE.Matrix4().setPosition(px, y + 3.28, pz))
+      obstacles.push({ ring: [[px - .07, pz - .07], [px + .07, pz - .07], [px + .07, pz + .07], [px - .07, pz + .07]], top: y + 3.3 })
+    }
+    const [a, b] = [at(-w), at(w)]
+    for (const h of [2.85, 3.1]) {
+      const bar: P2[] = [[a[0], a[1] - .02], [b[0], b[1] - .02], [b[0], b[1] + .02], [a[0], a[1] + .02]]
+      k.prism('ferro', bar, y + h, y + h + .05); k.cap('ferro', bar, y + h, [], true)
+    }
+    const turn = Math.atan2(d[1], d[0])
+    k.add('ferro', new THREE.TorusGeometry(.26, .022, 6, 18).rotateY(-turn), new THREE.Matrix4().setPosition(at(-w + .3)[0], y + 2.5, at(-w + .3)[1]))
+    obstacles.push({ ring: [[a[0], a[1] - .03], [b[0], b[1] - .03], [b[0], b[1] + .03], [a[0], a[1] + .03]], top: y + 3.3, overhead: true })
+  }
   for (const [x, z, scale] of [[-190.6, -597, 1]]) {
     const y = ground(x, z)
     k.add('bark', new THREE.CylinderGeometry(.2 * scale, .26 * scale, .7 * scale, 8), new THREE.Matrix4().setPosition(x, y + .3 * scale, z))
@@ -310,11 +328,11 @@ export default {
       panel: smooth(0x1c1c20), board: smooth(0x232428), glass: new THREE.MeshPhongMaterial({ color: 0x343a3e, specular: 0x667078, shininess: 60 }), cream: smooth(0xd6d1c5), frame: smooth(0x8b908e), board2: smooth(0xb3ab9b),
       brick: weather(new THREE.MeshLambertMaterial({ color: 0xa69279 }), 'brick'), sky: smooth(0x8d989f), plaster: paint(0xcdc2a0), terrace: paint(0xb8a68c), roof: paint(0xa89f95), white: smooth(0xe3e1da), solar: smooth(0x2a3442),
       kerb: paint(0xb4b3ae, 'stone'), bark: paint(0x5d4d3c), frond: smooth(0x2f4a2a), canopy: smooth(0x2c6650), sheet: smooth(0xa9cdbd), trunk: smooth(0x5c8d79), post: smooth(0xb9bcbb), bin: paint(0xa98a76), rail: smooth(0x8d9497), steel: smooth(0x77797a),
-      red: smooth(0x8f4248), yellow: smooth(0xcdb245), green: smooth(0x3f8f63), blue: smooth(0x4f93b5), brown: smooth(0x5b4741), curtain: smooth(0xb5aa9c),
+      red: smooth(0x8f4248), ferro: smooth(0x56625b), yellow: smooth(0xcdb245), green: smooth(0x3f8f63), blue: smooth(0x4f93b5), brown: smooth(0x5b4741), curtain: smooth(0xb5aa9c),
     }
     const details = near.build(materials)
-    details.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 180 : 500 })
-    signs.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 180 : 500 })
+    nearby(details, mobile ? 180 : 500)
+    nearby(signs, mobile ? 180 : 500)
     object.add(k.build(materials), details, signs, square(ground))
     obstacles.push({ ring: [...shops, [-144.5, -736.5], [-158.4, -723.8]], top: TERRACE + .35 }, { ring: upper, top: BRICK }, { ring: PLANT, top: PLANT_TOP }, { ring: circle(ROTUNDA, 12), top: TERRACE - .3 })
     return { object, obstacles }

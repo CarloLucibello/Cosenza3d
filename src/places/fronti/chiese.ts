@@ -26,7 +26,7 @@ export function chiese(ground: Ground, obstacles: Obstacle[], mobile: boolean): 
     avorio: intonaco(0xe8cdb3, false), calce: paint(0xeee4cd), zoccolo: paint(0xb4a38d), coppi: paint(0xa9613f, 'smooth'),
     ferro: paint(0x454143, 'smooth'), vetro: paint(0x343032, 'smooth'), legno: paint(0x5c4235, 'smooth'),
     noce: paint(0x804d34, 'smooth'), ottone: paint(0xa7885d, 'smooth'),
-    travertino: paint(0xe9e3d5), cemento: paint(0x9d9a93, 'smooth'),
+    travertino: paint(0xe9e3d5), cemento: paint(0x9d9a93, 'smooth'), scalini: paint(0xb0aca3, 'stone'),
   }
   const cenisio = fronte.bind(null, ground, mobile, 'Piazza Cenisio', materials, 'mattone')
   const fianco = cenisio(({ wall, near }) => {
@@ -100,6 +100,29 @@ export function chiese(ground: Ground, obstacles: Obstacle[], mobile: boolean): 
       near.panel('ferro', c, y1 - .07, 1.07, .07, .58)
     }
   })
+  // The steps fan out along the whole curved front, 16 of them, each the curve pushed out by a depth that shrinks towards the door:
+  // 7.9 m deep at the south end and 9.8 m at the north end (AGEA 2024 orthophoto, C3D-102EAAFD foto 7). The sill is at 236.33 m (the door),
+  // the risers 17.5 cm, so the lowest tread stands 30 cm over the square at the south end.
+  const scalinata = (k: FacadeKit) => {
+    const N = 16, PASSI = 24, soglia = 236.33, alzata = .175, fondo = 232.9
+    const profondita = (u: number) => u < .53 ? 7.9 : 7.9 + (u - .53) / .47 * 1.9
+    const su = Array.from({ length: PASSI + 1 }, (_, j) => j / PASSI)
+    const lungo = su.map(u => {
+      const [p, q] = [curva(Math.max(0, u - .01)), curva(Math.min(1, u + .01))], l = Math.hypot(q[0] - p[0], q[1] - p[1])
+      return { c: curva(u), o: [-(q[1] - p[1]) / l, (q[0] - p[0]) / l] as P2, u }
+    })
+    for (let i = 0; i < N; i++) {
+      const y = soglia - (N - 1 - i) * alzata
+      const fuori = lungo.map(({ c, o, u }): P2 => {
+        const d = i === N - 1 ? profondita(u) / N + .3 : profondita(u) * (N - i) / N
+        return [c[0] + o[0] * d, c[1] + o[1] * d]
+      })
+      const dentro = lungo.map(({ c, o }): P2 => [c[0] - o[0] * .05, c[1] - o[1] * .05])
+      const ring = [...dentro, ...fuori.reverse()]
+      k.prism('scalini', ring, fondo, y)
+      obstacles.push({ ring, top: y, tread: true })
+    }
+  }
   // The curve is drawn in strips about 1.2 m wide, each from the foot to the roof line of its own side: the dark course, the stone coping,
   // the joints and the courses of brick follow it. Piece 0, 1, 2 = 0:4 side 7, 0:4 side 8, 0:1 side 0. The portal stands at the fold, as before.
   const curvo = (pezzo: number, ingresso = false): Facades[number] => {
@@ -125,11 +148,7 @@ export function chiese(ground: Ground, obstacles: Obstacle[], mobile: boolean): 
       })
       if (ingresso) {
         const { block, footprint } = facciata(k, [b[0] + .17, b[1] + 1], [b[0] - .17, b[1] - 1], 235.25)
-        for (let i = 0; i < 13; i++) {
-          const d = 5.78 - i * .39, y = 1.085 - .15 * (12 - i), w = 15.4 - i * .24
-          block('pietra', 0, -2.35, w, 2.35 + y, d, -.95)
-          obstacles.push({ ring: footprint(0, w, d, -.95), top: 235.25 + y, tread: true })
-        }
+        scalinata(k)
         block('pietra', 0, 1.07, 4.18, 7.33, .3, -.65)
         for (const x of [-1.95, 1.95]) block('calce', x, 1.08, .31, 7.3, .61, .26)
         block('calce', 0, 8.06, 4.26, .36, .65, .26)

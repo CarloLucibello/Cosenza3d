@@ -89,7 +89,10 @@ vec3 squarePaving(vec2 p,float px) {
   }
   float ragged=(sqNoise(p*2.1+5.)-.5)*.07;
   float slabs=smoothstep(-3.6-px,-3.6+px,off+ragged)*(1.-smoothstep(2.15-px,2.15+px,off+ragged))*smoothstep(.5-px,.5+px,abs(off+ragged*.5));
-  float kerb=1.-smoothstep(-3.6-px,-3.6+px,off+ragged);
+  // Up Via Salfi, above the mouth of the square, the street is round cobbles from wall to wall (C3D-61476AA8, foto 8).
+  float mouth=smoothstep(27.,28.5,p.y);
+  slabs*=mouth;
+  float kerb=(1.-smoothstep(-3.6-px,-3.6+px,off+ragged))*mouth;
   if (kerb>0. && at.y>-1. && at.x<4.) color=mix(color,vec3(.225,.215,.2)*(.85+.3*patchy),kerb*.75);
   if (slabs>0.) {
     color=mix(color,sqBasalt(vec2(along,off),px)*(.84+.2*broad+.14*patchy),slabs);

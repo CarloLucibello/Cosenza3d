@@ -2,10 +2,11 @@ import * as THREE from 'three'
 import { palazzi } from '../corso/palazzo.ts'
 import { pavement, ribbon, type Slab } from '../corso/paving.ts'
 import type { Look, Palazzo } from '../corso/types.ts'
-import type { Ground, Obstacle, Point } from '../geo.ts'
+import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { accendi } from '../lampade.ts'
 import type { Place } from '../places.ts'
 import { backlit } from '../superfici.ts'
+import { addPlants, kinds, plant } from '../vegetation.ts'
 import { facciata, FacadeKit } from './facciata.ts'
 import { frame, paint } from './kit.ts'
 import { sign } from './ovest/insegne.ts'
@@ -128,12 +129,28 @@ export default {
     side.block('stone', -3.72, 3.78, .35, .22, .97, .62)
     const [x, z] = side.at(-3.72, .87)
     accendi('hung', [x, street + 3.74, z], { tint: 'amber', radius: 11 })
+    // C3D-91C30C91, photo 11: a brick wall 2 m high with a metal gate stands against the ground floor of the condominium, along the whole front. A cypress
+    // 10 m high stands at its south end, where the survey has a broad-leaved tree, and a young tree held by a stake beside it.
+    {
+      const [, a0, b0] = buildings.find(b => b.id === neighbour + ':3')!.ring, wall = facciata(k, a0, b0, ground(...a0)), gate = -2.2, half = wall.width / 2
+      const piece = (x0: number, x1: number) => {
+        wall.block('mattone', (x0 + x1) / 2, -.4, x1 - x0, 2.4, .62, .2)
+        model.obstacles.push({ ring: wall.footprint((x0 + x1) / 2, x1 - x0, .62, .2), top: ground(...a0) + 2 })
+      }
+      piece(-half, gate - 1.75); piece(gate + 1.75, half)
+      for (const x of [gate - 1.75, gate + 1.75]) wall.block('mattone', x, -.4, .5, 2.7, .66, .16)
+      wall.panel('cancello', gate, 0, 3.0, 2.15, .44)
+      for (let i = 0; i < 11; i++) wall.block('cancello', gate - 1.4 + i * .28, .1, .04, 2.0, .5, .42)
+      model.obstacles.push({ ring: wall.footprint(gate, 3.5, .66, .2), top: ground(...a0) + 2.1 })
+      const rand = random(8821), trees = [[-238.8, -884.5, kinds.cypress, 100, 13], [-240.6, -891.5, kinds.broadleaf, 34, 9]] as const
+      addPlants(trees.map(([x, z, kind, h, crown]) => plant(x, ground(x, z) - .05, z, kind, h, rand, kind === kinds.cypress ? 1 : .7, crown)))
+    }
     const lastre = piazza(k, ground, model.obstacles)
     lastre.userData.range = mobile ? 150 : 400
     model.object.add(lastre)
     model.object.add(k.build({
       stone: paint(0xbfb39a), iron: paint(0x484441, 'smooth'), veranda: paint(0x5b4437, 'smooth'), frame: paint(0x3a2c25, 'smooth'), wood: paint(0x9a7b55, 'smooth'), soil: paint(0x5a4a3a, 'smooth'), bush: paint(0x5d6f43, 'smooth'),
-      steel: paint(0x989d9e, 'smooth'), lit: backlit(paint(0xe4eff5, 'smooth')),
+      steel: paint(0x989d9e, 'smooth'), lit: backlit(paint(0xe4eff5, 'smooth')), mattone: paint(0x93523f), cancello: paint(0x34373a, 'smooth'),
     }))
     return model
   },

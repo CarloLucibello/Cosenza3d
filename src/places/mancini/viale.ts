@@ -55,20 +55,37 @@ export function passeggiata({ k, obstacles }: Tratto, ground: (x: number, z: num
   }
   canal(8, 130)
   // Low curved walls of dry stone with a travertine coping, beside the start of the footway (C3D-91C30C91, photos 9 and 10).
-  for (const [s, d, r, from, to] of [[17, 7.2, 5, -2.2, -.7]]) {
-    const { p, u } = along(viale, s), [cx, cz] = side(p, u, d), turn = Math.atan2(u[1], u[0])
+  const curved = (centre: P2, r: number, from: number, to: number) => {
     const arc: P2[] = Array.from({ length: 13 }, (_, i) => {
-      const a = turn + from + (to - from) * i / 12
-      return [cx + r * Math.cos(a), cz + r * Math.sin(a)]
+      const a = from + (to - from) * i / 12
+      return [centre[0] + r * Math.cos(a), centre[1] + r * Math.sin(a)]
     })
     const ring = ribbon(arc, .42), top = arc.reduce((sum, q) => sum + ground(...q), 0) / arc.length + .5
     k.prism('pietra', ring, (x, z) => ground(x, z) - .9, top, 'travertino')
     obstacles.push({ ring, top })
   }
-  // Columns of light along the footway, on the side of the lawn (C3D-3DE0B9FF photo 7, C3D-EBC330D3 photos 6 and 7).
+  {
+    const { p, u } = along(viale, 17), turn = Math.atan2(u[1], u[0])
+    curved(side(p, u, 7.2), 5, turn - 2.2, turn - .7)
+  }
+  // The same wall round a half disc of dark beaten earth, at the end of the footway, on its west side (C3D-3DE0B9FF, photo 12: the camera stands inside, the wall is 2.5 m to its left).
+  curved([-256.8, -1191.3], 6, 2.3, 4.7)
+  // Kerb of dark stone blocks, one metre long, along the west edge of the carriageway beside the lawns (C3D-71F8A555, photos 9 and 10).
+  // The edge is the axis of the road, at x = -282 + 50 (z + 1388) / 282, and 3.95 m to the west of it.
+  const edge = (z: number): P2 => [-282 + 50 * (z + 1388) / 282 - .9847 * 3.95, z + .1746 * 3.95]
+  slabs.push({ ring: ribbon([edge(-1330), edge(-1235)], .3), color: '#4b4a4c', kind: 'band', lift: .05 })
+  // A low wall of bare concrete, 0.8 m high, runs along the west edge of the cycle lane and holds the row of parked cars (C3D-3DE0B9FF, photos 11 and 12).
+  // The lane is at x = -271.5 + .17 (z + 1195), read on the orthophoto of 2024 and on the game.
+  const wall = (z: number): P2 => [-273.3 + .17 * (z + 1195), z]
+  for (let z = -1232; z < -1172; z += 12) {
+    const ring = ribbon([wall(z), wall(Math.min(z + 12, -1172))], .3), top = ring.reduce((sum, q) => sum + ground(...q), 0) / ring.length + .8
+    k.prism('stone', ring, (x, zz) => ground(x, zz) - .3, top, 'stone')
+    obstacles.push({ ring, top })
+  }
+  // Columns of light along the footway, on both sides, each side half a step after the other (C3D-3DE0B9FF photo 7, C3D-91C30C91 photo 10).
   const total = length(viale)
-  for (let s = 14, i = 0; s < total - 8; s += 16, i++) {
-    const { p, u } = along(viale, s), [x, z] = side(p, u, -2.6), y = ground(x, z)
+  for (let s = 14, i = 0; s < total - 8; s += 8, i++) {
+    const { p, u } = along(viale, s), [x, z] = side(p, u, i % 2 ? 2.6 : -2.6), y = ground(x, z)
     const hex = (r: number): P2[] => Array.from({ length: 6 }, (_, j) => [x + r * Math.cos(j * Math.PI / 3), z + r * Math.sin(j * Math.PI / 3)])
     k.prism('steel', hex(.06), y - .1, y + 3.7)
     k.prism('lit', hex(.13), y + 3.6, y + 4.4, 'steel')

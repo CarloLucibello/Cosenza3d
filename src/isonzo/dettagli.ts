@@ -147,6 +147,21 @@ export function dettagli(ground: Ground, mobile = false) {
       trees.push(plant(x, ground(x, z) + PAVEMENT - .05, z, kinds.broadleaf, 26 + Math.floor(rand() * 5), rand, .47))
     }
   }
+  // Via Monte Santo north of the crossing with via Isonzo: the survey has the row of the west pavement, the east one is missing (C3D-434BA73C, photo 17).
+  // Round evergreen crowns about 7 m high, one every 9 m in pits beside the kerb.
+  const round = (x: number, z: number, height: number, crown: number) => {
+    const tree = plant(x, ground(x, z) + PAVEMENT - .05, z, kinds.broadleaf, height, rand, 1, crown)
+    tree[7] *= .8; tree[8] *= .85; tree[9] *= .8
+    trees.push(tree)
+  }
+  const axis: [number, number][] = [[-438.6, -675], [-449, -706], [-478, -790]], bend = Math.hypot(axis[1][0] - axis[0][0], axis[1][1] - axis[0][1])
+  for (const s of [13, 22, 31, 40, 49.5]) {
+    const [a, b, along] = s < bend ? [axis[0], axis[1], s] : [axis[1], axis[2], s - bend], length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const [dx, dz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+    round(a[0] + dx * along - dz * 4.6, a[1] + dz * along + dx * 4.6, 70 + Math.floor(rand() * 10), 26 + Math.floor(rand() * 4))
+  }
+  // The two trees of the west pavement nearest to the crossing are in the survey but the obstacles of the pavement take them away.
+  for (const [x, z, h, crown] of [[-446, -683, 59, 23], [-449, -695.5, 77, 34]]) round(x, z, h, crown)
   addPlants(trees)
 
   const group = k.build({

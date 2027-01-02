@@ -165,7 +165,7 @@ export function riverbed(lattice:Lattice) {
     const path=channels[owner[i]-1]
     for (let j=Math.max(0,index[i]-5);j<=Math.min(path.length-1,index[i]+5);j++) need[owner[i]-1][j]=1
   }
-  const [head,xs,zs,ys,halves,alongs,sides,faces,tops]=Array.from({length:9},()=>new Bytes())
+  const [head,xs,zs,ys,halves,alongs,sides,faces,tops,shelves]=Array.from({length:10},()=>new Bytes())
   head.varint(channels.length)
   const mm=(v:number)=>Math.round(v*1000)
   channels.forEach((path:Channel,p)=>{
@@ -178,7 +178,7 @@ export function riverbed(lattice:Lattice) {
       else runs.push([j,1])
     }
     head.varint(runs.length)
-    let end=0, x=0, z=0, y=0, half=0, al=0, left=0, leftTop=0, right=0, rightTop=0
+    let end=0, x=0, z=0, y=0, half=0, al=0, left=0, leftTop=0, right=0, rightTop=0, shelf=0
     for (const [from,n] of runs) {
       head.varint(from-end)
       head.varint(n)
@@ -191,13 +191,14 @@ export function riverbed(lattice:Lattice) {
         halves.zig(mm(q.half)-half); half=mm(q.half)
         alongs.zig(mm(q.along)-al); al=mm(q.along)
         const [l,r]=q.walls ?? [undefined,undefined]
-        sides.varint((l?1:0)|(r?2:0))
-        if (l) { faces.zig(mm(l[0])-left); left=mm(l[0]); tops.zig(mm(l[1])-leftTop); leftTop=mm(l[1]) }
-        if (r) { faces.zig(mm(r[0])-right); right=mm(r[0]); tops.zig(mm(r[1])-rightTop); rightTop=mm(r[1]) }
+        // Bits 4 and 8: the wall has a shelf at its foot, whose height is in a column of its own.
+        sides.varint((l?1:0)|(r?2:0)|(l?.[2]!==undefined?4:0)|(r?.[2]!==undefined?8:0))
+        if (l) { faces.zig(mm(l[0])-left); left=mm(l[0]); tops.zig(mm(l[1])-leftTop); leftTop=mm(l[1]); if (l[2]!==undefined) { shelves.zig(mm(l[2])-shelf); shelf=mm(l[2]) } }
+        if (r) { faces.zig(mm(r[0])-right); right=mm(r[0]); tops.zig(mm(r[1])-rightTop); rightTop=mm(r[1]); if (r[2]!==undefined) { shelves.zig(mm(r[2])-shelf); shelf=mm(r[2]) } }
       }
     }
   })
-  return [cells,own,idx,head,xs,zs,ys,halves,alongs,sides,faces,tops].map(b=>b.bytes)
+  return [cells,own,idx,head,xs,zs,ys,halves,alongs,sides,faces,tops,shelves].map(b=>b.bytes)
 }
 
 /** Vertices where the water stands over the survey. */

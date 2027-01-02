@@ -3,7 +3,7 @@ import { riverGround, type Lattice } from '../riverbed.ts'
 import { rampGround, underpass } from '../westRamp.ts'
 import { deckProfile, deckSurface, type Deck } from '../walk/deck.ts'
 import { footway, treadMargin } from '../walk/footway.ts'
-import type { Channel, Ground, Point } from '../geo.ts'
+import type { Channel, Ground, Point, Wall } from '../geo.ts'
 
 /**
  * What stops the drone and whoever walks, as the build writes it (src/blocchi/impacchetta.ts) and the game reads it: the functions of x and z
@@ -159,11 +159,11 @@ function riverbed(grid:Grid,c:Uint8Array[]) {
     owner[i]=o
     if (o) index[i]=previous=previous+idx.zig()
   }
-  const [head,xs,zs,ys,halves,alongs,sides,faces,tops]=c.slice(3).map(b=>new Cursor(b))
+  const [head,xs,zs,ys,halves,alongs,sides,faces,tops,shelves]=c.slice(3).map(b=>new Cursor(b))
   const channels:Channel[]=[]
   for (let paths=head.varint();paths>0;paths--) {
     const length=head.varint(), last=head.zig()/1000, path=Object.assign(new Array(length),{weirs:[]}) as Channel
-    let x=0, z=0, y=0, half=0, along=0, left=0, leftTop=0, right=0, rightTop=0, end=0
+    let x=0, z=0, y=0, half=0, along=0, left=0, leftTop=0, right=0, rightTop=0, shelf=0, end=0
     for (let runs=head.varint();runs>0;runs--) {
       const start=end+head.varint(), n=head.varint()
       end=start+n
@@ -173,9 +173,9 @@ function riverbed(grid:Grid,c:Uint8Array[]) {
         y+=ys.zig()
         half+=halves.zig()
         along+=alongs.zig()
-        const s=sides.varint(), walls:[[number,number]|undefined,[number,number]|undefined]=[undefined,undefined]
-        if (s&1) { left+=faces.zig(); leftTop+=tops.zig(); walls[0]=[left/1000,leftTop/1000] }
-        if (s&2) { right+=faces.zig(); rightTop+=tops.zig(); walls[1]=[right/1000,rightTop/1000] }
+        const s=sides.varint(), walls:[Wall|undefined,Wall|undefined]=[undefined,undefined]
+        if (s&1) { left+=faces.zig(); leftTop+=tops.zig(); walls[0]=[left/1000,leftTop/1000]; if (s&4) { shelf+=shelves.zig(); walls[0][2]=shelf/1000 } }
+        if (s&2) { right+=faces.zig(); rightTop+=tops.zig(); walls[1]=[right/1000,rightTop/1000]; if (s&8) { shelf+=shelves.zig(); walls[1][2]=shelf/1000 } }
         path[j]={x:x/1000,z:z/1000,y:y/1000,half:half/1000,along:along/1000,walls}
       }
     }

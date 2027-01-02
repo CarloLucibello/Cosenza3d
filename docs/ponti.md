@@ -9,6 +9,7 @@ I tracciati partono dalle geometrie OSM in `public/data/network.json`, corretti 
 | Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 → 91 m; tag 3,1 m | da 231,5 a 233,1 m, quasi piano; l'asse OSM è spostato di circa 2 m | Impalcato 4,1 m; due travi a traliccio fitto alte circa 2,3 m, rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce. |
 | Ponte Alarico, ID 36913600 | 115 → 126 m; tag 12,5 m | 238,4 m, orizzontale, 13,6 m sopra l'acqua | Tre arcate da 28 m con oculi sopra le pile, un arco minore a ovest, parapetto a blocchi. |
 | Ponte dei Pignatari, ID 120661967 | 47 → 50 m; tag 5,1 m, resa 7,1 m | da 241,7 a 237,5 m | Arco in calcestruzzo da 21 m con colonne sul dorso e due campate piane ai lati; carreggiata a lastre fra due marciapiedi; scala verso il lungofiume. |
+| Ponte Mario Martire, ID 460762026 | 35 m; resa 12,2 m fra le facce esterne dei parapetti | da 234,2 a 233,85 m, con un colmo di 234,75 m | Carreggiata di 6,1 m, marciapiedi in mattoni a spina di pesce, parapetti di calcestruzzo con quattro lastre orizzontali e un pilastro di mattoni a ogni estremità. |
 
 ## Quote e collisioni
 
@@ -31,6 +32,12 @@ Il controllo geometrico usa il terreno effettivo di `landscape()` e verifica il 
 `footbridges()` in `src/impalcati.ts` calcola la quota del cammino sugli impalcati stradali e pedonali. Esclude autostrade e ferrovie, lascia 45 cm per lato ai parapetti e raccorda gli imbocchi al terreno. Fuori dall’impalcato e dai raccordi restituisce `-Infinity`. Il percorso a piedi usa quindi i controlli ordinari su argini e acqua.
 
 Il test in `tests/world.test.mjs` attraversa il Ponte Alarico e il Ponte dei Pignatari a intervalli di 10 cm e controlla i raccordi su entrambe le sponde. Presso gli argini la pendenza può essere elevata perché l’impalcato segue il rilievo misurato.
+
+## Ponte Mario Martire
+
+Le foto sono `C3D-E014CA93`, 3 e 4. L’asse OSM è circa 2 m troppo a est e la strada è larga 9 m: asse, larghezza e quote misurati su LiDAR e ortofoto 2024 stanno in `src/martire.ts`, e `measuredBridge` in `src/impalcati.ts` li mette al posto di quelli di `network.json`. L’altezza del parapetto (circa 1,06 m sul marciapiede), lo spessore delle lastre e il passo dei pilastrini sono stimati.
+
+Il rilievo ha il suolo nudo sotto l’impalcato: `martireGround` alza la strada fino al ponte negli ultimi 15 m a nord e 12 m a sud. Muri d’ala, ringhiera della piazzetta e canneto sono in `src/places/ponte-martire.place.ts`. Il muro della riva destra, la banchina erbosa e il camminamento ai suoi piedi vengono dal terzo numero di `r` in `network.json`, che `scripts/streets.py` prende da `WALLS_ON_PHOTOS`.
 
 ## Ponte Alarico
 

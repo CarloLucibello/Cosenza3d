@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BoxGeometry, Color, Group, Mesh, MeshLambertMaterial, Scene, Texture, Vector3 } from 'three'
 import { joinModels } from '../src/join.ts'
+import { nearby } from '../src/places/kit.ts'
 import { waterways } from '../src/landscape.ts'
 
 const meshes=scene=>{ const list=[]; scene.traverse(o=>{ if (o.isMesh) list.push(o) }); return list }
@@ -80,4 +81,19 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
     for (const level of [half,far]) assert.ok(Math.abs(level.area/near.area-1)<.01,JSON.stringify({near,half,far}))
     assert.ok(half.triangles<near.triangles/2 && far.triangles<half.triangles/2,JSON.stringify({near,half,far}))
   })
+})
+
+test('Gli oggetti che si vedono solo da vicino si uniscono prima di ricevere la distanza',()=>{
+  const parent=new Group(), model=new Group(), red=new Mesh(new BoxGeometry(1,1,1),new MeshLambertMaterial({color:0xaa0000})), blue=new Mesh(new BoxGeometry(1,1,1),new MeshLambertMaterial({color:0x0000aa}))
+  blue.position.x=4
+  model.add(red,blue)
+  parent.add(model)
+  parent.updateMatrixWorld(true)
+  const drawn=corners(meshes(parent))
+  nearby(model,150)
+  parent.updateMatrixWorld(true)
+  assert.equal(model.parent,parent)
+  assert.equal(meshes(parent).length,1)
+  assert.equal(meshes(parent)[0].userData.range,150)
+  assert.deepEqual(corners(meshes(parent)),drawn)
 })

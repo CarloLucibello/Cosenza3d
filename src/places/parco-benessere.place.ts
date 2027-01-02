@@ -1,30 +1,40 @@
 import { Group } from 'three'
+import { palazzi } from '../corso/palazzo.ts'
 import type { Obstacle } from '../geo.ts'
 import type { Place } from '../places.ts'
 import { backlit } from '../superfici.ts'
 import { FacadeKit } from './facciata.ts'
 import { paint } from './kit.ts'
 import { capanno, capannoGraffiti } from './mancini/capanno.ts'
-import { carrozzeria, condominio, latoOvest } from './mancini/carrozzeria.ts'
-import { deposito, latoEst, portici, uffici, vetrine } from './mancini/portici.ts'
+import { carrozzeria, condominio, latoOvest, nuovo, palazzina } from './mancini/carrozzeria.ts'
+import { deposito, latoEst, portici, testata, uffici, vetrine } from './mancini/portici.ts'
+import { tenda, torrino } from './mancini/dettagli.ts'
 import { cantiere, torre } from './mancini/torre.ts'
 import { curva, vetrata } from './mancini/vetrata.ts'
+import { verde } from './mancini/verde.ts'
 import { passeggiata } from './mancini/viale.ts'
 
 export default {
   name: 'parco-benessere',
-  replace: [...cantiere, ...latoOvest, ...latoEst, ...curva, uffici, capanno],
+  replace: [...cantiere, ...nuovo, ...latoOvest, ...latoEst, ...curva, uffici, capanno],
   build(ground, buildings, mobile) {
     const k = new FacadeKit(mobile), obstacles: Obstacle[] = [], object = new Group()
     const t = { ground, k, obstacles, part: (id: string) => buildings.find(b => b.id === id)! }
     torre(t)
     carrozzeria(t, object)
-    condominio(t, object, mobile)
+    // One group for the two, so that they share their draw calls.
+    const houses = palazzi([{ replace: [], palazzi: [condominio(t), palazzina(t)] }], ground, mobile, false, mobile ? 145 : 450)
+    object.add(houses.object)
+    obstacles.push(...houses.obstacles)
     deposito(t)
     portici(t)
+    testata(t)
     vetrata(t)
     vetrine(t)
     capannoGraffiti(t, object)
+    verde(t)
+    tenda(t)
+    torrino(t)
     const vialetto = passeggiata(t, ground)
     vialetto.userData.range = mobile ? 150 : 400
     object.add(vialetto)
@@ -36,7 +46,7 @@ export default {
       aluminium: paint(0xb8c4c6, 'smooth'), blue: paint(0x334a60, 'smooth'), sky: paint(0x526d7d, 'smooth'),
       burgundy: paint(0x733e42, 'smooth'), silver: paint(0xa6a6aa, 'smooth'), teal: paint(0x397d76, 'smooth'),
       lit: backlit(paint(0xd7e9f4, 'smooth')), lightbox: backlit(paint(0x497ba4, 'smooth')),
-      warm: backlit(paint(0xd39c7b, 'smooth')), pietra: paint(0x9c9484, 'stone'), travertino: paint(0xc2b69a), arbusto: paint(0x566b3f, 'smooth'), verdepalo: paint(0x2f6b4a, 'smooth'), azzurro: paint(0x5c8fc0, 'smooth'), legno: paint(0x5e4a36, 'smooth'),
+      warm: backlit(paint(0xd39c7b, 'smooth')), pietra: paint(0x9c9484, 'stone'), travertino: paint(0xc2b69a), arbusto: paint(0x566b3f, 'smooth'), verdepalo: paint(0x2f6b4a, 'smooth'), azzurro: paint(0x5c8fc0, 'smooth'), legno: paint(0x5e4a36, 'smooth'), tela: paint(0xe4e2da, 'smooth'), intonaco: paint(0xdccdb0), vetro: paint(0x2f3a40, 'smooth'), faro: backlit(paint(0xf1f1ea, 'smooth')),
     }))
     return { object, obstacles }
   },

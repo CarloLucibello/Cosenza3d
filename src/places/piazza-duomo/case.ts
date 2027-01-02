@@ -25,12 +25,14 @@ const block: Block = {
       name: 'Palazzo giallo di Piazza Duomo',
       ring: [[70.45, 29.14], [87.03, 23.22], [86.95, 14.71], [68.96, 23.21]],
       street: 247, ground: 4.32, floor: 4.06, floors: 3,
-      look: { ...old, wall: '#d9bb91', trim: '#e4d6be', base: '#d6b498', frames: brown, blind: '#4d2d2c', bands: true, hood: true, rail: 'iron', brackets: true, balconyOut: .6 },
+      look: { ...old, wall: '#d9a98a', trim: '#e7d9c4', base: '#c99f84', frames: brown, blind: '#4d2d2c', bands: true, hood: true, rail: 'iron', brackets: true, balconyOut: .6 },
       sides: {
         0: {
           bayWidths: [6.15, 1.75, 2.3, 1.4, 2.3, .65, 2.3, .76], rows: ['B.B.B.B.', 'C.B.B.B.', 'C.B.B.B.'],
-          shopWidths: [2.1, 3.6, 1.6, 3.5, .5, 2.6, .5, 2.5, .71], shops: '.GEP.G.S.',
-          storeys: [{ wall: '#dcb598', trim: '#e9e0d0' }, { wall: '#dfb67c' }],
+          shopWidths: [2.1, 3.6, 1.6, .65, 2.2, 1.95, 1.25, 1.75, 1.15, 1.35], shops: '.GE.P.G.S.',
+          storeys: [{ wall: '#dcab8e', trim: '#ece2d0' }, { wall: '#d8a282' }],
+          // The long dark board over the wooden door and the shutter (C3D-61476AA8, foto 17).
+          fascia: { labels: [''], color: '#3a2a22', background: '#3a2a22', start: 7.2 },
         },
         1: { ...alley }, 2: { blank: true }, 3: { rows: ['W', 'B', 'B'], shops: '.' },
       },
@@ -55,7 +57,8 @@ const block: Block = {
       name: 'Testata di via Salfi',
       ring: [[65.45, 9.2], [65.22, 10.07], [64.58, 10.72], [63.7, 10.95], [62.83, 10.72], [62.18, 10.07], [61.95, 9.2], [62.18, 8.32], [62.83, 7.68], [63.7, 7.45], [64.58, 7.68], [65.22, 8.32]],
       street: 246.3, ground: 4.1, floor: 3.95, floors: 2,
-      look: { ...old, wall: '#b3a28a', trim: '#b3a28a', base: null },
+      // Irregular masonry with the plaster fallen and moss on the lower part (C3D-61476AA8, foto 8).
+      look: { ...old, wall: '#8e8a72', trim: '#8e8a72', base: null, brick: true },
       sides: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, { blank: true, ...i ? {} : { run: 12 } }])),
       roof: { kind: 'flat', color: '#8a7d70', attic: .5 },
     },
@@ -98,16 +101,19 @@ const block: Block = {
       name: 'Palazzo grigio di Piazza Duomo',
       ring: [[70.79, 53.05], [80.05, 56.45], [89.85, 62.9], [83.77, 69.79], [78.92, 71.94], [71.46, 70.44], [66.49, 69.44], [69.64, 64.05], [67.94, 63.87], [70.79, 62.33]],
       street: 249, ground: 3.77, floor: 5.05, floors: 4, heights: [2.7, 5.05, 5.05, 5.05],
-      look: { ...old, wall: '#d5c7b0', trim: '#c6b9a3', base: '#c4b8a5', frames: '#e6e2d8', quoins: '#d5c8b0', balconyOut: .62, balconyWidth: 1.9, brackets: true },
+      // Worn pink plaster and white frames (C3D-61476AA8, foto 1, 2, 9, 10, 23, 24).
+      look: { ...old, wall: '#d3b8a3', trim: '#e2d6c6', base: '#c9b6a4', frames: '#efece4', quoins: '#d5c8b0', balconyOut: .62, balconyWidth: 1.9, brackets: true },
       sides: {
         0: {
           run: 2, bayWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, 1.25, 2.4, 1.9, 2.4, 1.05],
           // Mezzanine with small windows, three floors of balconies; the attic is a separate volume (C3D-61476AA8, foto 24).
-          rows: ['.W.W.W.W.W.W.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.'],
+          // On the top floor a small window with louvres over the pier beside the garage.
+          rows: ['.W.W.W.W.W.W.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.', '.B.B.B.B.BWB.'],
           shopWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, .9, 3.1, 1.6, 2.6, 1.05], shops: '.P.G.Q.Q.S.G.',
           storeys: [{ frames: brown }, undefined, undefined, { shutters: '#5c5a4c', hood: true, rail: 'iron' }],
         },
-        2: { rows: ['WWW', 'BWB', 'BWB', 'BWB'], shops: 'WPW' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true }, 9: { blank: true },
+        // The front on the lane of the fish shop: a long iron balcony with plants on the first floor, single small balconies above (C3D-06182889, foto 2, 3).
+        2: { rows: ['WWW', 'CCC', 'WBW', 'BWW'], shops: 'WPW' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true }, 9: { blank: true },
       },
       roof: { kind: 'flat', color: '#887767', attic: .9 },
     },
