@@ -20,6 +20,14 @@ test('Fotografa e il gioco conservano la vista con percorsi relativi', () => {
     assert.equal(readView(new URLSearchParams({ view: input })), null)
 })
 
+test('dalla Mappa 3D Fotografa si apre sul luogo guardato e riporta alla camera di prima', () => {
+  const camera = '-18,416,436,326,-16', luogo = '-77,416,346,326,-16'
+  const foto = new URLSearchParams({ mappa3d: camera, etichette: '0', view: luogo })
+  const mappa = new URL(gameHref(readView(foto), false, foto), 'https://example.org/cosenza/')
+  assert.equal(mappa.pathname, '/cosenza/gioca.html')
+  assert.deepEqual(Object.fromEntries(mappa.searchParams), { mappa3d: camera, etichette: '0' })
+})
+
 test('le coordinate di una foto si leggono in gradi decimali e senza GPS restano vuote', () => {
   const position = { latitude: 39.2931, longitude: 16.2562 }
   for (const input of ['39.2931, 16.2562', ' 39.2931 16.2562 ', '39.2931;16.2562', gpsText(position)])

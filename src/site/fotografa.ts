@@ -33,7 +33,8 @@ if (retryLocation) history.replaceState(null, '')
 if (view) {
   const game = el<HTMLAnchorElement>('photo-game')
   game.href = fromApp ? 'cosenza3d://gioco' : gameHref(view, address.has('piedi'), address)
-  game.textContent = 'Torna al gioco'
+  if (address.get('mappa3d')) game.innerHTML = '<span><span>Torna alla </span>Mappa 3D</span>'
+  else game.textContent = 'Torna al gioco'
   game.classList.add('return')
   if (!fromApp && document.referrer === game.href && history.length > 1) {
     game.onclick = event => {

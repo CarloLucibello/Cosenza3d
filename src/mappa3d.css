@@ -14,13 +14,16 @@
   color:white;background:var(--dark);box-shadow:var(--shadow);border:1px solid #fff4;
 }
 #map3d .primary { color:var(--ink);background:var(--gold);border-color:transparent }
-.map-home,#map-back,#map-list,#map-zoom,#map-turn,#map-centre,#map-name,#map-hint,#map-status,#map-credits { position:absolute }
-.map-home,#map-back,#map-list { top:var(--top) }
+.map-home,#map-back,#map-tools,#map-zoom,#map-turn,#map-centre,#map-name,#map-hint,#map-status,#map-lesson,#map-credits { position:absolute }
+.map-home,#map-back,#map-tools { top:var(--top) }
 .map-home,#map-back,#map-centre,#map-name,#map-credits { left:var(--left) }
 .map-home { display:flex;align-items:center;gap:8px;font-weight:750;border-radius:13px;text-decoration:none;padding:0 15px }
-#map-list,#map-zoom,#map-turn { right:var(--right) }
+#map-tools,#map-zoom,#map-turn { right:var(--right) }
 #map-zoom,#map-centre,#map-name { bottom:var(--bottom) }
-#map-hint { top:var(--top) }
+#map-hint,#map-status,#map-lesson { top:calc(var(--top) + 62px) }
+#map-tools { display:flex;gap:8px }
+#map-labels[aria-pressed=true] svg { color:var(--gold) }
+#map-labels[aria-pressed=true] path { display:none }
 #map-back span { font-size:24px;line-height:1 }
 #map-zoom { display:flex;gap:8px }
 #map3d #map-turn { bottom:calc(var(--bottom) + 60px);width:72px;height:72px;padding:0;border-radius:50%;touch-action:none;cursor:grab;perspective:160px }
@@ -38,7 +41,6 @@
 #map-name { font-size:clamp(18px,3vw,26px);max-width:calc(100% - var(--left) - var(--right) - 124px);letter-spacing:-.5px }
 #map-hint,#map-status { left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:17px;font-weight:650;pointer-events:none }
 #map-credits { bottom:var(--foot);line-height:24px;padding:0 8px;border-radius:7px;background:#142835b8;color:white;font-size:11px;font-weight:650;text-decoration:none;white-space:nowrap }
-#map-status { top:calc(var(--top) + 60px) }
 #map-status:empty { display:none }
 #map3d #map-surface button {
   position:absolute;top:0;left:0;padding:0 14px;min-height:44px;white-space:nowrap;touch-action:none;
@@ -49,25 +51,87 @@
   width:3px;height:18px;
 }
 #map-surface button::after { top:calc(100% + 10px);width:11px;height:11px;border-radius:50%;background:var(--gold);border:3px solid var(--ink) }
-#map-places { padding:0 20px 20px;background:#172b38;max-width:min(500px,94vw);scroll-padding-top:80px }
-#map-places>div { display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#172b38;padding:12px 0 }
-#map-places h2 { font-size:23px }
-#map-places h3 { font-size:17px;color:var(--gold);margin:14px 0 7px }
+.map-dialog { padding:0 20px 20px;background:#172b38;max-width:min(500px,94vw);scroll-padding-top:80px }
+.map-dialog>div { display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;background:#172b38;padding:12px 0 }
+#map3d .map-close { box-shadow:none }
+.map-dialog h2 { font-size:23px }
+.map-dialog h3 { font-size:17px;color:var(--gold);margin:14px 0 7px }
 #map3d #map-places section button { display:flex;width:100%;padding:10px 0;text-align:left;justify-content:space-between;border:0;border-bottom:1px solid #fff3;box-shadow:none;background:none;border-radius:0 }
 #map-places section button::after { content:'';width:8px;height:8px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-right:6px;flex:none }
+#map-guide { max-width:min(600px,94vw) }
+#map-guide ul { list-style:none;margin:0;padding:0;display:grid;column-gap:28px }
+#map-guide li { display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #fff3 }
+#map-guide li>div { flex:1 }
+#map-guide li>svg { width:48px;height:48px;stroke-width:2 }
+#map-guide li>.small { width:26px;height:26px;margin:0 11px;stroke-width:1.75;color:var(--gold) }
+#map-guide h3 { margin:0;color:white }
+#map-guide p { font-size:15px;line-height:1.4;color:#d7e1e9 }
+#map-guide li>span { display:flex;gap:3px }
+#map-lesson-start { width:100%;margin-top:10px }
+@media (min-height:481px) {
+  #map3d #map-lesson-start { position:sticky;bottom:0;box-shadow:0 0 0 20px #172b38 }
+}
+#map-lesson {
+  left:50%;transform:translateX(-50%);width:min(440px,calc(100% - var(--left) - var(--right)));
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:12px;
+  background:var(--dark);box-shadow:var(--shadow);border:1px solid #fff4;border-radius:15px;transition:border-color .2s;touch-action:none;
+}
+#map-lesson-body { grid-row:1/3;display:flex;align-items:center;gap:12px }
+#map-lesson-body svg { width:54px;height:54px;stroke-width:2 }
+#map-lesson .full,#map-guide .full { fill:var(--gold);stroke:none }
+#map-lesson h2 { font-size:19px;letter-spacing:-.4px }
+#map-lesson p { margin-top:3px;font-size:16px;line-height:1.35 }
+#map3d #map-lesson-close { justify-self:end;width:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none }
+#map-lesson[data-done] { border-color:#9df4c8 }
+#map-lesson[data-done] h2 { color:#9df4c8 }
+#map-lesson[data-done] h2::after { content:' ✓' }
+.learning #map-status { top:auto;bottom:calc(var(--bottom) + 62px) }
 #map3d:not(.pointer) :focus-visible { outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 7px var(--ink) }
 #map3d.pointer :focus-visible { outline:0 }
 @media (hover:hover) {
   #map3d button:enabled:hover,.map-home:hover,#map-credits:hover { background:#294857 }
-  #map3d .primary:hover,#map3d #map-surface button:hover { background:#ffda7c }
+  #map3d .primary:enabled:hover,#map3d #map-surface button:hover { background:#ffda7c }
   #map3d #map-places section button:hover { color:var(--gold) }
 }
+#map3d #map-full { width:50px;padding:0 }
 @media (max-width:840px) {
-  #map-hint { top:calc(var(--top) + 62px);min-height:0;font-size:16px }
+  #map-hint { min-height:0;font-size:16px }
+}
+@media (max-width:880px) {
+  #map-tools button:not(#map-photo) span { display:none }
+  #map3d :is(#map-labels,#map-help) { width:50px;padding:0 }
+}
+@media (min-width:561px) and (max-width:700px) {
+  #map-photo span { display:none }
+  #map3d #map-photo { width:50px;padding:0 }
+}
+@media (max-width:560px) {
+  #map-tools { flex-direction:column;align-items:flex-end }
+  #map-list { order:-1 }
+  .learning #map-tools button:not(#map-list) { display:none }
+  #map-hint,#map-status { left:var(--left);right:calc(var(--right) + 146px);width:auto;max-width:none;transform:none }
+}
+@media (max-width:560px) and (max-height:400px) {
+  #map-tools { display:grid;grid-template-columns:repeat(3,50px) }
+  #map-list { grid-column:1/-1;justify-self:end }
+  #map-photo span { display:none }
+  #map3d #map-photo { width:50px;padding:0 }
+  #map-hint,#map-status { right:calc(var(--right) + 174px) }
+}
+/* There is no room. A screen this small is part of a split one. */
+@media (max-width:560px) and (max-height:400px),(min-width:561px) and (max-width:590px) {
+  #map-full { display:none }
 }
 @media (max-width:360px) {
   #map3d button,.map-home { padding-inline:10px;font-size:16px }
   #map3d #map-zoom button { width:48px }
+}
+@media (min-width:380px) and (max-height:480px) {
+  #map-lesson { left:var(--left);transform:none;width:min(440px,calc(100% - var(--left) - var(--right) - 82px)) }
+}
+@media (max-height:480px) {
+  #map-guide { max-width:min(780px,94vw) }
+  #map-guide ul { grid-template-columns:1fr 1fr }
 }
 @media (max-height:480px) and (max-width:780px) {
   #map-hint { display:none }
