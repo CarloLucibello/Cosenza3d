@@ -233,7 +233,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
   const openings = rows4.flatMap(h => columns.map(s => [s - ww / 2, s + ww / 2, h, h + wh])), corner = [[45.2, 46.3, 13.7, 15.6], [45.2, 46.3, 17.2, 19.15], [45, 46.5, 5.85, 10.2]]
   const high = openings.filter(o => o[2] > 17), low = openings.filter(o => o[2] < 17), deep = mobile ? -.02 : -.3
   e.pierced('slabs', J, e.L, 5, CORNICE, mobile ? [] : corner); e.pierced('slabs', 0, J, 17.5, CORNICE, mobile ? [] : high)
-  e.pierced('ashlar', 0, J, 5, 17.5, mobile ? [] : low, .07); e.flat('stone', 0, J, 17.5, 0, .07, 1); e.side('stone', J, 5, 17.5, 0, .07, 1)
+  e.pierced('ashlar', 0, J, 5, 17.5, mobile ? [] : low, .07); e.flat('stone', 0, J, 17.5, 0, .07, 1); e.flat('stone', 0, J, 5, 0, .07, -1); e.side('stone', J, 5, 17.5, 0, .07, 1)
   for (const [s0, s1, h0, h1] of [...openings, ...corner]) {
     const dark = s0 === 45, out = h0 < 17 && s1 < J ? .07 : 0, near = mobile ? out + .03 : out + deep
     if (!mobile) e.reveal('lava', s0, s1, h0, h1, out, near)
@@ -257,7 +257,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
     const w = elevation(k, ring[6], ring[5], level), LS = w.L, cols = Array.from({ length: 11 }, (_, i) => (LS - 30) / 2 + 3 * i)
     const list = rows4.flatMap(h => cols.map(s => [s - ww / 2, s + ww / 2, h, h + wh])), lowS = list.filter(o => o[2] < 17), highS = list.filter(o => o[2] > 17)
     const [p0, p1] = [LS - 17.6, LS - 8.6], grates = [3.2, 6.2, 9.2, 12.2, 15.2, LS - 5.2, LS - 2].map(s => [s - .65, s + .65, 1.5, 4.6]), court = [p0 + .9, p1 - 1.5, -1, 4.6]
-    w.pierced('slabs', 0, LS, 17.5, CORNICE, mobile ? [] : highS); w.pierced('ashlar', 0, LS, 5, 17.5, mobile ? [] : lowS, .07)
+    w.pierced('slabs', 0, LS, 17.5, CORNICE, mobile ? [] : highS); w.pierced('ashlar', 0, LS, 5, 17.5, mobile ? [] : lowS, .07); w.flat('stone', 0, LS, 5, 0, .07, -1)
     w.flat('stone', 0, LS, 17.5, 0, .07, 1); w.side('stone', 0, 5, 17.5, 0, .07, -1); w.side('stone', LS, 5, 17.5, 0, .07, 1)
     for (const [s0, s1, h0, h1] of list) {
       const out = h0 < 17 ? .07 : 0, near = mobile ? out + .03 : out + deep
