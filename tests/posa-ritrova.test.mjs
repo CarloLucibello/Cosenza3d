@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { concordanza, impostaRicerca, impostaRicercaCatalogo, scegliCaso } from '../scripts/posa/ritrova.mjs'
+import { ottica } from '../scripts/facciate/geometria.mjs'
+import { concordanza, impostaRicerca, impostaRicercaCatalogo, scegliCaso, stimaCamera } from '../scripts/posa/ritrova.mjs'
 
 test('riesce ad affiancare i riscontri e respinge quelli discordi', () => {
   const [unico, concorde, discorde, assente] = concordanza([
@@ -62,4 +63,21 @@ test('sceglie solo un caso sostenuto da due dettagli distinti', () => {
   assert.equal(ambigua.caso, null)
   assert.deepEqual(ambigua.punti, [])
   assert.match(ambigua.motivo, /più casi compatibili/)
+})
+
+test('la stima su uno scatto ritrovato usa l’EXIF locale e i riscontri di lavoro', () => {
+  const size = [1280, 960], vera = { pose: [1, 101.6, 20, 2, 8], roll: 0, fov: 44 }
+  const riferimento = { id: 'fonte', size, camera: { ...vera, pose: [0, 101.6, 20, 0, 8] } }
+  const mondo = [[-7, 100, 0], [8, 100, 0], [-7, 108, 0], [8, 108, 0], [1, 102, 0], [4, 107, 0]]
+  const view = ottica(vera, size)
+  const punti = mondo.map((p, i) => ({ nome: `p${i}`, mondo: p }))
+  const proposte = punti.map(p => ({ nome: p.nome, pixel: view.pixel(p.mondo), riscontri: [] }))
+  const ricerca = { destinazione: { id: 'ritrovata', size, ottica: { fov: 45, scarto: 3 } }, punti: proposte, confronti: [{ foto: 'fonte', abbinamenti: 40 }] }
+  const dati = { foto: [riferimento], punti, muri: {}, suolo: () => 100 }
+  const conExif = stimaCamera(ricerca, dati)
+  const senza = stimaCamera({ ...ricerca, destinazione: { id: 'ritrovata', size } }, dati)
+  assert.ok(Math.abs(conExif.camera.fov - 44) < 1)
+  assert.ok(conExif.risultato.sigma[0].fov < senza.risultato.sigma[0].fov)
+  const falsa = { id: 'ritrovata', size, camera: { ...vera, pose: [900, 101.6, 800, -70, 10] } }
+  assert.deepEqual(stimaCamera(ricerca, { ...dati, foto: [riferimento, falsa] }), conExif)
 })

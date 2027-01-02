@@ -37,6 +37,9 @@ export function verificaManifesto(manifest) {
       errori.push(`${nome}: dimensioni non valide`)
     }
     if (typeof foto.file !== 'string' || !foto.file) errori.push(`${nome}.file mancante`)
+    for (const [k, min, max] of [['focale_35', 11, 200], ['gruppo_ottico', 1, 60]]) {
+      if (foto[k] != null && (!Number.isInteger(foto[k]) || foto[k] < min || foto[k] > max)) errori.push(`${nome}.${k} non valido`)
+    }
     for (const [key, min, max] of [
       ['latitudine', -90, 90], ['longitudine', -180, 180], ['gps_precisione', 0, Infinity],
       ['direzione', 0, 360], ['inclinazione', -90, 90],

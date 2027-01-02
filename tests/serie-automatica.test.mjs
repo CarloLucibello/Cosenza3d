@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { muroDi, sagome } from '../scripts/facciate/citta.mjs'
-import { ottica, parete } from '../scripts/facciate/geometria.mjs'
+import { applica, inversa, omografiaDaPosa, ottica, parete, prodotto } from '../scripts/facciate/geometria.mjs'
 import { cartaSerie } from '../scripts/regia/leggi.mjs'
+import { componi, prospettoDi } from '../scripts/regia/muro.mjs'
 import { automatizza } from '../scripts/serie/automatica.mjs'
+import { misuraFronte } from '../scripts/raccolta/aperture.mjs'
 import { misuraFile } from '../scripts/serie/prospetti.mjs'
 import { makeBatch } from '../src/buildings.ts'
 import { apartmentBlock, buildingLooks, houseKey } from '../src/palazzi.ts'
@@ -84,6 +86,55 @@ test('rifiuta una posa ambigua, un GPS incompatibile o punti concentrati in un a
   const lontana = await automatizza(gps, [coppia], manifest, () => posa)
   assert.equal(lontana.gruppi[0].prospetto, undefined)
   assert.ok(lontana.gruppi[0].motivi.includes('Posa lontana dal GPS'))
+})
+
+test('usa la posa indipendente già disponibile e passa il prospetto verificato alla Regia', async () => {
+  const [a, b] = [foto('a'), foto('b')], size = [a.larghezza, a.altezza]
+  const altra = { ...camera, pose: [-502.67, 237.07, -1223.30, 172.51, 7.03] }
+  const versoA = prodotto(omografiaDaPosa(camera, size, muro), inversa(omografiaDaPosa(altra, size, muro)))
+  const versoB = inversa(versoA)
+  b.allineamento.relativa = versoA
+  b.proposte.cielo = { y: [0] }
+  b.proposte.oggetti = oggetti.map(o => {
+    const contorno = o.contorno.map(p => applica(versoB, p)), xs = contorno.map(p => p[0]), ys = contorno.map(p => p[1])
+    return { ...o, contorno, riquadro: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }
+  })
+  const chiamate = [], consultate = []
+  const leggi = (candidate, consulta) => automatizza([a, b], [coppia], manifest,
+    f => { chiamate.push(f.id); return posa },
+    f => { consultate.push(f.id); return consulta ?? { ...posa, candidate: [candidate] } })
+  const { gruppi: [g], fronti: [r] } = await leggi(altra)
+  assert.deepEqual(chiamate, ['a'])
+  assert.deepEqual(consultate, ['b'])
+  assert.deepEqual(g.correzione?.foto, ['a', 'b'])
+  assert.ok(g.correzione.aperture.every(a => a.correzione && a.residui.every(r => r.indipendente.massimoPx < .01)))
+  assert.ok(g.correzione.scartoCampateM < .002)
+  const carta = cartaSerie(a, r, g, {})
+  assert.equal(carta.fiducia, 'alta')
+  assert.deepEqual(prospettoDi(carta), g.correzione.prospetto)
+  assert.equal(componi(carta, { piani: 5 }, a.proposte.oggetti).correzione, undefined)
+
+  const fotoFronte = [a, b].map(({ id, sha256 }) => ({ id, sha256, size, file: id + '.jpg' }))
+  const scatti = fotoFronte.map(({ id }) => ({ foto: id }))
+  const fronte = { foto: fotoFronte, muri: [{ sagoma: edificio, lato: 5, foto: scatti }, { sagoma: edificio, lato: 4, foto: scatti.slice(0, 1) }] }
+  const [letto, singolo] = await misuraFronte(fronte, scatti, {
+    generico: () => true,
+    segmentazione: foto => {
+      assert.deepEqual(foto.map(f => f.id), ['a', 'b'])
+      foto.forEach((f, i) => { f.proposte = [a, b][i].proposte })
+    },
+    posa: f => f.id === 'a' ? posa : { ...posa, candidate: [altra] },
+  })
+  assert.equal(letto.aperture.filter(a => a.correzione).length, 30)
+  assert.deepEqual(letto.prospetto, g.correzione.prospetto)
+  assert.equal(singolo.aperture.length, 0)
+  assert.match(singolo.motivi[0], /due pose/)
+
+  const fovErrata = { ...altra, fov: altra.fov + 1.5 }
+  const { gruppi: [nonConcorde], fronti: [resto] } = await leggi(fovErrata)
+  assert.ok(nonConcorde.correzione.motivi.length)
+  assert.equal(nonConcorde.correzione.prospetto, undefined)
+  assert.equal(cartaSerie(a, resto, nonConcorde, {}).fiducia, 'media')
 })
 
 test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {

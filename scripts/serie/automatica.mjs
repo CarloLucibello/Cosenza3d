@@ -1,11 +1,12 @@
 import { citta, latoInquadrato, sagome } from '../facciate/citta.mjs'
 import { applica, inversa, omografiaDaPosa, ottica, parete, risoluzione } from '../facciate/geometria.mjs'
 import { divario } from '../facciate/posa.mjs'
-import { spigoli, visibili } from '../facciate/spigoli.mjs'
+import { edificiDavanti, spigoli } from '../facciate/spigoli.mjs'
 import { ricerca, stimaCamera } from './camera.mjs'
-import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
-import { misuraFile } from './prospetti.mjs'
+import { correggiLettura, leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
+import { misuraFile, verificaProspetto } from './prospetti.mjs'
 import { confermaBasso, misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
+import { attraversa, distinta } from './viste.mjs'
 
 const minimoOrdinario = 4
 
@@ -59,16 +60,18 @@ export function visteSulMuro(base, scatti, coppie, muro, H) {
   return { viste: scatti.filter(f => incluse.has(f)), riscontri }
 }
 
-function controlla(base, dati, posa, lato) {
+export function controlla(base, dati, posa, lato) {
   const { size, centro, raggio } = dati, { sagoma, muro } = lato
   const [camera] = posa.candidate, [x, , z, azimut] = camera.pose
   const { punto, lunghezza } = parete(muro), H = omografiaDaPosa(camera, size, muro)
   const { edifici, ground } = citta()
-  const { davanti } = visibili(spigoli(edifici, ground, [x, z]), camera.pose)
+  const davanti = edificiDavanti(spigoli(edifici, ground, [x, z]), camera.pose)
+  const { ring, source } = sagome([sagoma]).find(b => b.id === sagoma)
   const visibile = s => {
     const [u, , v] = punto([s, muro.basso])
     const i = Math.floor(Math.atan2(u - x, z - v) * davanti.length / (2 * Math.PI))
-    return davanti[(i + davanti.length) % davanti.length] === sagoma
+    const [px, , pz] = punto([s, 0], .001)
+    return davanti[(i + davanti.length) % davanti.length] === sagoma && !attraversa([x, z], [px, pz], ring)
   }
   const pixel = ottica(camera, size).pixel
   const poligono = [[0, muro.alto], [lunghezza, muro.alto], [lunghezza, muro.basso], [0, muro.basso]].map(p => pixel(punto(p)))
@@ -79,7 +82,7 @@ function controlla(base, dati, posa, lato) {
   if (base.posizione && Math.hypot(x - centro[0], z - centro[1]) > raggio) motivi.push('Posa lontana dal GPS')
   if (base.direzione && Math.cos((azimut - base.direzione.gradi) * Math.PI / 180) < Math.cos(Math.PI / 4))
     motivi.push('Direzione incompatibile con la bussola')
-  if (sagome([sagoma]).find(b => b.id === sagoma)?.source !== 'LiDAR') motivi.push('Quote senza LiDAR')
+  if (source !== 'LiDAR') motivi.push('Quote senza LiDAR')
   if (!poligono.every(p => p && p.every((v, i) => v >= 0 && v < size[i]))) motivi.push('Muro tagliato dalla foto')
   if (Array.from({ length: 10 }, (_, i) => visibile((i + .5) * lunghezza / 10)).includes(false))
     motivi.push('Un altro edificio nasconde parte del muro')
@@ -134,7 +137,38 @@ function prova(scatti, coppie, base, dati, posa, vani) {
 
 const valore = r => r.prospetto ? 3 : r.propostaBassa?.pianiAlti ? 2 : r.propostaBassa ? 1 : 0
 
-export async function automatizza(partecipanti, coppie, manifest, cerca = stimaCamera) {
+const consultaCache = (f, dati) => stimaCamera(f, dati, { soloCache: true })
+const pianta = c => [c.pose[0], c.pose[2]]
+
+async function calibra(scelta, scatti, legami, pose, manifest, consulta) {
+  const { riferimento, sagoma, lato, lettura, foto } = scelta, { muro } = lettura
+  const centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
+  const base = scatti.find(f => f.id === riferimento), H = omografiaDaPosa(foto.camera, foto.size, muro)
+  const { viste } = visteSulMuro(base, scatti, legami, muro, H)
+  const scatto = (f, camera) => ({ id: f.id, sha256: f.sha256, size: [f.larghezza, f.altezza], camera,
+    livello: 'sicura', oggetti: f.proposte.oggetti })
+  const disponibili = [scatto(base, foto.camera)]
+  for (const f of viste) {
+    if (f === base || f.riservata || f.esclusaStime || disponibili.some(v => v.sha256 === f.sha256)) continue
+    const dati = ricerca(f, manifest.edificio)
+    if (!dati) continue
+    const posa = pose.has(f.id) ? pose.get(f.id) : await consulta(f, dati)
+    const camera = posa?.candidate?.[0]
+    if (!camera || posa.livello !== 'sicura' || camera.specchiata || disponibili.some(v => !distinta(pianta(v.camera), pianta(camera), centro))) continue
+    if (parete(muro).coordinate(camera.pose).out <= 1 || controlla(f, dati, posa, { sagoma, muro }).motivi.length) continue
+    disponibili.push(scatto(f, camera))
+    if (disponibili.length >= 5) break
+  }
+  if (disponibili.length < 2) return scelta
+  const { corrette, ...rapporto } = correggiLettura(lettura, disponibili)
+  const nuova = { ...lettura, aperture: corrette }
+  const { prospetto, motivi, scartoCampateM, ...misure } = verificaProspetto(nuova, riferimento, rapporto.aperture)
+  const correzione = { ...rapporto, foto: disponibili.map(f => f.id), motivi, prospetto, scartoCampateM }
+  if (!prospetto) return { ...scelta, correzione }
+  return { ...scelta, ...misure, prospetto, correzione, lettura: nuova }
+}
+
+export async function automatizza(partecipanti, coppie, manifest, cerca = stimaCamera, consulta = cerca === stimaCamera ? consultaCache : () => null) {
   const gruppi = [], fronti = [], isolato = { id: 'serie-' + manifest.id.toLowerCase(), foto: [], fronti: [] }
   for (const [indice, scatti] of Map.groupBy(partecipanti, f => f.allineamento.gruppo)) {
     const gruppo = scatti[0].id
@@ -146,12 +180,13 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
     const basi = scatti.map((f, i) => ({ f, ...(affidabile(legami[i - 1]) || affidabile(legami[i]) ? punteggio(f) : { peso: 0 }) }))
       .filter(b => b.peso > 0 && (manifest.edificio || b.f.candidati.length))
       .sort((a, b) => Number(b.vani >= minimoOrdinario) - Number(a.vani >= minimoOrdinario) || b.peso - a.peso).slice(0, 2)
-    const tentativi = []
+    const tentativi = [], pose = new Map()
     let scelta
     for (const { f, vani } of basi) {
       const dati = ricerca(f, manifest.edificio)
       if (!dati) continue
       const posa = await cerca(f, dati)
+      pose.set(f.id, posa)
       const r = prova(scatti, legami, f, dati, posa, vani)
       tentativi.push({ foto: f.id, livello: r.livello, motivi: r.motivi })
       if (scelta?.propostaBassa && r.propostaBassa) {
@@ -166,6 +201,7 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
       gruppi.push({ gruppo, insufficiente: true, motivi: ['Mancano posizione o edificio, oppure aperture leggibili'] })
       continue
     }
+    if (scelta.prospetto && !scelta.letturaBassa) scelta = await calibra(scelta, scatti, legami, pose, manifest, consulta)
     const { foto, fronte, lettura, ...dati } = scelta
     gruppi.push({ gruppo, tentativi, ...dati, camera: foto?.camera, insufficiente: !dati.prospetto && !dati.centriConcordi })
     if (lettura) {

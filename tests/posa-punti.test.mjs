@@ -60,6 +60,60 @@ test('Con troppi pochi vincoli il calcolo si ferma', () => {
 test('Con le verticali raddrizzate si trova di quanto è spostato il centro ottico', () => {
   const vera = { pose: [2, 101.6, 26, 14, 0], roll: 0, fov: 40, centro: [.5, .68] }, vedi = (muro, s, y) => ({ una: ottica(vera, size).pixel(parete(muri[muro]).punto([s, y])) })
   const punti = [['fronte', 0, 100], ['fronte', 18, 100], ['fronte', 0, 112], ['fronte', 18, 112], ['fianco', 14, 100], ['casa', 12, 100], ['casa', 12, 107]].filter(([m]) => m !== 'fianco').map(([muro, s, y], i) => ({ nome: 'p' + i, muro, s, y, pixel: vedi(muro, s, y) }))
-  const [c] = calcola({ foto: [{ id: 'una', size, fov: 40, centro: true }], muri, punti, suolo }).camere
+  const [c] = calcola({ foto: [{ id: 'una', size, fov: 40, centro: true, ottica: { fov: 85, scarto: 1, gruppo: 'stesso' } }], muri, punti, suolo }).camere
   assert.ok(distanza(c, vera) < .3 && Math.abs(c.centro[1] - .68) < .02 && Math.abs(c.pose[4]) < .5, JSON.stringify(c))
+  assert.equal(c.fov, 40)
+})
+
+const fovLungo = (fov, size) => Math.atan(Math.tan(fov * Math.PI / 360) * Math.max(...size) / size[1]) * 360 / Math.PI
+
+function fotoCalibrate(focaleAltra) {
+  const fotos = [{ id: 'una', size }, { id: 'altra', size: size.toReversed() }]
+  const camere = { una: vere.una, altra: { ...vere.altra, fov: focaleAltra ?? fovLungo(vere.una.fov, size) } }
+  const riferimento = [
+    ['fronte', 0, 100], ['fronte', 18, 100], ['fronte', 0, 112], ['fronte', 18, 112],
+    ['fianco', 7, 107], ['fianco', 10, 104], ['casa', 12, 100], ['casa', 9, 107],
+  ]
+  const punti = riferimento.map(([muro, s, y], i) => ({
+    nome: 'p' + i, muro, s, y,
+    ...i === riferimento.length - 1 && { uso: 'verifica' },
+    pixel: Object.fromEntries(fotos.filter(f => f.id === 'una' || i < 4 || i === riferimento.length - 1).map(f => [
+      f.id, ottica(camere[f.id], f.size).pixel(parete(muri[muro]).punto([s, y])),
+    ])),
+  }))
+  return { foto: fotos, punti, muri, suolo, camere }
+}
+
+test('La focale EXIF è un’indicazione e cede quando i punti la smentiscono', () => {
+  const dati = fotoCalibrate(), f = dati.foto[0]
+  const trova = (fov, scarto) => calcola({ ...dati, foto: [{ ...f, ottica: { fov, scarto } }] }).camere[0]
+  const vicina = trova(54, 4), lontana = trova(95, 1)
+  assert.ok(Math.abs(vicina.fov - 50) < 1 && vicina.fov !== 54, JSON.stringify(vicina))
+  assert.ok(Math.abs(lontana.fov - 50) < 1 && distanza(lontana, vere.una) < .3, JSON.stringify(lontana))
+})
+
+test('Due orientamenti dello stesso obiettivo condividono la focale anche se manca un EXIF', () => {
+  const dati = fotoCalibrate(), [a, b] = dati.foto
+  const foto = [{ ...a, ottica: { fov: 52, scarto: 3, gruppo: 'stessa-lente' } }, { ...b, ottica: { gruppo: 'stessa-lente' } }]
+  const r = calcola({ ...dati, foto }), [ca, cb] = r.camere
+  assert.ok(Math.abs(fovLungo(ca.fov, a.size) - fovLungo(cb.fov, b.size)) < 1e-8)
+  assert.ok(distanza(cb, dati.camere.altra) < .7, JSON.stringify(cb))
+  assert.ok(r.sigma.every(s => Number.isFinite(s.fov) && s.fov > 0))
+  assert.ok(r.letture.at(-1).scartoM < .15)
+
+  const punti = dati.punti.map(p => p.uso === 'verifica' ? { ...p, pixel: { altra: [30, 70] } } : p)
+  const altro = calcola({ ...dati, foto, punti })
+  assert.deepEqual(altro.camere, r.camere)
+  assert.deepEqual(altro.sigma, r.sigma)
+  assert.ok(altro.letture.at(-1).scartoM > .15)
+})
+
+test('I due scatti conservano il proprio zoom quando dichiarano focali incompatibili', () => {
+  const dati = fotoCalibrate(32), [a, b] = dati.foto
+  const foto = [{ ...a, ottica: { fov: 50, scarto: 1, gruppo: 'stessa-lente' } }, { ...b, ottica: { fov: 32, scarto: 1, gruppo: 'stessa-lente' } }]
+  const r = calcola({ ...dati, foto }), [ca, cb] = r.camere
+  assert.ok(Math.abs(ca.fov - 50) < 1 && Math.abs(cb.fov - 32) < 1, JSON.stringify(r.camere))
+  const altra = calcola({ ...dati, foto: [foto[0], { ...foto[1], ottica: { ...foto[1].ottica, gruppo: 'altro-zoom' } }] })
+  assert.deepEqual(altra.camere, r.camere)
+  assert.equal(altra.libertà, r.libertà)
 })

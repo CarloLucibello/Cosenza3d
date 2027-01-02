@@ -7,6 +7,7 @@ import { cityPosition } from '../../src/geo.ts'
 import { radice } from '../facciate/archivio.mjs'
 import { citta, muroDi } from '../facciate/citta.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
+import { otticaScatto } from '../facciate/ottica.mjs'
 import { fotoEsclusa } from '../riferimenti.mjs'
 import { candidatiEdificio, pathFoto, selezionaRuoli, stimaDirezione, verificaManifesto } from './analisi.mjs'
 import { automatizza } from './automatica.mjs'
@@ -59,6 +60,7 @@ export function preparaFoto(manifest, manifestPath, zone, digests = []) {
       id: f.id, file, sha256, ruolo: f.ruoloSerie, esclusaStime: f.esclusaStime, larghezza: f.larghezza, altezza: f.altezza,
       posizione: f.latitudine == null ? null : cityPosition(f.latitudine, f.longitudine),
       gpsPrecisioneM: f.gps_precisione ?? null, inclinazione: f.inclinazione ?? null,
+      ottica: otticaScatto(f, manifest.id),
       direzione: stimaDirezione({ direzione: f.direzione == null ? null : azimutVero(f) }),
     }
   })

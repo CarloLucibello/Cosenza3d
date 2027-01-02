@@ -269,6 +269,8 @@ function validShot(shot: Record<string, unknown>, serie: boolean, expectedRole?:
   if (shot.direzione === 360 || shot.nord !== undefined && !['T', 'M'].includes(shot.nord as string)) return false
   if (shot.nord !== undefined && shot.direzione === undefined) return false
   if (shot.inclinazione !== undefined && !between(shot.inclinazione, -90, 90)) return false
+  if (shot.focale_35 !== undefined && !integerBetween(shot.focale_35, 11, 200)) return false
+  if (shot.gruppo_ottico !== undefined && !integerBetween(shot.gruppo_ottico, 1, 60)) return false
   if (shot.latitudine !== undefined || shot.longitudine !== undefined || shot.gps_origine !== undefined) {
     if (!between(shot.latitudine, -90, 90) || !between(shot.longitudine, -180, 180) ||
       !['foto', 'attuale', 'manuale'].includes(shot.gps_origine as string)) return false

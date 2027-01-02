@@ -58,6 +58,9 @@ test('posizione, nord vero e inclinazione del telefono arrivano insieme alla ric
   assert.deepEqual([noti.inclinazione, noti.precisione, noti.scarto], [8, 6, 6])
   assert.equal(dati({ direzione: 358, nord: 'T', inclinazione: 0 }).azimutBussola, 358)
   for (const manca of [{ direzione: 10 }, { inclinazione: 8 }, { direzione: 10, inclinazione: 8, latitudine: null, longitudine: null }]) assert.equal(dati(manca).noti, undefined)
+  const parziale = dati({ focale_35: 24, latitudine: null, longitudine: null })
+  assert.ok(Math.abs(parziale.lenteExif.fov - 53.13) < .01)
+  assert.equal(dati({ direzione: 10, inclinazione: 8, focale_35: 24 }).noti.fov, parziale.lenteExif.fov)
 })
 
 test('la direzione viene dalla bussola e filtra le sagome fuori asse', () => {

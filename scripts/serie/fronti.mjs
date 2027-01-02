@@ -1,5 +1,7 @@
 import { applica, inversa, parete, prodotto } from '../facciate/geometria.mjs'
-import { allineamento, candidati, mediana, ordina, stimaPiani, vicina } from '../facciate/scheda.mjs'
+import { allineamento, candidati, mediana, ordina, ostacoli, stimaPiani, vicina } from '../facciate/scheda.mjs'
+import { sulPiano } from '../posa/calcolo.mjs'
+import { misuraAperture, otticaAffidabile } from './correzione.mjs'
 
 export function riferisci(oggetto, allineamento, scalaBase) {
   const { scala, trasformazione } = allineamento
@@ -83,7 +85,7 @@ function proiettaViste(base, viste) {
 }
 
 /** Openings of one photo on a wall, with the floors read there or those of the first view. */
-function leggiVista({ sagoma }, muro, foto, { modello, oggetti }, piani) {
+export function leggiVista({ sagoma }, muro, foto, { modello, oggetti }, piani) {
   const { inversa: back } = allineamento({ muro }, foto), { lunghezza } = parete(muro)
   const locali = oggetti.filter(({ riquadro: [a, b, c, d] }) => {
     const [x, y] = [(a + c) / 2, (b + d) / 2], [s, q] = applica(back, [x, y])
@@ -100,4 +102,54 @@ export function leggiFronti(piano, viste) {
     const letture = [{ id: prima.id, aperture }, ...altre.map(v => ({ id: v.id, aperture: leggiVista(fronte, muro, foto, v, piani).aperture }))]
     return { id: fronte.id, sagoma: fronte.sagoma, lato: fronte.lato, muro, riferimento: base.id, piani, aperture: concordanze(letture) }
   })
+}
+
+const classiGeometriche = { finestra: 'WDB', porta: 'PDB', vetrina: 'S', serranda: 'G' }
+
+function osservazioniDirette(scatti, lettura) {
+  const { muro, aperture } = lettura, piano = parete(muro)
+  const osservazioni = aperture.map((a, id) => ({ id, osservazioni: [] }))
+  for (const scatto of scatti) {
+    const vista = otticaAffidabile(scatto)
+    if (!vista) continue
+    const { id, oggetti } = scatto, coperta = ostacoli(oggetti)
+    const associazioni = oggetti.flatMap(o => {
+      if (!(o.classe in classiGeometriche) || o.punteggio < .5 || coperta(o.riquadro)) return []
+      const [x0, y0, x1, y1] = o.riquadro, x = (x0 + x1) / 2, y = (y0 + y1) / 2
+      const dove = sulPiano(vista, piano, vista.originale([x, y]), muro.out ?? 0)
+      if (!dove) return []
+      const vicine = aperture.flatMap((a, i) => classiGeometriche[o.classe].includes(a.tipo ?? '?') &&
+        !a.dubbi?.some(d => ['coperta da un ostacolo', 'al bordo del muro', 'balcone senza finestra'].includes(d)) &&
+        (!a.dubbi?.includes('tipi discordanti') || o.classe === 'finestra') &&
+        Math.abs(dove.s - a.s) < Math.max(.35, a.larghezza * .35) && Math.abs(dove.y - (a.basso + a.alto) / 2) < .45 ? [i] : [])
+      return vicine.length === 1 ? [{ indice: vicine[0], o }] : []
+    })
+    for (const [indice, [prima, altra]] of Map.groupBy(associazioni, a => a.indice)) {
+      if (altra) continue
+      const { contorno, riquadro } = prima.o
+      const soloRiquadro = contorno?.length === 4 && contorno.every(([x, y]) =>
+        [riquadro[0], riquadro[2]].some(v => Math.abs(x - v) < 1) &&
+        [riquadro[1], riquadro[3]].some(v => Math.abs(y - v) < 1))
+      osservazioni[indice].osservazioni.push({ foto: id, contorno: soloRiquadro ? undefined : contorno, riquadro })
+    }
+  }
+  return osservazioni
+}
+
+/** Re-measure native SAM contours using each camera's own pose. The aligned reading supplies opening identities and types. */
+export function correggiLettura(lettura, scatti) {
+  const aperture = osservazioniDirette(scatti, lettura)
+  const relazione = misuraAperture({ muro: lettura.muro, foto: scatti, aperture, tolleranzaPx: 10, tolleranzaM: .3 })
+  const misure = relazione.aperture.map(m => {
+    const { piano, tipo, s, dubbi } = lettura.aperture[m.id]
+    return { ...m, piano, tipo: dubbi?.includes('tipi discordanti') ? null : tipo, sRiferimento: s }
+  })
+  const corrette = lettura.aperture.map((a, i) => {
+    const misura = misure[i], r = misura.correzione
+    return r ? { ...a, s: misura.s, larghezza: misura.larghezza, basso: r.basso, alto: r.alto,
+      foto: misura.residui.filter(r => r.usata).map(r => r.foto),
+      scartoCentriM: misura.scartoM,
+      dubbi: (a.dubbi ?? []).filter(d => d !== 'una sola vista') } : a
+  })
+  return { ...relazione, aperture: misure, corrette }
 }

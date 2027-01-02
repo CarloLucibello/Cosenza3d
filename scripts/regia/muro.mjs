@@ -87,8 +87,11 @@ export const trovaApertura = (card, [s, y]) => card.aperture.find(a => Math.abs(
 
 /** Never transplant a measured ground row to a different wall or a new set of bays. */
 export function conservaLettura(card, out) {
-  if (card.letturaBassa && ['sagoma', 'lato', 'muro', 'angoli', 'piani', 'aperture'].some(k => JSON.stringify(card[k]) !== JSON.stringify(out[k])))
-    out.letturaBassa = undefined
+  if ((card.letturaBassa || card.correzione) &&
+      ['sagoma', 'lato', 'muro', 'angoli', 'piani', 'aperture'].some(k => JSON.stringify(card[k]) !== JSON.stringify(out[k]))) {
+    delete out.letturaBassa
+    delete out.correzione
+  }
   return out
 }
 
@@ -112,8 +115,9 @@ export function componi(card, { angoli = card.angoli, piani, lato, ritocchi = []
 }
 
 /** What the game needs, in the format of public/data/prospetti.json. */
-export function prospettoDi({ muro, piani, aperture, letturaBassa }) {
+export function prospettoDi({ muro, piani, aperture, letturaBassa, correzione }) {
   if (letturaBassa) return letturaBassa.prospetto
+  if (correzione?.prospetto) return correzione.prospetto
   const floors = piani.length - 1, bays = campate(aperture, parete(muro).lunghezza)
   if (!aperture.length) return { floors }
   return {

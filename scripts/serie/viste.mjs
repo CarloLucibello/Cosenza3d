@@ -1,6 +1,6 @@
 import { dist, rad } from '../../src/geo.ts'
 import { omografiaDaPosa, ottica, parete, risoluzione } from '../facciate/geometria.mjs'
-import { occupato, spigoli, visibili } from '../facciate/spigoli.mjs'
+import { edificiDavanti, occupato, spigoli } from '../facciate/spigoli.mjs'
 import { candidatiEdificio } from './analisi.mjs'
 
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
@@ -48,7 +48,7 @@ export function grigliaMuro(camera, muro, libera, bordo = 0) {
 /** Le parti di ogni muro che una camera vede da vicino, su una griglia di 10 colonne e 6 righe. `modello` evita di rifare gli spigoli per camere vicine. */
 export function muriVisti(camera, { edifici, ground, muroDi, modello }) {
   const { pose } = camera, [x, , z, azimut] = pose
-  const { davanti } = visibili(modello ?? spigoli(edifici, ground, [x, z]), pose)
+  const davanti = edificiDavanti(modello ?? spigoli(edifici, ground, [x, z]), pose)
   const contorni = new Map(edifici.map(b => [b.id, b.ring]))
   const candidati = candidatiEdificio({ x, z }, { gradi: azimut }, edifici, { muroDi, limite: Infinity })
   return candidati.flatMap(({ id, lati }, indice) => lati.flatMap(({ lato, da, a, quotaBassaM: basso, quotaGrondaM: alto, larghezzaM }) => {

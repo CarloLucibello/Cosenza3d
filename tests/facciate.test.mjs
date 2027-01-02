@@ -6,7 +6,7 @@ import { catalogo } from '../scripts/riferimenti.mjs'
 import { elenco, esportaFile, leggi } from '../scripts/facciate/archivio.mjs'
 import inps from '../src/isonzo/inps.ts'
 import * as g from '../scripts/facciate/geometria.mjs'
-import { candidati, esporta, modulo, testo } from '../scripts/facciate/scheda.mjs'
+import { candidati, esporta, modulo, ostacoli, testo } from '../scripts/facciate/scheda.mjs'
 
 const muro = { da: [-583.33, -330.94], a: [-583.46, -300.23] }, size = [1024, 640]
 const camera = { pose: [-635, 245, -325, 105, -4], fov: 50, roll: 1 }
@@ -76,6 +76,14 @@ const visto = (classe, [s0, y0, s1, y1], punteggio = .9, shift = 0) => {
   return { classe, punteggio, contorno, riquadro: [Math.min(...u), Math.min(...v), Math.max(...u), Math.max(...v)] }
 }
 const fronte = shift => [4.8, 10.4, 16, 21.3, 26.4].flatMap(s => [visto('finestra', [s - .6, 244.1, s + .6, 246.7], .8, shift), visto('balcone', [s - 1.1, 244, s + 1.1, 245], .7, shift)])
+
+test('la chioma libera una finestra dentro il riquadro di un albero', () => {
+  const albero = { classe: 'albero', riquadro: [0, 0, 20, 20], contorno: [[0, 0], [20, 0], [20, 20], [15, 20], [15, 5], [0, 5]] }
+  const coperta = ostacoli([albero])
+  assert.equal(coperta([5, 6, 14, 14]), false)
+  assert.equal(coperta([10, 6, 19, 14]), true)
+  assert.equal(ostacoli([{ ...albero, contorno: undefined }])([5, 6, 14, 14]), true)
+})
 
 test('Le sagome del modello diventano campate in metri, con i dubbi in vista', () => {
   const scheda = base(), found = candidati(scheda, scheda.foto[0], [...fronte(0),

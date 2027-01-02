@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { catalogo, scatto } from '../riferimenti.mjs'
 import { percorsoFoto, radice } from '../facciate/archivio.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
+import { otticaFoto } from '../facciate/ottica.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
 import { calcola, scalaDi, sulPiano } from './calcolo.mjs'
 
@@ -139,7 +140,8 @@ export function cerca({ destinazione, riferimenti, ignorate, zone, automatico })
   const { size, confronti } = JSON.parse(execFileSync('uv', ['run', '--script', join(radice, 'scripts/posa-ritrova.py')],
     { cwd: radice, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'], maxBuffer: 8 << 20 }))
   const scelta = automatico ? scegliCaso(confronti, size) : { punti: concordanza(confronti, size) }
-  return { destinazione: { ...destinazione, size }, riferimenti: fonti.map(({ id, sha256, size, caso }) => ({ id, sha256, size, caso })), ignorate,
+  const ottica = otticaFoto(file, size)
+  return { destinazione: { ...destinazione, size, ...ottica && { ottica } }, riferimenti: fonti.map(({ id, sha256, size, caso }) => ({ id, sha256, size, caso })), ignorate,
     confronti: confronti.filter(c => !automatico || c.caso === scelta.caso).map(({ foto, abbinamenti }) => ({ foto, abbinamenti })), ...scelta }
 }
 
@@ -165,7 +167,8 @@ export function stimaCamera(ricerca, { foto, punti, muri, suolo }) {
   const minimo = Math.ceil((incognite + 3) / 2), usati = osservati.map(p => p.nome)
   if (osservati.length < minimo) return { usati, motivo: `servono almeno ${minimo} punti con coordinate nel mondo` }
   const [iniziale] = ricerca.confronti.toSorted((a, b) => b.abbinamenti - a.abbinamenti)
-  const f = { id: destinazione.id, size: destinazione.size, fov: nota?.fov, occhio: nota?.occhio, centro: nota?.centro, camera: misurate.get(iniziale.foto).camera }
+  const f = { id: destinazione.id, size: destinazione.size, fov: nota?.fov, ottica: nota?.ottica ?? destinazione.ottica,
+    occhio: nota?.occhio, centro: nota?.centro, camera: misurate.get(iniziale.foto).camera }
   const r = calcola({ foto: [f], punti: osservati, muri, suolo })
   const [camera] = r.camere
   const fuori = r.letture.filter(p => p.scatti[0].scartoPx === null).map(p => p.nome)

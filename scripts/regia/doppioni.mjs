@@ -10,7 +10,7 @@ function tipo(a, b, riservata) {
 }
 
 /** Only approved contributions reach this point. Raw captures and comparison results stay in the Regia cache. */
-export async function filtraInvio(foto, manifest, file) {
+export async function filtraInvio(foto, manifest, file, { soloLettura = false } = {}) {
   const archivio = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { versione: VERSIONE, scatti: {} }
   if (archivio.versione !== VERSIONE) throw Error('Versione delle impronte fotografiche non riconosciuta.')
   const storiche = Object.entries(archivio.scatti).map(([sha256, dati]) => ({ sha256, ...dati }))
@@ -60,8 +60,10 @@ export async function filtraInvio(foto, manifest, file) {
       archivio.scatti[sha256] = voce
     } else archivio.scatti[sha256] = { impronta, istante: prima?.istante ?? istante, contributo: prima?.contributo ?? manifest.id }
   }
-  writeFileSync(file + '.parte', JSON.stringify(archivio), { mode: 0o600 })
-  renameSync(file + '.parte', file)
+  if (!soloLettura) {
+    writeFileSync(file + '.parte', JSON.stringify(archivio), { mode: 0o600 })
+    renameSync(file + '.parte', file)
+  }
   return conti
 }
 

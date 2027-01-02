@@ -26,22 +26,26 @@ export function ricerca(f, edificio) {
   const parti = sagome(ids)
   if (!parti.length) return null
   const size = [f.larghezza, f.altezza], orizzonte = f.proposte.cielo
+  const ottica = f.ottica?.fov >= 14 && f.ottica.fov <= 92 ? { fov: f.ottica.fov, scarto: f.ottica.scarto } : undefined
   if (f.posizione) {
     const precisione = f.gpsPrecisioneM ?? 10, raggio = Math.max(10, Math.min(40, 2 * precisione))
+    const noti = f.direzione && Number.isFinite(f.inclinazione)
+      ? { ...(ottica ?? lente(size)), inclinazione: f.inclinazione, precisione } : null
     return { size, orizzonte, sagome: ids, centro: [f.posizione.x, f.posizione.z], centroGPS: true,
       raggio, passo: Math.max(1.5, raggio / 12), azimutBussola: f.direzione?.gradi,
-      ...f.direzione && Number.isFinite(f.inclinazione) && { noti: { ...lente(size), inclinazione: f.inclinazione, precisione } } }
+      ...(noti ? { noti } : ottica && { lenteExif: ottica }) }
   }
   const punti = parti.flatMap(b => b.ring)
   const centro = [0, 1].map(i => punti.reduce((s, p) => s + p[i], 0) / punti.length)
-  return { size, orizzonte, sagome: ids, centro }
+  return { size, orizzonte, sagome: ids, centro, ...ottica && { lenteExif: ottica } }
 }
 
-export async function stimaCamera(f, dati) {
+export async function stimaCamera(f, dati, { soloCache = false } = {}) {
   versione ??= versionePosa()
   const id = createHash('sha256').update(versione).update(f.sha256).update(JSON.stringify(dati)).digest('hex')
   const file = join(cache, id + '.json')
   if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'))
+  if (soloCache) return null
   execFileSync('uv', ['run', '--script', 'scripts/facciate/segmenti.py', f.file], { cwd: radice, stdio: ['ignore', 'ignore', 'inherit'] })
   const segmenti = JSON.parse(readFileSync(join(radice, '.cache/facciate/segmenti', f.sha256.slice(0, 16) + '.json')))
   if (segmenti.size[0] !== f.larghezza || segmenti.size[1] !== f.altezza) throw Error('Scala errata dei segmenti di ' + f.id)

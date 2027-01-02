@@ -293,8 +293,14 @@ test('la serie accetta una sola foto, valida modo e metadati prima del database'
   const badTime = withSeries()
   badTime.foto[0].istante = 'ieri'
   assert.equal((await send(badTime, { user: anna, path: '/rilievo' })).status, 400)
+  for (const lens of [{ focale_35: 0 }, { focale_35: 26.1 }, { gruppo_ottico: 'telefono' }, { gruppo_ottico: 61 }]) {
+    const invalid = withSeries()
+    Object.assign(invalid.foto[0], lens)
+    assert.equal((await send(invalid, { user: anna, path: '/rilievo' })).status, 400)
+  }
   assert.equal((await send({ ...withSeries(), riferimento: 'Duomo, facciata' }, { user: anna, path: '/rilievo' })).status, 400)
   const placed = { ...withSeries(), riferimento: 'settore-d1' }
+  Object.assign(placed.foto[0], { focale_35: 24, gruppo_ottico: 2 })
   assert.equal((await send(placed, { user: anna, path: '/rilievo' })).status, 200)
   assert.deepEqual(await data.server('select riferimento from contributi where id = $1', [placed.id]), [{ riferimento: 'settore-d1' }])
 })

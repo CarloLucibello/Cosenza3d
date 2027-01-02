@@ -4,6 +4,7 @@ import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
+import { fieldOfView, lensFromExif } from '../src/site/ottica.ts'
 import { collectionCounts, photoCatalogue } from '../src/site/catalogo-foto.ts'
 import { missingText, photoCoverage, refersToOneBuilding, whereIs } from '../src/site/luogo.ts'
 import { bytes, cameraAngles, groupGallery, regroup, shotMetadata } from '../src/site/serie.ts'
@@ -55,6 +56,25 @@ test('ogni ottava foto è riservata dopo il riordino, con precisione e inclinazi
   assert.equal(output[0].gps_origine, 'attuale')
   assert.equal(output[0].gps_precisione, 3)
   assert.equal(output[0].inclinazione, 10)
+})
+
+test('focale equivalente e gruppi ottici distinguono ritagli e zoom senza inviare il modello del telefono', () => {
+  const exif = { FocalLengthIn35mmFilm: { value: 26 }, FocalLength: { value: [6, 1] }, Model: { value: ['Telefono'] },
+    LensModel: { value: ['Grandangolo'] }, PixelXDimension: { value: 640 }, PixelYDimension: { value: 480 } }
+  const lente = lensFromExif(exif, 640, 480), verticale = lensFromExif(exif, 480, 640)
+  assert.deepEqual(verticale, lente)
+  assert.equal(lensFromExif(exif, 320, 240), undefined)
+  assert.equal(lensFromExif({ FocalLength: exif.FocalLength }, 640, 480), undefined)
+  const zoom = lensFromExif({ ...exif, DigitalZoomRatio: { value: [2, 1] } }, 640, 480)
+  assert.equal(zoom.equivalent, undefined)
+  const shots = Array.from({ length: 8 }, (_, i) => shot(String(i)))
+  const photos = new Map(shots.map((s, i) => [s.id, { ...photo(''), lens: i === 1 ? zoom : i === 2 ? verticale : lente }]))
+  const dati = shotMetadata({ mode: 'galleria', shots }, photos)
+  assert.deepEqual(dati.map(d => d.gruppo_ottico), [1, 2, 1, 1, 1, 1, 1, undefined])
+  assert.deepEqual(dati.map(d => d.focale_35), [26, undefined, 26, 26, 26, 26, 26, undefined])
+  assert.doesNotMatch(JSON.stringify(dati), /Telefono|Grandangolo/)
+  const campo = (w, h) => Math.tan(fieldOfView(26, w, h).fov * Math.PI / 360)
+  assert.ok(Math.abs(campo(480, 640) / campo(640, 480) - 4 / 3) < 1e-10)
 })
 
 test('il sensore relativo non inventa il nord e la fotocamera posteriore distingue alto e basso', () => {
