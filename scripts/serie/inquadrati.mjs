@@ -2,7 +2,7 @@
 import { rad } from '../../src/geo.ts'
 import { fieldOfView } from '../../src/site/ottica.ts'
 import { ottica, parete } from '../facciate/geometria.mjs'
-import { occupato, spigoli } from '../facciate/spigoli.mjs'
+import { occupato, spigoli } from '#city3d/foto/spigoli'
 import { muriVisti } from './viste.mjs'
 
 /** Minimum share of plausible camera poses that see a building for cataloging (`sicuro`) or listing it as a candidate (`possibile`). */

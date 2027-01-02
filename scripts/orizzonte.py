@@ -41,12 +41,12 @@ from rasterio.windows import from_bounds
 from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates
 from scipy.spatial import Delaunay
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
 from orizzonte_maglia import chiudi_fori
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/orizzonte"
 DATA = ROOT / "public/data"
-ORIGIN_E, ORIGIN_N = 608550.0, 4349660.0
 VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
 HUB = (0.0, -2250.0)  # its centre, and that of the polar images
 WORLD = (-87000, -89250, 87000, 84750)  # local bounds of the working grid, the square around the disc
@@ -72,7 +72,7 @@ def tinitaly(half: int | None = None, step: int = STEP) -> np.ndarray:
     if store.exists():
         return np.load(store)
     CACHE.mkdir(parents=True, exist_ok=True)
-    transform = Transformer.from_crs(32633, 32632, always_xy=True)
+    transform = Transformer.from_crs(EPSG, 32632, always_xy=True)
     edge = [transform.transform(ORIGIN_E + x, ORIGIN_N - z) for x in np.linspace(west, east, 9) for z in np.linspace(north, south, 9)]
     left, right = (f(p[0] for p in edge) for f in (min, max))
     low, high = (f(p[1] for p in edge) for f in (min, max))
@@ -94,7 +94,7 @@ def tinitaly(half: int | None = None, step: int = STEP) -> np.ndarray:
                 print(path.name, path.stat().st_size // 1000, "kB")
             piece = np.full_like(heights, np.nan)
             with rasterio.open(path) as src:
-                reproject(rasterio.band(src, 1), piece, src_nodata=src.nodata, dst_nodata=np.nan, dst_crs="EPSG:32633",
+                reproject(rasterio.band(src, 1), piece, src_nodata=src.nodata, dst_nodata=np.nan, dst_crs=UTM_CRS,
                           dst_transform=Affine(step, 0, ORIGIN_E + west - step / 2, 0, -step, ORIGIN_N - north + step / 2),
                           resampling=Resampling.bilinear, num_threads=8)
             heights = np.where(np.isfinite(piece), piece, heights)

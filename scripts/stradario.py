@@ -18,6 +18,7 @@ from pyproj import Transformer
 from shapely.geometry import MultiLineString, MultiPoint, Point
 from shapely.strtree import STRtree
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
 from streets import DATA, ROOT, project
 from vie import ADDITIONS, CITY, CORRECTIONS
 
@@ -70,7 +71,7 @@ Nomi ufficiali con civici nell’area esplorabile, ma senza una via corrisponden
 | Stradario | Civici | Punti | Via più vicina | Dove |
 |---|---:|---:|---|---|
 """
-back = Transformer.from_crs(32633, 4326, always_xy=True)
+back = Transformer.from_crs(EPSG, 4326, always_xy=True)
 
 
 def table(name):
@@ -116,7 +117,7 @@ def same_street(name, official):
 
 
 def link(p):
-    lon, lat = back.transform(p.x + 608550, 4349660 - p.y)
+    lon, lat = back.transform(p.x + ORIGIN_E, ORIGIN_N - p.y)
     return f"[mappa](https://www.openstreetmap.org/?mlat={lat:.5f}&mlon={lon:.5f}#map=19/{lat:.5f}/{lon:.5f})"
 
 
@@ -150,7 +151,7 @@ def main():
         if r["CODICE_ISTAT"][:3] != "078" or not r["COORD_X_COMUNE"].strip():
             continue
         e, n = project.transform(*(float(r[f"COORD_{c}_COMUNE"].replace(",", ".")) for c in "XY"))
-        p = Point(e - 608550, 4349660 - n)
+        p = Point(e - ORIGIN_E, ORIGIN_N - n)
         if CITY.contains(p):
             numbers.append((p, r["ODONIMO"], r["CODICE_ISTAT"]))
     register = defaultdict(set)

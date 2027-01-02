@@ -12,7 +12,7 @@ from pyproj import CRS, Transformer
 from shapely import STRtree
 from shapely.geometry import Point, shape
 
-from footprints import ORIGIN_E, ORIGIN_N
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
 
 CACHE = Path(__file__).resolve().parents[1] / ".cache/istat"
 BASE = "https://www.istat.it/storage/cartografia/"
@@ -41,7 +41,7 @@ def sections(points):
     with archive(POLYGONS) as zipped:
         stem = "R18_11_WGS84/R18_11_WGS84."
         crs = CRS.from_wkt(zipped.read(stem + "prj").decode())
-        convert = Transformer.from_crs(32633, crs, always_xy=True).transform
+        convert = Transformer.from_crs(EPSG, crs, always_xy=True).transform
         xy = {k: Point(*convert(ORIGIN_E + x, ORIGIN_N - z)) for k, (x, z) in points.items()}
         xs, ys = zip(*(p.coords[0] for p in xy.values()))
         bounds = min(xs), min(ys), max(xs), max(ys)

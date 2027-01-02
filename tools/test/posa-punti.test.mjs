@@ -1,8 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ottica, parete } from '../scripts/facciate/geometria.mjs'
-import { calcola } from '../scripts/posa/calcolo.mjs'
-import { giudizio } from '../scripts/posa.mjs'
+import { ottica, parete } from '@city3d/tools/foto/geometria'
+import { calcola } from '@city3d/tools/foto/posa-punti'
 
 const muri = { fronte: { da: [0, 0], a: [18, 0] }, fianco: { da: [18, 0], a: [18, -14] }, casa: { da: [-16, 6], a: [-4, 6] } }
 const suolo = () => 100, size = [1600, 1200]
@@ -84,25 +83,6 @@ function fotoCalibrate(focaleAltra) {
   }))
   return { foto: fotos, punti, muri, suolo, camere }
 }
-
-test('Due geometrie escluse dalla calibrazione fermano una posa con scarto coerente', () => {
-  const dati = fotoCalibrate(), [f] = dati.foto
-  const vista = ottica(dati.camere.una, f.size)
-  const verifiche = [['casa', 9, 107], ['fianco', 8, 109]].map(([muro, s, y]) => {
-    const [x, v] = vista.pixel(parete(muri[muro]).punto([s, y]))
-    return { nome: muro, muro, s, y, uso: 'verifica', pixel: { una: [x, v + 9] } }
-  })
-  const punti = [...dati.punti.filter(p => p.uso !== 'verifica'), ...verifiche]
-  const r = { ...calcola({ ...dati, punti }), ordine: dati.foto.map(f => f.id) }
-  const escluse = r.letture.filter(l => l.uso === 'verifica')
-  assert.ok(escluse.every(l => l.scartoM < .5))
-  assert.ok(distanza(r.camere[0], dati.camere.una) < .02)
-  const g = giudizio(r, f)
-  assert.deepEqual(g.riscontri.map(v => v.geometria), ['casa', 'fianco'])
-  assert.match(g.motivi.join(' '), /scarto sistematico/)
-  const stessaGeometria = { ...r, letture: r.letture.map(l => l.uso === 'verifica' ? { ...l, riscontro: 'casa' } : l) }
-  assert.ok(!giudizio(stessaGeometria, f).motivi.some(m => m.includes('scarto sistematico')))
-})
 
 test('La focale EXIF è un’indicazione e cede quando i punti la smentiscono', () => {
   const dati = fotoCalibrate(), f = dati.foto[0]

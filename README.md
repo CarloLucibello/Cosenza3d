@@ -72,6 +72,7 @@ npm run preview -- --host 0.0.0.0
 | Giocare | [Guida al gioco](docs/guida.md) |
 | Mandare foto | [Come fotografare](docs/riprese.md) · [Che cosa succede alle foto](docs/raccolta.md) |
 | Modificare il gioco | [Istruzioni di lavoro](AGENTS.md) · [Città a blocchi](docs/blocchi.md) · [Realismo](docs/realismo.md) |
+| Costruire altre città | [Strumenti comuni e dati locali](docs/strumenti.md) · [Installazione, esempi e test](tools/README.md) |
 | Orientare una foto | [Cercare i riferimenti con `npm run posa -- --ritrova <foto>`](docs/foto-citta/README.md#ritrovare-i-punti-su-unaltra-foto) |
 | Curare foto e muri | [Regia](docs/regia.md) · [Catalogo fotografico](docs/riferimenti/README.md) · [Atlante](docs/riferimenti/atlante/README.md) · [Registro degli edifici](docs/ontologia.md) |
 | Misurare dalle foto | [Pose e confronti](docs/foto-citta/README.md#misurare-una-posa) · [Aperture da più viste](docs/foto-citta/README.md#misurare-le-aperture) · [Scarti al suolo](docs/foto-citta/README.md#misurare-uno-scarto-al-suolo) |

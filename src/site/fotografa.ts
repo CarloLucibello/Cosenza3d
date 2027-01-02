@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { cityPosition } from '../geo.ts'
+import { cityPosition } from '../coordinate.ts'
 import type { NewShot } from './bozza-foto.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'

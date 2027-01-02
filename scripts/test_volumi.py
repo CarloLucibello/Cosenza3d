@@ -1,14 +1,19 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pyproj>=3.7", "rasterio>=1.4",
+# dependencies = ["city3d-tools", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pyproj>=3.7", "rasterio>=1.4",
 #                 "scipy>=1.14", "shapely>=2.1"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """Small synthetic cases for the roof splits and the LiDAR comparison."""
 
 import csv
 import io
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
@@ -19,6 +24,10 @@ import volumi
 
 
 class Volumes(unittest.TestCase):
+    def test_lidar_from_project_root(self):
+        subprocess.run([sys.executable, "-c", "from scripts import lidar; assert callable(lidar.grid)"],
+                       cwd=Path(__file__).resolve().parents[1], check=True)
+
     def test_additions(self):
         first, next_sheet = box(0, 0, 10, 10), box(8, 0, 18, 10)
         edit = dict(add=True, new=True, h=19.95, flat=False, ring=[[7, 1], [11, 1], [11, 9], [7, 9]])

@@ -16,16 +16,17 @@ import colori
 import collegamento as link
 import lidar
 import terrain
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
 from zone import DATA, Zone, houses, osm
 
 
 Bounds = tuple[int, int, int, int]
-WGS = Transformer.from_crs(32633, 4326, always_xy=True)
+WGS = Transformer.from_crs(EPSG, 4326, always_xy=True)
 
 
 def query(bounds: Bounds):
     x0, z0, x1, z1 = bounds
-    longitudes, latitudes = zip(*(WGS.transform(lidar.ORIGIN_E + x, lidar.ORIGIN_N - z)
+    longitudes, latitudes = zip(*(WGS.transform(ORIGIN_E + x, ORIGIN_N - z)
                                   for x in (x0 - 120, x1 + 120) for z in (z0 - 120, z1 + 120)))
     bbox = f"{min(latitudes):.6f},{min(longitudes):.6f},{max(latitudes):.6f},{max(longitudes):.6f}"
     return f"""[out:json][timeout:120][bbox:{bbox}];

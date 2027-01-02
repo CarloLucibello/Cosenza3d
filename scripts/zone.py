@@ -10,7 +10,6 @@ from shapely.geometry import Polygon
 import buildings as building_data
 import canopy
 import collegamento as link
-import roofs
 from footprints import records
 from ovest import unlikely
 import streets
@@ -84,8 +83,7 @@ def houses(zone, areas, roads, *, known_ids=None):
     heights = building_data.overall([d[0] for d in distant], [d[1] for d in distant], around.bounds) if distant else ()
     context = [[ring, round(h)] for (_, _, ring), h in zip(distant, heights) if h]
     x0, z0, x1, z1 = (new_ground(zone) if known_ids is None else tile).bounds
-    roofs.PAIRS = True
-    buildings = building_data.assemble(jobs, (x0 - 60, z0 - 60, x1 + 60, z1 + 60), kept) if jobs else []
+    buildings = building_data.assemble(jobs, (x0 - 60, z0 - 60, x1 + 60, z1 + 60), kept, pairs=True) if jobs else []
     return buildings, context
 
 

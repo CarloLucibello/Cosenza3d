@@ -1,6 +1,6 @@
 """Split building footprints into houses and fit a roof to each one, from LiDAR heights.
 
-A roof is the lowest of one to four planes `a·x + b·z + c`, as in src/roofs.ts. A block is cut where
+A roof is the lowest of one to four planes `a·x + b·z + c`. A block is cut where
 separate roofs explain the heights better than a single one, by the Bayesian information criterion.
 """
 
@@ -17,11 +17,8 @@ from shapely.ops import split
 NOISE = 0.15  # metres, on a flat roof
 OUTLIER = 1.2  # chimneys, dormers and parapets weigh at most this much
 WEIGHT = 1.3  # cost of a parameter: higher values give fewer, simpler roofs
-CUT = 50  # further cost of a cut
-PAIRS = False  # also try two parallel cuts at once, for a low body between two towers of the same height
 SMALLEST, NARROWEST = 20, 3.2  # m², m
 STEEPEST = 0.65
-OPEN = 2.2  # lower surfaces are courtyards or gardens
 
 
 class Roof:
@@ -205,7 +202,7 @@ def between(block, poly, roof):
                 roofs = [block.roof(p) for p in pieces]
                 if any(r is None for r in roofs):
                     continue
-                saved = roof.score - sum(r.score for r in roofs) - CUT * (len(pieces) - 1)
+                saved = roof.score - sum(r.score for r in roofs) - block.cut_cost * (len(pieces) - 1)
                 if saved > gain:
                     best, gain = list(zip(pieces, roofs)), saved
     return best
@@ -214,7 +211,8 @@ def between(block, poly, roof):
 class Block:
     """Heights on a grid of cells inside one footprint, in coordinates relative to its centre."""
 
-    def __init__(self, poly, sample):
+    def __init__(self, poly, sample, cut_cost, pairs):
+        self.cut_cost, self.pairs = cut_cost, pairs
         self.centre = np.array(poly.centroid.coords[0]).round()
         self.outline = shapely.affinity.translate(poly, *-self.centre)
         self.angles = axes(self.outline)
@@ -262,10 +260,10 @@ def divide(block, poly, roof):
         roofs = [block.roof(p) for p in pieces]
         if any(r is None for r in roofs):
             continue
-        saved = roof.score - sum(r.score for r in roofs) - CUT * (len(pieces) - 1)
+        saved = roof.score - sum(r.score for r in roofs) - block.cut_cost * (len(pieces) - 1)
         if saved > gain:
             best, gain = list(zip(pieces, roofs)), saved
-    if best is None and PAIRS and roof.error > .3 and poly.area > 6 * SMALLEST:
+    if best is None and block.pairs and roof.error > .3 and poly.area > 6 * SMALLEST:
         best = between(block, poly, roof)
     if best is None:
         return [(poly, roof)]
@@ -292,7 +290,7 @@ def rejoin(block, leaves):
                 if both.geom_type != "Polygon" or both.area < .88 * both.convex_hull.area:
                     continue
                 roof = block.roof(both)
-                if roof and roof.score < a.score + b.score + CUT:
+                if roof and roof.score < a.score + b.score + block.cut_cost:
                     leaves[i] = (both, roof)
                     del leaves[j]
                     changed = True
@@ -302,12 +300,14 @@ def rejoin(block, leaves):
     return leaves
 
 
-def houses(poly, sample):
-    """Parts of a footprint with their roof planes in local coordinates, courtyards left out.
+def houses(poly, sample, *, cut_cost=50, pairs=False):
+    """Return (polygon, planes, error, median height above ground) for each fitted part.
 
-    `sample(x, z)` gives the surface height and the height above the ground.
+    `sample(x, z)` takes arrays of local metres and returns surface elevations and
+    heights above ground. A smaller cut_cost favours more parts. With pairs=True
+    also try two parallel cuts for a low body between two towers of the same height.
     """
-    block = Block(poly, sample)
+    block = Block(poly, sample, cut_cost, pairs)
     if len(block.points) < 8:
         return []
     result = []

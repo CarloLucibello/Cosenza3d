@@ -30,6 +30,8 @@ from rasterio.features import rasterize
 from rasterio.warp import reproject
 from scipy.ndimage import binary_erosion, gaussian_filter, sobel
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
+
 ROOT = Path(__file__).resolve().parents[1]
 HOUSES = ROOT / "public/data/buildings.json"
 WALLS = ROOT / "scripts/colori_muri.json"
@@ -37,7 +39,6 @@ TILES = ROOT / ".cache/agea"
 SERVICE = ("https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/"
            "AgEA_Ortofoto_AgEA_2024/default/default028mm/{z}/{row}/{col}")
 ZOOM, EDGE = 18, 20037508.342789244
-ORIGIN_E, ORIGIN_N = 608550, 4349660
 STEP, MARGIN = 0.4, 30
 # The image may lie up to REACH metres away from the outlines: it is compared with them in windows of twice WINDOW, every GRID metres.
 REACH, WINDOW, GRID = 10.0, 50, 50
@@ -59,7 +60,7 @@ def tile(row, col):
 def orthophoto(west, north, east, south):
     """The image on a local grid, in linear light, rows from north to south."""
     size = 2 * EDGE / 2 ** ZOOM
-    to_web = Transformer.from_crs(32633, 3857, always_xy=True)
+    to_web = Transformer.from_crs(EPSG, 3857, always_xy=True)
     xs, ys = to_web.transform([ORIGIN_E + x for x in (west, east, west, east)], [ORIGIN_N - z for z in (north, north, south, south)])
     c0, c1 = (math.floor((v + EDGE) / size) for v in (min(xs), max(xs)))
     r0, r1 = (math.floor((EDGE - v) / size) for v in (max(ys), min(ys)))
@@ -67,7 +68,7 @@ def orthophoto(west, north, east, south):
     linear = np.where(sheet <= 10, sheet / 255 / 12.92, ((sheet / 255 + .055) / 1.055) ** 2.4).astype(np.float32)
     out = np.zeros((3, round((south - north) / STEP), round((east - west) / STEP)), np.float32)
     pixel = size / 256
-    reproject(np.moveaxis(linear, 2, 0), out, src_crs="EPSG:3857", dst_crs="EPSG:32633", resampling=Resampling.bilinear,
+    reproject(np.moveaxis(linear, 2, 0), out, src_crs="EPSG:3857", dst_crs=UTM_CRS, resampling=Resampling.bilinear,
               src_transform=Affine(pixel, 0, c0 * size - EDGE, 0, -pixel, EDGE - r0 * size),
               dst_transform=Affine(STEP, 0, ORIGIN_E + west, 0, -STEP, ORIGIN_N - north))
     return np.moveaxis(out, 0, 2)

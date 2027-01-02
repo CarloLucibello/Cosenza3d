@@ -9,9 +9,11 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
-from shapely import Polygon, box
+from shapely import Point, Polygon, box
 from shapely.affinity import rotate, translate
 
 import catasto
@@ -86,6 +88,24 @@ class Corrispondenze(unittest.TestCase):
 
 
 class Fonti(unittest.TestCase):
+    def test_torino(self):
+        lon, lat = 7.68238649963, 45.06810079990
+        with patch.multiple(src, EPSG=32632, ORIGIN_E=396275, ORIGIN_N=4991360):
+            for epsg, point in [(4326, Point(lon, lat)), (6706, Point(lat, lon))]:
+                self.assertLess(src.local([point], epsg)[0].distance(Point(0, 0)), .01)
+            bounds = src.parcel_bounds(box(-5, -5, 5, 5))
+            self.assertTrue(box(*bounds).contains(Point(lat, lon)))
+
+    def test_wms_tiles(self):
+        url, path = src.wms_tile(-500, -500)
+        self.assertEqual(parse_qs(urlsplit(url).query)["CRS"], ["EPSG:25833"])
+        with patch.multiple(src, EPSG=32632, ORIGIN_E=396275, ORIGIN_N=4991360):
+            url, other = src.wms_tile(-500, -500)
+            query = parse_qs(urlsplit(url).query)
+            self.assertEqual(query["CRS"], ["EPSG:25832"])
+            self.assertEqual(query["BBOX"], ["395775,4990860,396775,4991860"])
+            self.assertNotEqual(path, other)
+
     def test_mosaic(self):
         red = np.full((12, 24), 236, np.uint8)
         red[:, 15] = 15

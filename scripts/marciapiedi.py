@@ -21,6 +21,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
 DATA = ROOT / "public/data"
@@ -37,7 +39,7 @@ CLIMB = .3  # steepest slope along the kerb: beyond it the survey crosses an emb
 TOWN = 2300  # m² of houses within 50 m, below which only an OSM tag gives a sidewalk
 CARRIAGE = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "road"}
 BY_RULE = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
-TO_UTM = Transformer.from_crs(4326, 32633, always_xy=True)
+TO_UTM = Transformer.from_crs(4326, EPSG, always_xy=True)
 CROSSINGS = {"attraversamenti-citta": "39.28,16.21,39.333,16.279", "attraversamenti-rende": "39.333,16.21,39.359,16.279"}
 
 
@@ -68,7 +70,7 @@ def osm_elements():
     for e in ways.values():
         lon, lat = zip(*[(p["lon"], p["lat"]) for p in e["geometry"]])
         x, y = TO_UTM.transform(lon, lat)
-        e["xz"] = np.c_[np.array(x) - 608550, 4349660 - np.array(y)]
+        e["xz"] = np.c_[np.array(x) - ORIGIN_E, ORIGIN_N - np.array(y)]
     return ways
 
 
@@ -284,7 +286,7 @@ def road_markings(roads, ways, paths):
     for n in nodes:
         if n["tags"].get("crossing:markings") in ("yes", "zebra"):
             x, y = TO_UTM.transform(n["lon"], n["lat"])
-            marked[n["id"]] = Point(x-608550, 4349660-y)
+            marked[n["id"]] = Point(x-ORIGIN_E, ORIGIN_N-y)
     styles, crossings, owner = ["base"] * len(paths), {}, {}
     for road in roads:
         index = road["index"]

@@ -8,7 +8,7 @@ Il [confronto con il Catasto](catasto/README.md) verifica le sagome in pianta ne
 
 [EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce le sagome di Cosenza e dei comuni vicini, spesso un intero isolato in un pezzo solo. Dove il [LiDAR](rilievo.md) vede gli edifici, ne ricaviamo altezze, tetti e cortili. Nel centro e sul Corso lo scarto medio assoluto delle case generate con tetto misurato è 0,76 m includendo i balconi.
 
-`scripts/buildings.py` lavora così, con le funzioni di `scripts/roofs.py`:
+[`scripts/buildings.py`](../scripts/buildings.py) combina i dati di Cosenza con la [libreria per i tetti](../tools/README.md#dalle-quote-alle-falde).
 
 1. Per ogni sagoma cerca il tetto che spiega meglio le quote: piano, a una, due, tre o quattro falde.
 2. Taglia l'isolato dove due tetti distinti spiegano i dati meglio di uno solo, per esempio lungo un gradino fra due case. Il criterio è quello di informazione bayesiano: un taglio in più deve guadagnarsi il posto.

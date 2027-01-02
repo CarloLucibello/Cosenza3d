@@ -41,7 +41,7 @@ const STATICI = {
   '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/sezioni.js': ['app/sezioni.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
   '/app/scatti.js': ['app/scatti.js', JS], '/app/pronti.js': ['app/pronti.js', JS], '/app/fronte.js': ['app/fronte.js', JS],
   '/app/rapporto.js': ['app/rapporto.js', JS],
-  '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
+  '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': [fileURLToPath(import.meta.resolve('#city3d/foto/geometria')), JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
   '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
   '/manrope.woff2': ['../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'font/woff2'],
 }

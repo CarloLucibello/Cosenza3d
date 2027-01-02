@@ -1,0 +1,12 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.12"]
+build-backend = "uv_build"
+
+[project]
+name = "city3d-tools"
+version = "0.1.0"
+description = "Fit roof planes to building footprints and sampled surface heights"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=2", "shapely>=2"]

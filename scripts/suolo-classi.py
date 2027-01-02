@@ -33,6 +33,7 @@ from scipy import ndimage as ndi
 from shapely import Polygon, contains_xy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS  # noqa: E402
 import colori  # noqa: E402  (tiles of the orthophoto, with their download)
 
 Image.MAX_IMAGE_PIXELS = None
@@ -45,7 +46,6 @@ CACHE = ROOT / ".cache/suolo"
 colori.TILES = ROOT / ".cache/agea"
 if not colori.TILES.is_dir():
     colori.TILES = ROOT.parents[2] / ".cache/agea"
-ORIGIN_E, ORIGIN_N = 608550, 4349660
 
 # Bounding box of `classTile` in src/areas.ts.
 ORIGINAL = X0, Z0, X1, Z1 = -3420, -7060, 1680, 750
@@ -173,7 +173,7 @@ def orthophoto(bounds=ORIGINAL):
 
     X0, Z0, X1, Z1 = bounds
     size = 2 * colori.EDGE / 2 ** colori.ZOOM
-    to_web = T.from_crs(32633, 3857, always_xy=True)
+    to_web = T.from_crs(EPSG, 3857, always_xy=True)
     full = np.zeros((round((Z1 - Z0) / .5), round((X1 - X0) / .5), 3), np.uint8)
     for z in range(Z0, Z1, 500):
         z2 = min(z + 500, Z1)
@@ -183,7 +183,7 @@ def orthophoto(bounds=ORIGINAL):
         sheet = np.concatenate([np.concatenate([colori.tile(r, c) for c in range(c0, c1 + 1)], 1) for r in range(r0, r1 + 1)])
         out = np.zeros((3, round((z2 - z) / .5), round((X1 - X0) / .5)), np.float32)
         pixel = size / 256
-        reproject(np.moveaxis(sheet.astype(np.float32), 2, 0), out, src_crs="EPSG:3857", dst_crs="EPSG:32633", resampling=Resampling.cubic,
+        reproject(np.moveaxis(sheet.astype(np.float32), 2, 0), out, src_crs="EPSG:3857", dst_crs=UTM_CRS, resampling=Resampling.cubic,
                   src_transform=Affine(pixel, 0, c0 * size - colori.EDGE, 0, -pixel, colori.EDGE - r0 * size),
                   dst_transform=Affine(.5, 0, ORIGIN_E + X0, 0, -.5, ORIGIN_N - z))
         full[round((z - Z0) / .5):round((z2 - Z0) / .5)] = np.clip(np.moveaxis(out, 0, 2), 0, 255).astype(np.uint8)
@@ -225,7 +225,7 @@ def prototypes(feature):
 
 def osm_ways(extra=()):
     """The latest copy of each way in the local Overpass extracts."""
-    to_utm = Transformer.from_crs(4326, 32633, always_xy=True)
+    to_utm = Transformer.from_crs(4326, EPSG, always_xy=True)
     found = {}
     for name in ("collegamento", "cosenza", "ovest-esteso", "rail", *extra):
         path = OSM / f"{name}.json"

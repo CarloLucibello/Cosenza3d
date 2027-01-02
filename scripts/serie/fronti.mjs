@@ -1,6 +1,6 @@
 import { applica, inversa, parete, prodotto } from '../facciate/geometria.mjs'
 import { allineamento, candidati, mediana, ordina, ostacoli, stimaPiani, vicina } from '../facciate/scheda.mjs'
-import { sulPiano } from '../posa/calcolo.mjs'
+import { sulPiano } from '#city3d/foto/posa-punti'
 import { misuraAperture, otticaAffidabile } from './correzione.mjs'
 
 export function riferisci(oggetto, allineamento, scalaBase) {

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
+# dependencies = ["city3d-tools", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
 #                 "scipy>=1.14", "shapely>=2.1"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """Dati della zona di Rende, da Commenda a Villaggio Europa: continua la zona nord di scripts/nord.py."""
 

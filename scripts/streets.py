@@ -18,6 +18,7 @@ from scipy import ndimage as ndi
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
 import canopy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ QUERY = """[out:json][timeout:60][bbox:39.267,16.229,39.316,16.293];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);
 out geom;"""
 RAIL = '[out:json][timeout:60];way["railway"](39.28,16.245,39.30,16.27);out geom;'
-project = Transformer.from_crs(4326, 32633, always_xy=True)
+project = Transformer.from_crs(4326, EPSG, always_xy=True)
 rng = np.random.default_rng(87036)
 # West, north, east, south of the two detailed ground textures, `oldTownTile` and `corsoTile` in src/areas.ts, and of the one around them,
 # which scripts/dintorni.py draws.
@@ -61,7 +62,7 @@ def download(name, query):
 
 def local(p):
     x, y = project.transform(p["lon"], p["lat"])
-    return round(x - 608550, 1), round(4349660 - y, 1)
+    return round(x - ORIGIN_E, 1), round(ORIGIN_N - y, 1)
 
 
 def local_path(way):

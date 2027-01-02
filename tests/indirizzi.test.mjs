@@ -2,8 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { city, contains } from '../src/areas.ts'
-import { gpsAt, gpsLabel } from '../src/coordinate.ts'
-import { cityPosition } from '../src/geo.ts'
+import { cityPosition, gpsAt, gpsLabel } from '../src/coordinate.ts'
 import { addressBook } from '../src/indirizzi.ts'
 
 const json = name => JSON.parse(readFileSync(new URL('../public/data/' + name, import.meta.url), 'utf8'))

@@ -1,5 +1,5 @@
 // Camera of one or more photographs from points marked on them, together with the wall coordinates the points leave open. Pure functions.
-import { discesa, ottica, parete, risolvi } from '../facciate/geometria.mjs'
+import { discesa, ottica, parete, risolvi } from './geometria.mjs'
 
 const media = list => list.reduce((a, b) => a + b, 0) / list.length
 const osservati = punto => Object.entries(punto.pixel)

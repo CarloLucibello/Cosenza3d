@@ -1,4 +1,4 @@
-import { cityPosition } from '../geo.ts'
+import { cityPosition } from '../coordinate.ts'
 import type { Coordinates } from './gps.ts'
 import { photoCoverage, refersToOneBuilding, type PhotoCoverage, type Place, type Sector } from './luogo.ts'
 import { photoCatalogue, type Outline } from './catalogo-foto.ts'

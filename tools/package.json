@@ -1,0 +1,21 @@
+{
+  "name": "@city3d/tools",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    "./geo/utm": "./geo/utm.mjs",
+    "./foto/geometria": "./foto/geometria.mjs",
+    "./foto/spigoli": "./foto/spigoli.mjs",
+    "./foto/posa-spigoli": "./foto/posa-spigoli.mjs",
+    "./foto/posa-punti": "./foto/posa-punti.mjs"
+  },
+  "files": ["foto", "geo"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

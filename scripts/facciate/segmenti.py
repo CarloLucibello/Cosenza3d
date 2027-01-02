@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["opencv-python-headless>=4.10", "numpy>=2.0"]
 # ///
-"""Straight edges of a photograph, for the search of the camera (scripts/facciate/posa.mjs).
+"""Straight edges of a photograph, for the search of the camera (@city3d/tools/foto/posa-spigoli).
 
 uv run --script scripts/facciate/segmenti.py <image>...
 

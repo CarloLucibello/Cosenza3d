@@ -1,6 +1,6 @@
 import { discesa, ottica, parete } from '../facciate/geometria.mjs'
 import { mediana } from '../facciate/scheda.mjs'
-import { scalaDi, sulPiano } from '../posa/calcolo.mjs'
+import { scalaDi, sulPiano } from '#city3d/foto/posa-punti'
 import { stimaProfondita } from './profondita.mjs'
 import { distinta } from './viste.mjs'
 

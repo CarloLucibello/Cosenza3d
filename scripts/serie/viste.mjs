@@ -1,6 +1,6 @@
 import { dist, rad } from '../../src/geo.ts'
 import { omografiaDaPosa, ottica, parete, risoluzione } from '../facciate/geometria.mjs'
-import { edificiDavanti, occupato, spigoli } from '../facciate/spigoli.mjs'
+import { edificiDavanti, occupato, spigoli } from '#city3d/foto/spigoli'
 import { candidatiEdificio } from './analisi.mjs'
 
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
