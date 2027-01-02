@@ -51,6 +51,60 @@ test('in cima sta il fronte più utile, con al massimo tre foto per muro dalla m
   assert.deepEqual([secondo.via, secondo.vicino], [null, null])
 })
 
+function vista(ordine, angolo, angoloCentro, quadro, conta, poseVisibili = 48) {
+  const conteggi = Buffer.from(Array.from({ length: 60 }, (_, i) => conta(i)))
+  return foto('S', ordine, ['b', lato(2, {
+    angolo, quadro, p: poseVisibili / 48, celle: Math.round(conteggi.reduce((s, n) => s + n, 0) / poseVisibili),
+    copertura: { pose: 48, viste: poseVisibili, celle: conteggi.toString('base64'), angolo: angoloCentro },
+  })])
+}
+
+test('la quarta foto entra se con la prima e la terza aggiunge celle e un altro angolo', () => {
+  const scatti = [
+    vista(1, 7, 7, .14, i => i < 48 ? 48 : 0),
+    vista(2, 8, 8, .13, i => i < 48 ? 48 : 0),
+    vista(3, 6, 6, .12, i => i < 50 ? 48 : 0),
+    vista(4, 35, -35, .1, i => i < 13 || i === 50 || i === 51 ? 48 : 23),
+  ]
+  assert.deepEqual(calcola(scatti)[0].muri[0].foto.map(f => f.ordine), [1, 3, 4])
+  assert.deepEqual(calcola(scatti.toReversed()), calcola(scatti))
+})
+
+test('due angoli opposti contano anche quando l’angolo senza segno è uguale', () => {
+  const scatti = [
+    vista(1, 7, 7, .2, () => 48),
+    vista(2, 7, 7, .19, () => 48),
+    vista(3, 7, -7, .18, () => 48),
+  ]
+  const [fronte] = calcola(scatti)
+  assert.deepEqual(fronte.muri[0].foto.map(f => f.ordine), [1, 3])
+  assert.ok(fronte.punteggio > calcola(scatti.slice(0, 2))[0].punteggio)
+})
+
+test('una cella confermata da due foto resta coperta da entrambe le soglie', () => {
+  const scatti = [
+    vista(1, 5, 5, .2, () => 48),
+    vista(2, 1, 1, .19, i => i < 45 ? 48 : 0),
+    vista(3, 4, 4, .18, i => i < 40 ? 36 : i === 59 ? 18 : 0, 36),
+    vista(4, 35, -35, .09, i => i < 45 ? 48 : 0),
+  ]
+  const [fronte] = calcola(scatti)
+  assert.deepEqual(fronte.muri[0].foto.map(f => f.ordine), [1, 3, 4], 'la terza foto è l’unica che conferma la cella 59')
+  const senzaUltima = scatti.slice(0, 3)
+  assert.deepEqual(calcola(senzaUltima)[0].muri[0].foto.map(f => f.ordine), [1, 2, 3], 'la seconda foto è l’unica che conferma le celle da 40 a 44')
+})
+
+test('anche la conferma da angoli distinti resta per ogni cella che l’aveva', () => {
+  const scatti = [
+    vista(1, 5, 5, .2, () => 48),
+    vista(2, 20, 20, .2, i => i < 36 ? 48 : 0),
+    vista(3, 5, 5, .16, i => i === 0 || (i >= 20 && i < 46) ? 48 : 0),
+    vista(4, 30, -30, .09, i => (i > 0 && i < 36) || i >= 46 ? 48 : 0),
+  ]
+  const [fronte] = calcola(scatti)
+  assert.deepEqual(fronte.muri[0].foto.map(f => f.ordine), [1, 2, 3], 'la quarta foto aggiunge altri angoli ma perderebbe la conferma distinta della prima cella')
+})
+
 test('un muro già fatto torna solo con le foto di una serie non ancora usata, e pesa meno', () => {
   const scatti = [foto('VECCHIA', 1, ['a:1', lato(2)]), foto('NUOVA', 1, ['c', lato(2)]), foto('NUOVA', 2, ['b', lato(2)])]
   const fronti = calcola(scatti, { fatto: id => id !== 'b', usata: codice => codice === 'VECCHIA' })

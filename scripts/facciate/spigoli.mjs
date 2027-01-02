@@ -47,10 +47,8 @@ export function colline(ground, [x, z], y) {
   })
 }
 
-/** What a point sees: pieces of edge, eight numbers each (two ends relative to the camera, a weight and the number of the edge), the slope of the skyline and the
- *  nearest building every quarter of a degree. */
-export function visibili({ muri, angoli }, [x, y, z], monti) {
-  const bins = Array.from({ length: SETTORI }, () => []), davanti = Array(SETTORI).fill(null), vicino = new Float32Array(SETTORI).fill(1e9)
+function intersezioni({ muri }, [x, y, z], bins) {
+  const davanti = Array(SETTORI).fill(null), vicino = new Float32Array(SETTORI).fill(1e9)
   for (const m of muri) {
     const ax = m.a[0] - x, az = m.a[1] - z, bx = m.b[0] - x, bz = m.b[1] - z
     if (Math.min(ax * ax + az * az, bx * bx + bz * bz) > (RAGGIO + 110) ** 2) continue
@@ -59,15 +57,31 @@ export function visibili({ muri, angoli }, [x, y, z], monti) {
     if (d > Math.PI) d -= 2 * Math.PI
     if (d < -Math.PI) d += 2 * Math.PI
     const from = d >= 0 ? t0 : t0 + d, n0 = Math.ceil(from * k - .5), n1 = Math.floor((from + Math.abs(d)) * k - .5)
+    const ex = bx - ax, ez = bz - az, incrocio = ax * ez - az * ex
     for (let n = n0; n <= n1; n++) {
-      const dx = seno[n + SETTORI], dz = -coseno[n + SETTORI], ex = bx - ax, ez = bz - az, det = dx * ez - dz * ex
+      const dx = seno[n + SETTORI], dz = -coseno[n + SETTORI], det = dx * ez - dz * ex
       if (Math.abs(det) < 1e-9) continue
-      const r = (ax * ez - az * ex) / det, u = (ax * dz - az * dx) / det
-      const at = ((n % SETTORI) + SETTORI) % SETTORI
-      if (r > .3 && r < vicino[at]) { vicino[at] = r; davanti[at] = m.id }
-      if (r > .3) bins[at].push(r, (m.a_[0] + (m.a_[1] - m.a_[0]) * Math.max(0, Math.min(1, u)) - y) / r)
+      const r = incrocio / det
+      if (!(r > .3)) continue
+      const at = (n + SETTORI) % SETTORI
+      if (r < vicino[at]) { vicino[at] = r; davanti[at] = m.id }
+      if (bins) {
+        const u = (ax * dz - az * dx) / det
+        bins[at].push(r, (m.a_[0] + (m.a_[1] - m.a_[0]) * Math.max(0, Math.min(1, u)) - y) / r)
+      }
     }
   }
+  return davanti
+}
+
+/** Nearest building in plan, every quarter degree. */
+export const edificiDavanti = (modello, camera) => intersezioni(modello, camera)
+
+/** What a point sees: pieces of edge, eight numbers each (two ends relative to the camera, a weight and the number of the edge), the slope of the skyline and the
+ *  nearest building every quarter of a degree. */
+export function visibili(modello, camera, monti) {
+  const { muri, angoli } = modello, [x, y, z] = camera
+  const bins = Array.from({ length: SETTORI }, () => []), davanti = intersezioni(modello, camera, bins)
   const libero = (px, py, pz) => {
     const r = Math.hypot(px, pz), list = bins[((Math.floor(Math.atan2(px, -pz) * k) % SETTORI) + SETTORI) % SETTORI], slope = (py - .25) / r
     for (let i = 0; i < list.length; i += 2) if (list[i] < r - 1.2 && list[i + 1] > slope) return false

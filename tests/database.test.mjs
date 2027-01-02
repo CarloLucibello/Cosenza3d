@@ -239,6 +239,7 @@ test('conteggio, volume e consenso dei rilievi sono controllati prima dei carica
 
 test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni ottavo', async () => {
   const manifest = series()
+  for (const i of [0, 7]) Object.assign(manifest.foto[i], { focale_35: 26, gruppo_ottico: 1 })
   const registered = await registerSurvey(manifest, anna)
   assert.equal(registered.stato, 'in_attesa')
   assert.deepEqual(registered.foto.map(f => f.ruolo), manifest.foto.map(f => f.ruolo))
@@ -254,6 +255,16 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   await server("update contributi set stato = 'ricevuto' where id = $1", [manifest.id])
   const reviewed = await server('select file_da_revisionare($1, $2, false) as file', [bruno, manifest.foto[0].id])
   assert.deepEqual(reviewed[0].file.metadati.serie.scatti, manifest.foto.map(f => f.id))
+  const ottica = f => [f.focale_35, f.gruppo_ottico]
+  assert.deepEqual(ottica(reviewed[0].file.metadati.foto), [26, 1])
+  const [{ scatti }] = await server('select scatti_da_decidere() as scatti')
+  assert.deepEqual(ottica(scatti.find(s => s.foto === manifest.foto[0].id)), [26, 1])
+  assert.ok(!scatti.some(s => s.foto === manifest.foto[7].id))
+  const ottiche = 'select focale_35, gruppo_ottico from foto where contributo = $1 order by ordine'
+  assert.deepEqual((await as('authenticated', anna, ottiche, [manifest.id])).map(ottica).slice(7), [[null, null], [null, null]])
+  assert.deepEqual(await as('authenticated', bruno, ottiche, [manifest.id]), [])
+  await invalid(server('update foto set focale_35 = 0 where id = $1', [manifest.foto[0].id]))
+  await invalid(server('update foto set gruppo_ottico = 61 where id = $1', [manifest.foto[0].id]))
   await denied(as('authenticated', bruno, 'select file_da_revisionare($1, $2, false)', [bruno, manifest.foto[0].id]))
 
   const one = series(1000, 1)

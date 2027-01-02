@@ -6,6 +6,7 @@ import { dist, rad } from '../../src/geo.ts'
 export const VISTO_BENE = { p: .7, accanto: .5, angolo: 55, celle: 24, quadro: .02 }
 // Metres between two walls of one front, side streets included, and out of line with each other; degrees between their directions, and between two views.
 const VARCO = 18, RIENTRO = 6, SVOLTA = 30, SECONDA = 8, FOTO = 3
+const COMPAGNE = 8
 // A wall still to do is worth more than a second look at one already done.
 const PESO = { fare: 1, rivedere: .5 }
 
@@ -36,10 +37,78 @@ function muriFotografati({ scatti, edifici, generico, fatto, usata, muroDi }) {
     if (!motivo || motivo === 'rivedere' && usata(codice)) continue
     const chiave = sagoma + '/' + l.lato
     if (!muri.has(chiave)) muri.set(chiave, { chiave, sagoma, lato: l.lato, motivo, ...geometria(muroDi(perId.get(sagoma), l.lato)), viste: [] })
-    muri.get(chiave).viste.push({ contributo, codice, foto, ordine, p: l.p, angolo: l.angolo, quadro: l.quadro, resa: resa(l) })
+    muri.get(chiave).viste.push({ contributo, codice, foto, ordine, p: l.p, angolo: l.angolo, quadro: l.quadro, resa: resa(l), copertura: l.copertura })
   }
   for (const { viste } of muri.values()) viste.sort((a, b) => b.resa - a.resa || a.codice.localeCompare(b.codice) || a.ordine - b.ordine)
   return [...muri.values()].sort((a, b) => a.chiave.localeCompare(b.chiave))
+}
+
+const bitCelle = Array.from({ length: 60 }, (_, i) => 1n << BigInt(i))
+
+function maschere({ pose, viste, celle }) {
+  const conteggi = Buffer.from(celle, 'base64')
+  let certe = 0n, probabili = 0n
+  for (let i = 0; i < bitCelle.length; i++) {
+    if (conteggi[i] * 2 >= pose) certe |= bitCelle[i]
+    if (conteggi[i] * 2 >= viste) probabili |= bitCelle[i]
+  }
+  return [certe, probabili]
+}
+
+const distinte = (a, b) => b && Math.abs(a.angolo - b.angolo) >= SECONDA
+
+// For each confidence threshold: cells seen once, twice, and from two distinct angles.
+function riscontri(prima, seconda, terza) {
+  const ab = distinte(prima, seconda), ac = distinte(prima, terza), bc = seconda && distinte(seconda, terza)
+  return prima.celle.flatMap((a, i) => {
+    const b = seconda?.celle[i] ?? 0n, c = terza?.celle[i] ?? 0n
+    return [a | b | c, (a & b) | (a & c) | (b & c), (ab ? a & b : 0n) | (ac ? a & c : 0n) | (bc ? b & c : 0n)]
+  })
+}
+
+function conta(celle) {
+  let n = 0
+  for (; celle; celle &= celle - 1n) n++
+  return n
+}
+
+function qualita([una, due, angoli, unaProbabile, dueProbabili, angoliProbabili]) {
+  const diverse = conta(angoli) + conta(angoliProbabili)
+  return [conta(una) + conta(unaProbabile) + diverse, diverse, conta(due) + conta(dueProbabili)]
+}
+
+const confronta = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+
+function fotoDelMuro(viste) {
+  const migliori = viste.slice(0, FOTO)
+  if (!migliori.every(v => v.copertura)) return {
+    foto: migliori, seconda: viste.some(v => Math.abs(v.angolo - viste[0].angolo) >= SECONDA),
+  }
+  const letture = viste.flatMap((v, indice) => v.copertura ? [{ v, indice, celle: maschere(v.copertura), angolo: v.copertura.angolo }] : [])
+  const [prima, ...altre] = letture, riscontriMigliori = riscontri(...letture.slice(0, FOTO))
+  let scelta = letture.slice(0, FOTO), migliore = qualita(riscontriMigliori), misureScelte = riscontriMigliori
+  function prova(foto, misure) {
+    if (!misure.every((c, i) => (c & riscontriMigliori[i]) === riscontriMigliori[i])) return
+    const valore = qualita(misure), ordine = confronta(valore, migliore)
+    if (ordine > 0 || (ordine === 0 && foto.length < scelta.length)) {
+      scelta = foto
+      migliore = valore
+      misureScelte = misure
+    }
+  }
+  prova([prima], riscontri(prima))
+  const coppie = altre.map(v => {
+    const misure = riscontri(prima, v)
+    prova([prima, v], misure)
+    return { v, valore: qualita(misure) }
+  })
+  // Compare every photo with the original choices and the best companions of the first photo.
+  const compagne = new Set([...altre.slice(0, FOTO - 1), ...coppie.sort((a, b) => confronta(b.valore, a.valore)).slice(0, COMPAGNE).map(c => c.v)])
+  for (const seconda of compagne) for (const terza of altre) {
+    if (seconda === terza || (compagne.has(terza) && seconda.indice > terza.indice)) continue
+    prova([prima, seconda, terza], riscontri(prima, seconda, terza))
+  }
+  return { foto: scelta.sort((a, b) => a.indice - b.indice).map(c => c.v), seconda: Boolean(misureScelte[2] | misureScelte[5]) }
 }
 
 /** Walls that one look takes in: each close to the next, and all turned the same way, so that a curve or a corner starts another front. */
@@ -67,17 +136,18 @@ export function pronti({ trovaVia, ...dati }) {
       .map(([nome, suoi]) => ({ nome, metri: suoi.reduce((s, m) => s + m.metri, 0) })).sort((a, b) => b.metri - a.metri)[0]?.nome ?? null
     const via = nome(m => trovaVia(m.centro, m.normale))
     let punteggio = 0
+    const fotoMuri = new Map()
     for (const m of muri) {
-      // Two angles tell a balcony from a loggia and confirm the openings.
-      const seconda = m.viste.some(v => Math.abs(v.angolo - m.viste[0].angolo) >= SECONDA)
-      punteggio += PESO[m.motivo] * m.metri * (.5 + .5 * m.viste[0].resa) * (seconda ? 1 : .75)
+      const { foto, seconda } = fotoDelMuro(m.viste)
+      fotoMuri.set(m.chiave, foto)
+      punteggio += PESO[m.motivo] * m.metri * (.5 + .5 * foto[0].resa) * (seconda ? 1 : .75)
     }
     return {
       id: muri.map(m => m.chiave).sort()[0], motivo: primo.motivo, via, vicino: via ? null : nome(m => trovaVia(m.centro)),
       metri: Math.round(muri.reduce((s, m) => s + m.metri, 0)), palazzi: new Set(muri.map(m => m.sagoma)).size,
       serie: [...new Set(muri.flatMap(m => m.viste.map(v => v.codice)))].sort(), punteggio: +punteggio.toFixed(1),
-      muri: muri.sort((a, b) => lungo(a) - lungo(b)).map(({ sagoma, lato, metri, da, a, viste }) => ({
-        sagoma, lato, metri: +metri.toFixed(1), da, a, foto: viste.slice(0, FOTO).map(({ contributo, codice, foto, ordine, angolo, quadro }) => ({ contributo, codice, foto, ordine, angolo, quadro })),
+      muri: muri.sort((a, b) => lungo(a) - lungo(b)).map(({ chiave, sagoma, lato, metri, da, a }) => ({
+        sagoma, lato, metri: +metri.toFixed(1), da, a, foto: fotoMuri.get(chiave).map(({ contributo, codice, foto, ordine, angolo, quadro }) => ({ contributo, codice, foto, ordine, angolo, quadro })),
       })),
     }
   }).sort((a, b) => b.punteggio - a.punteggio || a.id.localeCompare(b.id))

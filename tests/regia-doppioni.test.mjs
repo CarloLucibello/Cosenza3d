@@ -81,6 +81,10 @@ test('una copia di verifica già eliminata resta esclusa e le raffiche contano u
   assert.deepEqual(Object.keys(riservata.impronta).sort(), ['h', 'punti', 'w'])
 
   const copiaVerifica = aggiungi('ritaglio-verifica', riduci(gaetano, stretto))
+  const fronte = { ...copiaVerifica }, stato = readFileSync(file, 'utf8')
+  await filtraInvio([fronte], { id: 'fronte', foto: [{}] }, file, { soloLettura: true })
+  assert.equal(fronte.esclusaStime, true)
+  assert.equal(readFileSync(file, 'utf8'), stato)
   const primaAdige = aggiungi('adige', riduci(adige, piena))
   const raffica = aggiungi('raffica', riduci(adige, [0, 0, 1, 1, .8, 84]))
   const primaVergini = aggiungi('vergini', riduci(vergini, piena))

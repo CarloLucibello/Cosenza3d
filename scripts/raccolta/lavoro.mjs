@@ -1,9 +1,13 @@
 // The received photos for whoever works on the game, usually an agent: what has been decided, what to look at, which front to do next.
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { radice } from '../facciate/archivio.mjs'
+import { otticaScatto } from '../facciate/ottica.mjs'
+import { fotoRiservate } from '../facciate/riservate.mjs'
+import { catalogo, fotoEsclusa } from '../riferimenti.mjs'
 import { misure, testo, titolo } from '../regia/app/fronte.js'
 import { ASSENTE, controllaRevisioni, edificioDi, IRRISOLTO, scattoDi, VISTE, vedute } from './decisioni.mjs'
 import { atlante, calcola, leggiRevisioni } from './decidi.mjs'
@@ -62,26 +66,55 @@ export function unisciRisposte(revisioni, risposte, domande) {
 export const scriviRevisioni = revisioni => '{\n' + Object.keys(revisioni).sort().map(codice => `  ${JSON.stringify(codice)}: {\n` +
   Object.keys(revisioni[codice]).sort((a, b) => a - b).map(n => `    "${n}": ${JSON.stringify(revisioni[codice][n])}`).join(',\n') + '\n  }').join(',\n') + '\n}\n'
 
+export function fotoDelFronte(scatti, leggi = file => readFileSync(join(radice, file))) {
+  return scatti.map(s => {
+    const file = '.cache/raccolta/fronte/' + s.foto + '.jpg'
+    const sha256 = createHash('sha256').update(leggi(file)).digest('hex')
+    return { id: s.foto, file, sha256, size: [s.larghezza, s.altezza], ottica: otticaScatto(s, s.contributo) }
+  })
+}
+
+async function escludiCopie(foto) {
+  const { digests } = fotoRiservate(radice, catalogo().flatMap(z => z.foto))
+  const stato = join(radice, '.cache/regia/stato.json'), archivio = join(radice, '.cache/regia/impronte-foto.json')
+  if (existsSync(stato)) for (const sha of JSON.parse(readFileSync(stato, 'utf8')).riservate ?? []) digests.add(sha)
+  for (const f of foto) {
+    if (digests.has(f.sha256)) f.riservata = true
+    if (f.riservata || fotoEsclusa(f.sha256)) f.esclusaStime = true
+  }
+  if (!existsSync(archivio)) return
+  const { filtraInvio } = await import('../regia/doppioni.mjs')
+  const copie = foto.map(f => ({ ...f, ruolo: 'rilievo', file: join(radice, f.file) }))
+  await filtraInvio(copie, { id: 'fronte', foto }, archivio, { soloLettura: true })
+  for (const [i, f] of copie.entries()) {
+    if (f.riservata) foto[i].riservata = true
+    if (f.esclusaStime) foto[i].esclusaStime = true
+  }
+}
+
 async function fronti(scatti, esiti) {
   const [{ pronti }, { destinazioniMuri }, { citta, muroDi }, { indiceVie }] = await Promise.all([import('../regia/pronti.mjs'), import('../serie/generici.mjs'), import('../facciate/citta.mjs'), import('../regia/vie.mjs')])
   // The readings of the walls are there only after the first one is published.
   const dati = (nome, vuoto) => { const file = join(radice, 'public/data', nome + '.json'); return vuoto && !existsSync(file) ? vuoto : JSON.parse(readFileSync(file, 'utf8')) }, prospetti = dati('prospetti', {}), usati = new Set(dati('contributi-usati').map(u => u.codice)), destinazione = await destinazioniMuri()
   const revisioni = leggiRevisioni(), risposte = s => Object.entries(revisioni[s.codice]?.[s.ordine] ?? {}).filter(([, vista]) => vista !== IRRISOLTO).map(([soggetto, vista]) => ({ soggetto, vista, origine: 'revisione' }))
-  return pronti({
+  const generico = (id, lato) => destinazione(id, lato).tipo === 'generico'
+  const lista = pronti({
     scatti: scatti.map(s => ({ contributo: s.contributo, codice: s.codice, foto: s.foto, ordine: s.ordine, palazzi: vedute(esiti.get(s.foto)?.palazzi, [...s.viste, ...risposte(s)]) })),
-    edifici: citta().edifici, muroDi, trovaVia: indiceVie(dati('vie')), usata: codice => usati.has(codice), generico: (id, lato) => destinazione(id, lato).tipo === 'generico',
+    edifici: citta().edifici, muroDi, trovaVia: indiceVie(dati('vie')), usata: codice => usati.has(codice), generico,
     fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || (prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors != null,
   })
+  return { lista, generico }
 }
 
 const USO = `npm run raccolta                         che cosa è arrivato, che cosa resta in dubbio, il prossimo fronte
 npm run raccolta -- pronti                tutti i fronti su cui lavorare, dal più utile
 npm run raccolta -- pronti <n>            scarica le foto del fronte n in .cache/raccolta/fronte
+npm run raccolta -- pronti <n> --aperture misura le aperture dei muri con almeno due viste
 npm run raccolta -- serie <codice>        scarica le foto di una serie in .cache/raccolta/<codice>, con il numero dello scatto
 npm run raccolta -- rivedi [--tutti]      prepara i provini dei casi dubbi in .cache/raccolta/rivedi
 npm run raccolta -- salva                 registra le risposte in scripts/raccolta/revisioni.json e cancella i provini`
 
-async function principale([comando = 'stato', opzione]) {
+async function principale([comando = 'stato', opzione, misura]) {
   const rivedi = join(cartella, 'rivedi'), leggi = nome => JSON.parse(readFileSync(join(rivedi, nome + '.json'), 'utf8'))
   if (!['stato', 'pronti', 'serie', 'rivedi', 'salva'].includes(comando)) return console.log(USO)
   if (comando === 'salva') {
@@ -103,7 +136,7 @@ async function principale([comando = 'stato', opzione]) {
     const [{ provini }, { citta }, { azimutVero, lente }] = await Promise.all([import('./provini.mjs'), import('../facciate/citta.mjs'), import('../serie/inquadrati.mjs')]), { edifici } = citta()
     const intorno = ({ s, domande }) => {
       const scatto = scattoDi(s), { x, z } = scatto.posizione, lettere = new Map(domande.map(d => [edificioDi(d.soggetto), d.lettera])), [w, h] = scatto.size
-      return { posizione: [x, z], azimut: azimutVero(scatto), fov: 2 * Math.atan(Math.tan(lente(scatto.size).fov * Math.PI / 360) * w / h) * 180 / Math.PI, precisione: scatto.precisione ?? 15,
+      return { posizione: [x, z], azimut: azimutVero(scatto), fov: 2 * Math.atan(Math.tan(lente(scatto.size, scatto.focale35).fov * Math.PI / 360) * w / h) * 180 / Math.PI, precisione: scatto.precisione ?? 15,
         case: edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - x, p[1] - z) < 130)).map(b => ({ ring: b.ring, lettera: lettere.get(b.id) })) }
     }
     await scarica(incerti.map(v => v.s), rivedi)
@@ -112,13 +145,23 @@ async function principale([comando = 'stato', opzione]) {
     writeFileSync(join(rivedi, 'risposte.json'), '{\n' + incerti.map(v => `  "${v.nome}": ${JSON.stringify(Object.fromEntries(v.domande.map(d => [d.lettera, ''])))}`).join(',\n') + '\n}\n')
     return console.log(`${incerti.length} foto da guardare nei fogli di ${rivedi}. Scrivi in risposte.json accanto a ogni lettera «si», «no», la vista giusta (frontale, scorcio, dettaglio, alto) oppure «?» se non si capisce, poi npm run raccolta -- salva.`)
   }
-  const lista = await fronti(scatti, esiti)
+  const { lista, generico } = await fronti(scatti, esiti)
   if (comando === 'pronti' && opzione) {
     const f = lista[opzione - 1], dove = join(cartella, 'fronte')
     if (!f) throw Error('Fronte sconosciuto: ' + opzione)
     const sue = new Set(f.muri.flatMap(m => m.foto.map(v => v.foto)))
-    await scarica(scatti.filter(s => sue.has(s.foto)), dove)
+    const selezionate = scatti.filter(s => sue.has(s.foto))
+    await scarica(selezionate, dove)
+    f.foto = fotoDelFronte(selezionate)
+    await escludiCopie(f.foto)
     writeFileSync(join(dove, 'fronte.json'), JSON.stringify(f, null, 1), { mode: 0o600 })
+    if (misura === '--aperture') {
+      const { misuraFronte } = await import('./aperture.mjs')
+      const rapporto = await misuraFronte(f, selezionate, { generico })
+      writeFileSync(join(dove, 'aperture.json'), JSON.stringify(rapporto, null, 1), { mode: 0o600 })
+      console.table(rapporto.map(({ sagoma, lato, aperture, motivi }) => ({ sagoma, lato,
+        confermate: aperture.filter(a => a.correzione).length, note: motivi.join(' · ') })))
+    }
     return console.log(testo(f) + `\n${sue.size} foto in ${dove}, con il nome in fronte.json. Sono private: cancellale a lavoro finito.`)
   }
   if (comando === 'pronti') return console.log(lista.map((f, i) => `${i + 1}. ${testo(f)}`).join('\n') || 'Nessun fronte pronto.')

@@ -153,11 +153,13 @@ Per una lettura completa la Regia stima separatamente le pose di due scatti dist
 
 ## Che cosa fa da sola
 
-1. **Legge.** Quando approvi un invio scarica le copie di revisione, trova le aperture con SAM 3.1, cerca da dove è stata scattata ogni foto confrontandola con sagome e quote LiDAR, e ricava piani e campate. Se il telefono ha registrato posizione, bussola e inclinazione, la ricerca parte da lì e da un obiettivo a 1×, con qualche grado di margine. Una posa che si allontana troppo da questi dati resta incerta, anche quando le linee della foto tornano. Un invio di due foto richiede circa mezzo minuto. Le foto del [catalogo](riferimenti/README.md) si leggono quando non ci sono invii.
+1. **Legge.** Quando approvi un invio scarica le copie di revisione, trova le aperture con SAM 3.1, cerca da dove è stata scattata ogni foto confrontandola con sagome e quote LiDAR, e ricava piani e campate. Se il telefono ha registrato posizione, bussola e inclinazione, la ricerca parte da lì e dalla focale equivalente, con qualche grado di margine. In mancanza della focale parte da un obiettivo a 1×. Una posa che si allontana troppo da questi dati resta incerta, anche quando le linee della foto tornano. Un invio di due foto richiede circa mezzo minuto. Le foto del [catalogo](riferimenti/README.md) si leggono quando non ci sono invii.
 2. **Confronta.** Se il lettore ordinario conferma le file complete e tutte le aperture che finirebbero nel gioco, il muro porta l’etichetta **Due foto concordano** e si può approvare insieme agli altri confermati. Se concordano i piani ma manca il riscontro su qualche apertura, compare **Serie da verificare**.
 3. **Scarta il rumore.** Con una sola foto un muro arriva in coda se ha almeno tre aperture su almeno metà dei piani. Per un invio senza letture buone resta al massimo una proposta, segnata **Lettura incerta**.
 4. **Lascia stare i modelli dedicati.** Un muro già disegnato a mano non entra in coda. La Regia lo dice nella nota dell’invio.
 5. **Ordina le vie.** Conta i metri di facciata da documentare e dà più peso a ciò che è vicino a Corso Mazzini. Se manca una sola delle due viste, i metri contano per metà nel punteggio. La lunghezza mostrata resta quella reale. Sono escluse le facciate già ricostruite o approvate e quelle con le viste di base. Un invio in attesa lascia invariata la graduatoria. Le vie scelte compaiono in **Fotografa la città**, sulla mappa e come scorciatoie.
+
+Quando trova due pose affidabili già calcolate separatamente, la Regia [misura le aperture in metri](foto-citta/README.md#misurare-le-aperture) e controlla la proiezione da una foto all’altra. Corregge gli assi delle campate solo se tornano geometria e tipo di tutte le aperture in alto. Se mancano pose in memoria o in cache prosegue con la lettura ordinaria, senza altre ricerche. Un ritocco manuale annulla la correzione automatica.
 
 ### Pronti da rifare
 
@@ -166,6 +168,8 @@ Una foto conta per tutti i palazzi che mostra, non solo per quello indicato nell
 1. Scegli un fronte dall’elenco o toccane un palazzo sulla mappa. Il più utile è in cima.
 2. Guarda le miniature, una per muro, da sinistra a destra visto dalla strada. La stima dei palazzi inquadrati può sbagliare: controlla che il muro sia davvero nella foto.
 3. Premi **Copia l’elenco** e dallo a chi fa l’aggiornamento. Contiene sagome, lati, codici delle serie e numeri degli scatti, al massimo tre per muro.
+
+L’elenco parte dalla foto con la resa più alta. Gli altri scatti possono mostrare nuove parti del muro o confermarle da un secondo angolo. La scelta conserva le celle visibili nelle tre foto con la resa più alta e quelle che due di queste foto confermano, anche da angoli distanti almeno 8° rispetto al centro del muro. Il confronto usa sia le celle visibili in almeno metà delle pose plausibili, sia quelle visibili in almeno metà delle pose che inquadrano il lato.
 
 Un muro entra in elenco se almeno il 70% delle posizioni plausibili del telefono lo vede, con un angolo fino a 55° dal fronte, almeno 24 celle su 60 e il 2% del fotogramma. Accanto a un muro così ne basta uno visto dal 50%. Un palazzo che qualcuno ha riconosciuto guardando la foto vale come certo, uno segnato assente resta fuori. Un muro già fatto, a mano o da una lettura, torna in elenco come **già fatto, con foto nuove** se lo mostrano serie non ancora usate nel gioco, e pesa la metà. Due muri appartengono allo stesso fronte se distano al massimo 18 m, quanto una traversa, sono allineati entro 6 m e guardano nella stessa direzione entro 30°. L’ordine dipende dai metri, dalla resa della foto migliore e dalla presenza di un secondo angolo.
 

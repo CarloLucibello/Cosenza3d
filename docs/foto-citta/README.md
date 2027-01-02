@@ -181,6 +181,24 @@ Il comando trova da dove sono state scattate una o più foto dello stesso posto 
 - **Se le sagome non tornano fra loro la posa non esce.** In `corso-verso-kennedy`, con quattro muri dei due lati del Corso, lo scarto medio non scende sotto 7–16 px e la verifica cade a 1–2 m: le sagome vicine sono spostate l’una rispetto all’altra, come già visto a piazza Kennedy. Lì i metri restano «descritti a mano».
 - La posa è utilizzabile con almeno tre misure in più delle incognite, scarto medio sotto 8 px su 1.280, posizione entro 1 m e punti di verifica entro 0,5 m. Altrimenti il comando dice che cosa rivedere ed esce con codice 2.
 
+Se la focale è incerta, lascia libero `posa.fov`. Il comando ricava dagli EXIF il campo verticale e il suo margine di errore. Puoi anche indicarli in gradi in `posa.ottica`, per esempio `{"fov":53,"scarto":3,"gruppo":"A"}`. Il calcolo può correggere la stima. Con lo stesso `gruppo` per foto della stessa ottica, con zoom e formato uguali, lega fra loro i campi visivi sul lato lungo anche se ruoti il telefono. Una focale nota resta fissa. Con `--scrivi` le camere si salvano solo se tutte le pose superano i controlli.
+
+Per una serie privata, copia le voci utili di `foto` da `.cache/raccolta/fronte/fronte.json` nel caso e aggiungi muri e punti. Conserva il caso accanto alle foto. Il comando controlla percorso, dimensioni e impronta delle copie scaricate e usa le stime in `foto[].ottica`. Al termine elimina la cartella del fronte con le foto e i risultati.
+
+#### Misurare le aperture
+
+Per le foto ricevute usa `npm run raccolta -- pronti 1 --aperture`. Il numero sceglie il fronte. Per un muro già orientato puoi ripetere la [prova di Palazzo Valdesi](valdesi.md#misure-prima-della-cattura) con le sole annotazioni, anche senza scaricare le immagini.
+
+```sh
+npm run posa -- docs/foto-citta/valdesi-aperture.json --aperture persiane
+```
+
+Il nome dopo `--aperture` è la chiave del muro in `muri`. In [questo caso](valdesi-aperture.json) la stessa chiave in `aperture` elenca le finestre. Per ogni finestra, `out` indica i metri davanti al muro e ogni voce di `osservazioni` contiene l’ID della `foto` e i quattro `angoli` in pixel, in ordine alto sinistra, alto destra, basso sinistra, basso destra. Puoi usare anche un `contorno` o un `riquadro` in pixel. Senza annotazioni, o con `--sam`, il comando cerca le aperture con SAM sulle foto scaricate.
+
+Servono almeno due pose affidabili distanti almeno 3 m, con un angolo di oltre 8° rispetto al centro del muro. Con `punti` il comando ricalcola e verifica le pose. Senza punti usa solo pose del catalogo con riscontri sulla larghezza e sulla gronda di un altro edificio. Per ogni vista misura l’apertura sulle altre e la riproietta su quella esclusa. Le tolleranze sono 25 cm e 5 px su 1.280 per le annotazioni, 30 cm e 10 px per la lettura automatica.
+
+Il rapporto in `.cache/posa/` contiene le misure, gli errori e i motivi per cui una vista è stata esclusa. Per le foto private resta nella cartella del fronte. Con `precedente` puoi fornire i quattro bordi del modello in metri (`sinistra`, `destra`, `basso`, `alto`, con quote assolute). La proposta deve migliorare la media di almeno una vista senza peggiorare le altre e senza perdere oltre 3 px su un singolo riscontro. Il comando lascia invariato il modello. Verifica la correzione con le catture del gioco.
+
 #### Ritrovare i punti su un’altra foto
 
 Con `uv` installato e le foto già scaricate in cache, puoi cercare i riferimenti per una foto del catalogo anche senza sapere quale caso li contiene. Se conosci il caso, indicalo per limitare il confronto.
@@ -191,7 +209,7 @@ npm run posa -- rendano --ritrova rendano-ali
 npm run posa -- rendano --ritrova rendano-ali --da rendano-teatro-rendano-cosenza-03-jpg
 ```
 
-Senza un caso, il comando confronta la foto con le copie locali degli scatti con camera e punti di calcolo registrati negli [isolati](../verifica-fronti/isolati/README.md). Legge l’immagine senza consultare la posizione, la camera, la focale o i punti eventualmente già registrati per quella foto. Salta le copie locali mancanti o con impronta diversa dal catalogo e le elenca nel rapporto.
+Senza un caso, il comando confronta la foto con le copie locali degli scatti con camera e punti di calcolo registrati negli [isolati](../verifica-fronti/isolati/README.md). Legge l’immagine e la focale disponibile negli EXIF, senza consultare la posizione, la camera, la focale o i punti già registrati negli isolati per quella foto. Salta le copie locali mancanti o con impronta diversa dal catalogo e le elenca nel rapporto.
 
 Con un caso, `--da` accetta uno o più ID di riferimento separati da virgola. Senza questa opzione il comando usa tutte le altre foto del caso che hanno una camera e punti di calcolo. Della foto da ritrovare può usare le dimensioni e i dati ottici forniti in `posa`. In entrambe le ricerche restano fuori le foto riservate, le copie note della foto da ritrovare, i punti `uso: "verifica"` e le zone intorno a questi punti e alle gronde di `scala`.
 

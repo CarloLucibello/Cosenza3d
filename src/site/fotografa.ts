@@ -448,6 +448,7 @@ async function add(file: File, live?: Capture) {
   }
   if (live) {
     photo.instant = live.instant
+    if (live.lensKey) photo.lens = { key: live.lensKey }
     photo.date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date(live.instant))
     photo.gps = live.fix ? { latitude: live.fix.latitude, longitude: live.fix.longitude } : null
     photo.direction = live.direction

@@ -247,7 +247,7 @@ export function distinte(list, metri, quante) {
  * `noti` is what the phone recorded with the shot, `{ fov, scarto, inclinazione, precisione }`, on top of `azimutBussola` and a `centro` from
  * its GPS: the search starts there, pays for every step away and ignores `sagome`, since a shot of a series often frames the neighbours instead.
  */
-export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false, noti }) {
+export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false, noti, lenteExif }) {
   const lato = muro && parete(muro)
   if (muro) centro = [0, 1].map(i => (muro.da[i] + muro.a[i]) / 2)
   const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < raggio + 5)), target = new Set(noti ? [] : sagome), mio = id => id && (target.has(id) || target.has(id.split(':')[0]))
@@ -256,8 +256,14 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     const v = verticali(segmenti, size, noti.fov)
     return { fov: noti.fov, inclinazione: noti.inclinazione, roll: 0, ...v && Math.abs(v.inclinazione - noti.inclinazione) < 4 && Math.abs(v.roll) < 5 && v }
   }
-  const lenti = noti ? [nota()] : FOCALI.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
-  const sensori = camera => noti ? dissensi(camera, { centro, azimutBussola, noti }) : []
+  const orienta = focali => focali.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
+  let lenti = noti ? [nota()] : lenteExif ? orienta([0, -1.5, 1.5].map(k => lenteExif.fov + k * lenteExif.scarto).filter(v => v >= 14 && v <= 92)) : []
+  if (!lenti.length) {
+    lenteExif = undefined
+    lenti = orienta(FOCALI)
+  }
+  const sensori = camera => noti ? dissensi(camera, { centro, azimutBussola, noti })
+    : lenteExif ? [Math.abs(camera.fov - lenteExif.fov) / lenteExif.scarto] : []
   const accordo = camera => -sensori(camera).reduce((s, d) => s + d * d, 0) / 2
   const favore = (davanti, camera) => lato ? pesoSoggetto * 4 * (Math.min(.5, inquadrato(camera)) / .5 - 1) : target.size ? pesoSoggetto * (Math.min(.35, soggetto(davanti, target, camera, size)) / .35 - 1) : 0
   const maps = {}, image = lato => maps[lato] ??= mappa(segmenti, size, lato, lato === LATO ? 2.2 : 2.6)
@@ -322,8 +328,8 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
   const giudica = (camera, scena = visibili(modello, camera.pose, monti)) => {
     const { pezzi, profilo, davanti } = scena, [edges] = valuta(pezzi, camera, size, image(640)), sky = pesoCielo * cielo(profilo, camera, size, orizzonte), favor = favore(davanti, camera)
     const disegno = pesoTrama * trama(camera), vista = 40 * ritrovate(camera), alt = camera.pose[1] - ground(camera.pose[0], camera.pose[2]), fuori = altezze.reduce((d, v) => Math.min(d, Math.abs(alt - v)), 1e9)
-    const naturale = -((fuori / .8) ** 2) / 2 - ((camera.roll / 3) ** 2) / 2 + (noti ? accordo(camera) : -(((Math.max(0, 28 - camera.fov) + Math.max(0, camera.fov - 78)) / 6) ** 2))
-    return { ...camera, ...noti && { dissenso: Math.max(...sensori(camera)) }, punteggio: edges + sky + favor + naturale + disegno + vista, spigoli: edges, cielo: sky, soggetto: favor, trama: disegno, note: vista, naturale }
+    const naturale = -((fuori / .8) ** 2) / 2 - ((camera.roll / 3) ** 2) / 2 + (noti || lenteExif ? accordo(camera) : -(((Math.max(0, 28 - camera.fov) + Math.max(0, camera.fov - 78)) / 6) ** 2))
+    return { ...camera, ...(noti || lenteExif) && { dissenso: Math.max(...sensori(camera)) }, punteggio: edges + sky + favor + naturale + disegno + vista, spigoli: edges, cielo: sky, soggetto: favor, trama: disegno, note: vista, naturale }
   }
   /** Climbs from a camera to the best one nearby: least squares on the lines, then small random steps on the score itself. */
   const rifinisci = (start, giri = 260) => {

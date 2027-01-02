@@ -1,8 +1,10 @@
 import { createReader } from 'exifreader/core'
 import { jpeg, png, webp, heic, avif } from 'exifreader/formats'
 import { gps } from 'exifreader/groups'
-import { DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef, OffsetTimeOriginal } from 'exifreader/tags/exif'
+import { DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef, OffsetTimeOriginal, FocalLength, FocalLengthIn35mmFilm,
+  DigitalZoomRatio, Model, LensModel, PixelXDimension, PixelYDimension } from 'exifreader/tags/exif'
 import { coordinates, type Coordinates } from './gps.ts'
+import { lensFromExif, type Lens } from './ottica.ts'
 
 export type North = 'T' | 'M' | ''
 
@@ -19,6 +21,7 @@ export type PreparedPhoto = {
   direction: number | null
   north: North
   gps: Coordinates | null
+  lens?: Lens
 }
 
 // A live shot is one file, already free of metadata: its review copy is the original itself.
@@ -26,7 +29,8 @@ export const single = (photo: PreparedPhoto) => photo.review === photo.original
 
 const reader = createReader({
   formats: [jpeg, png, webp, heic, avif], groups: [gps],
-  tags: [DateTimeOriginal, OffsetTimeOriginal, GPSImgDirection, GPSImgDirectionRef],
+  tags: [DateTimeOriginal, OffsetTimeOriginal, GPSImgDirection, GPSImgDirectionRef,
+    FocalLength, FocalLengthIn35mmFilm, DigitalZoomRatio, Model, LensModel, PixelXDimension, PixelYDimension],
 })
 const formatError = 'Scegli una foto JPEG, PNG, WebP, HEIC o AVIF leggibile dal browser.'
 const maxBytes = 30_000_000
@@ -64,7 +68,7 @@ async function reviewCopy(file: File, format: string, previewSide?: number, reen
     const { width, height } = reencode ? canvas : { width: image.naturalWidth, height: image.naturalHeight }
     const preview = previewSide && side > previewSide ? await encode(previewSide) : undefined
     canvas.width = canvas.height = 0
-    return { review, width, height, preview }
+    return { review, width, height, preview, originalWidth: image.naturalWidth, originalHeight: image.naturalHeight }
   } finally {
     URL.revokeObjectURL(bitmapUrl)
   }
@@ -74,7 +78,8 @@ export async function preparePhoto(file: File, originalBytes: ArrayBuffer, previ
   if (!file.size || file.size > maxBytes) throw new Error('Scegli una foto non vuota di massimo 30 MB.')
   if (live) {
     const copy = await reviewCopy(file, 'jpeg', previewSide, false).catch(() => { throw new Error(formatError) })
-    return { ...copy, original: file, extension: 'jpg', date: '', direction: null, north: '', gps: null }
+    return { review: file, width: copy.width, height: copy.height, preview: copy.preview,
+      original: file, extension: 'jpg', date: '', direction: null, north: '', gps: null }
   }
   let tags
   try {
@@ -99,8 +104,10 @@ export async function preparePhoto(file: File, originalBytes: ArrayBuffer, previ
   const localTime = date && time ? date + 'T' + time : undefined
   const offset = tags.exif?.OffsetTimeOriginal?.value[0] ?? ''
   const stamp = localTime && /^[+-](0\d|1[0-4]):[0-5]\d$/.test(offset) ? Date.parse(localTime + offset) : NaN
+  const { originalWidth, originalHeight, ...prepared } = copy
   return {
-    ...copy, original: file, extension: format === 'jpeg' ? 'jpg' : format,
+    ...prepared, original: file, extension: format === 'jpeg' ? 'jpg' : format,
+    lens: lensFromExif(tags.exif, originalWidth, originalHeight),
     date, localTime, instant: Number.isFinite(stamp) ? new Date(stamp).toISOString() : undefined,
     direction: angle >= 0 && angle <= 360 ? Math.round(angle * 10) % 3600 / 10 : null,
     north: ref === 'M' || ref === 'T' ? ref : '',

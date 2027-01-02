@@ -121,6 +121,8 @@ Il tetto complessivo dell’archivio è di 50 GB e conta tutte le foto registrat
 
 Ogni scatto della serie può includere `scattata_il` (data), `istante` (data e ora ISO con fuso), `latitudine`, `longitudine`, `gps_precisione`, `gps_origine`, `direzione`, `nord` e `inclinazione` in gradi da −90 a 90. Le coordinate richiedono origine e coppia completa, e la precisione richiede le coordinate. Per una serie ordinaria il browser invia il ruolo `verifica` a ogni ottavo scatto e `rilievo` agli altri. Una serie `strada` con `solo_verifica: true` invia tutti gli scatti con il ruolo `verifica`. Il servizio e il database controllano i ruoli e rifiutano le sequenze incompatibili con la scelta. La scelta rimane associata all’ID della serie anche se il browser ripete la registrazione.
 
+Per gli scatti di rilievo ci sono due dati ottici facoltativi. `focale_35` è la focale equivalente in millimetri, fra 11 e 200, se gli EXIF la indicano senza ambiguità sullo zoom. `gruppo_ottico` è un numero da 1 a 60 valido solo nella serie. Il browser lo assegna a foto compatibili per obiettivo, zoom e dimensioni. Il manifesto omette i nomi di telefono e obiettivo. L’originale conserva i suoi EXIF. Gli scatti di verifica sono esclusi dal calcolo. Prima di pubblicare il sito applica la [migrazione dell’ottica](../supabase/migrations/20270102120000_ottica.sql) e aggiorna la funzione `contributi`.
+
 La revisione privata di una serie restituisce, insieme all’URL temporaneo della foto, un oggetto `metadati` con i dati della serie e dello scatto. Per tutte le versioni delle serie fotografiche, `metadati.serie` contiene `solo_verifica` e `scatti`, gli UUID di tutte le foto della stessa serie in ordine di scatto. I metadati includono coordinate e sono disponibili solo a un revisore autenticato quando tutta la serie è archiviata. La raccolta conserva gli originali. Una loro eliminazione futura richiede prima una copia derivata verificata e una procedura che la registri.
 
 Il supporto per le passeggiate riservate richiede la migrazione `20261230120000_passeggiata_verifica.sql` e l’aggiornamento delle [condizioni](#condizioni-dellinvio), della funzione `contributi` e della Regia. Prima di distribuire i link controlla sul sito pubblicato che appaia **Verifica privata**. La versione precedente del sito ignora il parametro.
@@ -172,7 +174,7 @@ Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENT
 
 Nessuno deve classificare le foto a mano. Dopo ogni pubblicazione e ogni sei ore il workflow [`decidi.yml`](../.github/workflows/decidi.yml) prende le foto ricevute, calcola i palazzi inquadrati, registra il risultato e accoglie le serie in cui ne riconosce almeno uno. Chi respinge una serie nella [Regia](regia.md#classificare-le-viste) ha l’ultima parola.
 
-Il calcolo usa posizione, bussola e inclinazione del telefono, senza guardare l’immagine. Prova 48 posizioni plausibili e conta da quante si vede ogni palazzo: è la sua **fiducia**. Sopra il 50% il palazzo entra nella mappa. Una foto senza palazzi riconosciuti conta per il luogo o la zona in cui è stata scattata.
+Il calcolo usa posizione, bussola, inclinazione del telefono e, quando disponibile, focale equivalente, senza guardare l’immagine. Prova 48 pose plausibili e conta da quante si vede ogni palazzo. La frazione ottenuta è la sua **fiducia**. Sopra il 50% il palazzo entra nella mappa. Una foto senza palazzi riconosciuti conta per il luogo o la zona in cui è stata scattata.
 
 Ogni decisione ricorda da dove viene, e la più affidabile prevale:
 
@@ -194,6 +196,7 @@ npm run raccolta -- rivedi     # prepara i fogli con le foto dubbie
 npm run raccolta -- salva      # registra le risposte e cancella le foto scaricate
 npm run raccolta -- pronti     # i fronti su cui lavorare, dal più utile
 npm run raccolta -- pronti 1   # scarica le foto del primo fronte
+npm run raccolta -- pronti 1 --aperture  # scarica e misura i muri con almeno due viste
 npm run raccolta -- serie C3D-XXXXXXXX   # scarica le foto di una serie
 ```
 
@@ -204,6 +207,8 @@ npm run raccolta -- serie C3D-XXXXXXXX   # scarica le foto di una serie
 Una serie senza posizione o senza bussola non ha palazzi calcolati, quindi non si accoglie da sola: il primo comando ne mostra il codice. Scarica le foto con `serie` e, se riconosci un palazzo, aggiungi a mano la riga in `revisioni.json`.
 
 Un `no` resta come vista `assente`: non si conta, ma serve a misurare il calcolo. Con `rivedi --tutti` guardi anche i palazzi sopra il 90%. Le foto sono private: restano su questo computer e si cancellano a lavoro finito.
+
+`pronti 1` sceglie fino a [tre viste complementari per muro](regia.md#pronti-da-rifare) e salva in `.cache/raccolta/fronte/fronte.json` l’elenco, le impronte delle copie scaricate e i dati ottici per `posa`. Con `--aperture` segmenta con SAM solo gli scatti utili ad almeno un confronto. Riusa la posa di ciascuna foto per tutti i suoi muri. In `aperture.json` trovi le [misure in metri](foto-citta/README.md#misurare-le-aperture), le viste scartate, gli scarti per foto e, quando tutte le file superiori sono confermate, una proposta per il muro generico. Nessuna modifica al gioco è automatica. Elimina l’intera cartella privata del fronte a lavoro finito.
 
 **Prima revisione, 1 gennaio 2027.** Nelle 137 foto ricevute i casi dubbi erano 143: 86 palazzi c’erano, 8 no, 49 non si distinguono. Sei degli otto errori riguardano la stessa casa, nascosta dietro il Foor Nada. Fra il 50 e il 70% di fiducia i palazzi giusti erano 35 su 39, perciò la soglia è scesa dal 70 al 50%. Le risposte sono state date guardando i contorni calcolati, quindi la misura può essere un po’ ottimista.
 

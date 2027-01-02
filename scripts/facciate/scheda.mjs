@@ -59,6 +59,36 @@ export function stimaPiani(scheda, foto, oggetti) {
   return [basso, ...levels].map((da, i, all) => ({ nome: names[i] ?? `${i}°`, da, a: all[i + 1] ?? alto }))
 }
 
+/** A tree's bounding box can cover a whole window even when every branch is clear of it. */
+export function ostacoli(oggetti) {
+  const davanti = oggetti.filter(o => OSTACOLI.includes(o.classe))
+  return ([x, y, u, v]) => davanti.some(({ riquadro: [a, b, c, d], contorno }) => {
+    const soglia = .35 * (u - x) * (v - y)
+    if (Math.max(0, Math.min(u, c) - Math.max(x, a)) * Math.max(0, Math.min(v, d) - Math.max(y, b)) <= soglia) return false
+    if (!contorno || contorno.length < 3) return true
+    let poligono = contorno
+    for (const [k, bordo, segno] of [[0, x, 1], [1, y, 1], [0, u, -1], [1, v, -1]]) {
+      const dentro = p => segno * (p[k] - bordo) >= 0
+      const taglio = []
+      let p = poligono.at(-1)
+      for (const q of poligono) {
+        if (dentro(p) !== dentro(q)) {
+          const t = (bordo - p[k]) / (q[k] - p[k])
+          taglio.push(p.map((z, i) => z + t * (q[i] - z)))
+        }
+        if (dentro(q)) taglio.push(q)
+        p = q
+      }
+      if (taglio.length < 3) return false
+      poligono = taglio
+    }
+    return Math.abs(poligono.reduce((s, [a, b], i) => {
+      const [c, d] = poligono.at(i - 1)
+      return s + a * d - b * c
+    }, 0)) > 2 * soglia
+  })
+}
+
 /** Turns the outlines found in the photo into openings on the wall. Whatever is doubtful stays, with the reason. */
 export function candidati(scheda, foto, oggetti) {
   const { H, inversa: back } = allineamento(scheda, foto), { lunghezza } = parete(scheda.muro), { basso, alto } = scheda.muro
@@ -70,8 +100,7 @@ export function candidati(scheda, foto, oggetti) {
     return { s0: Math.min(...s), s1: Math.max(...s), y0: Math.min(...y), y1: Math.max(...y) }
   }
   const dentro = ({ s0, s1, y0, y1 }) => Math.max(0, Math.min(s1, lunghezza) - Math.max(s0, 0)) * Math.max(0, Math.min(y1, alto) - Math.max(y0, basso)) / ((s1 - s0) * (y1 - y0))
-  const davanti = oggetti.filter(o => OSTACOLI.includes(o.classe)).map(o => o.riquadro)
-  const coperta = ([a, b, c, d]) => Math.max(0, ...davanti.map(([e, f, g, h]) => Math.max(0, Math.min(c, g) - Math.max(a, e)) * Math.max(0, Math.min(d, h) - Math.max(b, f)) / ((c - a) * (d - b))))
+  const coperta = ostacoli(oggetti)
   const sul = oggetti.flatMap(o => {
     const m = OSTACOLI.includes(o.classe) ? null : misura(o)
     if (!m || dentro(m) < .5) return []
@@ -79,7 +108,7 @@ export function candidati(scheda, foto, oggetti) {
     if (piano === null || larghezza < .4 || larghezza > 7 || altezza < .3) return []
     return [{ ...m, piano, classe: o.classe, punteggio: o.punteggio, s: (m.s0 + m.s1) / 2, larghezza, dubbi: [
       ...dentro(m) < .9 || m.s0 < .3 || m.s1 > lunghezza - .3 ? ['al bordo del muro'] : [],
-      ...coperta(o.riquadro) > .35 ? ['coperta da un ostacolo'] : [],
+      ...coperta(o.riquadro) ? ['coperta da un ostacolo'] : [],
       ...o.punteggio < .5 ? ['punteggio basso'] : [],
     ] }]
   }).sort((a, b) => b.punteggio - a.punteggio)

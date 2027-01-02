@@ -95,7 +95,7 @@ export function apriRaccolta(config, deposito) {
   }
 }
 
-const DATI = ['larghezza', 'altezza', 'scattata_il', 'istante', 'direzione', 'nord', 'inclinazione', 'latitudine', 'longitudine', 'gps_precisione']
+const DATI = ['larghezza', 'altezza', 'scattata_il', 'istante', 'direzione', 'nord', 'inclinazione', 'latitudine', 'longitudine', 'gps_precisione', 'focale_35', 'gruppo_ottico']
 /** The photos of a contribution with the file that describes them for the reader. */
 export async function preparaContributo(raccolta, deposito, contributo, misura) {
   const foto = []

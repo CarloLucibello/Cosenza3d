@@ -42,14 +42,16 @@ function carta(f, { sagoma, lato, muro }, camera, origine, extra) {
 
 /** The ground row belongs to the two poses. Only upper floors can be retouched. */
 export function cartaSerie(f, fronte, gruppo, origine) {
-  const { camera, propostaBassa, motivi, prospetto } = gruppo
+  const { camera, propostaBassa, motivi, prospetto, correzione } = gruppo
   const letturaBassa = gruppo.letturaBassa && { ...gruppo.letturaBassa, prospetto }
   const piani = propostaBassa ? fronte.piani.slice(0, propostaBassa.pianiAlti ? 2 : 1) : fronte.piani
   const aperture = propostaBassa ? propostaBassa.primoPiano?.aperture ?? [] : fronte.aperture
   // A floor count can be reliable even when the editor would also publish single-view openings.
   const alte = aperture.filter(a => a.piano)
-  const confermate = !letturaBassa && !propostaBassa && prospetto?.rows && alte.length === gruppo.centriConcordi && alte.every(a => a.tipo in TIPI && !a.dubbi.length)
-  return carta(f, fronte, camera, origine, { piani, aperture, propostaBassa, letturaBassa, motivi, serie: true, fiducia: confermate ? 'alta' : 'media' })
+  const confermate = !letturaBassa && !propostaBassa && prospetto?.rows && (!correzione || correzione.prospetto) &&
+    alte.length === gruppo.centriConcordi && alte.every(a => a.tipo in TIPI && !a.dubbi.length)
+  return carta(f, fronte, camera, origine, { piani, aperture, propostaBassa, letturaBassa, correzione,
+    motivi: [...motivi, ...correzione?.motivi ?? []], serie: true, fiducia: confermate ? 'alta' : 'media' })
 }
 
 export function daRivedere(carte) {

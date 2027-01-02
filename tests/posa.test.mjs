@@ -35,6 +35,10 @@ test('La camera si ritrova da spigoli e cielo, senza alcun punto indicato', () =
   assert.ok(Math.hypot(prima.pose[0] - vera.pose[0], prima.pose[2] - vera.pose[2]) < 1.5, JSON.stringify(prima))
   assert.ok(divario(vera, prima, muro, size) < .25, `${divario(vera, prima, muro, size)} m sul muro`)
   assert.equal(f.livello, 'sicura')
+  const conExif = cerca({ ...foto, edifici, ground, muro, sagome: ['nord'], raggio: 40, passo: 4, lenteExif: { fov: 54, scarto: 3 } }, 6)
+  assert.equal(conExif.fiducia.livello, 'sicura')
+  assert.ok(divario(vera, conExif.candidate[0], muro, size) < .25)
+  assert.ok(Math.abs(conExif.candidate[0].fov - vera.fov) < 1)
 })
 
 test('I dati del telefono accorciano la ricerca, e una posa che li smentisce non è mai sicura', () => {

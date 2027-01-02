@@ -20,6 +20,24 @@ Per riportare la lettura in metri si fa intersecare il raggio di ogni vertice de
 
 La prima correzione riduce e riposiziona le due finestre, ridisegna le cornici sopra e sotto e aggiunge il rilievo con cinque colonnine sotto ogni davanzale. Il rilievo piccolo usa il livello di dettaglio vicino già disponibile. Il confronto verifica anche arco, portone, sagoma del tetto e contesto.
 
+## Misure prima della cattura
+
+Il [caso delle persiane](valdesi-aperture.json) riprende i vertici della tabella qui sotto. Il primo comando usa queste annotazioni. L’ultimo lavora direttamente sui contorni trovati da SAM, con le stesse pose e lo stesso muro.
+
+```sh
+npm run posa -- docs/foto-citta/valdesi-aperture.json --aperture persiane
+npm run riferimenti -- --scarica palazzo-valdesi-cosenza-01
+npm run riferimenti -- --scarica palazzo-valdesi-cosenza-02
+npm run posa -- docs/foto-citta/valdesi-aperture.json --aperture persiane --sam
+```
+
+| Finestra | Vertici annotati, larghezza × altezza | SAM, larghezza × altezza |
+|---|---:|---:|
+| Sinistra | 2,262 × 2,132 m | 2,225 × 2,061 m |
+| Destra | 2,340 × 2,128 m | 2,314 × 2,094 m |
+
+Con i vertici annotati, misurando su una foto e verificando sull’altra, lo scarto massimo sugli angoli è di 3,84 px alla risoluzione originale. Sulle due finestre SAM si discosta dalle annotazioni fino a 3,7 cm sulla larghezza e 7,1 cm sull’altezza. Le due viste danno indicazioni diverse sul tipo di apertura. Il rapporto propone le misure e lascia incerto il tipo. Il palazzo conserva il suo modello dedicato.
+
 ## Ripetere le catture
 
 Dalla radice del progetto, usa la build di `f2e91d0` come base e quella del ramo corretto come variante. Per ciascuna prova imposta `DIST` sul percorso della build, `PROVA` su `prima` o `dopo` e, se necessario, `CHROME_PATH` sull'eseguibile Chromium. Usa gli stessi parametri di luce per entrambe le build.

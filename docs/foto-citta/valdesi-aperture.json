@@ -1,0 +1,22 @@
+{
+  "id": "valdesi",
+  "foto": [
+    { "id": "palazzo-valdesi-cosenza-01", "size": [1280, 960], "sha256": "02ded5d528b1db2525f10703339a8bfb7a7c46095397b1085403c13bd0553eb2" },
+    { "id": "palazzo-valdesi-cosenza-02", "size": [1280, 1707], "sha256": "29ff85e93426a947e38a2947f8652ed9d83bed07e2cc2918b507e0892ebcb380" }
+  ],
+  "muri": {
+    "persiane": { "da": [-162.96, -165.21], "a": [-167.94, -178.74], "basso": 234, "alto": 248, "out": 0.2 }
+  },
+  "aperture": {
+    "persiane": [
+      { "id": "sinistra", "out": 0.2, "osservazioni": [
+        { "foto": "palazzo-valdesi-cosenza-01", "angoli": [[306, 318], [409, 317], [303, 417], [407, 416]] },
+        { "foto": "palazzo-valdesi-cosenza-02", "angoli": [[327, 806], [457, 806], [325, 927], [455, 926]] }
+      ] },
+      { "id": "destra", "out": 0.2, "osservazioni": [
+        { "foto": "palazzo-valdesi-cosenza-01", "angoli": [[749, 312], [861, 311], [748, 413], [860, 412]] },
+        { "foto": "palazzo-valdesi-cosenza-02", "angoli": [[877, 803], [1012, 802], [877, 924], [1014, 923]] }
+      ] }
+    ]
+  }
+}

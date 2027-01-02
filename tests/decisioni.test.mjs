@@ -5,7 +5,7 @@ import { syncBuiltinESMExports } from 'node:module'
 import { after, before, beforeEach, test } from 'node:test'
 import { atlante, esegui, leggiRevisioni, racconta } from '../scripts/raccolta/decidi.mjs'
 import { controllaRevisioni, decidi, fileMetodo, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
-import { dubbi, scriviRevisioni, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
+import { dubbi, fotoDelFronte, scriviRevisioni, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
 import { allowed, handle } from '../supabase/functions/decisioni/gestore.ts'
 import { LATO, SAGOMA } from './regia-lettore.mjs'
 import { scattoVerso } from './regia-servizio.mjs'
@@ -14,6 +14,17 @@ import { anna, bruno, database } from './supabase.mjs'
 const A = 'edificio-aaaaaaaa-0', B = 'edificio-bbbbbbbb-0', C = 'edificio-cccccccc-0', luogo = { soggetto: 'settore-d1', vista: 'incerta' }
 const visto = (soggetto, p, vista = 'frontale', quadro = .2) => ({ sagoma: soggetto.slice(9), p, vista, quadro, lati: [{ lato: 0, p }] })
 const esito = (...palazzi) => ({ palazzi, contorni: {} }), brevi = soggetti => soggetti.map(s => [s.soggetto, s.vista, s.origine])
+
+test('il fronte conserva le ottiche della serie e le impronte delle copie senza le posizioni', () => {
+  const dati = { latitudine: 39.3, longitudine: 16.25, larghezza: 1200, altezza: 800, focale_35: 24, gruppo_ottico: 1 }
+  const [a, b, c] = fotoDelFronte(['uno', 'uno', 'due'].map((contributo, i) => ({ ...dati, contributo, foto: String(i) })), file => file)
+  assert.equal(a.ottica.gruppo, b.ottica.gruppo)
+  assert.notEqual(a.ottica.gruppo, c.ottica.gruppo)
+  assert.ok(Math.abs(a.ottica.fov - 53.13) < .01)
+  assert.notEqual(a.sha256, b.sha256)
+  assert.doesNotMatch(JSON.stringify(a), /latitudine|longitudine/)
+  assert.equal(scattoDi(dati).focale35, 24)
+})
 
 test('decide il calcolo, chi ha guardato la foto lo corregge, e senza palazzi conta il luogo', () => {
   const calcolo = esito(visto(A, .9, 'frontale', .1), visto(B, .55, 'scorcio', .3), visto(C, .4))

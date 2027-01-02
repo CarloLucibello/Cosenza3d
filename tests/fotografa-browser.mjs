@@ -40,9 +40,9 @@ const login = (page, id) => page.evaluate(id => {
 }, id)
 const logout = page => page.evaluate(() => localStorage.removeItem('sb-127-auth-token'))
 
-// A JPEG with a capture time and nothing else.
+// A JPEG with capture time and an equivalent focal length.
 function withTime(jpeg, time) {
-  const tiff = Buffer.alloc(64)
+  const tiff = Buffer.alloc(76)
   tiff.write('II', 0)
   tiff.writeUInt16LE(42, 2)
   tiff.writeUInt32LE(8, 4)
@@ -54,9 +54,10 @@ function withTime(jpeg, time) {
   }
   tiff.writeUInt16LE(1, 8)
   entry(10, 0x8769, 4, 1, 26)
-  tiff.writeUInt16LE(1, 26)
-  entry(28, 0x9003, 2, 20, 44)
-  tiff.write(time + '\0', 44)
+  tiff.writeUInt16LE(2, 26)
+  entry(28, 0x9003, 2, 20, 56)
+  entry(40, 0xa405, 3, 1, 26)
+  tiff.write(time + '\0', 56)
   const app = Buffer.concat([Buffer.from('Exif\0\0'), tiff])
   const header = Buffer.alloc(4)
   header.writeUInt16BE(0xffe1, 0)
@@ -367,6 +368,7 @@ async function photoLogin(options) {
     assert.equal(state.uploads.find(u => u.part === 'originale').bytes, saved.original)
     assert.equal(state.uploads.find(u => u.part === 'revisione').bytes, saved.review)
     assert.equal(state.manifests[0].foto[0].scattata_il, '2026-12-20')
+    assert.equal(state.manifests[0].foto[0].focale_35, 26)
     assert.equal(await back.getAttribute('href'), href)
     assert.deepEqual(errors, [])
   } finally { await context.close() }

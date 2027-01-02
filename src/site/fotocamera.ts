@@ -5,6 +5,7 @@ export type Capture = {
   instant: string
   pitch?: number
   direction: number | null
+  lensKey?: string
   fix?: Fix
 }
 
@@ -76,6 +77,7 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
   const sensors = new AbortController()
   const { signal } = sensors
   let stream: MediaStream | undefined
+  const session = crypto.randomUUID()
   let angles: { pitch?: number; direction: number | null } = { direction: null }
   let absolute = false
   let saving: Promise<void> | undefined
@@ -105,7 +107,10 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
     try {
       const { pitch, direction } = angles
       const warning = sample(video) || (pitch !== undefined && Math.abs(pitch) > 60 ? 'Controlla l’inquadratura.' : undefined)
-      await save({ instant: new Date().toISOString(), fix: fix(), pitch, direction, file: await still(video) })
+      const settings = stream?.getVideoTracks()[0]?.getSettings?.() as { zoom?: number } | undefined
+      const zoom = settings?.zoom
+      const lensKey = zoom && zoom > 0 ? [session, zoom, Math.min(video.videoWidth, video.videoHeight), Math.max(video.videoWidth, video.videoHeight)].join('/') : undefined
+      await save({ instant: new Date().toISOString(), fix: fix(), pitch, direction, lensKey, file: await still(video) })
       notice = warning
     } catch (error) {
       notice = error instanceof Error ? error.message : 'Scatto non riuscito. Riprova.'

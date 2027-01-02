@@ -18,6 +18,13 @@ const scatto = (extra = {}) => ({ posizione: { x: 0, z: 5 }, precisione: 3, dire
 const ids = lista => lista.map(b => b.sagoma).sort()
 const sicuri = lista => lista.filter(b => b.p >= SOGLIE.sicuro)
 
+test('la focale equivalente restringe il campo e a dato assente resta la stima del telefono', () => {
+  const tele = scatto({ focale35: 50 })
+  assert.equal(cameraTelefono(tele, ground).fov, lente(tele.size, 50).fov)
+  assert.ok(cameraTelefono(tele, ground).fov < cameraTelefono(scatto(), ground).fov)
+  assert.deepEqual(lente(tele.size, 0), lente(tele.size))
+})
+
 test('una foto vale per tutti i palazzi che mostra, non per quelli nascosti o alle spalle', () => {
   const visti = inquadrati(scatto(), mondo)
   assert.deepEqual(ids(sicuri(visti)), ['destra', 'sinistra'])
@@ -36,6 +43,22 @@ test('la vista segue l’angolo: di fronte, di scorcio', () => {
   const [scorcio] = inquadrati(scatto({ posizione: { x: -18, z: -4 }, direzione: 65, size: [1920, 1080] }), { ...mondo, edifici: [edifici[1]] })
   assert.equal(scorcio.vista, 'scorcio')
   assert.ok(scorcio.angolo > 35)
+})
+
+test('ogni lato conta le pose per cella e conserva il verso dell’angolo rispetto al centro', () => {
+  const solo = { ...mondo, edifici: [edifici[1]] }, angolo = Math.atan2(6, 20) * 180 / Math.PI
+  for (const verso of [-1, 1]) {
+    const [edificio] = inquadrati(scatto({ posizione: { x: 8 + verso * 6, z: 5 }, direzione: -verso * angolo, precisione: 0 }), solo)
+    const lato = edificio.lati.find(l => l.lato === 2), { pose, viste, celle, angolo: centro } = lato.copertura
+    const conteggi = Buffer.from(celle, 'base64')
+    assert.equal(pose, 48)
+    assert.equal(viste, 48)
+    assert.equal(conteggi.length, 60)
+    assert.equal(Math.max(...conteggi), viste)
+    assert.ok(conteggi.some(n => n > 0 && n < viste), 'il bordo varia secondo la bussola e l’obiettivo')
+    assert.equal(Math.round(conteggi.reduce((s, n) => s + n, 0) / viste), lato.celle)
+    assert.ok(Math.abs(centro - verso * angolo) < 1e-8)
+  }
 })
 
 test('con una posizione imprecisa nessun palazzo lontano dal centro resta sicuro', () => {

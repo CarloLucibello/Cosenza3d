@@ -81,11 +81,16 @@ export function regroup(previous: Series[], shot: Shot, photos: Map<string, Prep
 }
 
 export function shotMetadata(series: Series, photos: Map<string, PreparedPhoto>) {
+  const lenses = new Map<string, number>()
   return series.shots.map(({ id, accuracy, pitch }, index) => {
     const p = photos.get(id)
     if (!p) throw new Error('Foto mancante nella bozza. Aggiungila di nuovo.')
+    const ruolo = role(index, series.checkOnly), lens = ruolo === 'rilievo' ? p.lens : undefined
+    if (lens?.key && !lenses.has(lens.key)) lenses.set(lens.key, lenses.size + 1)
     return {
-      id, ruolo: role(index, series.checkOnly), larghezza: p.width, altezza: p.height,
+      id, ruolo, larghezza: p.width, altezza: p.height,
+      ...lens?.equivalent && { focale_35: lens.equivalent },
+      ...lens?.key && { gruppo_ottico: lenses.get(lens.key) },
       scattata_il: p.date || undefined, istante: p.instant, direzione: p.direction ?? undefined,
       nord: p.direction === null ? undefined : p.north || undefined, inclinazione: pitch,
       latitudine: p.gps?.latitude, longitudine: p.gps?.longitude, gps_precisione: p.gps ? accuracy : undefined,

@@ -18,11 +18,12 @@ export const edificioDi = soggetto => soggetto?.startsWith('edificio-') ? sogget
 export const scattoDi = s => ({
   posizione: s?.latitudine == null ? null : cityPosition(s.latitudine, s.longitudine), precisione: s?.gps_precisione ?? undefined,
   direzione: s?.direzione, nord: s?.nord, inclinazione: s?.inclinazione, size: [s?.larghezza, s?.altezza],
+  ...s?.focale_35 && { focale35: s.focale_35 },
 })
 
 /** What a calculation depends on: the city and the code that reads it. */
 export const fileMetodo = () => [
-  'src/estensioni.json', ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo'].map(x => 'src/' + x + '.ts'),
+  'src/estensioni.json', ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo', 'site/ottica'].map(x => 'src/' + x + '.ts'),
   ...['buildings.json', 'network.json', 'terrain.bin', 'valley.bin', ...['ovest', 'nord', 'est', 'rende', 'collegamento', ...extensions.map(e => e.id)].flatMap(x => [x + '.json', x + '.bin'])].map(x => 'public/data/' + x),
   ...['facciate/citta', 'facciate/geometria', 'facciate/spigoli', 'serie/inquadrati', 'serie/viste', 'serie/analisi', 'raccolta/decisioni'].map(x => 'scripts/' + x + '.mjs'),
 ]
