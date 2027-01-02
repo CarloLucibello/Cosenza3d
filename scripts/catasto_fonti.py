@@ -89,6 +89,18 @@ def fills(red, x, z, threshold):
         yield f"F{int(label)}", shape(geom).buffer(0)
 
 
+def wms_tile(x, z):
+    # Il WMS offre gli stessi fusi UTM italiani in ETRS89.
+    crs = {32632: 25832, 32633: 25833, 32634: 25834}.get(EPSG)
+    if crs is None:
+        raise ValueError(f"Fuso non supportato dal WMS catastale: EPSG:{EPSG}")
+    west, north = ORIGIN_E + x, ORIGIN_N - z
+    params = dict(SERVICE="WMS", VERSION="1.3.0", REQUEST="GetMap", LAYERS="fabbricati",
+                  STYLES="default", CRS=f"EPSG:{crs}", BBOX=f"{west},{north-1000},{west+1000},{north}",
+                  WIDTH=2000, HEIGHT=2000, FORMAT="image/png", TRANSPARENT="TRUE")
+    return WMS + urlencode(params), CACHE / "fabbricati" / f"{crs}_{west}_{north}.png"
+
+
 def buildings(city, threshold):
     x0, z0, x1, z1 = city.bounds
     west, north = [int((v+500)//1000)*1000-500 for v in (x0, z0)]
@@ -98,11 +110,8 @@ def buildings(city, threshold):
         for i, x in enumerate(xs):
             if city.intersection(sh.box(x, z, x+1000, z+1000)).area == 0:
                 continue
-            path = CACHE / "fabbricati" / f"{x}_{z}.png"
-            params = dict(SERVICE="WMS", VERSION="1.3.0", REQUEST="GetMap", LAYERS="fabbricati",
-                          STYLES="default", CRS="EPSG:25833", BBOX=f"{ORIGIN_E+x},{ORIGIN_N-z-1000},{ORIGIN_E+x+1000},{ORIGIN_N-z}",
-                          WIDTH=2000, HEIGHT=2000, FORMAT="image/png", TRANSPARENT="TRUE")
-            download(WMS + urlencode(params), path)
+            url, path = wms_tile(x, z)
+            download(url, path)
             with Image.open(path) as im:
                 rgba = np.asarray(im.convert("RGBA"))
             if rgba.shape != (2000, 2000, 4) or not np.any(np.all(rgba == [236, 128, 19, 255], axis=2)):
@@ -112,7 +121,7 @@ def buildings(city, threshold):
 
 
 def local(polys, epsg):
-    tr = Transformer.from_crs(epsg, 25833, always_xy=epsg == 4326)
+    tr = Transformer.from_crs(epsg, EPSG, always_xy=epsg == 4326)
 
     def convert(x, y):
         east, north = tr.transform(x, y)
@@ -161,11 +170,15 @@ def parse(stream, bounds):
             node.clear()
 
 
+def parcel_bounds(city):
+    x, z, X, Z = city.bounds
+    return Transformer.from_crs(EPSG, 6706).transform_bounds(ORIGIN_E+x, ORIGIN_N-Z, ORIGIN_E+X, ORIGIN_N-z)
+
+
 def parcels(city):
     path = CACHE / "CALABRIA.zip"
     download(BULK, path)
-    x, z, X, Z = city.bounds
-    bounds = Transformer.from_crs(25833, 6706).transform_bounds(ORIGIN_E+x, ORIGIN_N-Z, ORIGIN_E+X, ORIGIN_N-z)
+    bounds = parcel_bounds(city)
     items = []
     with ZipFile(path) as region, ZipFile(BytesIO(region.read("CS.zip"))) as province:
         for town in province.namelist():

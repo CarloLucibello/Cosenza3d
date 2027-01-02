@@ -22,7 +22,7 @@ uv run --script scripts/test_catasto.py
 npm test
 ```
 
-Il primo comando scrive in `tools/dist/` i due archivi collaudati con un'installazione isolata. I successivi verificano come li usa Cosenza. `npm test` comprende i test JavaScript, la build, le pagine e il volo. I controlli Python si eseguono a parte, senza scaricare rilievi. Per provare le sole librerie in un altro progetto segui gli [esempi di installazione e uso](../tools/README.md).
+Il primo comando scrive in `tools/dist/` i due archivi collaudati con un'installazione isolata. I successivi verificano come li usa Cosenza. Il job [`pacchetti`](../.github/workflows/controlli.yml) esegue i quattro comandi uv a ogni PR sottoposta ai controlli, senza scaricare rilievi. `npm test` comprende i test JavaScript, la build, le pagine e il volo. Per provare le sole librerie in un altro progetto segui gli [esempi di installazione e uso](../tools/README.md).
 
 ## Passaggio a repository distinti
 

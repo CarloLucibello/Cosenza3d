@@ -35,6 +35,14 @@ test('La facciata inquadrata usa il terreno e i tetti passati dalla città', () 
   assert.deepEqual(muroDi(casa, lato.lato, () => 230), { ...muro, basso: 230, alto: 243 })
 })
 
+test('Un edificio dietro la camera o fuori campo non ha un lato inquadrato', () => {
+  const casa = box('casa', -6, -8, 12, 8, 12)
+  const lato = azimut => latoInquadrato([casa], { pose: [0, 106, 20, azimut, 0], fov: 50 }, size, ground)
+  assert.ok(lato(0).area > 0)
+  assert.equal(lato(180), null)
+  assert.equal(lato(60), null)
+})
+
 test('La camera si ritrova da spigoli e cielo, senza alcun punto indicato', () => {
   const foto = scatto(vera), { candidate, fiducia: f } = cerca({ ...foto, edifici, ground, muro, sagome: ['nord'], raggio: 40, passo: 4 }, 6), [prima] = candidate
   assert.ok(Math.hypot(prima.pose[0] - vera.pose[0], prima.pose[2] - vera.pose[2]) < 1.5, JSON.stringify(prima))

@@ -27,7 +27,10 @@ from rasterio.enums import Resampling
 from rasterio.merge import merge
 from rasterio.warp import reproject
 
-from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
+if __package__:
+    from .coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
+else:
+    from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
 
 ROOT = Path(__file__).resolve().parents[1]
 TILES = ROOT / ".cache/lidar/tavole"

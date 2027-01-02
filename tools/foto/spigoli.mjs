@@ -142,7 +142,7 @@ export function latoInquadrato(edifici, camera, size, ground) {
     let seen = 0
     for (let k = 0; k < 20; k++) for (const g of [.3, .8]) { const p = view.pixel(punto([(k + .5) / 20 * lunghezza, muro.basso + g * (muro.alto - muro.basso)])); if (p && p[0] > 0 && p[0] < size[0] && p[1] > 0 && p[1] < size[1]) seen++ }
     const area = seen / 40 * lunghezza * (muro.alto - muro.basso) * front.out / slant ** 3
-    if (!best || area > best.area) best = { sagoma: b.id, lato: i, muro, area }
+    if (area > (best?.area ?? 0)) best = { sagoma: b.id, lato: i, muro, area }
   })
   return best
 }

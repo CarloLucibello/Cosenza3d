@@ -24,6 +24,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pacchetti:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+          cache-dependency-glob: |
+            tools/pyproject.toml
+            tools/pacchetti.py
+            scripts/test_*.py
+      - run: uv run --script tools/pacchetti.py
+      - run: uv run --script scripts/test_volumi.py
+      - run: uv run --script scripts/test_profili.py
+      - run: uv run --script scripts/test_catasto.py
+
   controlla:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest

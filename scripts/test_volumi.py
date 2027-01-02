@@ -9,8 +9,11 @@
 
 import csv
 import io
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
@@ -21,6 +24,10 @@ import volumi
 
 
 class Volumes(unittest.TestCase):
+    def test_lidar_from_project_root(self):
+        subprocess.run([sys.executable, "-c", "from scripts import lidar; assert callable(lidar.grid)"],
+                       cwd=Path(__file__).resolve().parents[1], check=True)
+
     def test_additions(self):
         first, next_sheet = box(0, 0, 10, 10), box(8, 0, 18, 10)
         edit = dict(add=True, new=True, h=19.95, flat=False, ring=[[7, 1], [11, 1], [11, 9], [7, 9]])
