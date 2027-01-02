@@ -126,7 +126,7 @@ Il flusso è automatico e non aspetta conferme da chi cura il gioco. Dopo ogni p
 
 Quando lavori sulle foto ricevute:
 
-1. Parti da `npm run raccolta`. Se ci sono casi dubbi guardali tu con `npm run raccolta -- rivedi`, poi `salva`, e metti `scripts/raccolta/revisioni.json` nella PR. Scrivi `?` dove non si capisce: le risposte misurano anche il metodo.
+1. Parti da `npm run raccolta`. Se serve esaminare i casi dubbi, usa `npm run raccolta -- rivedi` e archivia gli appunti con `salva`. Scrivi `?` dove non si capisce. Le correzioni operative passano dalla Regia.
 2. Scegli il fronte più utile con `npm run raccolta -- pronti` e rifallo per intero. Vi tornano anche i muri già fatti di cui sono arrivate foto nuove.
 3. Cancella le foto scaricate a lavoro finito.
 

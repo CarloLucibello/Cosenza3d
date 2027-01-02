@@ -236,6 +236,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     if (c.viste || c.soggetto) return [foto, c.viste?.[foto] ?? []]
     return [foto, decidiFoto({ esito: palazzi.di(foto), ripiego: ripiego(c, foto) }).soggetti.map(({ soggetto, vista }) => ({ soggetto, vista }))]
   }))
+  const catalogazioneDi = c => ({ soggetto: c.soggetto ?? null, viste: c.viste ?? null })
   const inOrdine = viste => Object.fromEntries(Object.entries(viste).map(([foto, lista]) => [foto, lista.map(v => v.soggetto + ' ' + v.vista).sort()]))
   const presenti = viste => Object.entries(viste).flatMap(([foto, lista]) => lista.filter(v => v.vista !== ASSENTE).map(v => ({ ...v, foto })))
   const quadro = (foto, soggetto) => palazzi.di(foto)?.palazzi.find(p => p.sagoma === edificioDi(soggetto))?.quadro ?? 0
@@ -281,7 +282,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       return [f, { palazzi: lista.sort((a, b) => b.scelto - a.scelto), contorni: esito?.contorni ?? {}, vista: senza?.vista ?? luogo?.vista ?? 'incerta', luogo: luogo && nomePosto(luogo.soggetto), posizione: !!posizione(c, f), calcolata: !!esito }]
     }))
     const sagome = new Set(Object.values(perFoto).flatMap(f => f.palazzi.map(p => p.sagoma)))
-    return { foto: perFoto, nomi: Object.fromEntries([...sagome].map(s => [s, indirizzo(s, fronti.get(s)?.lato)])) }
+    return { precedenti: catalogazioneDi(c), foto: perFoto, nomi: Object.fromEntries([...sagome].map(s => [s, indirizzo(s, fronti.get(s)?.lato)])) }
   }
   async function aggiorna(forza) {
     if (!raccolta?.collegata) { elenco = null; return }
@@ -302,23 +303,29 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     } catch (e) { errore = e.message; if (e.stato === 401) elenco = null }
   }
   const contributo = id => { const c = elenco?.find(c => c.id === id); if (!c) throw new Errore(404, 'Contributo non trovato: aggiorna la pagina.'); return c }
-  async function valuta(id, { stato: nuovo, viste }) {
+  async function valuta(id, { stato: nuovo, viste, precedenti }) {
     const c = contributo(id)
-    if (!['approvato', 'respinto', 'ricevuto'].includes(nuovo)) throw new Errore(400, 'Stato non valido')
+    if (!['approvato', 'respinto', 'ricevuto', 'in_revisione'].includes(nuovo)) throw new Errore(400, 'Stato non valido')
     if (viste !== undefined && c.solo_verifica) throw new Errore(422, 'Le passeggiate di verifica restano fuori dal catalogo.')
     const scheda = stato.contributi[id] ??= {}
     let edificio
     const scelte = nuovo === 'approvato' && viste !== undefined && controllaViste(c, viste)
+    const cambiata = new Errore(409, 'Le viste della serie sono cambiate. Ricontrollale prima di salvare.')
+    if (scelte && !isDeepStrictEqual(precedenti, catalogazioneDi(c))) throw cambiata
     // What nobody corrected stays with the calculation, which may still improve it.
     if (scelte && !isDeepStrictEqual(inOrdine(scelte), inOrdine(visteDi(c)))) {
       const scelti = new Set(presenti(scelte).map(v => edificioDi(v.soggetto)).filter(Boolean))
       const chiave = principale(c, scelte)
       // The walls are read on another building when the one of the series is in no photo, or when nothing else says where the photos were taken.
       if (scelti.size && (scheda.senzaPosto || (perId.has(c.edificio) ? !scelti.has(c.edificio) : !conPosizione(c)))) edificio = edificioDi(chiave)
-      const risultato = await raccolta.approvaCatalogo(c, chiave, scelte)
-      if (risultato.stato !== nuovo) throw new Errore(409, 'Serie cambiata. Aggiorna la pagina.')
-      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: scelte, edificio: edificio ?? c.edificio })
-    } else if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
+      const risultato = await raccolta.approvaCatalogo(c, chiave, scelte, precedenti)
+      if (risultato?.stato !== nuovo) throw cambiata
+      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: risultato.viste, edificio: edificio ?? c.edificio })
+    } else if (nuovo !== c.stato) {
+      const risultato = scelte ? await raccolta.approvaCatalogo(c, null, null, precedenti) : await raccolta.cambiaStato(id, nuovo)
+      if (risultato?.stato !== nuovo) throw cambiata
+      c.stato = risultato.stato
+    }
     graduatoria = null
     if (edificio) Object.assign(scheda, { edificio, letto: false, nota: null, senzaPosto: false })
     if (nuovo === 'approvato') { if (c.foto.length && !c.usate && !scheda.letto) accoda({ tipo: 'contributo', id }) }

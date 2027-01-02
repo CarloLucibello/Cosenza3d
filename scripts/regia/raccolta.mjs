@@ -76,8 +76,11 @@ export function apriRaccolta(config, deposito) {
       return { contributi: tutti, archivio: pagina.archivio }
     },
     cambiaStato: (id, stato) => contributi('/revisione/stato', { id, stato }),
-    approvaCatalogo: async ({ id, stato }, soggetto, viste) =>
-      chiama('/rest/v1/rpc/approva_catalogo', { scheda: id, atteso: stato, soggetto, viste }, await token()),
+    approvaCatalogo: async ({ id, stato }, soggetto, viste, precedenti) => {
+      const corpo = { scheda: id, atteso: stato, soggetto, viste }
+      return precedenti === undefined ? chiama('/rest/v1/rpc/approva_catalogo', corpo, await token())
+        : chiama('/rest/v1/rpc/approva_catalogo_atteso', { ...corpo, precedenti }, await token())
+    },
     originale: foto => scarica(foto, 'originale'),
     cattura: async id => Buffer.from((await contributi('/revisione/cattura', { id })).jpeg, 'base64'),
     /** The review copy of a photo, kept locally with the data of its shot. */

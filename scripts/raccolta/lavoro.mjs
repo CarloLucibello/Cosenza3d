@@ -9,12 +9,14 @@ import { otticaScatto } from '../facciate/ottica.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
 import { catalogo, fotoEsclusa } from '../riferimenti.mjs'
 import { misure, testo, titolo } from '../regia/app/fronte.js'
-import { ASSENTE, controllaRevisioni, edificioDi, IRRISOLTO, scattoDi, VISTE, vedute } from './decisioni.mjs'
-import { atlante, calcola, leggiRevisioni } from './decidi.mjs'
+import { ASSENTE, edificioDi, scattoDi, VISTE, vedute } from './decisioni.mjs'
+import { atlante, calcola } from './decidi.mjs'
 
 const esegui = promisify(execFile), PROGETTO = 'epttyqtylxahxhyhyhxu', BUCKET = 'cosenza3d-foto', WRANGLER = 'wrangler@4.177.0'
-const cartella = join(radice, '.cache/raccolta'), REVISIONI = new URL('revisioni.json', import.meta.url)
-/** Below this nobody can tell without looking, above it the calculation is hardly ever wrong. */
+const cartella = join(radice, '.cache/raccolta'), APPUNTI = new URL('revisioni.json', import.meta.url)
+const leggiAppunti = () => JSON.parse(readFileSync(APPUNTI, 'utf8'))
+const IRRISOLTO = '?'
+/** Score interval for the contact sheets. */
 const DUBBIO = { da: .3, a: .9 }
 
 async function leggiScatti() {
@@ -39,10 +41,11 @@ async function scarica(scatti, dove, nome = s => s.foto) {
   await Promise.all(Array.from({ length: 8 }, async () => { for (let s; (s = coda.pop());) await prendi(s) }))
 }
 
-/** Buildings that nobody has looked at yet, in photos where the calculation is not sure. */
-export function dubbi(scatti, esiti, revisioni, { tutti = false } = {}) {
+/** Prioritize uncertain buildings without existing notes or an explicit decision in Regia. */
+export function dubbi(scatti, esiti, { appunti = {}, tutti = false } = {}) {
   return scatti.flatMap(s => {
-    const visti = new Set([...Object.keys(revisioni[s.codice]?.[s.ordine] ?? {}), ...s.viste.filter(v => v.origine === 'persona').map(v => v.soggetto)])
+    const visti = new Set(s.viste.filter(v => v.origine === 'persona').map(v => v.soggetto))
+    if (!tutti) for (const soggetto of Object.keys(appunti[s.codice]?.[s.ordine] ?? {})) visti.add(soggetto)
     const domande = (esiti.get(s.foto)?.palazzi ?? []).filter(b => b.p >= DUBBIO.da && (tutti || b.p < DUBBIO.a) && !visti.has('edificio-' + b.sagoma))
       .map((b, i) => ({ lettera: String.fromCharCode(65 + i), soggetto: 'edificio-' + b.sagoma, p: b.p, vista: b.vista, contorni: esiti.get(s.foto).contorni[b.sagoma] ?? [] }))
     return domande.length ? [{ s, nome: `${s.codice}/${s.ordine}`, domande }] : []
@@ -50,8 +53,8 @@ export function dubbi(scatti, esiti, revisioni, { tutti = false } = {}) {
 }
 
 /** Answers by letter become answers by subject: `si` takes the proposed view, `no` says that the building is not there, `?` that nobody could tell. Empty ones are still to be answered. */
-export function unisciRisposte(revisioni, risposte, domande) {
-  const nuove = structuredClone(revisioni)
+export function unisciRisposte(appunti, risposte, domande) {
+  const nuove = structuredClone(appunti)
   for (const [nome, lettere] of Object.entries(risposte)) for (const [lettera, risposta] of Object.entries(lettere)) {
     const domanda = domande[nome]?.find(d => d.lettera === lettera), [codice, ordine] = nome.split('/')
     if (!domanda) throw Error(`Risposta senza domanda: ${nome} ${lettera}`)
@@ -63,8 +66,19 @@ export function unisciRisposte(revisioni, risposte, domande) {
   return nuove
 }
 /** One line for each photo, in a fixed order: the history of the file shows what changed. */
-export const scriviRevisioni = revisioni => '{\n' + Object.keys(revisioni).sort().map(codice => `  ${JSON.stringify(codice)}: {\n` +
-  Object.keys(revisioni[codice]).sort((a, b) => a - b).map(n => `    "${n}": ${JSON.stringify(revisioni[codice][n])}`).join(',\n') + '\n  }').join(',\n') + '\n}\n'
+export const scriviAppunti = appunti => '{\n' + Object.keys(appunti).sort().map(codice => `  ${JSON.stringify(codice)}: {\n` +
+  Object.keys(appunti[codice]).sort((a, b) => a - b).map(n => `    "${n}": ${JSON.stringify(appunti[codice][n])}`).join(',\n') + '\n  }').join(',\n') + '\n}\n'
+
+/** Check local observations against the atlas. */
+export function controllaAppunti(appunti, noti) {
+  for (const [codice, scatti] of Object.entries(appunti)) {
+    if (!/^C3D-[0-9A-F]{8}$/.test(codice)) throw Error('Codice non valido: ' + codice)
+    for (const [ordine, soggetti] of Object.entries(scatti)) for (const [soggetto, vista] of Object.entries(soggetti)) {
+      if (!/^[1-9]\d?$/.test(ordine) || ![...VISTE, ASSENTE, IRRISOLTO].includes(vista) || !noti.has(soggetto)) throw Error(`Risposta non valida: ${codice} ${ordine} ${soggetto} ${vista}`)
+    }
+  }
+  return appunti
+}
 
 export function fotoDelFronte(scatti, leggi = file => readFileSync(join(radice, file))) {
   return scatti.map(s => {
@@ -96,10 +110,9 @@ async function fronti(scatti, esiti) {
   const [{ pronti }, { destinazioniMuri }, { citta, muroDi }, { indiceVie }] = await Promise.all([import('../regia/pronti.mjs'), import('../serie/generici.mjs'), import('../facciate/citta.mjs'), import('../regia/vie.mjs')])
   // The readings of the walls are there only after the first one is published.
   const dati = (nome, vuoto) => { const file = join(radice, 'public/data', nome + '.json'); return vuoto && !existsSync(file) ? vuoto : JSON.parse(readFileSync(file, 'utf8')) }, prospetti = dati('prospetti', {}), usati = new Set(dati('contributi-usati').map(u => u.codice)), destinazione = await destinazioniMuri()
-  const revisioni = leggiRevisioni(), risposte = s => Object.entries(revisioni[s.codice]?.[s.ordine] ?? {}).filter(([, vista]) => vista !== IRRISOLTO).map(([soggetto, vista]) => ({ soggetto, vista, origine: 'revisione' }))
   const generico = (id, lato) => destinazione(id, lato).tipo === 'generico'
   const lista = pronti({
-    scatti: scatti.map(s => ({ contributo: s.contributo, codice: s.codice, foto: s.foto, ordine: s.ordine, palazzi: vedute(esiti.get(s.foto)?.palazzi, [...s.viste, ...risposte(s)]) })),
+    scatti: scatti.map(s => ({ contributo: s.contributo, codice: s.codice, foto: s.foto, ordine: s.ordine, palazzi: vedute(esiti.get(s.foto)?.palazzi, s.viste) })),
     edifici: citta().edifici, muroDi, trovaVia: indiceVie(dati('vie')), usata: codice => usati.has(codice), generico,
     fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || (prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors != null,
   })
@@ -112,16 +125,21 @@ npm run raccolta -- pronti <n>            scarica le foto del fronte n in .cache
 npm run raccolta -- pronti <n> --aperture misura le aperture dei muri con almeno due viste
 npm run raccolta -- serie <codice>        scarica le foto di una serie in .cache/raccolta/<codice>, con il numero dello scatto
 npm run raccolta -- rivedi [--tutti]      prepara i provini dei casi dubbi in .cache/raccolta/rivedi
-npm run raccolta -- salva                 registra le risposte in scripts/raccolta/revisioni.json e cancella i provini`
+npm run raccolta -- salva                 registra gli appunti in scripts/raccolta/revisioni.json e cancella i provini`
 
 async function principale([comando = 'stato', opzione, misura]) {
   const rivedi = join(cartella, 'rivedi'), leggi = nome => JSON.parse(readFileSync(join(rivedi, nome + '.json'), 'utf8'))
   if (!['stato', 'pronti', 'serie', 'rivedi', 'salva'].includes(comando)) return console.log(USO)
   if (comando === 'salva') {
-    const nuove = controllaRevisioni(unisciRisposte(leggiRevisioni(), leggi('risposte'), leggi('domande')), atlante().noti)
-    writeFileSync(REVISIONI, scriviRevisioni(nuove))
+    const nuove = controllaAppunti(unisciRisposte({}, leggi('risposte'), leggi('domande')), atlante().noti)
+    const archivio = leggiAppunti()
+    for (const [codice, scatti] of Object.entries(nuove)) for (const [ordine, soggetti] of Object.entries(scatti)) {
+      const viste = (archivio[codice] ??= {})
+      viste[ordine] = { ...viste[ordine], ...soggetti }
+    }
+    writeFileSync(APPUNTI, scriviAppunti(archivio))
     rmSync(rivedi, { recursive: true })
-    return console.log('Risposte registrate in scripts/raccolta/revisioni.json. Valgono sulla mappa dopo il merge.')
+    return console.log('Appunti archiviati in scripts/raccolta/revisioni.json.')
   }
   const scatti = await leggiScatti()
   if (comando === 'serie') {
@@ -130,7 +148,8 @@ async function principale([comando = 'stato', opzione, misura]) {
     await scarica(sue, dove, s => String(s.ordine).padStart(2, '0'))
     return console.log(`${sue.length} foto in ${dove}. Sono private: cancellale a lavoro finito.`)
   }
-  const esiti = await calcola(scatti), incerti = dubbi(scatti, esiti, leggiRevisioni(), { tutti: opzione === '--tutti' })
+  const esiti = await calcola(scatti)
+  const incerti = comando === 'pronti' ? [] : dubbi(scatti, esiti, { appunti: leggiAppunti(), tutti: opzione === '--tutti' })
   if (comando === 'rivedi') {
     if (!incerti.length) return console.log('Nessun caso dubbio.')
     const [{ provini }, { citta }, { azimutVero, lente }] = await Promise.all([import('./provini.mjs'), import('../facciate/citta.mjs'), import('../serie/inquadrati.mjs')]), { edifici } = citta()

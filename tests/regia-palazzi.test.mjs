@@ -30,7 +30,7 @@ test('ogni foto conta per i palazzi che mostra e le posizioni restano nel serviz
     assert.doesNotMatch(testo, /latitudine|longitudine|39\.[23]\d{3}/)
     return JSON.parse(testo)
   }
-  const catalogazioni = () => servizio.chiamate.filter(c => c.path.endsWith('approva_catalogo')).map(c => c.corpo)
+  const catalogazioni = () => servizio.chiamate.filter(c => c.path.endsWith('approva_catalogo_atteso')).map(c => c.corpo)
   await api('accesso', { email: 'collaudo@example.com' })
   await api('accesso', { email: 'collaudo@example.com', codice: CODICE })
 
@@ -49,13 +49,16 @@ test('ogni foto conta per i palazzi che mostra e le posizioni restano nel serviz
   assert.deepEqual([foto[cielo].palazzi, foto[cielo].calcolata, foto[cielo].posizione, foto[cielo].vista], [[], true, true, 'incerta'])
   assert.deepEqual([foto[muta].palazzi, foto[muta].calcolata, foto[muta].luogo], [[], false, null])
 
-  const altro = foto[fronte].palazzi.find(p => !p.scelto)?.sagoma ?? 'ef387dd1db3e48cd-0:2', manda = (viste, codice) => api('contributi/' + attesa.id, { stato: 'approvato', viste }, codice)
+  const visteDi = id => api(`contributi/${id}/palazzi`)
+  const manda = async (id, viste, codice, precedenti) =>
+    api('contributi/' + id, { stato: 'approvato', viste, precedenti: precedenti ?? (await visteDi(id)).precedenti }, codice)
+  const altro = foto[fronte].palazzi.find(p => !p.scelto)?.sagoma ?? 'ef387dd1db3e48cd-0:2'
   const resto = { [cielo]: [{ vista: 'alto' }], [muta]: [{ vista: 'dettaglio' }] }
   for (const sbagliata of [[edificio('inventato-0:1', 'frontale')], [edificio(SAGOMA, 'bella')], [edificio(SAGOMA, 'frontale'), edificio(SAGOMA, 'scorcio')], [{ soggetto: 5, vista: 'alto' }], { soggetto: 'x' }, Array.from({ length: 25 }, () => edificio(SAGOMA, 'alto')), [{ vista: 'assente' }]])
-    await manda({ ...resto, [fronte]: sbagliata }, 422)
-  await manda(resto, 422)
-  await manda({ ...resto, [fronte]: [edificio(SAGOMA, 'frontale')], [prova]: [] }, 422)
-  await manda({ ...resto, [fronte]: [edificio(altro, 'scorcio'), edificio(SAGOMA, 'frontale')] })
+    await manda(attesa.id, { ...resto, [fronte]: sbagliata }, 422)
+  await manda(attesa.id, resto, 422)
+  await manda(attesa.id, { ...resto, [fronte]: [edificio(SAGOMA, 'frontale')], [prova]: [] }, 422)
+  await manda(attesa.id, { ...resto, [fronte]: [edificio(altro, 'scorcio'), edificio(SAGOMA, 'frontale')] })
   const { soggetto, viste } = catalogazioni().at(-1)
   assert.equal(soggetto, 'edificio-' + SAGOMA)
   assert.deepEqual(viste[fronte], [edificio(SAGOMA, 'frontale'), edificio(altro, 'scorcio')], 'il principale riempie di più la foto')
@@ -63,20 +66,25 @@ test('ogni foto conta per i palazzi che mostra e le posizioni restano nel serviz
   assert.match(viste[cielo][0].soggetto, /^(settore-|[a-z-]+_)/)
 
   // A building taken away stays as absent, without its tick, and counts nowhere.
-  await manda({ ...resto, [fronte]: [{ vista: 'dettaglio' }, edificio(SAGOMA, 'assente')] })
+  await manda(attesa.id, { ...resto, [fronte]: [{ vista: 'dettaglio' }, edificio(SAGOMA, 'assente')] })
   const riaperta = (await api(`contributi/${attesa.id}/palazzi`)).foto[fronte], tolto = riaperta.palazzi.find(p => p.sagoma === SAGOMA)
   assert.deepEqual([tolto.scelto, tolto.deciso, riaperta.vista], [false, true, 'dettaglio'])
   assert.ok((await api('pronti')).fronti.every(f => f.muri.every(m => m.foto.every(v => v.contributo !== attesa.id || m.sagoma !== SAGOMA))))
-  await manda({ ...resto, [fronte]: [edificio(SAGOMA, 'frontale')] })
+  await manda(attesa.id, { ...resto, [fronte]: [edificio(SAGOMA, 'frontale')] })
   assert.equal(attesa.viste[fronte][0].origine, 'persona')
 
   // Saving what was already decided sends nothing: a better calculation may still change it.
   const prima = catalogazioni().length
-  await api('contributi/' + antica.id, { stato: 'approvato', viste: { [vecchia]: [edificio(SAGOMA, 'incerta')] } })
+  await manda(antica.id, { [vecchia]: [edificio(SAGOMA, 'incerta')] })
   await api('contributi/' + antica.id, { stato: 'approvato' })
   assert.deepEqual([catalogazioni().length, antica.viste[vecchia][0].origine], [prima, 'calcolo'])
-  await api('contributi/' + antica.id, { stato: 'approvato', viste: { [vecchia]: [edificio(SAGOMA, 'alto')] } })
-  assert.deepEqual([catalogazioni().length, antica.viste[vecchia][0].origine], [prima + 1, 'persona'])
+  const { precedenti } = await visteDi(antica.id)
+  antica.viste = { [vecchia]: [calcolata(edificio(SAGOMA, 'scorcio'))] }
+  await manda(antica.id, { [vecchia]: [edificio(SAGOMA, 'alto')] }, 409, precedenti)
+  assert.deepEqual(antica.viste[vecchia], [calcolata(edificio(SAGOMA, 'scorcio'))])
+  await api('stato?aggiorna')
+  await manda(antica.id, { [vecchia]: [edificio(SAGOMA, 'alto')] })
+  assert.deepEqual([catalogazioni().length, antica.viste[vecchia][0].origine], [prima + 2, 'persona'])
 
   const { fronti, mancano } = await api('pronti')
   assert.equal(mancano, 0)

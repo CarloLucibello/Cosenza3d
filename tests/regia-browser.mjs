@@ -535,7 +535,7 @@ async function prova(nome, opzioni) {
     assert.equal(inviate[0].muri[0].prospetto.rows.join('').replaceAll('W', ''), 'B')
     assert.equal(Object.keys(inviate[0].vie).length, 9)
     assert.deepEqual(servizio.chiamate.filter(c => c.path === '/revisione/stato').map(c => c.corpo.stato), ['respinto', 'approvato'])
-    assert.equal(servizio.chiamate.filter(c => c.path === '/rest/v1/rpc/approva_catalogo').length, 4)
+    assert.equal(servizio.chiamate.filter(c => c.path === '/rest/v1/rpc/approva_catalogo_atteso').length, 4)
     assert.deepEqual(errori, [])
     console.log('Regia · ' + nome + ' OK')
   } finally {

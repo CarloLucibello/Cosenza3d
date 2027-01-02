@@ -45,7 +45,9 @@ Se nessun palazzo è spuntato compare **Vista della foto**, e la foto conta per 
 
 La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo e la Regia non ne calcola i palazzi.
 
-Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. Un palazzo che togli resta registrato come assente: non torna spuntato, e serve a controllare il calcolo.
+Per correggere una serie già approvata sceglila nel **Catalogo dei contributi**, cambia palazzi e viste e premi **Salva palazzi e viste**. La correzione sostituisce la precedente. Un palazzo che togli resta registrato come assente e continua a essere escluso dal catalogo. Se nel frattempo il servizio ha aggiornato le viste, la Regia ricarica la scheda perché tu possa ricontrollarla prima di salvare.
+
+Il pulsante **Annulla** riporta una serie ancora da accogliere nella coda della Regia. Rimane in revisione fino a una nuova scelta.
 
 ### Trovare il palazzo in Foto
 
@@ -171,7 +173,7 @@ Una foto conta per tutti i palazzi che mostra, non solo per quello indicato nell
 
 L’elenco parte dalla foto con la resa più alta. Gli altri scatti possono mostrare nuove parti del muro o confermarle da un secondo angolo. La scelta conserva le celle visibili nelle tre foto con la resa più alta e quelle che due di queste foto confermano, anche da angoli distanti almeno 8° rispetto al centro del muro. Il confronto usa sia le celle visibili in almeno metà delle pose plausibili, sia quelle visibili in almeno metà delle pose che inquadrano il lato.
 
-Un muro entra in elenco se almeno il 70% delle posizioni plausibili del telefono lo vede, con un angolo fino a 55° dal fronte, almeno 24 celle su 60 e il 2% del fotogramma. Accanto a un muro così ne basta uno visto dal 50%. Un palazzo che qualcuno ha riconosciuto guardando la foto vale come certo, uno segnato assente resta fuori. Un muro già fatto, a mano o da una lettura, torna in elenco come **già fatto, con foto nuove** se lo mostrano serie non ancora usate nel gioco, e pesa la metà. Due muri appartengono allo stesso fronte se distano al massimo 18 m, quanto una traversa, sono allineati entro 6 m e guardano nella stessa direzione entro 30°. L’ordine dipende dai metri, dalla resa della foto migliore e dalla presenza di un secondo angolo.
+Un muro entra in elenco se almeno il 70% delle posizioni plausibili del telefono lo vede, con un angolo fino a 55° dal fronte, almeno 24 celle su 60 e il 2% del fotogramma. Accanto a un muro così ne basta uno visto dal 50%. Le note sui provini lasciano invariate le probabilità. Un palazzo escluso esplicitamente in Regia resta fuori dai fronti. Un muro già fatto, a mano o da una lettura, torna in elenco come **già fatto, con foto nuove** se lo mostrano serie non ancora usate nel gioco, e pesa la metà. Due muri appartengono allo stesso fronte se distano al massimo 18 m, quanto una traversa, sono allineati entro 6 m e guardano nella stessa direzione entro 30°. L’ordine dipende dai metri, dalla resa della foto migliore e dalla presenza di un secondo angolo.
 
 ### Preparare una passeggiata
 
