@@ -19,7 +19,8 @@
 .map-home,#map-back,#map-centre,#map-name,#map-credits { left:var(--left) }
 .map-home { display:flex;align-items:center;gap:8px;font-weight:750;border-radius:13px;text-decoration:none;padding:0 15px }
 #map-list,#map-zoom,#map-turn { right:var(--right) }
-#map-zoom,#map-centre,#map-name,#map-hint { bottom:var(--bottom) }
+#map-zoom,#map-centre,#map-name { bottom:var(--bottom) }
+#map-hint { top:var(--top) }
 #map-back span { font-size:24px;line-height:1 }
 #map-zoom { display:flex;gap:8px }
 #map3d #map-turn { bottom:calc(var(--bottom) + 60px);width:72px;height:72px;padding:0;border-radius:50%;touch-action:none;cursor:grab;perspective:160px }
@@ -62,7 +63,7 @@
   #map3d #map-places section button:hover { color:var(--gold) }
 }
 @media (max-width:840px) {
-  #map-hint { top:calc(var(--top) + 62px);bottom:auto;min-height:0;font-size:16px }
+  #map-hint { top:calc(var(--top) + 62px);min-height:0;font-size:16px }
 }
 @media (max-width:360px) {
   #map3d button,.map-home { padding-inline:10px;font-size:16px }

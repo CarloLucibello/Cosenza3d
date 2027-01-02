@@ -14,7 +14,7 @@ Per vedere il [Castello Normanno e il Rosario](docs/places/rende-piazza.md), apr
 
 ## Comandi
 
-Con **Mappa 3D** passi dalla vista di tutta la città alle singole strade, anche con il telefono in verticale.
+Con **Mappa 3D** passi dalla vista d’insieme della città alle singole strade, anche con il telefono in verticale.
 
 | Azione | Computer | Telefono |
 |---|---|---|

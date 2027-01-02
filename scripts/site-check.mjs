@@ -192,9 +192,17 @@ async function mapNavigation(page, options, press, back) {
   }
   assert.ok(await back.isHidden(), 'Girare la vista non apre un luogo')
   await press(page.locator('#map-list'))
+  await page.evaluate(() => {
+    const angle = () => Number(document.querySelector('#map-needle').style.transform.match(/rotate\((.*)deg/)[1])
+    let before = angle()
+    window.turned = 0
+    const follow = () => { window.turned += Math.abs(angle() - before); before = angle(); requestAnimationFrame(follow) }
+    follow()
+  })
   await press(page.locator('#map-places').getByRole('button', { name: 'Corso Mazzini' }))
   await back.waitFor()
   const high = await mapPose(page)
+  assert.ok(await page.evaluate(() => window.turned) < 60, 'Durante il viaggio la vista non gira su sé stessa')
   if (options.hasTouch) await page.touchscreen.tap(x, height * .66)
   else await page.mouse.click(x, height * .66)
   const street = await mapPose(page)
@@ -205,7 +213,22 @@ async function mapNavigation(page, options, press, back) {
   await drag([x, y], [x + 60, y], 'right')
   const around = await mapPose(page)
   assert.ok(metres(around, ahead) < .1 && around.heading > ahead.heading + 10, 'Dalla strada ci si guarda intorno sul posto')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowUp')
+  await mapAtRest(page)
+  for (let i = 0; i < 4; i++) await page.keyboard.press('+')
+  const sky = await mapPose(page)
+  assert.ok(sky.pitch > 15 && sky.y < around.y + 40, 'Guardando il cielo lo zoom non fa decollare')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowDown')
+  await mapAtRest(page)
+  // Along the street and against the houses, more than once.
+  let steepest = 0
+  for (let i = 0; i < 24; i++) {
+    await page.keyboard.press('ArrowUp')
+    if (i % 4 === 3) steepest = Math.min(steepest, (await mapPose(page)).pitch)
+  }
+  assert.ok(steepest > -45, 'Passando sopra le case lo sguardo non finisce a terra')
   assert.ok(await back.isVisible())
+  const low = await mapPose(page)
   for (let i = 0; i < 12 && await back.isVisible(); i++) {
     if (options.hasTouch) await swipe([[x - 120, y], [x - 20, y]], [[x + 120, y], [x + 20, y]])
     else { await page.mouse.move(x, y); await page.mouse.wheel(0, 400) }
@@ -213,6 +236,23 @@ async function mapNavigation(page, options, press, back) {
   }
   assert.ok(await page.locator('#map-home').isVisible(), 'Allontanandosi dalla strada si torna alla mappa')
   assert.ok((await mapPose(page)).y > around.y + 300)
+  await page.goForward()
+  await back.waitFor()
+  assert.ok((await mapPose(page)).y < low.y + 350, 'Avanti riporta vicino al luogo')
+  await page.goBack()
+  await page.locator('#map-home').waitFor()
+  await pause(page)
+  await press(page.locator('#map-centre'))
+  await mapAtRest(page)
+  for (let i = 0; i < 8 && await back.isHidden(); i++) {
+    await press(page.getByRole('button', { name: 'Avvicina' }))
+    await mapAtRest(page)
+  }
+  assert.ok(await back.isVisible(), 'Anche scendendo con lo zoom si arriva a una vista da vicino, con il suo indirizzo')
+  await page.waitForFunction(() => document.querySelector('#map-name').textContent.startsWith('Vicino a '))
+  await page.waitForTimeout(650)
+  await press(back)
+  await page.locator('#map-home').waitFor()
 }
 
 async function mapTouches(page, back) {

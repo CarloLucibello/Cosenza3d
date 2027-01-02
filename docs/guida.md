@@ -4,13 +4,13 @@
 
 ## Mappa 3D
 
-Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto, e da lì puoi salire fino a vedere tutta la città o scendere fra le case.
+Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto, e da lì puoi salire fino a vedere quasi tutta la città o scendere fra le case.
 
-- **Spostarsi.** Trascina con un dito o con il mouse. Il punto che hai preso resta sotto il dito. In strada, trascinando verso il basso vai avanti. Se incontri una casa la vista ci passa sopra.
+- **Spostarsi.** Trascina con un dito o con il mouse. Il punto che hai preso resta sotto il dito. In strada, trascinando verso il basso vai avanti. Se mentre trascini incontri una casa, la vista ci passa sopra e poi ridiscende.
 - **Avvicinarsi e allontanarsi.** Usa due dita, la rotella o **+** e **−**. Ti avvicini al punto sotto le dita o sotto il puntatore. Se ti allontani dalla strada la vista risale sopra i tetti.
 - **Girare e inclinare.** Trascina con due dita insieme, oppure con il tasto destro del mouse. Dall’alto giri attorno al centro della vista, in strada ti guardi intorno. Puoi anche ruotare due dita, come su una mappa di carta.
-- **Bussola.** Trascinala per girare e inclinare con un dito solo, o tocca le sue frecce. Toccala al centro per rimettere il nord in alto. Toccala di nuovo per riavere l’inclinazione iniziale.
-- **Andare in un punto.** Tocca un nome, una casa o la strada. Ogni tocco ti porta più vicino. In basso leggi il nome del luogo o l’indirizzo più vicino, che cambia mentre ti sposti.
+- **Bussola.** Trascinala per girare e inclinare con un dito solo, o tocca le sue frecce. Toccala al centro per rimettere il nord in alto. Toccala di nuovo per riavere l’inclinazione iniziale o, in strada, per guardare dritto davanti a te.
+- **Andare in un punto.** Tocca un nome, una casa o la strada. Ogni tocco ti porta più vicino. Quando sei in strada, toccala più avanti per camminare fin lì. Da vicino leggi in basso il nome del luogo o l’indirizzo di ciò che guardi, che cambia quando ti sposti.
 
 **Luoghi** apre l’elenco delle mete. **Torna alla mappa** ripristina la vista di prima. Se hai scelto dall’elenco, ti porta sopra i dintorni del luogo. **Centro storico** ti riporta alla vista iniziale.
 

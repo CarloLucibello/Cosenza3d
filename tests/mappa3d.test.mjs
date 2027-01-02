@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { city, contains } from '../src/areas.ts'
-import { facing, focus, highest, journey, lift, nearest, orbit, pan, retract, sees, start, touched, within, zoom } from '../src/vistaMappa.ts'
+import { facing, focus, highest, journey, lift, nearest, orbit, pan, retract, sees, start, touched, within, wrap, zoom } from '../src/vistaMappa.ts'
 
 const frame={width:390,height:844,fov:77}, centre={x:195,y:422}
 const floor=()=>245
@@ -41,7 +41,8 @@ test('Mappa 3D · lo zoom si ferma davanti ai muri e in alto, e allontanandosi s
   for (let i=0;i<8;i++) far=zoom(far,wall,1.5)
   assert.ok(far.y>400 && far.pitch<-15)
   for (let i=0;i<20;i++) far=zoom(far,wall,1.5)
-  assert.ok(far.y<=highest+1)
+  assert.ok(far.y<=highest+.01)
+  assert.equal(zoom(far,wall,1.5),far)
 })
 
 // A street along z, 8 m wide, between two rows of houses 15 m high.
@@ -53,10 +54,11 @@ test('Mappa 3D · la camera esce dalle case: in avanti quando gira, verso l’al
   const out=retract(inside,spot,clear)
   assert.ok(row(inside.x,inside.z) && !row(out.x,out.z))
   near(at(out,centre,top),spot,.3)
-  const held={x:0,y:245,z:-20}, over=lift({x:10,y:250,z:0,heading:-27,pitch:-10},clear(10,0),held)
+  const eye={x:10,y:250,z:0,heading:-27,pitch:-10}, over=lift(eye,clear(10,0))
   assert.equal(over.y,261.5)
-  const flat=Math.hypot(10,20), angle=y=>Math.atan2(245-y,flat)*180/Math.PI
-  assert.ok(Math.abs(over.pitch+10-(angle(261.5)-angle(250)))<1e-9)
+  assert.ok(over.pitch<-15 && over.pitch>-30,'Sopra i tetti si guarda un po’ più in basso, non a terra')
+  assert.equal(lift(eye,249),eye)
+  assert.ok(lift({...eye,pitch:-70},400).pitch===-70)
 })
 
 test('Mappa 3D · toccando una casa si sceglie la casa e non il terreno dietro',()=>{
@@ -75,12 +77,26 @@ test('Mappa 3D · toccando una casa si sceglie la casa e non il terreno dietro',
 
 test('Mappa 3D · si resta nella città, e il viaggio fra due viste parte e arriva dove deve',()=>{
   for (const heading of [0,90,200,315]) {
-    const eye=within({x:9000,y:900,z:-12000,heading,pitch:-20},floor), {x,z}=focus(eye,floor)
+    const eye=within({x:9000,y:9000,z:-12000,heading,pitch:-20},floor), {x,z}=focus(eye,floor)
     assert.ok(contains(city,x,z,.01))
+    assert.equal(eye.y,highest)
   }
-  const from={x:0,y:255,z:0,heading:350,pitch:0}, to={x:-2800,y:270,z:-7300,heading:10,pitch:-15}, trip=journey(from,to,floor)
+  const from={x:0,y:255,z:0,heading:0,pitch:0}, to={x:-2800,y:270,z:-7300,heading:326,pitch:-15}, trip=journey(from,to,floor)
   near(trip.at(0),from)
-  assert.deepEqual(trip.at(1),to)
-  const half=trip.at(.5)
-  assert.ok(half.y>800 && Math.abs(half.heading)<=10)
+  near(trip.at(1),to)
+  assert.ok(trip.at(.5).y>800)
+})
+
+test('Mappa 3D · durante un viaggio la vista gira dal lato più corto, senza giri su sé stessa',()=>{
+  for (const [a,b] of [[0,326],[326,0],[-170,170],[20,20],[90,249]]) {
+    const at=(heading,x)=>({x,y:300,z:0,heading,pitch:-20}), trip=journey(at(a,0),at(b,300),floor)
+    let before=a, turned=0
+    for (let i=1;i<=50;i++) {
+      const {heading}=trip.at(i/50)
+      turned+=Math.abs(heading-before)
+      before=heading
+    }
+    assert.ok(Math.abs(turned-Math.abs(wrap(b-a)))<1,[a,b,turned].join())
+    assert.ok(Math.abs(wrap(trip.at(1).heading-b))<1e-9)
+  }
 })
