@@ -155,6 +155,7 @@ dialog::backdrop { background: #081c2ab3 }
 }
 @media (max-width: 345px) {
   .capture .site-nav nav { gap: 8px }
+  #photo-game span span { display: none }
 }
 @media (min-width: 900px), (orientation: landscape) and (min-width: 700px) {
   .photo-map-panel { grid-template: auto auto 1fr / minmax(0, 1fr) clamp(230px, 27%, 340px) }

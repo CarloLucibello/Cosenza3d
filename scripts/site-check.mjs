@@ -274,6 +274,106 @@ async function mapHistory(page, back) {
   assert.ok(await back.isHidden(), 'Tornando indietro durante il caricamento si apre la mappa')
 }
 
+// The first time a card teaches one gesture after the other, and goes on when they are tried.
+async function mapLessons(page, options, press) {
+  const card = page.locator('#map-lesson'), start = page.url()
+  const lesson = text => card.filter({ hasText: text }).waitFor()
+  await lesson('1/4 · Spostati')
+  const { width, height } = page.viewportSize(), x = width / 2, y = height * .6
+  if (options.hasTouch) await (await fingers(page)).swipe([[x, y], [x + 50, y - 30]])
+  else {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 50, y - 30, { steps: 5 })
+    await page.mouse.up()
+  }
+  await lesson('2/4 · Avvicinati')
+  await pause(page)
+  await press(card.getByRole('button', { name: 'Avanti' }))
+  await lesson('3/4 · Gira e inclina')
+  await press(card.getByRole('button', { name: 'Chiudi il tutorial' }))
+  await card.waitFor({ state: 'hidden' })
+  await page.goto(start)
+  await gameReady(page)
+  await mapAtRest(page)
+  assert.ok(await card.isHidden(), 'Il tutorial si apre da solo soltanto la prima volta')
+  await pause(page)
+  await press(page.getByRole('button', { name: 'Comandi' }))
+  await press(page.getByRole('button', { name: 'Avvia il tutorial' }))
+  await lesson('1/4 · Spostati')
+  await press(card.getByRole('button', { name: 'Chiudi il tutorial' }))
+}
+
+// The commands explained, the names that can be hidden, and the page of the photos with the way back.
+async function mapTools(page, options, press, back) {
+  const guide = page.locator('#map-guide'), labels = page.locator('#map-labels')
+  const names = page.locator('#map-surface button').filter({ visible: true })
+  const labelsAre = async on => {
+    assert.equal(await labels.getAttribute('aria-pressed'), String(on))
+    assert.equal(await names.count() > 0, on, on ? 'I nomi dei luoghi si vedono' : 'I nomi dei luoghi sono nascosti')
+  }
+  await press(page.getByRole('button', { name: 'Comandi' }))
+  assert.match(await guide.innerText(), options.hasTouch ? /Trascina con due dita insieme/ : /Trascina con il tasto destro/)
+  await press(guide.getByRole('button', { name: 'Chiudi' }))
+  await guide.waitFor({ state: 'hidden' })
+  if (!options.hasTouch) {
+    await page.keyboard.press('?')
+    await guide.waitFor()
+    await page.keyboard.press('Escape')
+    await guide.waitFor({ state: 'hidden' })
+    await page.keyboard.press('l')
+    await labelsAre(false)
+    await page.keyboard.press('l')
+    await mapAtRest(page)
+  }
+  await labelsAre(true)
+  await press(labels)
+  await labelsAre(false)
+  await press(page.locator('#map-list'))
+  await press(page.locator('#map-places').getByRole('button', { name: 'Castello normanno-svevo' }))
+  await back.waitFor()
+  const left = await mapPose(page)
+  await pause(page)
+  await press(page.getByRole('button', { name: 'Invia foto' }))
+  await page.waitForURL(/fotografa\.html/)
+  await page.locator('#photo-map[data-ready]').waitFor()
+  const [x, , z] = new URL(page.url()).searchParams.get('view').split(',').map(Number)
+  assert.ok(Math.hypot(x + 77, z - 346) < .01, 'Le foto si aprono sul Castello, non da dove lo si guarda')
+  await noOverflow(page)
+  const game = link(page, 'Torna alla Mappa 3D'), address = await game.evaluate(a => a.href)
+  await press(game)
+  await page.waitForURL(/gioca\.html/)
+  await gameReady(page)
+  assert.deepEqual(await mapPose(page), left, 'Dalle foto si torna alla stessa vista')
+  assert.equal(await page.locator('#map-name').innerText(), 'Castello normanno-svevo')
+  await labelsAre(false)
+  // The same address also works without the history, as after a login.
+  await page.goto(address)
+  await gameReady(page)
+  const again = await mapPose(page)
+  assert.ok(Math.hypot(again.x - left.x, again.y - left.y, again.z - left.z) < .01 && Math.abs(again.heading - left.heading) < .01)
+  await labelsAre(false)
+  await page.waitForTimeout(650)
+  await press(labels)
+  await press(back)
+  await page.locator('#map-home').waitFor()
+  await mapAtRest(page)
+  await page.reload()
+  await gameReady(page)
+  await mapAtRest(page)
+  assert.equal(await labels.getAttribute('aria-pressed'), 'true', 'La ricarica ritrova le etichette come erano')
+  // In a street of Rende, far from where the map starts: the way back leads over it.
+  const camera = '-1424,225,-6352,28,5'
+  await page.goto(new URL('gioca.html?mappa3d=' + camera, url).href)
+  await gameReady(page)
+  await back.waitFor()
+  await page.waitForTimeout(650)
+  await press(back)
+  await page.locator('#map-home').waitFor()
+  const over = await mapPose(page)
+  assert.ok(Math.hypot(over.x + 1424, over.z + 6352) < 600 && over.y > 400, 'Da una vista aperta con il suo indirizzo si torna sopra il luogo')
+}
+
 async function cityMap(page, options, press) {
   const portrait = { width: 390, height: 844 }
   if (options.hasTouch) await page.setViewportSize(portrait)
@@ -284,6 +384,7 @@ async function cityMap(page, options, press) {
   assert.ok(await page.locator('#rotate').isHidden())
   const duomo = page.locator('#map-surface').getByRole('button', { name: 'Duomo' })
   const back = page.getByRole('button', { name: 'Torna alla mappa' })
+  await mapLessons(page, options, press)
   if (options.hasTouch) {
     await page.locator('#map-surface').getByRole('button', { name: /Marulla/ }).waitFor()
     await pause(page)
@@ -334,6 +435,8 @@ async function cityMap(page, options, press) {
   await back.waitFor()
   await page.goBack()
   await page.locator('#map-surface').getByText('Campus UniCal').waitFor()
+  await pause(page)
+  await mapTools(page, options, press, back)
   await pause(page)
   await press(page.locator('#map-centre'))
   await duomo.waitFor()

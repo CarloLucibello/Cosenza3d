@@ -27,20 +27,32 @@ export function readReference(query: URLSearchParams, key = 'riferimento') {
   return reference && /^[a-z0-9_-]{1,140}$/.test(reference) ? reference : null
 }
 
+function readNumbers(raw: string | null): View | null {
+  const values = raw?.split(',') ?? []
+  return values.length === 5 && values.every(value => value.trim() && Number.isFinite(Number(value))) ? values.map(Number) as View : null
+}
+
 export function readView(query: URLSearchParams): View | null {
-  const raw = query.get('view')
-  if (!raw) return null
-  const values = raw.split(',')
-  if (values.length !== 5 || values.some(value => !value.trim() || !Number.isFinite(Number(value)))) return null
-  const view = values.map(Number) as View
-  return contains(city, view[0], view[2], .01) && Math.abs(view[4]) <= 90 ? view : null
+  const view = readNumbers(query.get('view'))
+  return view && contains(city, view[0], view[2], .01) && Math.abs(view[4]) <= 90 ? view : null
+}
+
+/** The camera of the 3D map, which from high up may be outside the city. */
+export function readCamera(query: URLSearchParams): Pose | null {
+  const view = readNumbers(query.get('mappa3d'))
+  if (!view) return null
+  const [x, y, z, heading, pitch] = view
+  return { x, y, z, heading, pitch }
 }
 
 export function gameHref(view?: View | null, walking = false, settings?: URLSearchParams) {
   const params = new URLSearchParams()
-  if (view) params.set('view', view.join(','))
+  // The camera of the 3D map may be far from the place it looks at, which is the `view` of the page of the photos.
+  const map = settings?.get('mappa3d')
+  if (map) params.set('mappa3d', map)
+  else if (view) params.set('view', view.join(','))
   if (walking) params.set('piedi', '1')
-  if (view && settings) {
+  if ((map || view) && settings) {
     for (const key of ['ora', 'giorno', 'inclina', 'etichette', 'metri', 'check', 'scala', 'dinamica']) {
       const value = settings.get(key)
       if (value !== null) params.set(key, value)

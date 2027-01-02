@@ -3,10 +3,12 @@ import { Vector3, type PerspectiveCamera } from 'three'
 import { city, contains, extensions } from './areas.ts'
 import { departure, insideArea, type Flight, type Pose } from './flight.ts'
 import { clamp, rad, smooth, type Ground } from './geo.ts'
+import { mapGuide, mapTutorial, type Gesture } from './guidaMappa.ts'
 import { el } from './hud.ts'
 import { openAddresses } from './indirizzi.ts'
 import { corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
-import { gameQuery } from './partita.ts'
+import { currentMap, gameQuery, openPhotos } from './partita.ts'
+import { readCamera } from './site/links.ts'
 import { beyond, facing, focus, highest, journey, lift, nearest, orbit, pan, resting, retract, sees, shallowest, start, touched, within, wrap, zoom, type Pixel, type Spot } from './vistaMappa.ts'
 
 type Target = {x:number,z:number,name?:string,pose?:Pose}
@@ -38,6 +40,9 @@ const surroundings=({x,z}:Target,floor:Ground)=>facing({x,y:floor(x,z),z},400)
 export function mapOpening(floor:Ground) {
   const saved=(history.state as Partial<View>|null)?.pose
   if (saved) return saved
+  // The view that was left for the page of the photos.
+  const camera=readCamera(gameQuery)
+  if (camera) return within({...camera,pitch:clamp(camera.pitch,-90,35)},floor)
   const name=gameQuery.get('mappa3d')
   const place=name && groups.flatMap(([,items])=>items).find(item=>item.name===name)
   return place?surroundings(place,floor):start(floor)
@@ -49,7 +54,8 @@ const entering=100, leavingAt=350
 export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string)=>string,
   territory:{readyAt:(x:number,z:number,radius:number)=>boolean, prepareAt:(x:number,z:number,radius:number)=>Promise<void>}) {
   const ui=el('map3d'), surface=el('map-surface'), back=el('map-back'), dial=el('map-turn'), needle=el('map-needle'), hint=el('map-hint'), title=el('map-name')
-  const list=el('map-list'), places=el<HTMLDialogElement>('map-places')
+  const list=el('map-list'), places=el<HTMLDialogElement>('map-places'), guide=el<HTMLDialogElement>('map-guide')
+  const touch=matchMedia('(pointer:coarse)').matches
   const closer=el<HTMLButtonElement>('map-in'), farther=el<HTMLButtonElement>('map-out')
   const still=matchMedia('(prefers-reduced-motion: reduce)'), address=location.pathname
   // Outside the city the ground is as high as at its nearest point.
@@ -132,7 +138,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   function step(x:number,y:number) {
     if (!goesOn() || !turn) startTurn()
     turnBy(x*120,y*75)
-    advise()
+    advise('turn')
   }
 
   let latest=-Infinity, where:Pixel|undefined, outwards=false
@@ -152,7 +158,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     }
     outwards=away
     scale(factor)
-    advise()
+    advise('zoom')
   }
 
   function travel(to:Pose) {
@@ -184,12 +190,18 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     title.textContent=text
     dirty=true
   }
-  /** The name of the place as long as it is near and ahead, then the address of what is in view. */
+  /** What is in the middle of the view. */
+  const ahead=(eye=flight.pose)=>touched(eye,frame(),middle(),top,Math.max(30,3*height(eye)))
+  /** The place that was chosen by name, as long as it is near and ahead. */
+  function named(eye=flight.pose) {
+    if (!place?.name) return
+    const {x,z,pose}=place, away=Math.hypot(x-eye.x,z-eye.z), aside=wrap(Math.atan2(x-eye.x,eye.z-z)/rad-eye.heading)
+    return away<Math.max(60,3*height(eye),1.3*Math.hypot(x-pose.x,z-pose.z)) && (away<30 || Math.abs(aside)<60)?place:undefined
+  }
+  /** The name of the place, or the address of what is in view. */
   function label(view:Spot) {
-    const here=place!, {pose}=here, eye=flight.pose
-    const away=Math.hypot(here.x-eye.x,here.z-eye.z), aside=wrap(Math.atan2(here.x-eye.x,eye.z-here.z)/rad-eye.heading)
-    const there=away<Math.max(60,3*height(eye),1.3*Math.hypot(here.x-pose.x,here.z-pose.z)) && (away<30 || Math.abs(aside)<60)
-    if (there && here.name) return name(here.name)
+    const here=place!, eye=flight.pose, known=named()?.name
+    if (known) return name(known)
     void openAddresses(locate).then(book=>{
       if (place!==here || moving) return
       const address=book(view.x,view.z)
@@ -241,13 +253,15 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     const view=state as View|null, pose=!view?.place && returnTo || view?.pose || start(floor), stay=leaving && !view?.place
     returnTo=undefined
     leaving=false
+    dialogs.forEach(dialog=>dialog.close())
     show(view?.place,!stay)
     if (stay) { moving=true; return }
     travel(pose)
     if (!place && !ui.hidden) previous.focus({preventScroll:true})
   })
+  const dialogs=[places,guide], covered=()=>dialogs.some(dialog=>dialog.open)
   function goBack() {
-    if (places.open) places.close()
+    if (covered()) dialogs.forEach(dialog=>dialog.close())
     else if (!place) return false
     else if (!returning) {
       returning=true
@@ -265,8 +279,21 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   },true)
   back.onclick=goBack
   list.onclick=()=>places.showModal()
-  el('map-close').onclick=()=>places.close()
-  places.onclick=e=>{ if (e.target===places) places.close() }
+  guide.querySelector('ul')!.innerHTML=mapGuide(touch)
+  const explain=()=>guide.showModal()
+  const lesson=mapTutorial(touch,(open,alone)=>{
+    hint.hidden=dirty=true
+    // A tap meant for the card before must not skip this one, or fall on the map.
+    if (alone) changed=performance.now()
+    if (ui.classList.toggle('learning',open)) return
+    say('Per rivedere i comandi '+(touch?'tocca':'premi')+' «?»',4000)
+  })
+  el('map-lesson-start').onclick=()=>{ guide.close(); lesson.start() }
+  el('map-help').onclick=explain
+  for (const dialog of dialogs) {
+    dialog.querySelector<HTMLButtonElement>('.map-close')!.onclick=()=>dialog.close()
+    dialog.onclick=e=>{ if (e.target===dialog) dialog.close() }
+  }
   const reset=()=>travel(start(floor))
   el('map-centre').onclick=reset
 
@@ -282,7 +309,10 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
       pins.push({pin,place:item})
       surface.append(pin)
       section.append(choice)
-      pin.onclick=()=>see(item,pin)
+      pin.onclick=()=>{
+        lesson.tried('go')
+        see(item,pin)
+      }
       choice.onclick=()=>{
         places.close()
         // The way back leads to the map of the surroundings.
@@ -294,7 +324,38 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   }
 
   const point=new Vector3()
+  let labelled=true
+  function showLabels(show:boolean) {
+    labelled=show
+    el('map-labels').setAttribute('aria-pressed',String(show))
+    for (const {pin} of pins) pin.hidden=!show
+    dirty=true
+  }
+  /** The address with the names as they are now, for who reloads the page. */
+  function here() {
+    const url=new URL(location.href)
+    if (labelled===(url.searchParams.get('etichette')!=='0')) return url
+    if (labelled) url.searchParams.delete('etichette')
+    else url.searchParams.set('etichette','0')
+    return url
+  }
+  function toggleLabels() {
+    showLabels(!labelled)
+    history.replaceState(history.state,'',here())
+  }
+  el('map-labels').onclick=toggleLabels
+  showLabels(gameQuery.get('etichette')!=='0')
+
+  el('map-photo').onclick=()=>{
+    if (returning) return
+    // Where the camera is going, if it is still on its way.
+    const pose=trip?trip.at(1):{...goal}, {x,z}=named(pose)??ahead(pose), [u,v]=insideArea(city,x,z)
+    history.replaceState({pose,place} satisfies View,'')
+    openPhotos(currentMap(pose,labelled),{...pose,x:u,z:v})
+  }
+
   function pinUp() {
+    if (!labelled) return
     const taken=[...ui.querySelectorAll('[data-solid]')].map(node=>node.getBoundingClientRect())
     const eye=flight.pose, at=focus(eye,floor), most=600+5*height(eye), away=({x,z}:Place)=>Math.hypot(x-at.x,z-at.z)
     // Where names crowd, the nearest to the middle of the view goes first.
@@ -318,9 +379,10 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
 
   /** When the camera stops: what the buttons can still do, the name of what is in view, and the view to find again after a reload. */
   function settle() {
-    const eye=flight.pose, high=height(eye), view=touched(eye,frame(),middle(),top,Math.max(30,3*high))
+    const eye=flight.pose, high=height(eye), view=ahead()
     closer.disabled=Math.hypot(view.x-eye.x,view.y-eye.y,view.z-eye.z)<nearest+.5
     farther.disabled=eye.y>highest-1
+    lesson.rest()
     if (location.pathname!==address || returning) return
     if (place && high>leavingAt) {
       // From so high it is the map again.
@@ -330,13 +392,13 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     const pose={...eye}
     if (!place && high<entering) {
       previous=list
-      // The way back must lead to the map, also for who came down in small steps.
+      // The way back must lead to the map, also for who came down in small steps or started from here.
       const last=(history.state as View|null)?.pose, at=focus(eye,floor)
-      if (last && height(last)<200) history.replaceState({pose:within(facing({...at,y:floor(at.x,at.z)},350,eye.heading),floor)},'')
+      if (!last || height(last)<200) history.replaceState({pose:within(facing({...at,y:floor(at.x,at.z)},350,eye.heading),floor)},'')
       const view:View={pose,place:{x:eye.x,z:eye.z,pose}}
       history.pushState(view,'')
       show(view.place,false)
-    } else history.replaceState({pose,place} satisfies View,'')
+    } else history.replaceState({pose,place} satisfies View,'',here())
     if (place) label(view)
   }
 
@@ -455,7 +517,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     }
     before=to
     trail=[...trail.filter(({time})=>e.timeStamp-time<90),{x:to.x,y:to.y,time:e.timeStamp}]
-    advise()
+    advise(mode==='pan'?'move':mode==='pinch'?'zoom':'turn')
   }
   surface.onlostpointercapture=surface.onpointercancel=e=>{ if (pointers.delete(e.pointerId)) { begin(); tap=null } }
   surface.onpointerup=e=>{
@@ -475,7 +537,10 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     if (!contains(city,spot.x,spot.z)) return say('Fuori dall’area esplorabile',2500)
     const pose=approach(spot,spot), eye=flight.pose
     if (Math.hypot(pose.x-eye.x,pose.y-eye.y,pose.z-eye.z)<1 && Math.abs(pose.pitch-eye.pitch)<3) say('Più vicino di così non si può',2000)
-    else see({x:spot.x,z:spot.z,pose},list)
+    else {
+      lesson.tried('go')
+      see({x:spot.x,z:spot.z,pose},list)
+    }
   }
   surface.onwheel=e=>{
     e.preventDefault()
@@ -507,7 +572,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     swung=true
     turnBy(e.clientX-grip.x,e.clientY-grip.y)
     grip={x:e.clientX,y:e.clientY}
-    advise()
+    advise('turn')
   }
   dial.onlostpointercapture=()=>{ grip=undefined }
   dial.onclick=e=>{
@@ -520,7 +585,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   window.addEventListener('blur',clearPointers)
   window.addEventListener('resize',()=>{ clearPointers(); dirty=true })
   window.addEventListener('keydown',e=>{
-    if (ui.hidden || places.open || e.altKey || e.ctrlKey || e.metaKey) return
+    if (ui.hidden || covered() || e.altKey || e.ctrlKey || e.metaKey) return
     const x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')
     const y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')
     if (x || y) {
@@ -530,11 +595,14 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
         if (goesOn() && held) hold(lifted(),at)
         else grabToSlide(at)
         slide(at,{x:at.x-x*65,y:at.y-y*65})
-        advise()
+        advise('move')
       }
     } else if (e.key==='+' || e.key==='=') zoomAt(1/1.6)
     else if (e.key==='-') zoomAt(1.6)
     else if (e.key==='Escape' && place && !e.repeat) goBack()
+    else if (e.key==='Escape' && lesson.open()) lesson.close()
+    else if (e.key==='?') explain()
+    else if (e.key==='l' || e.key==='L') { if (!e.repeat) toggleLabels() }
     else if (e.key==='Home') {
       if (place) {
         returnTo=start(floor)
@@ -545,9 +613,9 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     e.preventDefault()
   })
 
-  const touch=matchMedia('(pointer:coarse)').matches
   /** After the first move the hint says how to turn, and then it goes. */
-  function advise() {
+  function advise(gesture?:Gesture) {
+    if (gesture) lesson.tried(gesture)
     if (turn) hint.hidden=true
     else if (!hint.dataset.turn) {
       hint.dataset.turn='true'
@@ -571,5 +639,6 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   goal=mapOpening(floor)
   flight.pose={...goal}
   show(saved?.place)
-  return {update,input:{clear:clearPointers},back:goBack,say,paused:()=>places.open,seen:()=>focus(flight.pose,floor)}
+  if (!saved && !readCamera(gameQuery) && !gameQuery.has('check')) lesson.first()
+  return {update,input:{clear:clearPointers},back:goBack,say,paused:covered,seen:()=>focus(flight.pose,floor)}
 }

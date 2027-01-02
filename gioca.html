@@ -36,6 +36,8 @@
       <symbol id="i-climb" viewBox="0 0 100 100"><path d="m43 15 7-7 7 7M43 85l7 7 7-7M8 42v6h6m-5.5 0a7 7 0 1 1 1 8M92 42v6h-6m5.5 0a7 7 0 1 0-1 8"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M4.5 16A1.5 1.5 0 0 1 4 15V5.5A1.5 1.5 0 0 1 5.5 4H15a1.5 1.5 0 0 1 1 .5"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="i-label" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="10.5" rx="3"/><path d="M7 8.2h10M12 13.5V18"/><circle cx="12" cy="20" r="1.8" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.7c-1 .6-1.5 1.1-1.5 2.2m0 2.9v.1" stroke-width="2"/></symbol>
       <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 20V4m0 1c5-5 10 5 16 0v10c-6 5-11-5-16 0"/></symbol>
     </svg>
     <canvas id="view" aria-label="Vista di Cosenza in prima persona"></canvas>
@@ -49,7 +51,12 @@
         <button id="map-back" data-solid class="primary"><span aria-hidden="true">←</span> Torna alla mappa</button>
         <h1 id="map-name" data-solid aria-live="polite"></h1>
       </div>
-      <button id="map-list" data-solid class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-pin"/></svg>Luoghi</button>
+      <div id="map-tools">
+        <button id="map-photo" data-solid aria-label="Invia foto" title="Contribuisci con le tue foto di questo luogo"><svg aria-hidden="true"><use href="#i-camera"/></svg><span>Invia foto</span></button>
+        <button id="map-labels" data-solid aria-label="Etichette dei luoghi" aria-pressed="true" title="Etichette dei luoghi (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-label"/><path d="M3 21 21 2"/></svg><span>Etichette</span></button>
+        <button id="map-help" data-solid aria-label="Comandi" aria-haspopup="dialog" title="Comandi (?)"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Comandi</span></button>
+        <button id="map-list" data-solid class="primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-pin"/></svg>Luoghi</button>
+      </div>
       <button id="map-turn" data-solid aria-label="Nord in alto. Trascina per girare e inclinare la vista" title="Trascina per girare e inclinare la vista. Al centro, nord in alto">
         <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M12 29l-6 7 6 7M60 29l6 7-6 7M29 12l7-6 7 6M29 60l7 6 7-6"/></svg>
         <svg id="map-needle" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2l8 20H14Z"/><path d="M22 42l8-20H14Z"/></svg>
@@ -60,9 +67,19 @@
       </div>
       <a id="map-credits" data-solid href="./crediti.html" target="_blank" rel="noopener" title="Fonti e crediti">© OpenStreetMap · EUBUCCO · MASE · INGV</a>
       <p id="map-hint" data-solid></p>
+      <aside id="map-lesson" data-solid aria-label="Tutorial" hidden>
+        <div id="map-lesson-body" aria-live="polite" aria-atomic="true"></div>
+        <button id="map-lesson-close" aria-label="Chiudi il tutorial"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+        <button id="map-lesson-next" class="primary">Avanti</button>
+      </aside>
       <p id="map-status" role="status"></p>
-      <dialog id="map-places" aria-labelledby="map-title">
-        <div><h2 id="map-title">Scegli un luogo</h2><button id="map-close" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <dialog id="map-places" class="map-dialog" aria-labelledby="map-title">
+        <div><h2 id="map-title">Scegli un luogo</h2><button class="map-close" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      </dialog>
+      <dialog id="map-guide" class="map-dialog" aria-labelledby="map-guide-title">
+        <div><h2 id="map-guide-title">Come muoverti sulla mappa</h2><button class="map-close" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <ul></ul>
+        <button id="map-lesson-start" class="primary">Avvia il tutorial</button>
       </dialog>
     </main>
     <div id="hud" hidden>
