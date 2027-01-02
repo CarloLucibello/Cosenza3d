@@ -40,6 +40,18 @@ async function home(page) {
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
   assert.equal(await link(page, 'Mappa 3D').getAttribute('href'), './gioca.html?mappa3d')
+  const cards = await page.locator('.destination').all()
+  assert.equal(cards.length, 6)
+  for (const card of cards) {
+    const links = card.locator('.actions a')
+    assert.deepEqual(await links.allTextContents(), ['Mappa 3D', 'In volo'])
+    const place = new URL(await links.first().getAttribute('href'), url).searchParams.get('mappa3d')
+    assert.ok(place && (await card.locator('h3').innerText()).startsWith(place))
+    const flight = await links.last().getAttribute('href')
+    assert.equal(flight, await card.locator('.destination-photo').getAttribute('href'))
+    const params = new URL(flight, url).searchParams
+    assert.ok(params.has('view') && !params.has('piedi') && !params.has('mappa3d'))
+  }
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
   assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
   assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/Cosenza3d/issues')
@@ -266,12 +278,18 @@ async function cityMap(page, options, press) {
   const portrait = { width: 390, height: 844 }
   if (options.hasTouch) await page.setViewportSize(portrait)
   await page.goto(url)
-  await press(link(page, 'Mappa 3D'))
+  await press(link(page, options.hasTouch ? 'Mappa 3D dello stadio Marulla' : 'Mappa 3D'))
   await gameReady(page)
   assert.ok(await page.locator('#hud').isHidden())
   assert.ok(await page.locator('#rotate').isHidden())
   const duomo = page.locator('#map-surface').getByRole('button', { name: 'Duomo' })
   const back = page.getByRole('button', { name: 'Torna alla mappa' })
+  if (options.hasTouch) {
+    await page.locator('#map-surface').getByRole('button', { name: /Marulla/ }).waitFor()
+    await pause(page)
+    await press(page.locator('#map-centre'))
+    await mapAtRest(page)
+  }
   await duomo.waitFor()
   assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
   await pause(page)
@@ -370,11 +388,10 @@ async function fullscreenGame(options) {
     await page.goBack()
     await page.locator('.hero h1').waitFor()
 
-    await press(link(page, 'Città 2000'))
+    await press(link(page, 'In volo sul Marulla'))
     await gameReady(page)
     assert.ok(await page.evaluate(isFull))
-    assert.equal(new URL(page.url()).search, '?luogo=citta-2000')
-    await page.waitForFunction(() => document.querySelector('#location').textContent.includes('Città 2000'))
+    await page.waitForFunction(() => document.querySelector('#location').textContent.includes('Stadio Marulla'))
     await page.reload()
     await gameReady(page)
     assert.ok(await page.locator('#hud').isVisible(), 'L’indirizzo apre il gioco anche da solo')
