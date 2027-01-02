@@ -435,6 +435,34 @@ test('una foto conta per ogni palazzo che mostra e una sola volta per la zona', 
   await server('delete from contributi where id = $1', [c.id])
 })
 
+test('la Regia salva solo sulle viste ancora correnti', async () => {
+  const c = series(1000, 1), [{ id: foto }] = c.foto
+  await registerSurvey(c, anna)
+  await server('update foto set caricata_il = now() where contributo = $1', [c.id])
+  await server("update contributi set stato = 'ricevuto' where id = $1", [c.id])
+  const a = { soggetto: 'edificio-a', vista: 'frontale' }, b = { soggetto: 'edificio-b', vista: 'scorcio' }, d = { soggetto: 'edificio-d', vista: 'dettaglio' }
+  const decidi = (voce, origine, accolte) => server('select registra_decisioni($1,$2)', [[{
+    foto, metodo: origine, soggetti: [{ ...voce, origine, p: .8 }], p: { [voce.soggetto]: .8 },
+  }], accolte])
+  await decidi(a, 'revisione', [c.id])
+  const snapshot = async () => {
+    const { soggetto, viste } = await listed(c.id)
+    return { soggetto, viste }
+  }
+  const aperta = await snapshot(), salva = (precedenti, righe) =>
+    as('authenticated', bruno, "select approva_catalogo_atteso($1,$2,$3,'approvato',$4) as decisione", [c.id, d.soggetto, righe, precedenti])
+  const stessaQuery = "select approva_catalogo_atteso($1,$2,$3,'approvato',$4)"
+  await denied(as('anon', null, stessaQuery, [c.id, d.soggetto, { [foto]: [a, d] }, aperta]))
+  await denied(as('authenticated', anna, stessaQuery, [c.id, d.soggetto, { [foto]: [a, d] }, aperta]))
+  await decidi(b, 'calcolo', [])
+  const nuova = await snapshot()
+  assert.deepEqual(await salva(aperta, { [foto]: [a, d] }), [{ decisione: null }])
+  assert.deepEqual(await snapshot(), nuova)
+  const [{ decisione }] = await salva(nuova, { [foto]: [d, b] })
+  assert.deepEqual(decisione.viste, { [foto]: [{ ...d, origine: 'persona' }, { ...b, origine: 'calcolo' }] })
+  await server('delete from contributi where id = $1', [c.id])
+})
+
 test('le viste già classificate passano alla nuova tabella senza perdere nulla', async () => {
   const old = await database('20270101150000')
   try {

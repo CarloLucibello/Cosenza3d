@@ -265,13 +265,22 @@ export function paginaFoto(ctx) {
         const voci = palazzi.filter(p => p.scelto || p.deciso).map(p => ({ soggetto: 'edificio-' + p.sagoma, vista: p.scelto ? p.vista : 'assente' }))
         return [id, palazzi.some(p => p.scelto) ? voci : [{ vista }, ...voci]]
       })) : undefined
-      await api('contributi/' + c.id, { stato, viste })
+      try {
+        await api('contributi/' + c.id, { stato, viste, precedenti: serie?.precedenti })
+      } catch (e) {
+        if (e.stato === 409) {
+          scelte.delete(c.id)
+          firma = null
+          await ctx.aggiorna(true)
+        }
+        throw e
+      }
       scelte.delete(c.id)
       if (scelto === c.id) scelto = null
       verificaAperta = null
       if (inCatalogo) { inCatalogo = null; avvisa('Palazzi e viste aggiornati nel catalogo.'); return }
       const approvato = c.solo_verifica ? 'Approvata per la sola verifica.' : c.foto.length ? 'Approvato. Leggo i muri dalle foto.' : 'Approvato.'
-      avvisa(stato === 'respinto' ? 'Respinto.' : approvato, { annulla: () => prova(async () => { await api('contributi/' + c.id, { stato: prima === 'approvato' ? 'approvato' : 'ricevuto' }); scelto = c.id; await ctx.aggiorna(true) }) })
+      avvisa(stato === 'respinto' ? 'Respinto.' : approvato, { annulla: () => prova(async () => { await api('contributi/' + c.id, { stato: prima === 'approvato' ? 'approvato' : 'in_revisione' }); scelto = c.id; await ctx.aggiorna(true) }) })
     })
     occupato = false
     await ctx.aggiorna(stato === 'respinto')

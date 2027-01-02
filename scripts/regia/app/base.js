@@ -17,7 +17,7 @@ export async function api(path, corpo) {
   const risposta = await fetch('/api/' + path, corpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
     .catch(() => { throw Error('La Regia non risponde: è ancora aperta nel terminale?') })
   const dati = await risposta.json().catch(() => null)
-  if (!risposta.ok || dati === null) throw Error(dati?.errore ?? 'Operazione non riuscita.')
+  if (!risposta.ok || dati === null) throw Object.assign(Error(dati?.errore ?? 'Operazione non riuscita.'), { stato: risposta.status })
   return dati
 }
 

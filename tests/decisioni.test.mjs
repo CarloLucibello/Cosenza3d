@@ -199,6 +199,34 @@ test('una serie nuova si accoglie da sola e un secondo giro non rifà nulla', as
   assert.deepEqual((await viste(foto)).find(v => v.soggetto === soggetto), riga, 'un calcolo rotto non cancella nulla')
 })
 
+test('il ricalcolo sostituisce il soggetto storico e riprende le accoglienze interrotte, lasciando in revisione la serie riaperta', async () => {
+  const scatto = { larghezza: 1200, altezza: 800 }
+  const storica = await serie({ stato: 'approvato', scatti: [scatto] }), riaperta = await serie({ stato: 'approvato', scatti: [scatto] })
+  const interrotta = await serie({ scatti: [scatto] }), metodo = 'attuale', [foto] = storica.foto
+  const calcolata = (soggetto, origine, metodo, vista = 'frontale') => ({
+    metodo, soggetti: [{ soggetto, vista, p: .9, origine }], p: { [soggetto]: .9 },
+  })
+  await servizio({ decisioni: [
+    { foto, ...calcolata(A, 'revisione', 'storico') },
+    { foto: riaperta.foto[0], ...calcolata(C, 'calcolo', metodo) },
+    { foto: interrotta.foto[0], ...calcolata(C, 'calcolo', metodo) },
+  ] })
+  await data.as('authenticated', bruno, "select approva_catalogo($1,$2,$3,'approvato')", [storica.id, A, {
+    [foto]: [{ soggetto: A, vista: 'frontale' }, { soggetto: B, vista: 'assente' }],
+  }])
+  await data.server("select cambia_stato_revisione($1,$2,'in_revisione')", [bruno, riaperta.id])
+  const { totale } = await esegui(servizio, { metodo, calcola: scatti => {
+    assert.deepEqual(scatti.map(s => s.foto), [foto])
+    return new Map([[foto, esito(visto(C, .9))]])
+  } })
+  assert.deepEqual(totale, { decise: 1, cambiate: 1, accolte: 1 })
+  const contributo = async ({ id }) => (await data.server('select stato, soggetto_catalogo from contributi where id = $1', [id]))[0]
+  assert.deepEqual(await contributo(storica), { stato: 'approvato', soggetto_catalogo: C })
+  assert.deepEqual(await contributo(riaperta), { stato: 'in_revisione', soggetto_catalogo: C })
+  assert.deepEqual(await contributo(interrotta), { stato: 'approvato', soggetto_catalogo: C })
+  assert.equal((await viste(foto)).find(v => v.soggetto === B).origine, 'persona')
+})
+
 test('l’impronta del metodo copre i file da cui dipende il calcolo', async t => {
   assert.match(improntaMetodo(), /^[0-9a-f]{64}$/)
   assert.equal(improntaMetodo(), improntaMetodo())

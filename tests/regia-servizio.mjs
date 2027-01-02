@@ -1,4 +1,5 @@
 // A stand-in for the collection service, with only what the Regia asks for.
+import { isDeepStrictEqual } from 'node:util'
 import { createServer } from 'node:http'
 import { muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { parete } from '../scripts/facciate/geometria.mjs'
@@ -47,14 +48,18 @@ export async function servizioFinto({ contributi, foto, metadati = () => null })
     if (req.headers.authorization !== 'Bearer gettone') return rispondi({ errore: 'Accesso richiesto' }, 401)
     if (path === '/revisione/elenco') return rispondi({ contributi: contributi.filter(c => corpo.stati.includes(c.stato)), altri: false, archivio: { byte: 46, limite: 50 } })
     if (path === '/revisione/stato') { const c = contributi.find(c => c.id === corpo.id); c.stato = corpo.stato; return rispondi({ stato: c.stato }) }
-    if (path === '/rest/v1/rpc/approva_catalogo') {
+    if (path === '/rest/v1/rpc/approva_catalogo_atteso') {
       const c = contributi.find(c => c.id === corpo.scheda)
-      if (c.stato !== corpo.atteso) return rispondi(null)
+      if (c.stato !== corpo.atteso || !isDeepStrictEqual(corpo.precedenti, { soggetto: c.soggetto ?? null, viste: c.viste ?? null })) return rispondi(null)
+      if (corpo.viste === null) {
+        c.stato = 'approvato'
+        return rispondi({ id: c.id, stato: c.stato })
+      }
       if (!valide(c, corpo.viste)) return rispondi({ message: 'Controlla le viste della serie' }, 400)
       // Like the database, a photo without subjects leaves no trace.
       const viste = Object.fromEntries(Object.entries(corpo.viste).filter(([, lista]) => lista.length).map(([id, lista]) => [id, lista.map(v => ({ ...v, origine: c.viste?.[id]?.find(w => w.soggetto === v.soggetto && w.vista === v.vista)?.origine ?? 'persona' }))]))
       Object.assign(c, { stato: 'approvato', viste: Object.keys(viste).length ? viste : null, soggetto: corpo.soggetto })
-      return rispondi({ id: c.id, stato: c.stato })
+      return rispondi({ id: c.id, stato: c.stato, viste: c.viste })
     }
     if (path === '/revisione') return rispondi({ url: `http://${req.headers.host}/file/${corpo.id}`, nome: corpo.id + '.jpg', metadati: metadati(corpo.id) })
     rispondi({ errore: 'Percorso sconosciuto' }, 404)
