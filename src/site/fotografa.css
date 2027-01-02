@@ -19,7 +19,6 @@ body.capture {
 .map-details { display: grid; align-content: start; gap: 12px; min-width: 0 }
 #map-hint { margin-top: 6px; color: #40545c; font-size: .95rem; line-height: 1.45 }
 #map-hint, #sending, #capture-status { scroll-margin-top: 70px }
-#map-hint[data-required=true] { border-left: 4px solid var(--gold); padding-left: 10px; font-weight: 750 }
 .street-map { position: relative; height: clamp(230px, 46svh, 460px); overflow: hidden; background: #e6ecdf }
 #photo-map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none }
 #photo-map:active { cursor: grabbing }
@@ -80,7 +79,8 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 #place-sources a, #coverage-places a { color: var(--accent) }
 #capture-status { color: var(--green); font-size: .91rem; line-height: 1.45; overflow-wrap: anywhere }
 #capture-status:empty { display: none }
-#capture-status[data-error=true], #discard { color: #a63e36 }
+#capture-status[data-error=true], #discard, #tip[data-error=true] { color: #a63e36 }
+#gps-required { color: var(--green); font-size: .91rem; line-height: 1.45; margin-bottom: 5px }
 #location-access { display: grid; gap: 6px; font-size: .88rem; color: var(--muted); line-height: 1.45 }
 #allow-location, #location-help summary { color: var(--accent) }
 #location-help summary { min-height: 44px; padding-block: 10px }
@@ -107,7 +107,7 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 #strip img { width: 100%; height: 66px; object-fit: cover }
 #strip span { position: absolute; inset: 0 0 auto auto; width: 22px; background: #142a36d9; color: white; border-radius: 0 0 0 7px; font-size: 1rem }
 #strip button:disabled { opacity: 1 }
-#same { width: 100%; margin-top: 4px }
+#strip small { position: absolute; inset: auto 0 0; background: #a63e36; color: white; font-size: .75rem }
 #controls[data-state=thanks] > :not(#thanks, .capture-foot) { display: none }
 #thanks { display: grid; gap: 12px; padding: 20px; border: 2px solid var(--green); border-radius: 12px; background: #f1f8f3 }
 #thanks:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }

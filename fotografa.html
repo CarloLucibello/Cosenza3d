@@ -37,9 +37,9 @@
             <button type="button" id="next" aria-label="Serie successiva">›</button>
           </div>
           <div id="strip" aria-label="Foto in ordine di scatto"></div>
-          <button type="button" id="same" class="button secondary" hidden>Stesso palazzo per tutte</button>
         </div>
         <div class="capture-actions" id="capture-actions">
+          <p id="gps-required">Ogni foto deve avere le coordinate GPS. Per scattare, consenti l’accesso alla posizione.</p>
           <button id="open-camera" class="button primary" type="button" disabled>
             <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
             <span>Fotografa</span>
@@ -52,9 +52,8 @@
         </div>
         <p id="capture-status" role="status"></p>
         <div id="location-access" hidden>
-          <button type="button" class="button secondary" id="allow-location" aria-describedby="location-note">Consenti l’accesso alla posizione</button>
-          <p id="location-note">Se sei sul posto, usa la tua posizione per trovare il palazzo sulla mappa.</p>
-          <details id="location-help" hidden>
+          <button type="button" class="button secondary" id="allow-location">Consenti l’accesso alla posizione</button>
+          <details id="location-help">
             <summary>Come riattivare la posizione su iPhone</summary>
             <p>In Safari apri il menu della pagina accanto all’indirizzo e scegli <strong>Impostazioni sito web → Posizione → Consenti</strong>.</p>
             <p>Se l’avviso rimane, ricarica la pagina. Le foto restano in bozza.</p>
@@ -68,7 +67,7 @@
             <p data-consent="2026-12-30-serie" hidden>Ho almeno 18 anni e ho scattato queste foto. <a href="./privacy.html#scatti-riservati" target="_blank" rel="noopener noreferrer">Alcuni scatti restano riservati alla verifica privata.</a> Per le altre foto autorizzo l’analisi e la pubblicazione, anche nell’app. Con <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a> rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.</p>
             <p data-consent="2026-12-30-verifica" hidden>Ho almeno 18 anni e ho scattato queste foto. Autorizzo Cosenza3d a conservare e usare l’intera passeggiata solo per il confronto privato con il gioco.</p>
             <p data-consent="2026-12-28-serie" hidden>Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
-            <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.</p>
+            <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con le coordinate GPS di ogni foto. Tienilo privato.</p>
           </details>
           <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent capture-status" autocomplete="off"> Accetto queste condizioni per questo invio e per i prossimi</label>
           <a id="credit" href="./account.html" hidden></a>
@@ -97,7 +96,7 @@
         <p id="map-hint" role="status">Tocca un edificio o un pallino per vedere quali foto mancano.</p>
       </div>
       <div class="street-map">
-        <canvas id="photo-map" tabindex="0" aria-describedby="map-hint photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
+        <canvas id="photo-map" tabindex="0" aria-describedby="map-hint photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma o un pallino per leggere la scheda del luogo. Con Invio apri la scheda al centro."></canvas>
         <span class="reticle" aria-hidden="true"></span>
         <div class="map-north" aria-hidden="true">N<br>▲</div>
         <button id="locate" class="button secondary" type="button">
@@ -110,7 +109,7 @@
       </div>
       <div class="map-details">
         <div id="place-card" hidden><strong id="place-name"></strong><span id="place-missing"></span><small id="place-approved"></small><small id="place-note"></small><div id="place-sources" hidden></div></div>
-        <button type="button" id="unselect" class="text-link" hidden>Cambia palazzo</button>
+        <button type="button" id="unselect" class="text-link" hidden>Chiudi scheda</button>
         <div id="street-card" hidden><strong>Servono foto in queste vie</strong><div></div></div>
       </div>
       <button id="photo-legend" type="button" aria-haspopup="dialog" aria-controls="legend-guide" aria-labelledby="legend-action" hidden>
@@ -123,7 +122,7 @@
       <h2 id="legend-title">Come leggere la mappa</h2>
       <button class="text-link" autofocus>Chiudi</button>
     </form>
-    <p>I colori tengono conto delle foto da terra del catalogo e dei contributi approvati. Dei contributi la mappa mostra solo i conteggi. Tocca una sagoma per scegliere l’edificio.</p>
+    <p>I colori tengono conto delle foto da terra del catalogo e dei contributi approvati. Dei contributi la mappa mostra solo i conteggi. Tocca una sagoma per vedere quali foto mancano.</p>
     <p id="photo-counts-offline" hidden>Al momento i conteggi della raccolta non sono disponibili. La mappa potrebbe indicare viste già ricevute.</p>
     <dl>
       <dt><span data-coverage="ignota">Da censire</span></dt>

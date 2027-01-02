@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { launch } from './browser.mjs'
-import { fakeCamera, shoot } from '../tests/fotocamera-browser.mjs'
+import { fakeCamera, shoot, withExif } from '../tests/fotocamera-browser.mjs'
 import { apriRaccolta } from './regia/raccolta.mjs'
 
 const isLocal = url => ['http:', 'https:'].includes(url.protocol)
@@ -100,6 +100,8 @@ async function liveShots(page, count = 1, accepted = false) {
   await page.goto(new URL('fotografa.html?riferimento=marulla_stadio', site).href)
   await text(page, '#place-name', 'Marulla')
   await page.locator('#unselect').waitFor()
+  await page.context().setGeolocation({ latitude: 39.3083, longitude: 16.25, accuracy: 5 })
+  await page.context().grantPermissions(['geolocation'])
   await page.evaluate(fakeCamera)
   const uploads = []
   const record = request => { if (request.method() === 'PUT') uploads.push(new URL(request.url()).pathname.split('/').at(-1)) }
@@ -114,11 +116,13 @@ async function liveShots(page, count = 1, accepted = false) {
   page.off('request', record)
   assert.deepEqual(uploads, Array(count).fill('originale'))
   if (stack) {
-    const rows = await studio(`select c.riferimento, c.luogo, c.stato, f.byte_revisione, f.chiave_originale = f.chiave_revisione as unico
+    const rows = await studio(`select c.riferimento, c.luogo, c.stato, f.byte_revisione, f.chiave_originale = f.chiave_revisione as unico,
+        f.gps_origine, f.latitudine, f.longitudine
       from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
     assert.equal(rows.length, count)
     for (const { luogo, ...row } of rows) {
-      assert.deepEqual(row, { riferimento: 'marulla_stadio', stato: 'ricevuto', byte_revisione: null, unico: true })
+      assert.deepEqual(row, { riferimento: 'marulla_stadio', stato: 'ricevuto', byte_revisione: null, unico: true,
+        gps_origine: 'attuale', latitudine: 39.3083, longitudine: 16.25 })
       assert.match(luogo, /Marulla/)
     }
   }
@@ -134,36 +138,36 @@ async function seriesFromGallery(page) {
     const context = canvas.getContext('2d')
     context.fillStyle = '#40635a'
     context.fillRect(0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/png').split(',')[1]
+    return canvas.toDataURL('image/jpeg').split(',')[1]
   })
-  const image = Buffer.from(encoded, 'base64')
-  await page.goto(new URL('fotografa.html', site).href)
-  await page.locator('#photo-map[data-ready]').waitFor()
-  await page.locator('#gallery').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: image })
-  await text(page, '#capture-title', 'Dove hai scattato?')
-  const box = await page.locator('#photo-map').boundingBox()
-  await page.touchscreen.tap(box.x + box.width / 2 + 74, box.y + box.height / 2 - 29)
-  await text(page, '#tip', 'Palazzo selezionato')
+  const image = withExif(Buffer.from(encoded, 'base64'))
+  const url = new URL('fotografa.html?riferimento=marulla_stadio', site)
+  await page.goto(url.href)
+  await page.locator('#unselect').waitFor()
+  await page.locator('#gallery').setInputFiles({ name: 'prova.jpg', mimeType: 'image/jpeg', buffer: image })
+  await text(page, '#capture-title', 'Le tue foto')
   await page.getByRole('button', { name: 'Accedi per inviare' }).click()
   await signIn(page)
-  await page.waitForURL(/fotografa\.html$/)
+  await page.waitForURL(url.href)
   await page.locator('#accept-photos').check()
   await page.getByRole('button', { name: 'Invia 1 foto' }).click()
   const code = await photosReceived(page, 1)
   if (stack) {
-    const [row] = await studio(`select c.modo, c.edificio, c.stato, c.luogo, c.riferimento, f.ruolo, f.consenso, f.credito, f.scattata_il
+    const [row] = await studio(`select c.modo, c.edificio, c.stato, c.luogo, c.riferimento, f.ruolo, f.consenso, f.credito, f.scattata_il, f.gps_origine, f.longitudine
       from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
     assert.equal(row.modo, 'galleria')
-    assert.equal(row.edificio, '7d2599c1529f44d0-0:1')
+    assert.ok(row.edificio)
+    assert.equal(row.gps_origine, 'foto')
+    assert.equal(row.longitudine, 16.25)
     assert.equal(row.stato, 'ricevuto')
-    assert.match(row.riferimento, /^[a-z0-9_-]+$/)
-    assert.doesNotMatch(row.luogo, /7d2599c1529f44d0/)
+    assert.equal(row.riferimento, 'marulla_stadio')
+    assert.match(row.luogo, /Marulla/)
     assert.equal(row.ruolo, 'rilievo')
     assert.equal(row.consenso, '2027-01-01-serie')
     assert.match(row.credito, /^Cosenza · [A-F0-9]{6}$/)
     assert.equal(row.scattata_il, null)
   }
-  console.log('Serie OK · galleria senza EXIF, sagoma, email, profilo automatico e consegna')
+  console.log('Serie OK · galleria con GPS, email, profilo automatico e consegna')
   return { code, image }
 }
 

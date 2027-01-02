@@ -24,7 +24,7 @@ Apri **Fotografa** e premi il pulsante bianco a ogni nuova inquadratura. La foto
 ## Consegnare le foto
 
 - Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Invia foto** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
-- Se il browser non conosce la posizione, scegli sulla mappa un palazzo visibile nella serie.
+- Ogni foto richiede il GPS. Per scattare, consenti al browser di usare la posizione e attendi che il pulsante si attivi. Dalla galleria importa gli originali con le coordinate salvate.
 - Inviando confermi di avere almeno 18 anni e di aver scattato le foto. Il nome per i crediti è quello del profilo. Originali e coordinate GPS restano privati. [Informativa](../privacy.html)
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.
 
@@ -34,6 +34,6 @@ Per un rilievo esistente, prima di riutilizzare i dati verifica perimetro, data,
 
 Se hai ricevuto il link **Seconda passeggiata**, torna sulla strada in un altro momento. Apri il link e controlla che compaia **Verifica privata**. Se manca questa scritta, aggiorna la pagina e aspetta che compaia prima di scattare.
 
-Tocca **Fotografa per la verifica**. Usa la fotocamera e cambia punto rispetto alla prima uscita. Inquadra entrambi gli spigoli e la gronda, poi il tratto dal cordolo agli ingressi. Il punto sulla mappa indica da dove iniziare. Se manca il GPS scegli il palazzo che si vede nella foto.
+Tocca **Fotografa per la verifica**. Consenti l’accesso alla posizione e cambia punto rispetto alla prima uscita. Inquadra entrambi gli spigoli e la gronda, poi il tratto dal cordolo agli ingressi. Il punto sulla mappa indica da dove iniziare.
 
 L’intera serie resta privata. Puoi riaprirla con lo stesso link nello stesso browser. Dopo l’invio scegli **Altra serie di verifica** per il lato opposto. Per contribuire alla ricostruzione torna alla pagina [Fotografa la città](../fotografa.html) dal sito.

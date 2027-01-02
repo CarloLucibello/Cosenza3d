@@ -65,6 +65,7 @@ async function sent({ codice, stato, foto }: Sent, context: Context) {
 async function register(data: Record<string, unknown>, context: Context) {
   if (data.foto !== undefined && !isObject(data.foto)) return refuse(400, 'La scheda contiene dati non validi.')
   if (data.foto && !context.user) return refuse(401, 'Accedi per inviare una foto.')
+  if (data.foto && !validGps(data.foto)) return refuse(400, 'Ogni foto deve avere le coordinate GPS.')
   const result = await context.rpc('registra_contributo', { dati: data, autore: context.user, mittente: context.sender }) as Sent | { errore: string } | null
   if (!result) return refuse(409, 'Questa scheda è già stata inviata da un altro account.')
   if ('errore' in result) {
@@ -128,6 +129,9 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
     const rawShots = data.foto
     const shots = Array.isArray(rawShots) ? rawShots.map(shot => isObject(shot) ? clean(shot) : shot) : rawShots
     const serie = seriesTerms.includes(data.consenso as string)
+    if (Array.isArray(shots) && shots.some(shot => isObject(shot) && !validGps(shot, data.modo))) {
+      return refuse(400, 'Ogni foto deve avere le coordinate GPS.')
+    }
     const validRoles = !serie && Array.isArray(shots) && shots.some(shot => isObject(shot) && shot.ruolo === 'rilievo') &&
       shots.some(shot => isObject(shot) && shot.ruolo === 'verifica')
     if (!Array.isArray(shots) || shots.length < (serie ? 1 : 2) || shots.length > 60 ||
@@ -251,6 +255,14 @@ const dateOnly = /^\d{4}-\d{2}-\d{2}$/
 const between = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
 const integerBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isInteger(value) && between(value, min, max)
 
+function validGps(shot: Record<string, unknown>, mode?: unknown) {
+  const { latitudine, longitudine, gps_origine } = shot
+  if (!between(latitudine, -90, 90) || !between(longitudine, -180, 180) || (latitudine === 0 && longitudine === 0)) return false
+  if (mode === 'galleria') return gps_origine === 'foto'
+  if (mode === 'libera' || mode === 'strada') return gps_origine === 'attuale'
+  return gps_origine === 'foto' || gps_origine === 'attuale'
+}
+
 function shotRole(index: number, serie: boolean, checkOnly: boolean) {
   if (serie) return checkOnly || (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
 }
@@ -271,11 +283,7 @@ function validShot(shot: Record<string, unknown>, serie: boolean, expectedRole?:
   if (shot.inclinazione !== undefined && !between(shot.inclinazione, -90, 90)) return false
   if (shot.focale_35 !== undefined && !integerBetween(shot.focale_35, 11, 200)) return false
   if (shot.gruppo_ottico !== undefined && !integerBetween(shot.gruppo_ottico, 1, 60)) return false
-  if (shot.latitudine !== undefined || shot.longitudine !== undefined || shot.gps_origine !== undefined) {
-    if (!between(shot.latitudine, -90, 90) || !between(shot.longitudine, -180, 180) ||
-      !['foto', 'attuale', 'manuale'].includes(shot.gps_origine as string)) return false
-  }
-  if (shot.gps_precisione !== undefined && (!between(shot.gps_precisione, 0, Number.MAX_VALUE) || shot.latitudine === undefined)) return false
+  if (shot.gps_precisione !== undefined && !between(shot.gps_precisione, 0, Number.MAX_VALUE)) return false
   return true
 }
 

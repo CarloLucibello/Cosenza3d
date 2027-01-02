@@ -1,5 +1,5 @@
 import { single, type PreparedPhoto } from './foto.ts'
-import type { Coordinates } from './gps.ts'
+import { coordinates, type Coordinates } from './gps.ts'
 import { photoDraftStore } from './bozza-foto.ts'
 
 export const modes = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', rilievo: 'Rilievo', galleria: 'Galleria' }
@@ -79,11 +79,17 @@ export function regroup(previous: Series[], shot: Shot, photos: Map<string, Prep
   })
 }
 
+export function shotPosition(photo?: PreparedPhoto) {
+  return coordinates(photo?.gps?.latitude, photo?.gps?.longitude)
+}
+
 export function shotMetadata(series: Series, photos: Map<string, PreparedPhoto>) {
   const lenses = new Map<string, number>()
   return series.shots.map(({ id, accuracy, pitch }, index) => {
     const p = photos.get(id)
     if (!p) throw new Error('Foto mancante nella bozza. Aggiungila di nuovo.')
+    const gps = shotPosition(p)
+    if (!gps) throw new Error('Ogni foto deve avere le coordinate GPS.')
     const ruolo = role(index, series.checkOnly), lens = ruolo === 'rilievo' ? p.lens : undefined
     if (lens?.key && !lenses.has(lens.key)) lenses.set(lens.key, lenses.size + 1)
     return {
@@ -92,8 +98,8 @@ export function shotMetadata(series: Series, photos: Map<string, PreparedPhoto>)
       ...lens?.key && { gruppo_ottico: lenses.get(lens.key) },
       scattata_il: p.date || undefined, istante: p.instant, direzione: p.direction ?? undefined,
       nord: p.direction === null ? undefined : p.north || undefined, inclinazione: pitch,
-      latitudine: p.gps?.latitude, longitudine: p.gps?.longitude, gps_precisione: p.gps ? accuracy : undefined,
-      gps_origine: p.gps ? series.mode === 'galleria' ? 'foto' : 'attuale' : undefined,
+      latitudine: gps.latitude, longitudine: gps.longitude, gps_precisione: accuracy,
+      gps_origine: series.mode === 'galleria' ? 'foto' : 'attuale',
     }
   })
 }

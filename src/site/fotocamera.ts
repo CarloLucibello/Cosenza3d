@@ -6,11 +6,11 @@ export type Capture = {
   pitch?: number
   direction: number | null
   lensKey?: string
-  fix?: Fix
+  fix: Fix
 }
 
 type CameraSession = {
-  fix: () => Fix | undefined
+  startGps: (update: (fix: Fix) => void, denied: () => void) => void
   stopGps: () => void
   draft: () => { count: number; preview?: string; checkOnly?: boolean }
   save: (shot: Capture) => Promise<void>
@@ -65,7 +65,7 @@ async function cameraStream(alternative: string) {
   }).catch(() => { throw new Error('Non posso aprire la fotocamera. Controlla i permessi' + alternative) })
 }
 
-export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
+export async function openCamera({ startGps, stopGps, draft, save }: CameraSession) {
   const dialog = document.querySelector<HTMLDialogElement>('#camera')!
   const video = document.querySelector<HTMLVideoElement>('#finder')!
   const shutter = document.querySelector<HTMLButtonElement>('#shutter')!
@@ -82,6 +82,30 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
   let absolute = false
   let saving: Promise<void> | undefined
   let notice: string | undefined
+  let playing = false
+  let gps: Fix | undefined, expiry: number | undefined
+  const remaining = (fix: Fix) => fix.timestamp + 12_000 - Date.now()
+
+  function updateShutter() {
+    if (!playing || saving || signal.aborted) return
+    shutter.disabled = !gps
+    tip.textContent = gps ? notice || advice : 'In attesa del GPS. Se la posizione non arriva, prova all’aperto.'
+    if (gps) shutter.focus()
+  }
+
+  function trackPosition(denied: () => void) {
+    gps = undefined
+    updateShutter()
+    startGps(fix => {
+      if (signal.aborted || !(remaining(fix) > 0)) return
+      const waiting = !gps
+      gps = fix
+      if (waiting) updateShutter()
+      // A stationary phone may stop reporting changes. Request a fresh reading when the last one expires.
+      clearTimeout(expiry)
+      expiry = window.setTimeout(() => trackPosition(denied), remaining(fix))
+    }, denied)
+  }
 
   function showDraft() {
     const { count, checkOnly, preview: url } = draft()
@@ -100,7 +124,7 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
     angles = cameraAngles(e.alpha, e.beta, e.gamma, absolute, compass !== undefined && compass >= 0 ? compass : undefined)
   }
 
-  async function shoot(finish: () => void) {
+  async function shoot(position: Fix, finish: () => void) {
     shutter.disabled = true
     stop.textContent = 'Fine'
     tip.textContent = 'Salvataggio…'
@@ -110,7 +134,7 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
       const settings = stream?.getVideoTracks()[0]?.getSettings?.() as { zoom?: number } | undefined
       const zoom = settings?.zoom
       const lensKey = zoom && zoom > 0 ? [session, zoom, Math.min(video.videoWidth, video.videoHeight), Math.max(video.videoWidth, video.videoHeight)].join('/') : undefined
-      await save({ instant: new Date().toISOString(), fix: fix(), pitch, direction, lensKey, file: await still(video) })
+      await save({ instant: new Date().toISOString(), fix: position, pitch, direction, lensKey, file: await still(video) })
       notice = warning
     } catch (error) {
       notice = error instanceof Error ? error.message : 'Scatto non riuscito. Riprova.'
@@ -120,9 +144,6 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
       notice = 'Limite di ' + maxShots + ' foto per bozza raggiunto.'
       return finish()
     }
-    tip.textContent = notice || advice
-    shutter.disabled = false
-    shutter.focus()
   }
 
   try {
@@ -145,19 +166,26 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
       dialog.addEventListener('cancel', finish, { signal })
       stop.addEventListener('click', finish, { signal })
       shutter.addEventListener('click', () => {
-        if (!shutter.disabled) saving = shoot(finish)
+        if (shutter.disabled) return
+        if (!gps || remaining(gps) <= 0) return
+        saving = shoot(gps, finish).finally(() => {
+          saving = undefined
+          updateShutter()
+        })
       }, { signal })
       showDraft()
       shutter.disabled = true
       dialog.showModal()
+      trackPosition(finish)
       video.play().then(() => {
         if (document.hidden) return finish()
         if (signal.aborted) return
-        shutter.disabled = false
-        shutter.focus()
+        playing = true
+        updateShutter()
       }, () => reject(new Error('Video non disponibile. Riprova' + alternative)))
     })
   } finally {
+    clearTimeout(expiry)
     sensors.abort()
     stream?.getTracks().forEach(track => track.stop())
     stopGps()
