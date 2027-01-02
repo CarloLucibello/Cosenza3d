@@ -20,7 +20,6 @@ export type Collection = {
   consent?: '2027-01-01-serie' | '2026-12-30-serie' | '2026-12-30-verifica'
   groups: Series[]
   credit: string
-  wifi: boolean
   // The invitation only centers the map and keeps this draft separate from other walks.
   walk?: string
   // The place the person came for, from the address: it wins when a building belongs to several places.

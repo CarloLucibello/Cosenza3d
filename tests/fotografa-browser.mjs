@@ -933,13 +933,8 @@ async function resuming() {
     await ready(page, '?riferimento=' + wanted.id)
     await page.locator('#gallery').setInputFiles(await pictures(page, ['', '', '']))
     await waitText(page, '#send', 'Invia 3 foto')
-    // The Wi-Fi limit holds the transfer back.
-    await page.locator('#wifi').check()
+    assert.equal(await page.locator('#submission').getByRole('checkbox').count(), 1)
     await acceptPhotos(page)
-    await page.locator('#send').click()
-    await waitText(page, '#capture-status', 'Collegati al Wi-Fi')
-    assert.deepEqual([state.manifests.length, state.uploads.length], [0, 0])
-    await page.locator('#wifi').uncheck()
     // The third photo fails while the first two can finish in either order.
     const third = (await database(page)).drafts[0].draft.groups[0].shots[2].id
     state.failUpload = third
@@ -1132,7 +1127,7 @@ async function legacyDraft(options, started = false, consent = undefined) {
         extension: 'jpg', width: 320, height: 240, date: '2026-12-20', direction: null, north: '', gps: null,
       }
       const series = { id: crypto.randomUUID(), mode: 'rilievo', measures: 'Ingresso largo 2 m', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }
-      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, consent, credit: started ? 'Prova' : '', wifi: false, groups: [series] }
+      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, consent, credit: started ? 'Prova' : '', wifi: true, groups: [series] }
       await new Promise(resolve => {
         const tx = db.transaction(['bozze', 'scatti'], 'readwrite')
         tx.objectStore('bozze').put({ expires: Date.now() + 86_400_000, draft }, id)
