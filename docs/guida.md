@@ -71,7 +71,7 @@ La Mappa 3D mostra la città alle 15. Con **Gioca** si parte alle 18:30, con il 
 
 ## Sul telefono
 
-La **Mappa 3D** funziona in entrambi gli orientamenti. Per volare e camminare tieni il telefono in orizzontale. Se giri il telefono il gioco si ferma e riprende dallo stesso punto. Se lo schermo non gira, attiva la rotazione automatica. Il gioco indica dove trovarla.
+La **Mappa 3D** funziona in entrambi gli orientamenti. Per volare e camminare tieni il telefono in orizzontale. Se giri il telefono il gioco si ferma e riprende dallo stesso punto. Se l’immagine resta in verticale, tocca **Lo schermo non gira?** sotto l’invito a ruotare il telefono per sapere come attivare la rotazione automatica.
 
 - Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
 - Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)

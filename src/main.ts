@@ -131,7 +131,7 @@ async function start() {
     link.rel='noopener'
     link.textContent='Apri il sito'
   }
-  el('turn-lock').innerHTML='<b>Lo schermo non gira?</b> '+rotationHelp({userAgent:navigator.userAgent,width:screen.width,height:screen.height})
+  el('turn-lock').innerHTML=rotationHelp({userAgent:navigator.userAgent,width:screen.width,height:screen.height})
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
   let clearInput=()=>{}
@@ -145,6 +145,7 @@ async function start() {
     } else if (!blocked && rotate.open) {
       el('loading-home').before(status)
       rotate.close()
+      el<HTMLDetailsElement>('turn-help').open=false
     }
     last=0
   }
