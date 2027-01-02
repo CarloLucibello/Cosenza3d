@@ -16,6 +16,8 @@ Per vedere il [Castello Normanno e il Rosario](docs/places/rende-piazza.md), apr
 
 Con **Mappa 3D** passi dalla vista d’insieme della città alle singole strade, anche con il telefono in verticale.
 
+Nella home, ogni scheda ti permette di aprire la **Mappa 3D** sul luogo scelto o di partire con il drone scegliendo **In volo**.
+
 | Azione | Computer | Telefono |
 |---|---|---|
 | Spostarsi | Trascina | Trascina con un dito |

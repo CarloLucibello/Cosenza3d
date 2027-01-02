@@ -6,6 +6,7 @@ import { clamp, rad, smooth, type Ground } from './geo.ts'
 import { el } from './hud.ts'
 import { openAddresses } from './indirizzi.ts'
 import { corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
+import { gameQuery } from './partita.ts'
 import { beyond, facing, focus, highest, journey, lift, nearest, orbit, pan, resting, retract, sees, shallowest, start, touched, within, wrap, zoom, type Pixel, type Spot } from './vistaMappa.ts'
 
 type Target = {x:number,z:number,name?:string,pose?:Pose}
@@ -43,6 +44,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   const still=matchMedia('(prefers-reduced-motion: reduce)'), address=location.pathname
   // Outside the city the ground is as high as at its nearest point.
   const floor:Ground=(x,z)=>flight.floor(...insideArea(city,x,z))
+  const surroundings=({x,z}:Target)=>facing({x,y:floor(x,z),z},400)
   const top:Ground=(x,z)=>Math.max(floor(x,z),flight.obstacle(x,z))
   /** Lowest altitude of the camera, as for the drone. */
   const clear:Ground=(x,z)=>Math.max(floor(x,z)+2.5,flight.obstacle(x,z)+1.5)
@@ -275,7 +277,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
       choice.onclick=()=>{
         places.close()
         // The way back leads to the map of the surroundings.
-        returnTo=facing({x:item.x,y:floor(item.x,item.z),z:item.z},400)
+        returnTo=surroundings(item)
         see(item,list)
       }
     }
@@ -557,7 +559,9 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   }
 
   const saved=history.state as Partial<View>|null
-  goal=saved?.pose??start(floor)
+  const destination=gameQuery.get('mappa3d')
+  const initial=pins.find(({place})=>place.name===destination)?.place
+  goal=saved?.pose??(initial?surroundings(initial):start(floor))
   flight.pose={...goal}
   show(saved?.place)
   return {update,input:{clear:clearPointers},back:goBack,say,paused:()=>places.open,seen:()=>focus(flight.pose,floor)}
