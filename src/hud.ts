@@ -362,12 +362,13 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       const locate=el<HTMLButtonElement>('locate'), status=el('locate-status')
       let request=0
       locate.onclick=async()=>{
-        const id=++request
+        const id=++request, choice=++destination
         locate.disabled=true
         status.textContent='Ricerca della posizione…'
         const {coords,error}=await devicePosition()
         if (id!==request || !dialog.open || !status.isConnected) return
         locate.disabled=false
+        if (choice!==destination) return
         if (!coords) { status.textContent=error; return }
         const point=cityPosition(coords.latitude,coords.longitude)
         if (!point) { status.textContent='La posizione è fuori dall’area esplorabile di Cosenza.'; return }
@@ -422,6 +423,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       function display(area:Area) {
         kept=false
         describe()
+        destination++
         request++
         locate.disabled=false
         status.textContent=''
@@ -458,6 +460,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         kept=e.timeStamp-pressed>reading
         if (kept) return
         const {x,z,name}=map.pick(atlas,selected,pedestrian,e)
+        destination++
         request++
         locate.disabled=false
         if (name) departures.get(name)!()
