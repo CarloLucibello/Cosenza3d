@@ -874,6 +874,8 @@ Il primo blocco di geometrie pesa ancora 6,00 MB sul computer e 2,30 MB sul tele
 
 Le collisioni per settore restituiscono le stesse quote e gli stessi ostacoli del file unico in 378.910 punti, inclusi i bordi. Le tabelle delle strade concordano in tutte le 681.442 celle. [Che cosa si carica all’avvio](blocchi.md#che-cosa-si-carica-allavvio)
 
+Il collaudo di volo conta le chiamate e i triangoli della scena a partire dal passaggio della camera. Il picco con le ombre usa il totale del fotogramma, anche quando il ridisegno avviene dopo l’arrivo di un settore di alberi.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.
