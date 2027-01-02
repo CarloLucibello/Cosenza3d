@@ -128,8 +128,9 @@ export function arredo(ground:Ground,mobile=false) {
   group.add(...alberelli(ground,mobile))
   for (const [x,z] of BARE) obstacles.push({ring:[[x-.05,z-.05],[x+.05,z-.05],[x+.05,z+.05],[x-.05,z+.05]],top:ground(x,z)+3.7})
 
-  // Stainless steel bollards across the paving, C3D-8B803D54, photos 4 and 5.
-  for (const [x,z] of [[-344.5,-707.68],[-343.55,-708.31],[-346.19,-710.44],[-345.21,-711.04],[-344.2,-711.66]]) {
+  // Stainless steel bollards across the paving, C3D-8B803D54, photos 4–6 and 14, and along via Piave, photo 23.
+  for (const [x,z] of [[-344.5,-707.68],[-343.55,-708.31],[-346.19,-710.44],[-345.21,-711.04],[-344.2,-711.66],[-348.9,-706.6],[-350.6,-705.9],[-352.2,-705.3],
+    [-341.9,-672.9],[-340.8,-670.1],[-339.9,-667.6],...Array.from({length:10},(_,i):Point=>[-314.3-2.05*i,-648.6+.75*i])]) {
     const y=ground(x,z), r=.052
     posts.push({ m:place(x,y,z,0,r,.94,r), color:hex('#979a9a') })
     posts.push({ m:place(x,y+.91,z,0,r+.004,.03,r+.004), color:hex('#d3d5d4') })

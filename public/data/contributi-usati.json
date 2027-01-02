@@ -182,5 +182,19 @@
     "novita": "riportare i balconi a contatto con le pareti arretrate sopra i negozi di Città 2000",
     "vista": [-1282.20511, 274.58552, -2271.34214, -122.76644, -19.36757],
     "confronto": false
+  },
+  {
+    "codice": "C3D-1D170BAF",
+    "elementi": ["piazza-mancini", "vecchia-stazione", "corso-sud", "corso-bruzi", "prospetti"],
+    "novita": "ricostruire piazza Mancini, con le pensiline verdi del centro commerciale, la giostra e le griglie, e le case su viale Trieste: quella arancio con gli archi, quella bianca a balaustre e quella gialla, e la vecchia stazione",
+    "vista": [-197.2, 233.4, -597.6, 32, -1],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-FB247B65",
+    "elementi": ["via-dei-martiri", "prospetti"],
+    "novita": "ricostruire la casa con la loggia sul tetto in via dei Martiri e il portone e i balconi della casa lunga accanto",
+    "vista": [448, 240.5, 21, 88, 4],
+    "a_piedi": true
   }
 ]

@@ -10,6 +10,7 @@ const replace = [
   '7d9e8ba0d74340e3-0',
 ]
 
+const balaustre: Side['storeys'] = [{ rail: 'stone', railColor: '#e6e0d2' }]
 const bugnato: Side['storeys'] = [{ wall: '#d8a882', rustic: true }]
 
 const palazzi: Block['palazzi'] = [
@@ -21,23 +22,24 @@ const palazzi: Block['palazzi'] = [
     ground: 4.7, floor: 4.3, floors: 3,
     look: { wall: '#d8bd92', trim: '#e9dfc8', base: '#c9b594', shutters: '#5a4636', rail: 'iron', railColor: '#35302c', bands: true },
     sides: {
-      0: { shops: 'SPSS', rows: ['BWWB', 'WBBW', 'WWWW'] },
+      // C3D-434BA73C, foto 12: un balcone per campata, di pietra al primo piano e in ferro sopra.
+      0: { shops: 'SPSS', rows: ['BBBB'], storeys: balaustre, balconyOut: .75, brackets: true },
       1: { rear: true },
       2: { shops: 'GSPS', rows: ['WBBW'] },
     },
     roof: { kind: 'hip', color: '#a8705a', pitch: .17, over: .7 },
   },
-  // C3D-434BA73C, foto 12–14. Paraste chiare e due file di balconi su via Monte Santo e via Isonzo.
+  // C3D-434BA73C, foto 12–14. Paraste chiare, balaustre di pietra al primo piano e ferro al secondo su via Monte Santo e via Isonzo.
   {
     edificio: 'E000031',
     name: 'Casa d’angolo con via Monte Santo, lato est',
     ring: [[-413.6, -689.5], [-434, -681.9], [-442, -704.1], [-421.9, -711.8]],
     holes: [[[-419.7, -697.7], [-426.4, -695.3], [-427.6, -698.9], [-421, -701.5]]],
     ground: 4.9, floor: 4.25, floors: 2, heights: [3.8, 4.7],
-    look: { wall: '#d4c0a8', trim: '#e8e3d5', base: '#cabaa2', shutters: '#574941', frames: '#59483e', rail: 'iron', railColor: '#393b39', hood: true, bands: true, pilasters: '#e4e0d1' },
+    look: { wall: '#cfb5a1', trim: '#e8e3d5', base: '#cabaa2', shutters: null, blind: '#574941', frames: '#59483e', rail: 'iron', railColor: '#393b39', hood: true, bands: true, pilasters: '#e4e0d1' },
     sides: {
-      0: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['09900', '09090'], head: 2.76, railColor: '#4a4640', brackets: true, balconyOut: .72 },
-      1: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['00099', '00900'], head: 2.76, brackets: true, balconyOut: .69 },
+      0: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['00200', '00010'], head: 2.76, railColor: '#4a4640', brackets: true, balconyOut: .72, storeys: balaustre },
+      1: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['00020', '00100'], head: 2.76, brackets: true, balconyOut: .69, storeys: balaustre },
       2: { shops: 'GWPWG', rows: ['WWWWW'] },
     },
     roof: { kind: 'court', color: '#b0644a', pitch: .48, over: .5 },

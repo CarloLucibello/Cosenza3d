@@ -11,7 +11,8 @@ import { monteSantoPiave } from '../src/places/monte-santo-piave.place.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
-  'Corpi bassi interni (est)': [724, 0], 'Palazzo crema con lesene grigie, Corso (est)': [1518.4, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
+  // The yellow house took 62 m² from the white one beside it, where C3D-1D170BAF shows the joint.
+  'Corpi bassi interni (est)': [786, 0, 'Casa gialla a balconi (est)'], 'Palazzo crema con lesene grigie, Corso (est)': [1518.4, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
   'Palazzo giallo con logge, Corso (est)': [694.6, 0], 'Soletta bianca a gabbie di balconi, Corso (est)': [3678, 0, 'Casa ocra a tre piani, Corso (est)'], 'Corpi interni e corte (ovest A)': [1790.2, 0, 'Palazzo con balaustre in via Piave'], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
   'Palazzo ovest (Corso) B2': [758, 0], 'Corpo alto retrostante (ovest C)': [470.1, 0], 'Corpi interni (ovest C)': [781, 0],
   'Torre olivastra con antenna (ovest)': [615.4, 0], 'Corpo retrostante (3980)': [1333.6, 0], 'Blocco bianco a balconi angolari': [700.6, 0],

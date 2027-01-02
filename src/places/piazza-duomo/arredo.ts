@@ -5,6 +5,7 @@ import { random, type Ground, type Obstacle } from '../../geo.ts'
 import { accendi } from '../../lampade.ts'
 import { facciata } from '../facciata.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
+import { lanternaABraccio } from '../fronti/braccio.ts'
 import { poster } from '../ovest/insegne.ts'
 import block from './case.ts'
 
@@ -15,30 +16,14 @@ const side = (name: string, i = 0) => {
   return (s: number, out = 0): P2 => [a[0] + e[0] * s + e[1] * out * turn, a[1] + e[1] * s - e[0] * out * turn]
 }
 
-/** What stands on Piazza Duomo: planters above the steps, the railing over the lane, the terrace in front of the arches. */
+/** What stands on Piazza Duomo: the railing over the lane, the podium in front of the arches, planters and lamps. */
 export function furnish(ground: Ground, mobile: boolean) {
-  const k = new Kit(), obstacles: Obstacle[] = [], up: P3 = [0, 1, 0]
+  const k = new Kit(), obstacles: Obstacle[] = [], up: P3 = [0, 1, 0], grey = side('Palazzo grigio di Piazza Duomo')
   const box = (m: string, at: P3, [w, h, d]: P3, azimuth = 0) =>
     k.add(m, new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeRotationY(-azimuth * Math.PI / 180).setPosition(at[0], at[1] + h / 2, at[2]))
   const square = (p: P2, r: number, top: number) => obstacles.push({ ring: [[p[0] - r, p[1] - r], [p[0] + r, p[1] - r], [p[0] + r, p[1] + r], [p[0] - r, p[1] + r]], top })
 
-  // Half barrels with agaves along the edge of the steps, as in the photographs of 2022.
   const rand = random(2022)
-  for (const [a, d] of [[-9.25, 18.4], [-7.6, 19.3], [-6.65, 22.1], [-5.75, 24.6], [-4.75, 27.1], [-3.5, 28.9]]) {
-    const [x, z] = squareWorld(a, d), y = ground(x, z), sides = mobile ? 8 : 14
-    k.add('legno', new THREE.CylinderGeometry(.44, .42, .3, sides), new THREE.Matrix4().setPosition(x, y + .43, z))
-    k.add('legno', new THREE.CylinderGeometry(.42, .34, .28, sides), new THREE.Matrix4().setPosition(x, y + .14, z))
-    for (const [h, r] of [[.07, .363], [.27, .421], [.5, .441]]) k.add('zinco', new THREE.CylinderGeometry(r + .006, r, .032, sides, 1, true), new THREE.Matrix4().setPosition(x, y + h, z))
-    k.add('terra', new THREE.CircleGeometry(.41, sides).rotateX(-Math.PI / 2), new THREE.Matrix4().setPosition(x, y + .585, z))
-    // A rosette of stiff leaves: the outer ones lie low, the inner ones stand.
-    for (let i = 0, n = mobile ? 9 : 22; i < n; i++) {
-      const w = i * 2.4 + rand() * .3, lean = 1.15 - .85 * (i / n), l = .5 + rand() * .14, c = Math.cos(w), s = Math.sin(w)
-      const root = (q: number): P3 => [x - s * q, y + .57, z + c * q], tip: P3 = [x + c * l * Math.sin(lean), y + .57 + l * Math.cos(lean), z + s * l * Math.sin(lean)]
-      k.face('agave', [c * .3, 1, s * .3], root(-.055), root(.055), tip)
-      k.face('agave', [-c * .3, -1, -s * .3], root(-.055), root(.055), tip)
-    }
-    square([x, z], .4, y + .7)
-  }
 
   // Low wall and railing between the square and the lane that goes down to the north.
   const step = mobile ? .42 : .17
@@ -64,51 +49,47 @@ export function furnish(ground: Ground, mobile: boolean) {
     }
   })
 
-  // Terrace of the pub in front of the arches, on short posts, and the four steps beside it.
-  const front = side('Palazzo degli archi di Piazza Duomo'), top = 249.2, reach = 3.1
-  const flat = (m: string, s0: number, s1: number, o0: number, o1: number, y: number) =>
-    k.face(m, up, ...([[s0, o0], [s1, o0], [s1, o1], [s0, o1]] as P2[]).map(([s, o]): P3 => { const [x, z] = front(s, o); return [x, y, z] }))
-  const wall = (m: string, [s0, o0]: P2, [s1, o1]: P2, y0: number, y1: number) => {
-    const p = front(s0, o0), q = front(s1, o1), out: P3 = [q[1] - p[1], 0, p[0] - q[0]]
-    k.face(m, out, [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]])
-    k.face(m, [-out[0], 0, -out[2]], [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]])
-  }
-  flat('assi', 5.6, 15, 0, reach, top)
-  const rim: P2[] = [[5.6, 0], [5.6, reach], [15, reach], [15, 0]]
-  rim.slice(1).forEach((q, i) => {
-    wall('bordo', rim[i], q, top - .42, top + .03)
-    for (const h of [.38, .68, .98]) wall('bordo', rim[i], q, top + h - .018, top + h + .018)
-    const n = Math.ceil(Math.hypot(q[0] - rim[i][0], q[1] - rim[i][1]) / 1.35)
-    for (let j = 0; j <= n; j++) { const [x, z] = front(rim[i][0] + (q[0] - rim[i][0]) * j / n, rim[i][1] + (q[1] - rim[i][1]) * j / n); box('bordo', [x, ground(x, z) - .1, z], [.05, top + 1.1 - ground(x, z), .05]) }
-  })
-  obstacles.push({ ring: rim.map(([s, o]) => front(s, o)), top: top + 1 })
-  for (let i = 0; i < 4; i++) {
-    const y = top - .17 * (i + 1), o = 1 + .34 * i
-    flat('muro', 4, 5.6, o, o + .34, y)
-    wall('muro', [4, o + .34], [5.6, o + .34], y - .9, y)
-    wall('muro', [4, o], [4, o + .34], y - .9, y)
-  }
-  flat('muro', .1, 5.6, 0, 1, top)
-  wall('muro', [0, 1], [5.6, 1], top - 1.6, top)
-  obstacles.push({ ring: ([[.1, 0], [5.6, 0], [5.6, 1], [.1, 1]] as P2[]).map(([s, o]) => front(s, o)), top, tread: () => top })
-  for (let i = 0; i < 4; i++) obstacles.push({ ring: ([[4, 1 + .34 * i], [5.6, 1 + .34 * i], [5.6, 1.34 + .34 * i], [4, 1.34 + .34 * i]] as P2[]).map(([s, o]) => front(s, o)), top: top - .17 * (i + 1), tread: () => top - .17 * (i + 1) })
-  // Tables and chairs: from afar only their number counts.
-  const facing = Math.atan2(front(1)[0] - front(0)[0], front(0)[1] - front(1)[1]) * 180 / Math.PI
-  if (!mobile) for (let i = 0; i < 14; i++) {
-    const s = 6.5 + 1.22 * (i % 7), o = i < 7 ? .85 : 2.2, [x, z] = front(s, o)
-    box('ferro', [x, top + .7, z], [.62, .03, .62], facing)
-    box('ferro', [x, top, z], [.05, .7, .05])
-    for (const d of [-.5, .5]) {
-      const [u, v] = front(s, o + d), [p, q] = front(s, o + d * 1.38)
-      box('sedia', [u, top + .43, v], [.4, .04, .4], facing)
-      box('sedia', [u, top, v], [.3, .43, .3], facing)
-      box('sedia', [p, top + .45, q], [.03, .42, .4], facing)
+  // Benches and square planters of dark metal in a row along the railing (C3D-61476AA8, foto 19).
+  for (const i of [0, 1]) {
+    const a = parapet[i], b = parapet[i + 1], length = Math.hypot(b[0] - a[0], b[1] - a[1]), e: P2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+    const azimuth = Math.atan2(e[1], e[0]) * 180 / Math.PI
+    for (let s = i ? 1.2 : 2.6, j = 0; s < length - 1; s += 2.5, j++) {
+      const x = a[0] + e[0] * s - e[1] * 1.25, z = a[1] + e[1] * s + e[0] * 1.25, y = ground(x, z)
+      if (j % 2) { box('vaso', [x, y, z], [.55, .6, .55], azimuth); square([x, z], .3, y + .6) }
+      else { box('panca', [x, y + .4, z], [1.6, .06, .42], azimuth); box('panca', [x, y, z], [1.4, .4, .3], azimuth); square([x, z], .5, y + .46) }
     }
   }
-  for (const s of [7, 14.4]) {
-    const [x, z] = front(s, 1.5)
-    k.add('tela', new THREE.ConeGeometry(.17, 1.9, 7), new THREE.Matrix4().setPosition(x, top + 1.65, z))
-    box('ferro', [x, top, z], [.05, .8, .05])
+  // Information lectern at the start of the railing (C3D-61476AA8, foto 18, 19).
+  {
+    const a = parapet[0], b = parapet[1], length = Math.hypot(b[0] - a[0], b[1] - a[1]), e: P2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+    const x = a[0] + e[0] * .9 - e[1] * 1.4, z = a[1] + e[1] * .9 + e[0] * 1.4, y = ground(x, z), azimuth = Math.atan2(e[1], e[0]) * 180 / Math.PI
+    box('ferro', [x, y, z], [.08, .95, .08])
+    box('pannello', [x, y + .95, z], [.7, .05, .5], azimuth)
+    square([x, z], .15, y + 1)
+  }
+  // A pole with an information board at the foot of the grey palazzo (C3D-61476AA8, foto 10).
+  {
+    const [x, z] = grey(5.6, 1.3), y = ground(x, z)
+    box('ferro', [x, y, z], [.07, 2.4, .07])
+    const [u, v] = grey(5.6, 2)
+    box('pannello', [x, y + 1.4, z], [.55, .8, .05], -Math.atan2(u - x, v - z) * 180 / Math.PI)
+    square([x, z], .12, y + 2.4)
+  }
+
+  // Stone podium and five steps along the arches, as in the photographs of 1 January 2027 (C3D-61476AA8, foto 12, 26, 27):
+  // the red deck on posts of the older photographs is gone. Steps and deck stop where the ground is already as high.
+  const front = side('Palazzo degli archi di Piazza Duomo'), top = 249.2, deck = 1, riser = .17, run = .32
+  const slab = (s0: number, s1: number, o0: number, o1: number, y: number) => {
+    const ring = ([[s0, o0], [s1, o0], [s1, o1], [s0, o1]] as P2[]).map(([s, o]) => front(s, o))
+    const [cx, cz] = front((s0 + s1) / 2, (o0 + o1) / 2)
+    if (ground(cx, cz) > y - .04) return
+    k.prism('pietra', ring, 246.3, y)
+    obstacles.push({ ring, top: y, tread: () => y })
+  }
+  for (let s = .3; s < 15; s += 1) {
+    const s1 = Math.min(s + 1, 15.05)
+    slab(s, s1, 0, deck, top)
+    for (let i = 1; i <= 5; i++) slab(s, s1, deck + (i - 1) * run, deck + i * run, top - riser * i)
   }
 
   const fioriera = (at: (s: number, out: number) => P2, s: number, y: number, out: number) => {
@@ -119,6 +100,7 @@ export function furnish(ground: Ground, mobile: boolean) {
       k.add(i ? 'agave' : 'foglie', new THREE.IcosahedronGeometry(r, mobile ? 0 : 1).scale(1, .65 + rand() * .52, .78), new THREE.Matrix4().setPosition(x, y + .25, z))
     }
   }
+  for (const s of [3.95, 8, 11.65]) fioriera(front, s, top, .88)
   const giallo = side('Palazzo giallo di Piazza Duomo')
   for (const s of [9.07, 15.98]) fioriera(giallo, s, 247 + 4.32 + 2 * 4.06 + .78, .68)
 
@@ -157,14 +139,13 @@ export function furnish(ground: Ground, mobile: boolean) {
   const shop = side('Casa stretta di Corso Telesio'), shopCentre = 3.09
   const { block: sill, panel } = facciata(k, shop(shopCentre + 2), shop(shopCentre - 2), 251.4)
   sill('muro', 0, -.77, 3.04, 4.65, .1)
-  panel('ferro', 0, -.66, 2.71, 4.18, .12)
-  for (const x of [-.64, .64]) for (const y of [-.4, .96, 2.32]) {
-    panel('vetro', x, y, 1.17, 1.25, .15)
-    if (!mobile) {
-      panel('ferro', x, y, .032, 1.25, .165)
-      panel('ferro', x, y + .59, 1.17, .044, .165)
-    }
+  // A door of iron and glass, 1.8 m wide between jambs of bare stone (C3D-06182889, foto 2, 4, 5).
+  panel('ferro', 0, -.62, 1.86, 3.52, .12)
+  for (const x of [-.44, .44]) {
+    panel('vetro', x, -.5, .8, 3.28, .15)
+    if (!mobile) for (const y of [.1, .8, 1.5, 2.2]) panel('ferro', x, y, .8, .04, .165)
   }
+  if (!mobile) panel('ferro', 0, -.5, .05, 3.28, .165)
   sill('ferro', 0, 3.29, 3.73, .86, .23)
   for (let i = 0; i < 13; i++) {
     const l = shopCentre - .78 + i * .12, r = l + .12, m = i % 2 ? 'tela' : 'assi'
@@ -176,10 +157,57 @@ export function furnish(ground: Ground, mobile: boolean) {
     k.face(m, [0, 0, -1], v(l, .86, 257.07), v(r, .86, 257.07), v(r, .84, 256.05), v(l, .84, 256.05))
   }
   fioriera(shop, 1.36, 255.91, .78)
+  // Second shutter closed by a reed blind, the first one a dark doorway under its tin roof (C3D-61476AA8, foto 25, 26).
+  {
+    const { panel } = facciata(k, [70.79, 52.74], [69.35, 37.7], top)
+    panel('stuoia', 5.55, .05, 2.2, 2.95, .09)
+    panel('scuro', 1.65, .05, 2.2, 2.85, .09)
+  }
+
+  // The yellow house north of the arches (C3D-61476AA8, foto 3, 14, 15, 26): brick rings round the two glazed arches, two oval windows under
+  // the eave, a white oval sign, and the masonry stair that climbs north from the podium to the first floor.
+  {
+    const south: P2 = [68.04, 37.46], north: P2 = [65, 25.74], low = 246.6
+    const { arch, oval, block } = facciata(k, south, north, low)
+    for (const x of [-1.15, 3.35]) arch('mattone', x, 1.95, 1.8, .32, .09, 0, 16, .015)
+    for (const x of [-1.7, 2.4]) { oval('muro', x, 12.3, .5, .7, .05); oval('scuro', x, 12.3, .4, .6, .07) }
+    oval('bianco', .2, 3.5, .55, .34, .1)
+    const casa = side('Casa bassa di Corso Telesio'), base = 246.3, top = 251.7, flight = 11, run = .27
+    const rise = (top - 249.2) / flight
+    for (let i = 0; i < flight; i++) {
+      const s1 = 12.0 - i * run, s0 = s1 - run, y = 249.2 + rise * (i + 1)
+      const ring = [casa(s1, .05), casa(s0, .05), casa(s0, 1.1), casa(s1, 1.1)]
+      k.prism('pietra', ring, base, y)
+      obstacles.push({ ring, top: y, tread: () => y })
+      const [x, z] = casa((s0 + s1) / 2, 1.07)
+      box('ferro', [x, y, z], [.03, .95, .03])
+    }
+    const landing = [casa(12 - flight * run, .05), casa(7.2, .05), casa(7.2, 1.1), casa(12 - flight * run, 1.1)]
+    k.prism('pietra', landing, base, top)
+    obstacles.push({ ring: landing, top, tread: () => top })
+    // Rails along the flight and the landing, on the outer edge.
+    const point = (s: number, y: number): P3 => { const [x, z] = casa(s, 1.08); return [x, y, z] }
+    const end = 12.0, corner = 12 - flight * run
+    for (const h of [.95, .5]) {
+      k.face('ferro', [1, 0, 0], point(end, 249.2 + h), point(corner, top + h), point(corner, top + h + .035), point(end, 249.2 + h + .035))
+      k.face('ferro', [1, 0, 0], point(corner, top + h), point(7.2, top + h), point(7.2, top + h + .035), point(corner, top + h + .035))
+    }
+    for (let s = corner; s > 7.2; s -= .8) { const [x, z] = casa(s, 1.08); box('ferro', [x, top, z], [.03, .95, .03]) }
+    obstacles.push({ ring: [casa(end, 1.06), casa(7.2, 1.06), casa(7.2, 1.12), casa(end, 1.12)], top: top + 1 })
+  }
+
+  // Lanterns on brackets, which the photographs show in place of posts (C3D-61476AA8, foto 10, 23, 26).
+  const bracket = (at: (s: number, out: number) => P2, s: number, y: number, arm?: number) => {
+    const [x, z] = at(s, 0), [u, v] = at(s, 1)
+    lanternaABraccio(k, [x, z], [u - x, v - z], y, { arm })
+  }
+  bracket(grey, 4.8, ground(...grey(4.8)) + 3.6, .72)
+  bracket(front, 3.95, top + 2.95, .3)
+
   const object = k.build({
-    foglie: paint(0x394b25, 'smooth'),
-    legno: paint(0x37271e, 'smooth'), zinco: paint(0x6d6f70, 'smooth'), terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),
-    muro: paint(0x8f887a), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'), sedia: paint(0x3b3a38, 'smooth'),
+    foglie: paint(0x394b25, 'smooth'), panca: paint(0x4b4a47, 'smooth'), mattone: paint(0x9a5d44, 'stone'), stuoia: paint(0xb38a50, 'smooth'), scuro: paint(0x24201d, 'smooth'), bianco: paint(0xe8e4d8, 'smooth'), vaso: paint(0x5a3a2a, 'smooth'), pannello: paint(0xd9d6cc, 'smooth'),
+    terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),
+    muro: paint(0x8f887a), pietra: paint(0x8a8577, 'stone'), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'),
     intonaco: paint(0xc4a184), coppi: paint(0x94806a, 'tiles'), vetro: paint(0x75858c, 'smooth'),
   })
   for (const mesh of object.children) {

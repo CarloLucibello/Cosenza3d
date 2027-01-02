@@ -29,7 +29,7 @@ const block: Block = {
       sides: {
         0: {
           bayWidths: [6.15, 1.75, 2.3, 1.4, 2.3, .65, 2.3, .76], rows: ['B.B.B.B.', 'C.B.B.B.', 'C.B.B.B.'],
-          shopWidths: [2.1, 3.6, 1.6, 3.5, .5, 2.6, .5, 2.5, .71], shops: '.GPP.G.S.',
+          shopWidths: [2.1, 3.6, 1.6, 3.5, .5, 2.6, .5, 2.5, .71], shops: '.GEP.G.S.',
           storeys: [{ wall: '#dcb598', trim: '#e9e0d0' }, { wall: '#dfb67c' }],
         },
         1: { ...alley }, 2: { blank: true }, 3: { rows: ['W', 'B', 'B'], shops: '.' },
@@ -40,7 +40,7 @@ const block: Block = {
       name: 'Palazzo Campagna',
       ring: [[88.15, 21.74], [94.31, 21.93], [102.7, 22.17], [118, 24.5], [117.3, 16.95], [90.1, 13.01], [88.35, 12.75]],
       street: 246.3, ground: 4.14, floor: 4.45, floors: 3, heights: [4.14, 4.56, 4.67],
-      look: { ...old, wall: '#dc936b', trim: '#f1e7d6', base: '#df9f7f', frames: '#ece6da', rail: 'iron', railColor: '#4b433c', bands: true, gate: '#5a4638', blind: '#d9dbd6', glass: '#7d837c', head: 2.95, balconyOut: .61, balconyWidth: 1.94 },
+      look: { ...old, wall: '#e2a07a', trim: '#f1e7d6', base: '#e5aa8a', frames: '#ece6da', rail: 'iron', railColor: '#4b433c', bands: true, gate: '#5a4638', blind: '#d9dbd6', glass: '#7d837c', head: 2.95, balconyOut: .61, balconyWidth: 1.94 },
       sides: {
         0: {
           run: 3, bayWidths: [1.65, 2.5, .95, 2.5, .65, 2.5, 2.05, 2.5, 2.25, 2.5, 1.75, 2.5, .9, 2.5, 2.33], rows: ['.B.B.B.B.B.B.B.'], openingWidths: Array(15).fill(1.38),
@@ -50,15 +50,27 @@ const block: Block = {
       },
       roof: { kind: 'hip', color: '#94806a', pitch: .42, over: .75 },
     },
+    // The narrow end of the house between the corso and the lane is a round head, as tall as the house (C3D-61476AA8, foto 6, 7).
+    {
+      name: 'Testata di via Salfi',
+      ring: [[65.45, 9.2], [65.22, 10.07], [64.58, 10.72], [63.7, 10.95], [62.83, 10.72], [62.18, 10.07], [61.95, 9.2], [62.18, 8.32], [62.83, 7.68], [63.7, 7.45], [64.58, 7.68], [65.22, 8.32]],
+      street: 246.3, ground: 4.1, floor: 3.95, floors: 2,
+      look: { ...old, wall: '#b3a28a', trim: '#b3a28a', base: null },
+      sides: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, { blank: true, ...i ? {} : { run: 12 } }])),
+      roof: { kind: 'flat', color: '#8a7d70', attic: .5 },
+    },
     {
       name: 'Casa bassa di Corso Telesio',
       ring: [[65, 25.74], [68.04, 37.46], [60.9, 38.9], [58.2, 27.5]],
       street: 246.6, ground: 5.15, floor: 4.10, floors: 2, heights: [3.57, 4.57],
-      look: { ...old, wall: '#b8a38b', trim: '#bcae98', base: '#a09280', frames: '#e8e4da', gate: '#46352b', front: 3.7 },
+      look: { ...old, wall: '#b8a38b', trim: '#bcae98', base: '#a89b84', rustic: true, frames: '#e8e4da', gate: '#46352b', front: 3.7 },
       sides: {
         0: {
           bayWidths: [1.5, 1.85, 2.4, 2.45, 2.4, 1.5], rows: ['D.C-C-', 'D.B.B.'],
-          shopWidths: [1.35, 1.75, 3.6, .9, 3.6, .9], shops: '.AA.A.', storeys: [{ wall: '#dcc06a', frames: '#43302a', trim: '#c4b083' }],
+          // Tall arched window under the stair, then the two glazed arches (C3D-61476AA8, foto 3, 14, 15).
+          shopWidths: [.5, 1.2, 1.4, 3.6, .9, 3.6, .9], shops: '.A.A.A.',
+          storeys: [{ wall: '#dcc06a', frames: '#43302a', trim: '#c4b083', waves: 1.3, brackets: true, balconyOut: .8, railBase: { height: .18, color: '#2e2a26' } },
+            { wall: '#d9caa6', frames: '#ece8de', hood: true }],
         },
         1: { blank: true }, 2: { blank: true }, 3: { blank: true },
       },
@@ -68,11 +80,14 @@ const block: Block = {
       name: 'Palazzo degli archi di Piazza Duomo',
       ring: [[69.35, 37.7], [70.79, 52.74], [57.6, 53.4], [54.75, 48.11], [49.37, 38.11], [52.3, 36.64], [60.9, 37.6]],
       street: 249.2, ground: 6.39, floor: 5.48, floors: 3, heights: [4.46, 5.59, 6.56],
-      look: { ...old, wall: '#c5b194', trim: '#b5a589', base: '#b9ae9b', frames: '#e2ddd0', gate: '#6a3a2c', front: 3.1 },
+      look: { ...old, wall: '#c5b194', trim: '#b5a589', base: '#b3a88f', rustic: true, frames: '#e2ddd0', gate: '#6a3a2c', front: 3.1 },
       sides: {
         0: {
           bayWidths: [2.7, .75, 2.5, 2, 2.5, 1.4, 2.5, .75], rows: ['Y-Y.Y-Y.', 'C-C-C-C-', 'B.B.B.B.'],
-          shopWidths: [1.2, 2, .5, 2.6, 1.6, 2.6, 1.3, 2.6, .7], shops: '.P.Q.H.H.',
+          shopWidths: [1.2, 2, .5, 2.6, 1.6, 2.6, 1.3, 2.6, .7], shops: '.P.A.H.H.',
+          // Corrugated tin roofs over the two shutters (C3D-61476AA8, foto 26).
+          canopy: [{ from: 7.7, to: 10.7, high: 3.35, low: 3.1, out: .85, color: '#7b4f3a', posts: 0, valance: .12 },
+            { from: 11.6, to: 14.6, high: 3.35, low: 3.1, out: .85, color: '#b96a45', posts: 0, valance: .12 }],
           storeys: [{ wall: '#b9ad9a' }, { frames: '#6a5a50' }, { shutters: '#4a3a30', hood: true, rail: 'iron', frames: '#b9b3a8' }],
         },
         1: { blank: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true },
@@ -82,18 +97,28 @@ const block: Block = {
     {
       name: 'Palazzo grigio di Piazza Duomo',
       ring: [[70.79, 53.05], [80.05, 56.45], [89.85, 62.9], [83.77, 69.79], [78.92, 71.94], [71.46, 70.44], [66.49, 69.44], [69.64, 64.05], [67.94, 63.87], [70.79, 62.33]],
-      street: 249, ground: 3.77, floor: 5.10, floors: 4, heights: [3.05, 4.38, 6.43, 6.98],
-      look: { ...old, wall: '#d5c7b0', trim: '#c6b9a3', base: '#c4b8a5', frames: '#e6e2d8', quoins: '#d5c8b0' },
+      street: 249, ground: 3.77, floor: 5.05, floors: 4, heights: [2.7, 5.05, 5.05, 5.05],
+      look: { ...old, wall: '#d5c7b0', trim: '#c6b9a3', base: '#c4b8a5', frames: '#e6e2d8', quoins: '#d5c8b0', balconyOut: .62, balconyWidth: 1.9, brackets: true },
       sides: {
         0: {
           run: 2, bayWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, 1.25, 2.4, 1.9, 2.4, 1.05],
-          rows: ['.D.D.D.D.D.D.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.'],
-          shopWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, .9, 3.1, 1.6, 2.6, 1.05], shops: '.P.G.Q.P.G.S.',
+          // Mezzanine with small windows, three floors of balconies; the attic is a separate volume (C3D-61476AA8, foto 24).
+          rows: ['.W.W.W.W.W.W.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.'],
+          shopWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, .9, 3.1, 1.6, 2.6, 1.05], shops: '.P.G.Q.Q.S.G.',
           storeys: [{ frames: brown }, undefined, undefined, { shutters: '#5c5a4c', hood: true, rail: 'iron' }],
         },
         2: { rows: ['WWW', 'BWB', 'BWB', 'BWB'], shops: 'WPW' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true }, 9: { blank: true },
       },
-      roof: { kind: 'hip', color: '#887767', pitch: .28, over: .8 },
+      roof: { kind: 'flat', color: '#887767', attic: .9 },
+    },
+    // Attic set back from the cornice, with its own small windows and terrace railing.
+    {
+      name: 'Attico del palazzo grigio di Piazza Duomo',
+      ring: [[73.39, 56.77], [78.87, 58.79], [85.92, 63.43], [82.2, 67.64], [78.62, 69.23], [73.89, 68.28], [73.39, 62.22]],
+      street: 249, from: 21.62, ground: 0, floor: 3.1, floors: 1,
+      look: { ...old, wall: '#d5c7b0', trim: '#c6b9a3', base: null, frames: '#e6e2d8', rail: 'iron' },
+      sides: { 0: { rows: ['W.W'], shops: '.' }, 1: { rows: ['W.W'], shops: '.' }, 2: { blank: true }, 3: { blank: true }, 4: { blank: true }, 5: { blank: true }, 6: { blank: true } },
+      roof: { kind: 'hip', color: '#887767', pitch: .3, over: .5 },
     },
     {
       name: 'Casa stretta di Corso Telesio',
@@ -109,11 +134,11 @@ const block: Block = {
       name: 'Palazzo bianco di Corso Telesio',
       ring: [[94.9, 71.2], [110.1, 81.35], [103.4, 89.38], [96.51, 87.89], [96.54, 88.67], [86.64, 82.05]],
       street: 251, ground: 5.40, floor: 3.46, floors: 5, heights: [4.00, 2.21, 3.78, 4.48, 3.02],
-      look: { ...old, wall: '#e2dcd0', trim: '#d0c8b8', base: '#cbc3b4', frames: '#6d4a3c', blind: '#94685a', gate: '#2e2a28' },
+      look: { ...old, wall: '#e2dcd0', trim: '#d0c8b8', base: '#cbc3b4', frames: '#4a3026', blind: '#94685a', gate: '#2e2a28' },
       sides: {
         0: {
           bayWidths: [1.15, 3, 3.55, 3, 3.15, 3, 1.4], rows: ['.B.B.B.', '.W.W.W.', '.B.B.B.', '.B.B.B.', '-C-C-C-'],
-          shopWidths: [1.2, 2.4, .8, 4.2, 1.9, 2.9, .8, 3.2, .85], shops: '.P.G.A.G.', storeys: [undefined, undefined, undefined, undefined, { wall: '#e2bb74', frames: '#dfe3e6' }],
+          shopWidths: [1.2, 2.4, .8, 4.2, 1.9, 2.9, .8, 3.2, .85], shops: '.S.S.G.A.', storeys: [undefined, undefined, undefined, undefined, { wall: '#e2bb74', frames: '#dfe3e6' }],
         },
         2: { rear: true }, 3: { rear: true }, 4: { rear: true },
       },

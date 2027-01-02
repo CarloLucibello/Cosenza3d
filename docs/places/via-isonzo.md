@@ -60,11 +60,11 @@ La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carr
 | Palazzo arancio a corte `42a4…` | Metà ovest del fronte, prima campata su via Monte San Michele | Metà est, portone, altri lati |
 | Casa salmone, civico 65 `d527…` | Piano terra | Piani alti |
 | Condominio con logge crema `7666…:2`-`:4` | Primo piano e serrande, spigolo est e passo dei piani accanto alla clinica. L'attribuzione è probabile | Fianchi, campate sopra il secondo piano |
-| Casa d’angolo a est di via Monte Santo `932e…` | Due campate del fianco, cornice e tetto | Tutto il resto |
+| Casa d’angolo a est di via Monte Santo `932e…` | I due fronti, con balaustre di pietra al primo piano e ferro al secondo (`C3D-434BA73C`, foto 12–14) | Retro |
 | Isolato verso la scalinata `52d2…` | Spigolo su via Monte Grappa | Tutto il resto |
 | Casa chiara `0005…` | Colore, da lontano | Campate e aperture |
 | Palazzo ocra `a875…` | Fronte sulla scalinata, zoccolo in pietra | Fronte su via Sabotino, ultimo piano del corpo in salita, retri |
-| Angolo con via Monte Santo `4cda…` | Nulla | Tutto, con piani e volumi dal LiDAR |
+| Angolo con via Monte Santo `4cda…` | Nastro di finestre e balconcini su via Isonzo, balconi profondi su via Monte Santo (`C3D-434BA73C`, foto 15, direzione 204°) | Retro e altezze dei piani |
 
 I due angoli a est di via Monte Santo verso il Corso restano quelli di [Corso sud](corso-mazzini-sud.md) e [Corso centro](corso-mazzini-centro.md).
 

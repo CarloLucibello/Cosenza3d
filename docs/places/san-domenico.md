@@ -35,6 +35,10 @@ Non ho trovato misure documentate.
 
 La parte sud della `-3` è occupata dal corpo in pietra con frontone e dalle cappelle basse; il resto rimane scoperto (115 m², cortile e passaggi).
 
+## Il convento su piazza Campanella
+
+Il fronte verso la piazza è di intonaco ocra, con cornici di pietra chiara, archi di mattoni sopra le finestre, cantonale in pietra a vista, portone ad arco e un arco grande murato attorno a una finestra (`C3D-51F2A76B`, foto 6 e 7). Davanti ci sono un passaggio lastricato e un'aiuola rialzata con un lampione. Il passo delle finestre è stimato.
+
 ## Limiti
 
 - Niente alberi (nelle foto cipressi e cedri coprono buona parte del lato fiume) né muro d'argine.

@@ -36,6 +36,15 @@ Testi: [scheda 3313 del Censimento delle architetture contemporanee](https://cen
 - **LiDAR 2009-2014**: gronda e tetto dei 16 palazzi (scarto del gioco: mediana +0,04 m, medio 1,86 m), le due coperture basse del municipio (242,5 e 238,8 m) dentro il prisma di 20 m (mediana -0,27 m, medio 1,53 m) e la gronda dell'ex Banca d'Italia a 10,8 m con la copertura bassa della corte (mediana +0,04 m, medio 1,90 m).
 - **Stimato**: i piani di ogni palazzo (le altezze di piano sono il resto fra gronda e zoccolo), il lato dell'elmo rivolto a ovest, che nessuna foto del catalogo mostra da vicino, la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
 
+## Viale Trieste, municipio e piazza Cenisio, 2 gennaio 2027
+
+- **Viale Trieste** (`C3D-1D170BAF`, foto 1–6, diurne). Il palazzo arancio ha tre assi con archi, balconi in ferro al primo piano, finestre senza persiane al secondo, fregio dipinto e mensole sotto la gronda. Accanto c'è un solo palazzo più vecchio, di otto assi, con portone ad arco, botteghe e teli di protezione. Gli assi sono contati sulle foto, con un errore di circa 0,7 m. Mancano le chiazze di intonaco caduto.
+- **Palazzo dei Bruzi** (`C3D-1E7686B6` e `C3D-102EAAFD`). Zoccolo di granito con inferriate, file di finestre quadrate, fascia alta con i rombi e portale di travertino, la cui posizione è stimata a ±2 m.
+- **Piazza Cenisio**: suolo di tipo `lastroni` in [`piazzali.json`](../suolo.md).
+- **Chiesa di piazza Cenisio** (`src/places/fronti/chiese.ts`, `C3D-102EAAFD`, foto 6 e 7, e `C3D-1E7686B6`, foto 5 e 6). La facciata è una curva convessa, seguita dalla fascia scura e dalla cornice. Il fianco nord ha un telaio grigio con vetrata e tre pannelli di mattoni. Davanti corre un muro di travertino di 35 × 2,5 m con il portale a telaio, posizione ±3 m. Mancano le lettere in rilievo sulla fascia e la gronda a gradoni.
+- **Portico** (`C3D-1E7686B6`, foto 14, 15 e 17). Pilastri d’angolo intonacati, cassonetti a bandiera, fasce bianche e blu sulle botteghe, bar con vetrata.
+- **Fronte sul Corso del blocco del Carmine**: tre edifici distinti, con il portone monumentale su quello centrale. L’ex convento ha tre piani di 3,7 m.
+
 ## Differenze note
 - La sagoma EUBUCCO `f529fdd37ec54e71-0` (31 m², circa -221,-464) è esclusa: nell'ortofoto è un furgone sul bordo della strada.
 - Le facciate sul retro e su Viale Trieste sono generiche; il tetto del municipio è schematico. Le palme e il cedro della chiesa hanno altezze plausibili ma posizioni diverse dalle chiome del LiDAR (medio 8 m sui 63 m² del luogo).

@@ -21,6 +21,17 @@ Cinque serie, 79 foto di lavoro e 9 di verifica, coprono il corso da piazza dei 
 | Palazzo d’angolo | [Prima](../volo/telesio/angolo-prima.jpg) | [Dopo](../volo/telesio/angolo-dopo.jpg) |
 | Lotto demolito | [Prima](../volo/telesio/lotto-prima.jpg) | [Dopo](../volo/telesio/lotto-dopo.jpg) |
 
+**Secondo giro, 2 gennaio 2027**, sulle stesse serie:
+
+| Dove | Che cosa è cambiato | Stimato |
+|---|---|---|
+| Terrazza davanti al palazzo lungo del Vico Quarto | Muro alto 3,5 m con portone di doghe, porta murata e la bottega «L’Arte in corso». Sopra, balaustra in ferro con piante | Contorno dall’ortofoto, altezza in proporzione alla casa gialla accanto |
+| Casa gialla presso il Duomo | Scala esterna in muratura, pietra a vista, due arcate a terra, finestre tonde in alto | La ringhiera in foto è a volute, qui è a barre |
+| Palazzo bianco e palazzo grigio | Stuoia e porta scura sotto le arcate. Mezzanino e attico arretrato | Altezza del mezzanino |
+| Piazza San Giovanni Gerosolimitano | Casa stretta con portale e cantonali, poi il palazzo con le arcate in bugnato | Larghezza della casa, 7 m |
+| Piazza dei Valdesi | Casa di due piani con intonaco scrostato e serrande | Tinte |
+| Palazzo sul lotto demolito | Tre piani e tre colonne di balconi in ferro, senza persiane | La terza colonna ripete la seconda |
+
 Le case con una bottega erano disegnate con le vecchie facciate dipinte, piatte ma più macchiate. Ora hanno finestre, portoni e serrande con il loro spessore, e un intonaco più uniforme di quello che si vede nelle foto.
 
 A Largo Dionesalvi il GPS sbaglia di oltre 20 m: il largo è il rientro della sagoma `37ab3237bb5d477b-0:12` sul lato est, riconosciuto dalla targa e dalla forma.

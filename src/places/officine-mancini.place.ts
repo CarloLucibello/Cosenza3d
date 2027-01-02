@@ -1,6 +1,6 @@
-import { Group } from 'three'
+import { Group, IcosahedronGeometry, Matrix4 } from 'three'
 import { shapeOf } from '../buildings.ts'
-import { pavement } from '../corso/paving.ts'
+import { pavement, type Slab } from '../corso/paving.ts'
 import { random, type Obstacle } from '../geo.ts'
 import { accendi } from '../lampade.ts'
 import type { Place } from '../places.ts'
@@ -9,6 +9,7 @@ import { backlit } from '../superfici.ts'
 import { FacadeKit, facciata } from './facciata.ts'
 import { paint, type P2, type P3 } from './kit.ts'
 import { volume, type Tratto } from './mancini/rilievo.ts'
+import { chiazze, crepa } from './mancini/terra.ts'
 import { poster } from './ovest/insegne.ts'
 
 const officine = 'a7a43e1eb5c84b5f-1', rimessa = '780f36f8e3614382-0', vetrata = 'f0028e0c67944e99-0', fondo = '5f0433231ecd418c-0:3'
@@ -46,7 +47,7 @@ function fronte(site: Site, id: string, da: number, a: number) {
 type Fronte = ReturnType<typeof fronte>
 
 // The drawings occupy the same wall panels, without lettering or pixels from the photographs.
-function graffiti(f: Fronte, x: number, y: number, width: number, h: number, style: number | 'pesce' | 'bandiera') {
+function graffiti(f: Fronte, x: number, y: number, width: number, h: number, style: number | 'bandiera') {
   const symbol = typeof style === 'string'
   const variant = symbol ? 0 : Math.abs(Math.round(f.at(x)[1] + y)) % 3
   poster(f.site.signs, f.at(x, .092), f.out, f.y + y + h / 2, width, h, 'officine-' + style + '-' + variant, null, (g, w, h) => {
@@ -66,30 +67,7 @@ function graffiti(f: Fronte, x: number, y: number, width: number, h: number, sty
       g.fill()
     }
     g.scale(w / 300, h / 100)
-    if (style === 'pesce') {
-      g.beginPath()
-      g.moveTo(6, 14)
-      g.lineTo(63, 34)
-      g.bezierCurveTo(86, -3, 184, 2, 231, 27)
-      g.lineTo(147, 45)
-      g.bezierCurveTo(148, 79, 253, 71, 286, 53)
-      g.bezierCurveTo(224, 107, 118, 93, 65, 51)
-      g.lineTo(9, 73)
-      g.quadraticCurveTo(37, 39, 6, 14)
-      g.fillStyle = paper
-      g.fill()
-      stroke('#5e5b55', 2)
-      oval('#a9a69c', 147, 25, 16, 13)
-      stroke(ink, 1.4)
-      oval(ink, 152, 25, 5, 6)
-      oval(paper, 155, 22, 2, 2)
-      for (let i = 0; i < 7; i++) {
-        g.beginPath()
-        g.moveTo(113 - 4 * i, 19 + i)
-        g.quadraticCurveTo(75 - i, 33, 130 + i * 6, 74 + i)
-        stroke('#767266', .9)
-      }
-    } else if (style === 'bandiera') {
+    if (style === 'bandiera') {
       oval(paper, 150, 51, 142, 43)
       stroke(ink, 5)
       for (const s of [1, -1]) for (let i = 0; i < 7; i++) {
@@ -132,7 +110,86 @@ function graffiti(f: Fronte, x: number, y: number, width: number, h: number, sty
       for (let i = 0; i < 19; i++) g.fillRect(22 + rand() * 254, 68 + 7 * rand(), .6 + rand(), 19 * rand())
     }
     for (let i = 0; i < 460; i++) g.clearRect(300 * rand(), 100 * rand(), .3 + 3 * rand(), .4 + 1.5 * rand())
-  }, style === 'pesce' ? 384 : 192)
+  }, 192)
+}
+
+// Black line drawing on a pale grey wash, at the south end of the park side (C3D-71F8A555, photo 3).
+function volto(f: Fronte, x: number, y: number, width: number, h: number) {
+  poster(f.site.signs, f.at(x, .094), f.out, f.y + y + h / 2, width, h, 'officine-volto', null, (g, w, h) => {
+    const rand = random(1205), X = (u: number) => u * w, Y = (v: number) => v * h
+    g.lineCap = g.lineJoin = 'round'
+    g.fillStyle = 'rgba(176,182,194,.94)'
+    g.beginPath()
+    for (let i = 0; i <= 24; i++) g.lineTo(X(i / 24), Y(.012 * rand()))
+    for (let i = 0; i <= 12; i++) g.lineTo(X(.995 - .01 * rand()), Y(i / 12 * .98))
+    for (let i = 24; i >= 0; i--) g.lineTo(X(i / 24), Y(.99 - .012 * rand()))
+    for (let i = 12; i >= 0; i--) g.lineTo(X(.005 + .01 * rand()), Y(i / 12 * .98))
+    g.fill()
+    const ink = (lw: number, color = '#25252a') => { g.strokeStyle = color; g.lineWidth = lw * w; g.stroke() }
+    const curve = (...p: number[]) => {
+      g.moveTo(X(p[0]), Y(p[1]))
+      g.bezierCurveTo(X(p[2]), Y(p[3]), X(p[4]), Y(p[5]), X(p[6]), Y(p[7]))
+    }
+    const disc = (u: number, v: number, r: number, color: string) => {
+      g.beginPath()
+      g.ellipse(X(u), Y(v), X(r), X(r), 0, 0, 2 * Math.PI)
+      g.fillStyle = color
+      g.fill()
+    }
+    // Almond eye under a heavy double lid, a long brow, the bridge and wing of the nose, the cheek and the mouth.
+    g.beginPath()
+    curve(.12, .4, .22, .2, .42, .2, .56, .36)
+    curve(.56, .36, .44, .52, .24, .52, .12, .4)
+    g.fillStyle = '#e4e6ea'
+    g.fill()
+    ink(.012)
+    disc(.34, .36, .062, '#44444c')
+    disc(.34, .36, .026, '#121216')
+    g.beginPath(); curve(.08, .33, .2, .1, .44, .1, .6, .3); ink(.013)
+    g.beginPath(); curve(.05, .22, .2, .03, .5, .04, .66, .2); ink(.02)
+    g.beginPath(); curve(.62, .3, .58, .45, .5, .58, .56, .7); curve(.56, .7, .6, .8, .74, .78, .72, .66); ink(.012)
+    disc(.66, .72, .022, '#1c1c20')
+    g.beginPath(); curve(.22, .6, .3, .78, .45, .92, .6, .96); ink(.009)
+    g.beginPath(); curve(.4, .88, .6, .95, .8, .92, .96, .8); ink(.014)
+    for (const [cx, cy] of [[.3, .56], [.36, .62], [.2, .46], [.62, .5], [.5, .8], [.42, .72], [.72, .6]]) {
+      for (let i = 0; i < 16; i++) {
+        const u = cx + .16 * (rand() - .5), v = cy + .1 * (rand() - .5)
+        g.beginPath()
+        g.moveTo(X(u), Y(v))
+        g.lineTo(X(u + .03 + .04 * rand()), Y(v + .05 + .04 * rand()))
+        ink(.0022 + .002 * rand(), 'rgba(37,37,42,.7)')
+      }
+    }
+    for (let i = 0; i < 90; i++) g.clearRect(X(rand()), Y(rand()), X(.003 + .01 * rand()), Y(.004 + .01 * rand()))
+  }, 384)
+}
+
+// A yellow shield with the lettering painted across it (C3D-71F8A555, photos 3 and 4).
+function scudo(f: Fronte, x: number, y: number, width: number, h: number) {
+  poster(f.site.signs, f.at(x, .097), f.out, f.y + y + h / 2, width, h, 'officine-scudo', null, (g, w, h) => {
+    const X = (u: number) => u * w, Y = (v: number) => v * h
+    g.beginPath()
+    g.moveTo(X(.02), Y(.08))
+    g.lineTo(X(.98), Y(.04))
+    g.lineTo(X(.99), Y(.52))
+    g.bezierCurveTo(X(.93), Y(.88), X(.62), Y(1), X(.5), Y(1))
+    g.bezierCurveTo(X(.3), Y(1), X(.04), Y(.86), X(.01), Y(.52))
+    g.closePath()
+    g.fillStyle = '#c7b56c'
+    g.fill()
+    g.lineWidth = .012 * w
+    g.strokeStyle = '#8f8147'
+    g.stroke()
+    g.fillStyle = '#3d382a'
+    g.font = `bold ${Math.round(.26 * h)}px sans-serif`
+    g.fillText('U', X(.2), Y(.36))
+    g.save()
+    g.rotate(-.12)
+    g.font = `bold ${Math.round(.25 * h)}px sans-serif`
+    g.fillText('SQUALU', X(.1), Y(.78), X(.78))
+    g.restore()
+    for (let i = 0; i < 40; i++) g.clearRect(X((i * .2469) % 1), Y((i * .3713) % 1), X(.02), Y(.012))
+  }, 192)
 }
 
 function muretto(f: Fronte) {
@@ -144,7 +201,7 @@ function muretto(f: Fronte) {
     f.block('bordo', x, y, 4.64, .094, 6.22, 5.83)
     obstacles.push({ ring, top: f.y + y + .094 })
     for (const d of [5.65, 6.51, 7.12]) {
-      const p = f.at(x + rand() - .5, d), height = (i < 5 ? 2 : 1) * (d === 7.12 ? .62 : 1.04)
+      const p = f.at(x + rand() - .5, d), height = (i < 5 ? 2.4 : i < 8 ? 1.5 : 2.3) * (d === 7.12 ? .62 : 1.04)
       poster(f.site.signs, p, f.out, ground(...p) + height * .32, 5.26, height, 'rovi-' + i % 2, null, (g, w, h) => {
         const rng = random(415 + i)
         for (let j = 0; j < 550; j++) {
@@ -185,16 +242,34 @@ function parco(site: Site) {
     }
     if (i === 2 || i === 5 || i === 11) f.pluviale(x - step / 2, high + .35)
   }
-  graffiti(f, 7.79, .76, 6.21, 3.69, 'pesce')
-  f.oval('ocra', 11.77, 3.24, .93, 1.18, .106)
+  volto(f, 5.9, .3, 5.4, 3.9)
+  scudo(f, 11.77, 1.55, 1.95, 1.75)
   graffiti(f, 20.86, .51, 4.52, 1.33, 3)
   const end = fronte(site, officine + ':17', 1, 2)
-  end.panel('ombra', -.56, .26, 3.75, 3.88, .036, .7)
-  end.panel('calce', -.56, .34, 3.56, 2.78, .05)
-  end.block('ruggine', -.56, 3.03, 5.51, .16, .22)
-  end.panel('chiuso', 4.5, .21, 2.62, 3.22, .044)
+  // C3D-71F8A555, photos 4 to 6: crumbling grey render, a strip window over an iron lintel, a bricked-up gate and a black tag.
+  end.panel('grigio', 0, -.1, end.width, 6.3, .03)
+  poster(site.signs, end.at(0, .036), end.out, end.y + 3.2, end.width, 6.3, 'officine-testata', null, (g, w, h) => {
+    const rand = random(3021)
+    for (let i = 0; i < 26; i++) {
+      const x = w * rand(), y = h * (.18 + .8 * rand()), r = 8 + 26 * rand()
+      g.fillStyle = i % 5 || y < h * .6 ? '#77736e' : '#7e5947'
+      g.beginPath()
+      for (let j = 0; j < 9; j++) g.lineTo(x + r * (1 + .5 * rand()) * Math.cos(j * .7), y + r * .7 * (1 + .5 * rand()) * Math.sin(j * .7))
+      g.fill()
+    }
+    const soot = g.createLinearGradient(0, h * .8, 0, h)
+    soot.addColorStop(0, 'rgba(38,36,34,0)')
+    soot.addColorStop(1, 'rgba(38,36,34,.85)')
+    g.fillStyle = soot
+    g.fillRect(0, h * .8, w, h * .2)
+  }, 384)
+  end.griglia(-1.2, 3.3, 3.4, .95, 2, 1, 'ferro', 'scuro')
+  end.block('ruggine', -.8, 3.03, 7, .14, .3)
+  end.panel('pannello', 4.5, .05, 2.9, 3.75, .04)
+  end.block('bordo', 4.5, 3.8, 3.1, .12, .1)
+  for (const x of [3.02, 5.98]) end.block('bordo', x, .05, .14, 3.85, .1)
   end.pluviale(-5.84, 5.27)
-  graffiti(end, -.69, .65, 3.54, 1.89, 0)
+  graffiti(end, -.9, .62, 3.4, 2.3, 0)
   for (const [n, side] of [[17, 0], [16, 0], [15, 0], [5, 3], [6, 3], [14, 0], [13, 1]]) {
     const front = fronte(site, officine + ':' + n, side, side + 1)
     const bays = Math.max(1, Math.round(front.width / 4))
@@ -265,11 +340,10 @@ function scalaCurva(f: Fronte) {
   }
 }
 
-function fioriera(f: Fronte, x: number, d: number, size: number) {
-  const { ground, k, obstacles } = f.site
-  const [u, v] = f.at(x, d), y = ground(u, v)
+function agave(site: Site, u: number, v: number, size: number, body = 'mattone') {
+  const { ground, k, obstacles } = site, y = ground(u, v)
   const ring: P2[] = Array.from({ length: 10 }, (_, j) => [u + .38 * size * Math.cos(j * .2 * Math.PI), v + .38 * size * Math.sin(j * .2 * Math.PI)])
-  k.prism('mattone', ring, y - .12, y + .42 * size, 'ombra')
+  k.prism(body, ring, y - .12, y + .42 * size, 'ombra')
   k.band('ruggine', ring, y + .32 * size, y + .43 * size, .04)
   obstacles.push({ ring, top: y + .43 * size })
   for (let j = 0; j < 19; j++) {
@@ -278,6 +352,57 @@ function fioriera(f: Fronte, x: number, d: number, size: number) {
     const blade = [point(0, 0), point(.28, size * .093), point(1, 0), point(.28, -size * .093)]
     for (const direction of [1, -1]) k.details.face(j % 3 ? 'foglie' : 'verde', [0, direction, 0], ...blade)
   }
+}
+
+function fioriera(f: Fronte, x: number, d: number, size: number) {
+  const [u, v] = f.at(x, d)
+  agave(f.site, u, v, size)
+}
+
+// Prickly pears in a concrete bed: flat pads on edge, in tiers.
+function ficodindia(site: Site, u: number, v: number, seed: number) {
+  const { ground, k, obstacles } = site, y = ground(u, v), rand = random(seed)
+  const ring: P2[] = [[u - .55, v - .55], [u + .55, v - .55], [u + .55, v + .55], [u - .55, v + .55]]
+  k.prism('cemento', ring, y - .1, y + .4)
+  obstacles.push({ ring, top: y + .4 })
+  for (let i = 0; i < 11; i++) {
+    const a = 6.28 * rand(), r = .42 * rand(), h = .35 + 1 * rand(), tilt = .5 * (rand() - .5)
+    const pad = new Matrix4().makeRotationY(-a).multiply(new Matrix4().makeRotationZ(tilt)).multiply(new Matrix4().makeScale(.17, .25 + .08 * rand(), .045))
+    pad.setPosition(u + r * Math.cos(a), y + h, v + r * Math.sin(a))
+    k.details.add('foglie', new IcosahedronGeometry(1, 1), pad)
+  }
+}
+
+// C3D-3EE0F3FE: terracotta pots and prickly pears along the edge of the yard (photos 9 and 11), and the shade net in front of the low shed (photo 7).
+function arredo(site: Site) {
+  for (const [u, v, size] of [[-224.3, -1378.5, .55], [-223.3, -1380.3, .48], [-222.5, -1377.8, .4]]) agave(site, u, v, size, 'cotto')
+  const { k, ground, obstacles } = site, rail: [P2, P2] = [[-225.3, -1356.2], [-222.1, -1360]]
+  const length = Math.hypot(rail[1][0] - rail[0][0], rail[1][1] - rail[0][1]), n = Math.round(length / 1.6)
+  const at = (t: number): P2 => [rail[0][0] + (rail[1][0] - rail[0][0]) * t, rail[0][1] + (rail[1][1] - rail[0][1]) * t]
+  for (let i = 0; i <= n; i++) {
+    const [x, z] = at(i / n), y = ground(x, z)
+    k.prism('ferro', [[x - .035, z - .035], [x + .035, z - .035], [x + .035, z + .035], [x - .035, z + .035]], y - .05, y + 1.1)
+    if (i < n) {
+      const [x2, z2] = at((i + 1) / n), y2 = ground(x2, z2)
+      for (const h of [.35, .7, 1.05]) k.face('ferro', [0, 1, 0], [x, y + h, z], [x2, y2 + h, z2], [x2, y2 + h + .045, z2], [x, y + h + .045, z])
+    }
+  }
+  obstacles.push({ ring: [[-225.3, -1356.2], [-222.1, -1360], [-222, -1359.9], [-225.2, -1356.1]], top: ground(-223.7, -1358) + 1.1 })
+  ficodindia(site, -224.8, -1359.6, 7)
+  ficodindia(site, -222.9, -1360.8, 8)
+  const f = fronte(site, officine + ':9', 2, 3), posts = Math.round(f.width / 3)
+  for (let i = 0; i <= posts; i++) f.block('acciaio', f.width * (i / posts - .5), -.1, .07, 2.6, 2.63, 2.56)
+  poster(site.signs, f.at(0, 2.6), f.out, f.y + 1.3, f.width, 2.4, 'officine-rete', null, (g, w, h) => {
+    const rand = random(96)
+    g.fillStyle = '#3f6e59'
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = i % 2 ? 'rgba(20,50,35,.16)' : 'rgba(150,190,165,.1)'
+      g.fillRect(w * rand(), h * rand(), 3 + 22 * rand(), 1 + 2 * rand())
+    }
+    g.fillStyle = '#4c7f67'
+    g.fillRect(0, 0, w, 5)
+  }, 512)
 }
 
 function cortile(site: Site) {
@@ -332,21 +457,30 @@ function cortile(site: Site) {
 }
 
 function capannone(site: Site) {
-  const pannelli = (f: Fronte, colors: string[]) => {
-    const step = (f.width - .68) / colors.length
-    for (const [i, color] of colors.entries()) {
-      const x = step * (i - (colors.length - 1) / 2)
-      f.panel(color, x, -.24, step, 1.48, .033)
-      f.griglia(x, 1.25, step - .095, 3.03, 2, 3, color, i % 3 ? 'vetro' : 'blu')
-      f.block(color, x - step / 2, -.22, .09, 4.65, .113)
-      for (let j = 1; j < 12; j++) f.detail.panel('bordo', x + step * (j / 12 - .5), -.12, .016, 1.29, .051)
+  // C3D-3EE0F3FE, photos 2 and 3: opaque glass in squares of about 1.2 m, frames painted in blocks of two or three squares
+  // over a corrugated sill of the same family of colours.
+  type Block = { frame: string, width: number, cols: number, sill: string }
+  const pannelli = (f: Fronte, blocks: Block[]) => {
+    let left = -f.w + .34
+    for (const [i, { frame, width, cols, sill }] of blocks.entries()) {
+      const x = left + width / 2
+      f.panel(sill, x, -.24, width, 1.48, .033)
+      f.griglia(x, 1.25, width - .095, 3.03, cols, 3, frame, i % 4 === 3 ? 'blu' : 'opaco')
+      f.block(frame, left, -.22, .09, 4.65, .113)
+      for (let j = 1; j < width * 3.6; j++) f.detail.panel('bordo', left + j / 3.6, -.12, .016, 1.29, .051)
+      left += width
     }
     f.block('chiaro', 0, 4.38, f.width, .25, .48)
     f.block('ferro', 0, 4.57, f.width, .11, .59)
     f.luce(-f.w + 3.32, 4.43, 21)
   }
   const v = fronte(site, vetrata + ':1', 6, 0)
-  pannelli(v, ['blu', 'giallo', 'rosso', 'chiaro', 'verde'])
+  pannelli(v, [
+    { frame: 'celeste', width: 7, cols: 6, sill: 'argento' }, { frame: 'giallo', width: 2.4, cols: 2, sill: 'giallo' },
+    { frame: 'rosso', width: 1.6, cols: 2, sill: 'arancio' }, { frame: 'chiaro', width: 2.6, cols: 2, sill: 'azzurro' },
+    { frame: 'verde', width: 2.64, cols: 3, sill: 'verde' },
+  ])
+  for (const [i, color] of ['azzurro', 'rosa', 'azzurro'].entries()) v.panel(color, 2.55 + 1.1 * i, .02, 1.02, 1.55, .26)
   v.luce(8.13, 4.44, 13)
   for (let i = 0; i < 2; i++) {
     const h = (j: number) => 4.42 - (i ? .66 : 1.55) * Math.sin(Math.PI * j / 12)
@@ -365,13 +499,52 @@ function capannone(site: Site) {
   for (const y of [.76, 1.73, 2.59]) v.detail.block('verde', 6.84, y, 3.15, .046, 2.15, 2.1)
   for (let i = 0; i < 18; i++) v.detail.block('verde', 5.31 + .18 * i, .7, .042, 2, 2.15, 2.1)
   site.obstacles.push({ ring: v.footprint(6.84, 3.15, 2.21, 2.05), top: v.y + 2.7 })
-  pannelli(fronte(site, vetrata + ':3', 2, 3), ['blu', 'verde', 'rosso'])
-  const f = fronte(site, vetrata + ':1', 5, 6)
-  f.panel('chiuso', -6.47, -.16, 5.94, 3.56, .046)
-  f.griglia(1.34, 1.09, 5.43, 2.05, 4, 1, 'chiaro', 'scuro')
+  const lato = fronte(site, vetrata + ':3', 2, 3), terzo = (lato.width - .68) / 3
+  pannelli(lato, [{ frame: 'blu', width: terzo, cols: 2, sill: 'blu' }, { frame: 'verde', width: terzo, cols: 2, sill: 'verde' }, { frame: 'rosso', width: terzo, cols: 2, sill: 'rosso' }])
+  const f = fronte(site, vetrata + ':1', 5, 6), l = -f.w
+  // C3D-3EE0F3FE, photos 1 and 2: a stub clad in pale green tiles with a painted picture, two wide windows under a wooden board,
+  // then the doors. Positions along the wall are read with the camera pose, to about a metre.
+  poster(site.signs, f.at(l + 2.35, .03), f.out, f.y + 2.3, 4.7, 4.6, 'officine-piastrelle', null, (g, w, h) => {
+    const rand = random(88)
+    g.fillStyle = '#a7b6a1'
+    g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 320; i++) {
+      g.fillStyle = rand() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(40,60,40,.07)'
+      g.fillRect(w * rand(), h * rand(), w * .08 * rand(), h * .05 * rand())
+    }
+    g.strokeStyle = 'rgba(70,88,70,.55)'
+    g.lineWidth = 1
+    const tile = w / 32
+    for (let x = 0; x < w; x += tile) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
+    for (let y = 0; y < h; y += tile) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
+    const foot = g.createLinearGradient(0, h * .8, 0, h)
+    foot.addColorStop(0, 'rgba(50,45,38,0)')
+    foot.addColorStop(1, 'rgba(50,45,38,.5)')
+    g.fillStyle = foot
+    g.fillRect(0, h * .8, w, h * .2)
+  }, 384)
+  poster(site.signs, f.at(l + 2.4, .045), f.out, f.y + 1.95, 1.9, 2, 'officine-quadro', '#4a4a32', (g, w, h) => {
+    const rand = random(61)
+    g.fillStyle = '#b8a23e'
+    g.fillRect(w * .04, h * .04, w * .92, h * .92)
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = ['#6f8a3c', '#d5c25a', '#8c9a45', '#4f6b34'][i % 4]
+      g.beginPath()
+      g.ellipse(w * (.1 + .8 * rand()), h * (.1 + .8 * rand()), w * (.04 + .12 * rand()), h * (.04 + .1 * rand()), 6 * rand(), 0, 2 * Math.PI)
+      g.fill()
+    }
+  }, 128)
+  for (const x of [l + 8.4, l + 13.85]) {
+    f.griglia(x, 1.1, 4.3, 2, 4, 1, 'chiaro', 'scuro')
+    f.block('bordo', x, .98, 4.7, .1, .3)
+    for (const dx of [-1.3, .1, 1.5]) f.block('cotto', x + dx, 1.08, .3, .26, .2, .1)
+  }
+  f.block('legno', l + 11.6, 3.3, 4.7, .9, .08)
+  f.detail.panel('azzurro', l + 16.75, -.25, .28, 5.1, .02)
   f.panel('ferro', 6.05, -.13, 2.27, 3.36, .038)
-  f.griglia(9.86, 1.17, 3.26, 2.02, 3, 1, 'rosso')
-  f.panel('rosso', 9.86, -.15, 3.27, 1.31, .035)
+  f.panel('portaverde', l + 22.6, -.1, 1.6, 2.5, .04)
+  f.panel('portamarrone', l + 24.8, -.1, 1.5, 2.4, .04)
+  f.griglia(l + 23.7, 2.75, 3.9, 1.05, 3, 1, 'rosso')
   f.block('chiaro', 0, 4.38, f.width, .25, .48)
   f.block('ferro', 0, 4.57, f.width, .11, .59)
   f.pluviale(4.4, 4.41)
@@ -445,6 +618,35 @@ function curva(site: Site) {
   graffiti(fondoCorte, -16.3, .11, 6.53, 1.74, 4)
 }
 
+
+const yard: P2[] = [[-240.59, -1361.93], [-232, -1369], [-225, -1378], [-207, -1374], [-202, -1368], [-202, -1358], [-186, -1352],
+  [-182, -1322], [-190, -1324], [-221, -1294], [-227, -1272], [-237.73, -1342.58]]
+// West wall of the park side and the edge of the carriageway, in metres (C3D-71F8A555, photos 1 to 7).
+const wall = (z: number) => -247.8 + (z + 1316.4) * .1438
+const kerb = (z: number) => -262.2 + (z + 1295) * .02
+
+function suolo(): Slab[] {
+  const strip = (z0: number, z1: number, west: (z: number) => number, east: (z: number) => number, n = 8): P2[] => {
+    const zs = Array.from({ length: n + 1 }, (_, i) => z0 + (z1 - z0) * i / n)
+    return [...zs.map((z): P2 => [west(z), z]), ...zs.reverse().map((z): P2 => [east(z), z])]
+  }
+  const off = (d: number) => (z: number) => kerb(z) + d
+  return [
+    // C3D-3EE0F3FE, photos 1 to 7, 9 to 15 and 17 to 20: broken asphalt and beaten earth, with patches and puddles.
+    { ring: yard, color: '#8d877c', kind: 'seamless', lift: .018 },
+    ...chiazze(yard, 91, 18, ['#9c917d', '#958e7f', '#a39883'], .02, [2, 6]),
+    ...chiazze(yard, 37, 26, ['#706e69', '#787670', '#68676a'], .026, [.8, 3]),
+    crepa([-214, -1345], [-226, -1325], 5, .03, '#524f4b'), crepa([-200, -1340], [-194, -1330], 9, .03, '#524f4b'),
+    // C3D-71F8A555, photos 1 to 7 and 9: a footway of grey aggregate edged in dark stone, then gravel and earth up to the wall.
+    { ring: strip(-1338, -1262, off(0), off(2.9)), color: '#8b8883', kind: 'seamless', lift: .03 },
+    { ring: strip(-1338, -1262, off(.25), off(.6)), color: '#b08275', kind: 'inlay', lift: .034 },
+    { ring: strip(-1338, -1262, off(2.9), off(3.15)), color: '#4c4a49', kind: 'band', lift: .036 },
+    { ring: strip(-1316, -1262, off(3.15), z => wall(z) - 5.5), color: '#958e7e', kind: 'seamless', lift: .02 },
+    ...chiazze(strip(-1316, -1262, off(3.15), z => wall(z) - 5.5), 53, 7, ['#a39c89'], .024, [1.2, 3.5]).map(slab => ({ ...slab, kind: 'gravel' as const })),
+    ...chiazze(strip(-1316, -1262, off(3.15), z => wall(z) - 5.5), 19, 6, ['#807a6d'], .027, [.7, 2]),
+  ]
+}
+
 export default {
   name: 'officine-mancini',
   replace,
@@ -461,29 +663,23 @@ export default {
     cortile(site)
     capannone(site)
     curva(site)
+    arredo(site)
     const smooth = (color: number) => paint(color, 'smooth')
     const object = k.build({
       calce: paint(0xbcb3a6), chiaro: paint(0xd4cfc5), bordo: paint(0x887f73), colatura: paint(0x988b7e),
       tegole: paint(0xab907d, 'tiles'), lamiera: paint(0xa6a39c), zinco: paint(0x848682), umido: paint(0x797267),
-      ombra: smooth(0x252326), scuro: smooth(0x262e31), vetro: smooth(0x45565f), ferro: smooth(0x46484a), acciaio: smooth(0x858681),
-      mattone: paint(0x955c48), malta: paint(0xb5947b), ruggine: paint(0x783c2d), chiuso: paint(0x9a9387),
+      ombra: smooth(0x252326), cemento: paint(0x9b978f), grigio: paint(0x9a9590), pannello: paint(0x5f5e5c), scuro: smooth(0x262e31), vetro: smooth(0x45565f), ferro: smooth(0x46484a), acciaio: smooth(0x858681),
+      mattone: paint(0x955c48), opaco: smooth(0xa3afab), celeste: smooth(0x8eaec6), argento: paint(0xa7abad), azzurro: smooth(0x86a9c4), rosa: smooth(0xd6a3ae), legno: paint(0xb59c70), cotto: paint(0xa95b3e), portaverde: smooth(0x3f6b58), portamarrone: smooth(0x6d4a36), malta: paint(0xb5947b), ruggine: paint(0x783c2d), chiuso: paint(0x9a9387),
       verde: smooth(0x477f67), blu: smooth(0x567996), arancio: paint(0xbd633d), rosso: smooth(0xb9444c), ocra: paint(0xc5a866),
       giallo: smooth(0xe4b34d), acceso: backlit(smooth(0xecbd8b)), interno: backlit(smooth(0xcd8753)),
       foglie: smooth(0x536d43), secco: smooth(0x695a4c),
     })
-    const corte = pavement([{
-      ring: [[-240.59,-1361.93],[-232,-1369],[-225,-1378],[-207,-1374],[-202,-1368],[-202,-1358],[-186,-1352],
-        [-182,-1322],[-190,-1324],[-221,-1294],[-227,-1272],[-237.73,-1342.58]],
-      color: '#988c80', kind: 'seamless', lift: .018,
-    }, {
-      ring: [[-261,-1315],[-256,-1315],[-248,-1270],[-253,-1270]], color: '#9e927f', kind: 'seamless', lift: .025,
-    }], ground)
+    const corte = pavement(suolo(), ground)
     corte.name = 'Sterrato delle officine'
     const { uv, color, position } = corte.geometry.attributes
     for (let i = 0; i < uv.count; i++) {
-      const tone = 1 + .21 * Math.sin(position.getX(i) * 3.76 + Math.cos(position.getZ(i) * 1.31) * 35)
+      const tone = 1 + .05 * Math.sin(position.getX(i) * 3.76 + Math.cos(position.getZ(i) * 1.31) * 35)
       color.setXYZ(i, color.getX(i) * tone, color.getY(i) * tone, color.getZ(i) * tone)
-      uv.setXY(i, uv.getX(i) * .31, uv.getY(i) * .31)
     }
     corte.userData.range = mobile ? 120 : 360
     return { object: object.add(signs, corte), obstacles }

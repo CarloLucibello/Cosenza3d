@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Ground } from '../geo.ts'
 import { weather } from '../materials.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
+import { poster } from '../places/ovest/insegne.ts'
 import sud from './sud.ts'
 import { rise } from './palazzo.ts'
 import type { Palazzo, Side } from './types.ts'
@@ -69,7 +70,7 @@ export function panel(k: Kit, m: string, w: Wall, pts: [number, number][], out =
 }
 
 export function dettagli(ground: Ground, mobile = false) {
-  const k = new Kit()
+  const k = new Kit(), boards = new THREE.Group()
 
   // The plinth follows the piers, including the blind wall beside the single shutter.
   const yellow = find('Casa gialla'), pink = find('Casa rosa')
@@ -124,11 +125,60 @@ export function dettagli(ground: Ground, mobile = false) {
     box(k, 'grey', w, 0, w.length, 0, .45, y0 - 1.18, y0 - .41)
   }
 
+  // White house on Piazza Mancini, C3D-1D170BAF, photos 12–15: string course over the shops, smooth corners, frames of the openings, projecting plinth, signs.
+  {
+    const p = find('Casa bianca'), signs = [['EDICOLA SPACCAROTELLA', '#8c2f35', '#efece6'], null, ['EUROBET', '#f4f4f2', '#22262d']] as const
+    for (const i of [4, 5]) {
+      const w = wall(p, i, ground), openings = shopBays(w, { shopOpenings: [2.3, 3.4, 2.4], ...p.sides![i] })
+      for (const [y, h, o] of [[p.ground - .42, .12, .07], [p.ground - .22, .1, .1], [p.ground - .06, .12, .16]]) box(k, 'bianco', w, 0, w.length, 0, o, y, y + h)
+      for (const a of [0, w.length - .55]) box(k, 'bianco', w, a, a + .55, 0, .06, .9, top(p) - .3)
+      let s = 0
+      for (const { left, right } of openings) {
+        box(k, 'zoccolo-bianco', w, s, left - .22, 0, .1, -.4, .9)
+        box(k, 'bianco', w, left - .24, left, 0, .07, 0, 3.75)
+        box(k, 'bianco', w, right, right + .24, 0, .07, 0, 3.75)
+        box(k, 'bianco', w, left - .24, right + .24, 0, .09, 3.55, 3.75)
+        s = right + .22
+      }
+      box(k, 'zoccolo-bianco', w, s, w.length, 0, .1, -.4, .9)
+      if (i === 5) for (const [j, sign] of signs.entries()) if (sign) {
+        const { left, right } = openings[j], [x, y, z] = w.at((left + right) / 2, .1, 3.3)
+        poster(boards, [x, z], w.n, y, right - left, .46, sign[0], sign[2], (g, W, H) => { g.fillStyle = sign[1]; g.font = `bold ${Math.floor(H * .6)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sign[0], W / 2, H / 2, W * .94) })
+      }
+    }
+  }
+
+  // Yellow house beside it: cornice over the shops, shop boards, pipes, and the pots before the shutters.
+  {
+    const p = find('Casa gialla a balconi'), w = wall(p, 5, ground)
+    box(k, 'gronda', w, 0, w.length, 0, .32, p.ground - .28, p.ground + .1)
+    for (const s of [.35, 16.4, 20.3, 24.3, 28.3, 32.3, 36.3]) box(k, 'pluviali', w, s, s + .11, .02, .13, p.ground + .1, top(p) - .2)
+    for (const [s, text] of [[2, 'Magie di Grano'], [6, 'Magie di Grano']] as const) {
+      const [x, y, z] = w.at(s, .08, 3.5)
+      poster(boards, [x, z], w.n, y, 2.5, .62, text, '#dfe2e4', (g, W, H) => { g.fillStyle = '#a83a63'; g.font = `italic ${Math.floor(H * .5)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2, W * .9) })
+    }
+    for (let i = 0; i < 5; i++) {
+      const s = 5.4 + i * 1.5
+      box(k, 'cotto', w, s, s + 1.15, 2.1, 2.6, .1, .55)
+      box(k, 'siepe', w, s + .05, s + 1.1, 2.08, 2.62, .5, .95)
+    }
+  }
+
+  // Tall glazed first floor on Via Piave behind round columns, C3D-78B7D206, photo 5.
+  {
+    const p = find('Palazzo ovest (Corso) B2 (corpo 2)'), w = wall(p, 5, ground), y0 = p.ground + .1, y1 = p.ground + p.floor - .25, n = 6
+    for (let i = 0; i <= n; i++) k.add('concrete', new THREE.CylinderGeometry(.2, .2, y1 - y0, mobile ? 7 : 12), new THREE.Matrix4().setPosition(...w.at(.35 + i * (w.length - .7) / n, .3, (y0 + y1) / 2)))
+    box(k, 'grey', w, 0, w.length, 0, .62, y0 - .3, y0)
+    box(k, 'grey', w, 0, w.length, 0, .62, y1, y1 + .3)
+    const [x, y, z] = w.at(w.length * .42, .06, (y0 + y1) / 2)
+    poster(boards, [x, z], w.n, y, 7.4, 1.5, 'SERVICE', null, (g, W, H) => { g.strokeStyle = '#e4e8ee'; g.lineWidth = H * .045; g.font = `bold ${Math.floor(H * .86)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('SERVICE', W / 2, H / 2, W * .96) })
+  }
+
   // Palazzo giallo: cream piers between the columns of balconies, white canopies over the top ones.
   {
     const p = find('giallo con logge, Corso'), w = wall(p, 0, ground), e = p.ground + p.floors * p.floor
     const middles = bays(w, p.sides![0].rows![0], p.sides![0].bayWidths).filter(b => b.kind === 'B').map(b => b.middle)
-    for (const s of [...middles.map(c => c - 2.22), middles.at(-1)! + 2.22]) box(k, 'cream', w, s - .62, s + .62, 0, .42, p.ground, e - .1)
+    for (const s of [...middles.map(c => c - 2.22), middles.at(-1)! + 2.22]) box(k, 'white', w, s - .62, s + .62, 0, .42, p.ground, e - .1)
     for (const c of middles) box(k, 'white', w, c - 1.75, c + 1.75, 0, 1.5, e - .1, e + .12)
     // Door to the terrace and flue, on the blind wall above it.
     const south = wall(p, 1, ground), foot = p.ground + 2 * p.floor + .3, length = e + 1.9 - foot
@@ -265,7 +315,7 @@ export function dettagli(ground: Ground, mobile = false) {
     for (let s = 6.3, n = mobile ? 6 : 24, d = 7.26 / n; s < 13.7; s += d) box(k, 'fregi', w, s, s + .03, -.35, -.31, y, y + .8)
   }
 
-  return k.build({
+  const group = k.build({
     lesene: paint(0x77767b, 'smooth'),
     fregi: paint(0xd9d3c6, 'smooth'),
     pluviali: paint(0x4a3a34, 'smooth'),
@@ -280,5 +330,12 @@ export function dettagli(ground: Ground, mobile = false) {
     brick: weather(new THREE.MeshLambertMaterial({ color: 0xc28b6b }), 'brick'),
     chimney: paint(0xb4714f),
     glass: paint(0x73a6bd, 'smooth'),
+    bianco: paint(0xdedad1, 'smooth'),
+    'zoccolo-bianco': paint(0xa79d93),
+    gronda: paint(0xbda574),
+    cotto: paint(0xa3755c),
+    siepe: paint(0x3c5230),
   })
+  boards.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 110 : 500 })
+  return group.add(boards)
 }

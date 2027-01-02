@@ -69,17 +69,20 @@ function build(ground: Ground, _: unknown, mobile: boolean) {
   const foot = ground(...at(stair, reach)) + .07, steps = Math.ceil((level - foot) / .173)
   const rise = (level - foot) / steps, going = run / steps
   const edge = (start: number, end: number) => footprint(left - w - .36, .72, start, end)
+  // The stair leans on the house: on that side only a cheek level with the treads, and a handrail fixed to the wall (C3D-2F5667D9, foto 2).
   const parapet = edge(reach, reach - run), [ax, az] = terraceEdge[0]
-  const height = (x: number, z: number) => foot + 1.18 + (reach - (x - ax) * wall.out[0] - (z - az) * wall.out[1]) * rise / going
+  const height = (x: number, z: number) => foot + (reach - (x - ax) * wall.out[0] - (z - az) * wall.out[1]) * rise / going
   k.walls('muro', parapet, foot - .6, height)
   k.face('pietra', [0, 1, 0], ...parapet.map(([x, z]): P3 => [x, height(x, z), z]))
+  const wallRail = (d: number) => p(left - w - .04, d, foot + rise / 2 + (reach - d) / run * (level - foot) + .96)
+  beam(wallRail(reach), wallRail(reach - run), .05)
+  for (let i = 0; i <= 4; i++) { const d = reach - run * i / 4, [x, y, z] = wallRail(d), [u, , v] = p(left - w - .3, d, 0); beam([x, y, z], [u, y, v], .03) }
   for (let i = 0; i < steps; i++) {
     const d = reach - i * going, top = foot + (i + 1) * rise
     const ring = footprint(stair, w, d, d - going)
     k.prism('bordo', ring, foot - .6, top, i % 4 ? 'pietra' : 'lastre')
-    obstacles.push({ ring: edge(d, d - going), top: top + 1.18 })
     near.block('pietra', stair, top - .052, w, .054, d + .028, d - .045)
-    obstacles.push({ ring, top, tread: true })
+    obstacles.push({ ring, top, tread: true }, { ring: edge(d, d - going), top })
   }
   const landing = footprint(stair, w, reach - run, -6.9)
   k.prism('bordo', landing, foot, level, 'pietra')
@@ -91,22 +94,22 @@ function build(ground: Ground, _: unknown, mobile: boolean) {
       const t = i / count
       beam(point(t, 0), point(t, 1.09), .078)
       if (!i) continue
-      const n = mobile ? 2 : 5
+      // Rings over scallops between the column posts (C3D-2F5667D9, foto 1, 2), drawn as short bars on the phones.
+      const n = mobile ? 1 : 3, step = 1 / (n * count)
       for (let j = 0; j < n; j++) {
-        const l = t - (j + 1) / (n * count), r = t - j / (n * count)
-        beam(point(l, .11), point(r, .83), .027)
-        beam(point(l, .83), point(r, .11), .027)
+        const m = t - (j + .5) * step, l = m - step * .4, r = m + step * .4, sides = mobile ? 4 : 8
+        for (let q = 0; q < sides; q++) {
+          const a = 2 * Math.PI * q / sides, b = 2 * Math.PI * (q + 1) / sides, rad = .17
+          beam(point(m + step * .4 * Math.cos(a) * rad / .17 * .9, .56 + rad * Math.sin(a)), point(m + step * .4 * Math.cos(b) * rad / .17 * .9, .56 + rad * Math.sin(b)), .022)
+        }
+        beam(point(l, .11), point(m, .3), .022)
+        beam(point(m, .3), point(r, .11), .022)
       }
     }
   }
   railing(10, (t, h) => p(left + t * width, -.12, level + h))
   const curb = left - .12
   railing(5, (t, h) => p(curb, reach - run * t, foot + rise / 2 + t * (level - foot) + h))
-  beam(p(left - w + .08, reach, foot + .96), p(left - w + .08, reach - run, level + .96), .06)
-  for (let i = 0; i <= 4; i++) {
-    const d = reach - i / 4 * run, y = foot + .96 + i / 4 * (level - foot)
-    beam(p(left - w, d, y), p(left - w + .08, d, y), .045)
-  }
   obstacles.push({ ring: footprint(0, width, -.08, -.16), top: level + 1.09 })
   for (let i = 0; i < 5; i++) obstacles.push({
     ring: footprint(curb, .08, reach - run * i / 5, reach - run * (i + 1) / 5),

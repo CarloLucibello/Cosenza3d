@@ -28,7 +28,8 @@ const block: Block = {
       ring: [[-371.27, -811.5], [-364.36, -794.34], [-343.95, -802.56], [-350.87, -819.72]],
       ground: 5.6, floor: 4.49, floors: 2, bay: 4.8,
       look: { wall: '#b8503c', trim: '#e7e1d3', base: '#dbd4c6', rustic: true, quoins: '#e7e1d3', shutters: null, hood: true, rail: 'stone', railColor: '#e7e1d3', awning: null, bands: true, pilasters: '#e7e1d3', brackets: true, frames: '#4b3226', front: 3.9, boards: false },
-      sides: { 0: { rows: ['BCCB', 'BBBB'], shops: 'SPSS' }, 2: { rear: true }, 3: { rear: true } },
+      // Il lato corto verso sud ha finestre, non balconi: C3D-FD1F71F3, foto 1.
+      sides: { 0: { rows: ['BCCB', 'BBBB'], shops: 'SPSS' }, 1: { rows: ['WWWW'], shops: 'AGAS', base: '#d9aaa0' }, 2: { rear: true }, 3: { rear: true } },
       roof: { kind: 'hip', color: '#a35f48', pitch: 0.45, over: 0.6 },
     },
     {
@@ -357,8 +358,8 @@ const block: Block = {
       name: 'Palazzo rosa chiaro (Kasanova, Stroili Oro)',
       ring: [[-383.77, -792.19], [-388.27, -806.5], [-402.58, -802.0], [-398.08, -787.69]],
       ground: 5.2, heights: [5.9], floor: 5.9, floors: 1, bay: 3.8,
-      look: { wall: '#e3c8c0', trim: '#e2d4ae', base: '#dcc28c', rustic: false, shutters: null, hood: false, frames: '#5e2f28', head: 3.3, rail: 'iron', railColor: '#3f3a36', balconyOut: .8, balconyWidth: 2, awning: null, bands: true, boards: false, front: 3 },
-      sides: { 0: { rows: ['BBBB'], shops: 'AAPA', shopOpenings: [1.7, 1.7, 1.4, 1.7] }, 1: { rear: true }, 2: { rear: true } },
+      look: { wall: '#dfb5ab', trim: '#e2d2b0', base: '#dcb3a6', rustic: false, shutters: null, hood: false, frames: '#5e2f28', head: 3.3, rail: 'iron', railColor: '#3f3a36', balconyOut: .8, balconyWidth: 2, awning: null, bands: true, boards: false, front: 3 },
+      sides: { 0: { rows: ['BBBB'], shops: 'AAPA', shopOpenings: [1.7, 1.7, 1.4, 1.7] }, 1: { rear: true }, 2: { rear: true }, 3: { rows: ['WBWW'], shops: '.APA', shopOpenings: [0, 1.7, 1.4, 1.7] } },
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.3, over: 0.6 },
     },
     {

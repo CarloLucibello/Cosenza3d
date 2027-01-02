@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { riflettori } from '../../lampade.ts'
+import { accendi, riflettori } from '../../lampade.ts'
 import { FacadeKit, intonaco } from '../facciata.ts'
 import { frame, offset, paint, type Frame, type Kit, type P2, type P3 } from '../kit.ts'
 import { Foto } from '../portali.ts'
@@ -35,11 +35,11 @@ function wall(fr: Frame, a: P2, b: P2, out: P2): Wall {
 const lerp = (w: Wall, t: number): P2 => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t]
 
 /** Framed window centred at distance s along the wall. */
-function win(k: Kit, w: Wall, s: number, y: number, width: number, height: number, arched = false, border = 'trim') {
+function win(k: Kit, w: Wall, s: number, y: number, width: number, height: number, arched = false, border = 'trim', base = 0.06) {
   const put = (m: string, half: number, y0: number, y1: number, lift: number) =>
     k.panel(m, lerp(w, (s - half) / w.len), lerp(w, (s + half) / w.len), y0, y1, w.out, lift, arched ? half : 0)
-  put(border, width / 2 + 0.22, y - 0.22, y + height + 0.22, 0.06)
-  put('dark', width / 2, y, y + height, 0.11)
+  put(border, width / 2 + 0.22, y - 0.22, y + height + 0.22, base)
+  put('dark', width / 2, y, y + height, base + 0.05)
 }
 
 function circle(k: Kit, m: string, w: Wall, s: number, y: number, r: number, lift: number) {
@@ -224,9 +224,10 @@ export default {
     // --- Convent and north-west palace ---
     const solidsAt = (p: P2, y: number) => obstacles.some(o => o.top > y && inside(p, o.ring) && !(o.holes ?? []).some(h => inside(p, h)))
     /** Window rows below the eave on every free stretch of a ring. */
-    const windows = (ring: P2[], top: number, others: P2[][], rows: number[], courtyard = false) => {
+    const windows = (ring: P2[], top: number, others: P2[][], rows: number[], courtyard = false, skip: number[] = []) => {
       const sign = Math.sign(THREE.ShapeUtils.area(ring.map(p => new THREE.Vector2(...p)))) * (courtyard ? -1 : 1)
       ring.forEach((a, i) => {
+        if (skip.includes(i)) return
         const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1])
         const out: P2 = [(b[1] - a[1]) / len * sign, (a[0] - b[0]) / len * sign]
         const n = Math.floor((len - 1) / 3.6), w = { a, b, out, len }
@@ -242,15 +243,52 @@ export default {
     }
 
     const convent = ground(...f.p2(15, -24)) + 13.2
-    k.walls('white', CLOISTER, foot, convent)
+    // The west front on the square is ochre plaster with stone frames (C3D-51F2A76B, foto 6, 7): side 7 is its long wall, 8 the stone corner pier, 9 the return.
+    const west = THREE.ShapeUtils.area(CLOISTER.map(p => new THREE.Vector2(...p))) > 0 ? 1 : -1
+    CLOISTER.forEach((a, i) => k.wall([7, 9].includes(i) ? 'alta' : i === 8 ? 'stone' : 'white', a, CLOISTER[(i + 1) % CLOISTER.length], foot, convent, west))
     k.cap('tiles', CLOISTER, convent)
     k.band('trim', CLOISTER, convent - 0.45, convent - 0.15, 0.2)
     k.roof('tiles', 'white', f, [-12.3, 43, -51.5, -38.4], convent, convent + 3.2, { hip0: 6, hip1: 6.5 })
     k.roof('tiles', 'white', g, [-45, -8.3, -43, -30.3], convent, convent + 3.2)
     k.roof('tiles', 'white', g, [-45, -6.8, -1.1, 10], convent, convent + 2.8, { hip1: 4 })
-    windows(CLOISTER, convent, [PALACE], [2.9, 6.5])
+    windows(CLOISTER, convent, [PALACE], [2.9, 6.5], false, [7, 9])
     // Lowest row only outside: the courtyard side has arcades there.
-    windows(CLOISTER, convent, [PALACE, f.rect(0, 31, -39.5, -6)], [10])
+    windows(CLOISTER, convent, [PALACE, f.rect(0, 31, -39.5, -6)], [10], false, [7, 9])
+    const front = (i: number, arches: [number, number, boolean][]) => {
+      const a = CLOISTER[i], b = CLOISTER[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      const w: Wall = { a, b, out: [(b[1] - a[1]) / len * west, (a[0] - b[0]) / len * west], len }
+      const base = ground(...lerp(w, .5)), n = Math.floor((len - 1) / 3.6)
+      for (let j = 0; j < n; j++) {
+        const s = len / 2 + (j - (n - 1) / 2) * 3.6
+        for (const y of [base + 5.5, base + 9.3]) {
+          win(k, w, s, y, 1.15, 1.9, false, 'pietra')
+          k.panel('brick', lerp(w, (s - .78) / len), lerp(w, (s + .78) / len), y + 2.12, y + 2.42, w.out, .07)
+        }
+      }
+      for (const [s, width, door] of arches) {
+        win(k, w, s, base, width, 3.2, true, 'brick')
+        // The large arch is walled up around a window.
+        if (!door) {
+          k.panel('alta', lerp(w, (s - width / 2) / len), lerp(w, (s + width / 2) / len), base, base + 3.2, w.out, .13, width / 2)
+          win(k, w, s, base + 1.1, 1.15, 1.75, false, 'pietra', .15)
+        }
+        if (door) k.panel('oak', lerp(w, (s - width / 2) / len), lerp(w, (s + width / 2) / len), base, base + 3.2, w.out, .13, width / 2)
+      }
+      return w
+    }
+    const wallA = front(7, [[9.9, 1.9, true], [15.8, 4, false]])
+    front(9, [])
+    // Lawn with a stone kerb 0.5 m high and a black lamp post in front of it, beyond the paved walk along the wall (C3D-51F2A76B, foto 6).
+    const bed = (s: number, o: number): P2 => [wallA.a[0] + (wallA.b[0] - wallA.a[0]) * s / wallA.len + wallA.out[0] * o, wallA.a[1] + (wallA.b[1] - wallA.a[1]) * s / wallA.len + wallA.out[1] * o]
+    const lawn: P2[] = [bed(1.4, 3.4), bed(24, 3.4), bed(24, 6.6), bed(1.4, 6.6)]
+    const level = Math.max(...lawn.map(p => ground(...p))) + .45
+    // The kerb is no obstacle: the trees of the bed would go with it.
+    k.prism('pietra', lawn, ground, level, 'erba')
+    const [lx, lz] = bed(12.6, 3.9), ly = ground(lx, lz)
+    k.add('ferro', new THREE.CylinderGeometry(.05, .08, 4.9, 8), new THREE.Matrix4().makeTranslation(lx, Math.max(ly, level) + 2.45, lz))
+    k.add('globo', new THREE.SphereGeometry(.24, 10, 8), new THREE.Matrix4().makeTranslation(lx, Math.max(ly, level) + 5, lz))
+    solid([[lx - .1, lz - .1], [lx + .1, lz - .1], [lx + .1, lz + .1], [lx - .1, lz + .1]], Math.max(ly, level) + 5.2)
+    accendi('globe', [lx, Math.max(ly, level) + 5, lz], { radius: 16, strength: 1 })
     for (const [a, b, o] of [[[30.3, -8.2], [30.3, -38.5], [-1, 0]], [[30.3, -38.5], [1, -38.5], [0, 1]], [[1, -38.5], [1, -7], [1, 0]]] as [P2, P2, P2][]) {
       const w = wall(f, a, b, o), n = Math.floor(w.len / 3.7)
       for (let i = 0; i < n; i++) {
@@ -276,7 +314,7 @@ export default {
     const object = k.build({
       alta: intonaco(0xdcb48a), grigia: intonaco(0xc4b8a6), ocra: intonaco(0xc4a17e), calce: intonaco(0xe9e6da, false), pietra: paint(0xd8c9ae, 'stone'), scura: paint(0x9a8d7b, 'stone'),
       coppi: paint(0x8d7460, 'tiles'), ferro: paint(0x3b332d, 'smooth'), vetro: paint(0x23262a, 'smooth'), intagli: paint(0x4a2a1c, 'smooth'), pavimento: paint(0xcbbfa9, 'smooth'),
-      church: paint(0xe3c8a6), white: paint(0xf0e0c0),
+      church: paint(0xe3c8a6), white: paint(0xf0e0c0), erba: paint(0x66713f), globo: paint(0xf3eedc, 'smooth'),
       stone: paint(0xe0cba8, 'stone'), brick: paint(0xd9a484, 'stone'),
       tiles: paint(0x97826e, 'tiles'), copper: paint(0x869d91),
       trim: paint(0xefe1c6), dark: paint(0x4a443f, 'smooth'), wood: paint(0xad7550, 'smooth'), oak: paint(0x89543c, 'smooth'), shadow: paint(0x4e2f26, 'smooth'), lead: paint(0xb4b0a4, 'roof'),

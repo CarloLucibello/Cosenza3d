@@ -5,6 +5,7 @@ import type { Place } from '../places.ts'
 import { elevation, type Elevation } from '../places/alzato.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../places/kit.ts'
 import { freeAfterUpload } from '../telefono.ts'
+import { accendi } from '../lampade.ts'
 
 /**
  * Palazzo dei Bruzi, the town hall (1950-56, Giuliani, Granata, Mari, Molezzi).
@@ -130,7 +131,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
   // Plain fronts of the prism. The north one and the east one, seen on the square, follow below.
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
-    if (i === 3 || i === 4) return
+    if (i === 3 || i === 4 || i === 5) return
     const w = wall(a, b, 0, 0)
     k.face(i === 0 || i === 9 ? 'slabs' : 'plaster', [w.out[0], 0, w.out[1]], [a[0], base(...a), a[1]], [b[0], base(...b), b[1]], [b[0], roof, b[1]], [a[0], roof, a[1]])
   })
@@ -226,27 +227,81 @@ function build(ground: Ground, _: unknown, mobile = false) {
   for (const s of [-.55, FRONT + .55]) n.side('stone', s, 21.28, TOP, -.35, .55, Math.sign(s))
   n.side('stone', FRONT, CORNICE, 21.28, -.35, .02, 1); e.side('stone', 0, 21.28, TOP, -.35, .55, -1)
 
-  // East front: slabs around a smooth panel three storeys high, a granite ground floor with a strip of narrow windows.
-  const J = 41.6, rows4 = [6.85, 10.45, 14.15, 17.75], columns = Array.from({ length: 10 }, (_, i) => 37 - 3.92 * i), ww = 1.02, wh = 1.9
+  // East front: pink slabs around a smooth panel three storeys high, a granite plinth with a barred window on every column.
+  // C3D-102EAAFD foto 2-4: windows two leaves wide between deep dark jambs, a row of small vents at the pavement and a travertine bench along the foot.
+  const J = 41.6, rows4 = [6.85, 10.45, 14.15, 17.75], columns = Array.from({ length: 10 }, (_, i) => 37 - 3.92 * i), ww = 1.3, wh = 1.9
   const openings = rows4.flatMap(h => columns.map(s => [s - ww / 2, s + ww / 2, h, h + wh])), corner = [[45.2, 46.3, 13.7, 15.6], [45.2, 46.3, 17.2, 19.15], [45, 46.5, 5.85, 10.2]]
-  const high = openings.filter(o => o[2] > 17), low = openings.filter(o => o[2] < 17), deep = mobile ? -.02 : -.2
+  const high = openings.filter(o => o[2] > 17), low = openings.filter(o => o[2] < 17), deep = mobile ? -.02 : -.3
   e.pierced('slabs', J, e.L, 5, CORNICE, mobile ? [] : corner); e.pierced('slabs', 0, J, 17.5, CORNICE, mobile ? [] : high)
-  e.pierced('ashlar', 0, J, 5, 17.5, mobile ? [] : low, .07); e.flat('stone', 0, J, 17.5, 0, .07, 1); e.side('stone', J, 5, 17.5, 0, .07, 1)
+  e.pierced('ashlar', 0, J, 5, 17.5, mobile ? [] : low, .07); e.flat('stone', 0, J, 17.5, 0, .07, 1); e.flat('stone', 0, J, 5, 0, .07, -1); e.side('stone', J, 5, 17.5, 0, .07, 1)
   for (const [s0, s1, h0, h1] of [...openings, ...corner]) {
     const dark = s0 === 45, out = h0 < 17 && s1 < J ? .07 : 0, near = mobile ? out + .03 : out + deep
-    if (!mobile) e.reveal(dark ? 'lava' : 'stone', s0, s1, h0, h1, out, near)
+    if (!mobile) e.reveal('lava', s0, s1, h0, h1, out, near)
     e.rect('glass', s0, s1, h0, h1, near)
     if (!mobile) { e.rect('frame', (s0 + s1) / 2 - .03, (s0 + s1) / 2 + .03, h0, h1, near + .02); e.rect('frame', s0, s1, h0 + wh * .62, h0 + wh * .62 + .05, near + .02) }
     if (dark) { e.pierced('lava', s0 - .12, s1 + .12, h0 - .12, h1 + .12, [[s0, s1, h0, h1]], .05); e.box('lava', s0 + .1, s1 - .1, h0 + .1, h0 + .9, near, .06) } else if (!mobile) e.box('stone', s0 - .06, s1 + .06, h0 - .09, h0, out, out + .1)
   }
-  const strip = Array.from({ length: 9 }, (_, i) => [11.2 + 2.2 * i, 12.5 + 2.2 * i, 2, 5]), door = [32.1, 34.3, 0, 3.45], small = [37, 38.6, 2.3, 4.4]
-  e.pierced('granite', 0, 44.7, -1, 5, [...strip, door, small]); e.rect('granite', 44.7, e.L, SOFFIT, 5)
+  const strip = [40.92, ...columns.slice(2)].map(s => [s - .65, s + .65, 1.5, 4.6]), door = [32.1, 34.3, 0, 3.45], small = [37, 38.6, 2.3, 4.4]
+  const vents = [40.92, columns[0], ...columns.slice(2)].map(s => [s - .3, s + .3, .3, .75])
+  e.pierced('granite', 0, 44.7, -1, 5, [...strip, ...vents, door, small]); e.rect('granite', 44.7, e.L, SOFFIT, 5)
   for (const [s0, s1, h0, h1] of [...strip, door, small]) { e.reveal('granite', s0, s1, h0, h1, 0, -.35); e.rect(s0 === 32.1 ? 'frame' : 'glass', s0, s1, h0, h1, -.35) }
-  for (const [s0, s1] of strip) e.rect('glass', s0, s1, .35, .95, .02)
+  for (const [s0, s1, h0, h1] of vents) { e.reveal('lava', s0, s1, h0, h1, 0, -.2); e.rect('lava', s0, s1, h0, h1, -.2) }
+  for (const [s0, s1, h0, h1] of strip) for (let i = 1; i < 6; i++) e.rect('frame', s0 + (s1 - s0) * i / 6 - .015, s0 + (s1 - s0) * i / 6 + .015, h0, h1, -.33)
+  for (const [s0, s1] of [[0, door[0]], [door[1], 44.7]]) e.box('stone', s0, s1, 0, .42, .05, .55)
+  // The two floodlights on the cornice that wash the front (photo 2).
+  for (const s of [14, 31]) accendi('flood', e.p(s, TOP - .4, .9), { radius: 15, strength: .8 })
+
+  // South front of the wing: granite plinth, the travertine portal into the court, three rows of windows and the strip under the diamonds.
+  // C3D-1E7686B6 foto 7: nine columns visible, portal about 9 m wide. Positions along the front are estimated on the photo (+-2 m).
+  {
+    const w = elevation(k, ring[6], ring[5], level), LS = w.L, cols = Array.from({ length: 11 }, (_, i) => (LS - 30) / 2 + 3 * i)
+    const list = rows4.flatMap(h => cols.map(s => [s - ww / 2, s + ww / 2, h, h + wh])), lowS = list.filter(o => o[2] < 17), highS = list.filter(o => o[2] > 17)
+    const [p0, p1] = [LS - 17.6, LS - 8.6], grates = [3.2, 6.2, 9.2, 12.2, 15.2, LS - 5.2, LS - 2].map(s => [s - .65, s + .65, 1.5, 4.6]), court = [p0 + .9, p1 - 1.5, -1, 4.6]
+    w.pierced('slabs', 0, LS, 17.5, CORNICE, mobile ? [] : highS); w.pierced('ashlar', 0, LS, 5, 17.5, mobile ? [] : lowS, .07); w.flat('stone', 0, LS, 5, 0, .07, -1)
+    w.flat('stone', 0, LS, 17.5, 0, .07, 1); w.side('stone', 0, 5, 17.5, 0, .07, -1); w.side('stone', LS, 5, 17.5, 0, .07, 1)
+    for (const [s0, s1, h0, h1] of list) {
+      const out = h0 < 17 ? .07 : 0, near = mobile ? out + .03 : out + deep
+      if (!mobile) w.reveal('lava', s0, s1, h0, h1, out, near)
+      w.rect('glass', s0, s1, h0, h1, near)
+      if (!mobile) { w.rect('frame', (s0 + s1) / 2 - .03, (s0 + s1) / 2 + .03, h0, h1, near + .02); w.rect('frame', s0, s1, h0 + wh * .62, h0 + wh * .62 + .05, near + .02); if (h0 < 17) w.box('stone', s0 - .06, s1 + .06, h0 - .09, h0, out, out + .1) }
+    }
+    w.pierced('granite', 0, LS, -1, 5, [...grates, court])
+    for (const [s0, s1, h0, h1] of grates) { w.reveal('granite', s0, s1, h0, h1, 0, -.35); w.rect('glass', s0, s1, h0, h1, -.35); for (let i = 1; i < 6; i++) w.rect('frame', s0 + (s1 - s0) * i / 6 - .015, s0 + (s1 - s0) * i / 6 + .015, h0, h1, -.33) }
+    w.rect('lava', court[0], court[1], -1, court[3], -1.6); w.flat('lava', court[0], court[1], court[3], -1.6, 0, -1)
+    w.side('lava', court[0], -1, court[3], -1.6, 0, 1); w.side('lava', court[1], -1, court[3], -1.6, 0, -1)
+    // Frame of travertine: a wide pier at the east end, a thin one at the west, the architrave, four dark piers between.
+    w.box('stone', p1 - 1.5, p1, -1, 5.6, -.1, .5); w.box('stone', p0, p0 + .9, -1, 5.6, -.1, .5); w.box('stone', p0, p1, 4.6, 5.6, -.1, .5)
+    for (let i = 0; i < 4; i++) { const s = p0 + .9 + (p1 - 1.5 - p0 - .9) * (i + .5) / 4; w.box('lava', s - .3, s + .3, -1, 4.6, -1.2, -.6) }
+    for (const s of [LS / 3, 2 * LS / 3, LS - 3.8]) accendi('flood', w.p(s, TOP - .4, .9), { radius: 14, strength: .7 })
+    for (const [s0, s1] of [[0, LS]]) {
+      w.rect('stone', s0, s1, CORNICE - .05, 21.2, .02); w.flat('stone', s0, s1, CORNICE - .05, 0, .02, -1)
+      k.face('stone', [w.facing[0], -1.5, w.facing[2]], w.p(s0 + .5, 21.12, .03), w.p(s1 - .5, 21.12, .03), w.p(s1, 21.28, .55), w.p(s0, 21.28, .55))
+      w.rect('stone', s0, s1, 21.28, TOP, .55); w.flat('stone', s0, s1, TOP, -.35, .55, 1)
+      k.face('stone', [-w.facing[0], 0, -w.facing[2]], w.p(s0, H - .1, -.35), w.p(s1, H - .1, -.35), w.p(s1, TOP, -.35), w.p(s0, TOP, -.35))
+    }
+  }
+
+  // Salmon-plaster building against the south-west corner (C3D-1E7686B6 foto 7, 11 and 12): five floors, three levels of iron balconies on the lane side,
+  // an arcade with shop windows at street level. Its width is about 12 m (estimated on the photos, +-2 m).
+  {
+    const w = elevation(k, ring[8], ring[7], level), s0 = w.L - 12, cols = [1.5, 4.5, 7.5, 10.5].map(c => s0 + c), floors = [5.4, 9.4, 13.4, 17.4]
+    const list = floors.flatMap(h => cols.map(c => [c - .65, c + .65, h, h + 1.7])), shops = cols.map(c => [c - 1.15, c + 1.15, .25, 3.7])
+    w.pierced('salmon', s0, w.L, 0, H, [...list, ...shops], .04)
+    for (const [a, b, h0, h1] of list) {
+      w.rect('glass', a, b, h0, h1, .06); w.rect('frame', (a + b) / 2 - .03, (a + b) / 2 + .03, h0, h1, .07)
+      w.box('stone', a - .08, b + .08, h0 - .1, h0, .04, .12)
+      if (h0 > 6 && h0 < 17.5 && !mobile) {
+        w.box('stone', a - .35, b + .35, h0 - .12, h0 - .02, .04, .95); w.box('frame', a - .35, b + .35, h0 - .02, h0 + .95, .9, .94)
+        for (const side of [a - .35, b + .35 - .04]) w.box('frame', side, side + .04, h0 - .02, h0 + .95, .04, .94)
+      }
+    }
+    for (const [a, b, h0, h1] of shops) { w.rect('glass', a, b, h0, h1, .06); w.box('stone', a - .3, a - .1, 0, 4.1, .04, .16) }
+    w.box('stone', s0, w.L, 4.1, 4.5, .04, .2); w.box('stone', s0, w.L, H - .5, H, .04, .45)
+  }
 
   // plain fronts: ground floor and four storeys of windows
   const rows = [1.2, 5.2, 8.6, 12.1, 15.6]
-  const plain: [number, number, number, number][] = [[5, 6, 2.2, 0], [6, 7, 1.5, 0], [7, 8, 1.5, 0], [8, 9, 3, 3], [9, 0, 1.6, 1.6], [0, 1, 1.6, 1.6], [1, 2, 0, 0]]
+  const plain: [number, number, number, number][] = [[6, 7, 1.5, 0], [7, 8, 12.6, 1.5], [8, 9, 3, 3], [9, 0, 1.6, 1.6], [0, 1, 1.6, 1.6], [1, 2, 0, 0]]
   for (const [i, j, from, to] of plain) {
     const a = ring[i], b = ring[j]
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue
@@ -259,7 +314,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
   for (const [r, hole] of [[ring, false], [court, true]] as [P2[], boolean][]) {
     if (hole) continue
     // The two fronts on the square have the moulded cornice of their own.
-    r.forEach((a, i) => { if (i !== 3 && i !== 4) ledge(a, r[(i + 1) % r.length]) })
+    r.forEach((a, i) => { if (i !== 3 && i !== 4 && i !== 5) ledge(a, r[(i + 1) % r.length]) })
   }
   k.cap('roofgrey', ring, roof, [court, shaft, ...lows.map(l => l.ring)])
   for (const low of lows) {
@@ -290,10 +345,10 @@ function build(ground: Ground, _: unknown, mobile = false) {
   for (const [u0, u1, v0b, v1b, h] of [[-20, -8, -3, 9, 3.4]] as number[][])
     obstacles.push({ ring: [f.p2(u0, v0b), f.p2(u0, v1b), f.p2(u1, v1b), f.p2(u1, v0b)], top: roof + h })
   const object = k.build({
-    plaster: paint(0xd6cdb9), ashlar: paint(0xd9d2c4, 'smooth'), stone: paint(0xd2cec6, 'smooth'), lava: paint(0x58575c, 'smooth'), granite: paint(0x5c5a5a, 'smooth'), glass: paint(0x4a5a68, 'smooth'),
+    plaster: paint(0xd6cdb9), ashlar: paint(0xd9c1b4, 'smooth'), salmon: paint(0xdb9c7c), stone: paint(0xd2cec6, 'smooth'), lava: paint(0x58575c, 'smooth'), granite: paint(0x5c5a5a, 'smooth'), glass: paint(0x4a5a68, 'smooth'),
     frame: paint(0x33353a, 'smooth'), white: paint(0xd9d3c4, 'smooth'), metal: paint(0x6d7278, 'smooth'), roofgrey: paint(0x9a9892, 'smooth'), ceiling: paint(0x9b8874, 'smooth'),
     tiles: paint(0xcfa68a, 'roof'),
-    slabs: Object.assign(paint(0xf0f0f2, 'smooth'), { map: diamonds() }),
+    slabs: Object.assign(paint(0xf3e4dc, 'smooth'), { map: diamonds() }),
   })
   lay(object, level + SLABS)
   return { object, obstacles }
