@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
 import { launch, launchProfile } from './browser.mjs'
-import { fakeCamera, frame } from '../tests/fotocamera-browser.mjs'
+import { fakeCamera, frame, withExif } from '../tests/fotocamera-browser.mjs'
 
 const host = await preview({
   base: '/',
@@ -45,36 +45,6 @@ async function home(page) {
   assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/Cosenza3d/issues')
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
-}
-
-// Small, fictitious EXIF fixture with a rotated photo, date, GPS, azimuth and author.
-function withExif(jpeg) {
-  const tiff = Buffer.alloc(258)
-  tiff.write('II', 0)
-  tiff.writeUInt16LE(42, 2)
-  tiff.writeUInt32LE(8, 4)
-  function ifd(offset, entries) {
-    tiff.writeUInt16LE(entries.length, offset)
-    entries.forEach(([tag, type, count, value], i) => {
-      const at = offset + 2 + i * 12
-      tiff.writeUInt16LE(tag, at)
-      tiff.writeUInt16LE(type, at + 2)
-      tiff.writeUInt32LE(count, at + 4)
-      tiff.writeUInt32LE(value, at + 8)
-    })
-  }
-  ifd(8, [[0x112, 3, 1, 6], [0x13b, 2, 17, 178], [0x8769, 4, 1, 62], [0x8825, 4, 1, 80]])
-  ifd(62, [[0x9003, 2, 20, 158]])
-  ifd(80, [[1, 2, 2, 78], [2, 5, 3, 202], [3, 2, 2, 69], [4, 5, 3, 226], [16, 2, 2, 77], [17, 5, 1, 250]])
-  tiff.write('2025:06:07 14:32:10\0', 158)
-  tiff.write('Artista di prova\0', 178)
-  const rationals = [39, 1, 18, 1, 30, 1, 16, 1, 15, 1, 0, 1, 1234, 10]
-  rationals.forEach((value, i) => tiff.writeUInt32LE(value, 202 + 4 * i))
-  const app = Buffer.concat([Buffer.from('Exif\0\0'), tiff])
-  const header = Buffer.alloc(4)
-  header.writeUInt16BE(0xffe1, 0)
-  header.writeUInt16BE(app.length + 2, 2)
-  return Buffer.concat([jpeg.subarray(0, 2), header, app, jpeg.subarray(2)])
 }
 
 async function legacyAddresses(page) {
@@ -459,33 +429,36 @@ async function photoWalk(page, mobile) {
   assert.equal(await page.locator('#photo-account').isVisible(), false)
   const image = await page.evaluate(fakeCamera, true)
   await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').waitFor()
-  await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-    { absolute: true, alpha: 90, beta: 100, gamma: 0 })))
-  await page.locator('#shutter').click()
-  await page.locator('#camera-count', { hasText: '1 foto in bozza' }).waitFor()
-  await page.keyboard.press('Escape')
-  await page.locator('#strip img').waitFor()
+  await page.locator('#capture-status', { hasText: 'Accesso alla posizione negato' }).waitFor()
+  await page.locator('#allow-location:enabled').waitFor()
+  assert.equal(await page.locator('#strip img').count(), 0)
   assert.equal(await page.evaluate(() => window.fakeCamera.active), false)
-  await page.locator('#discard').click()
-  await page.locator('button[value=discard]').click()
-  await page.locator('#pick-photos:enabled').waitFor()
   await page.evaluate(() => {
+    window.watches = 0
     navigator.geolocation.watchPosition = success => {
-      window.fix = accuracy => success({ timestamp: Date.now(), coords: { latitude: 39.30224, longitude: 16.25223, accuracy } })
-      return 42
+      window.fix = (accuracy, age = 0) => success({ timestamp: Date.now() - age, coords: { latitude: 39.30224, longitude: 16.25223, accuracy } })
+      return ++window.watches
     }
     navigator.geolocation.clearWatch = () => { window.fix = null }
   })
   await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').waitFor()
+  await page.locator('#camera[open]').waitFor()
+  await page.locator('#camera-tip', { hasText: 'In attesa del GPS' }).waitFor()
+  await page.evaluate(() => window.fix(1, 13_000))
+  assert.ok(await page.locator('#shutter').isDisabled())
   for (const [i, alpha, beta] of [[1, 90, 100], [2, 120, 80]]) {
+    if (i === 2) {
+      await page.evaluate(() => window.fix(1, 11_900))
+      await page.waitForFunction(() => window.watches === 2)
+      assert.ok(await page.locator('#shutter').isDisabled())
+    }
     if (mobile && i === 2) await page.setViewportSize({ width: 844, height: 390 })
     await frame(page, i)
     await page.evaluate(({ i, alpha, beta }) => {
       window.fix(i + 2)
       window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { absolute: true, alpha, beta, gamma: 0 }))
     }, { i, alpha, beta })
+    await page.locator('#shutter:enabled').waitFor()
     if (mobile) await page.locator('#shutter').tap()
     else await page.keyboard.press('Space')
     await page.locator('#camera-count', { hasText: i + ' foto in bozza' }).waitFor()
@@ -514,28 +487,14 @@ async function photoWalk(page, mobile) {
   await page.locator('#pick-photos:enabled').waitFor()
   const jpeg = Buffer.from(image, 'base64')
   const one = { name: 'uno.jpg', mimeType: 'image/jpeg', buffer: jpeg }
-  await page.locator('#gallery').setInputFiles([one, { ...one, name: 'copia.jpg' }, { ...one, name: 'due.jpg', buffer: withExif(jpeg) }])
+  const tagged = { ...one, name: 'due.jpg', buffer: withExif(jpeg, '2025:06:07 14:32:10', true) }
+  await page.locator('#gallery').setInputFiles([one, tagged, { ...tagged, name: 'copia.jpg' }])
   await page.locator('#capture-status', { hasText: 'già presente' }).waitFor()
-  assert.match(await page.locator('#group-label').textContent(), /Serie 2 di 2/)
-  assert.equal(await page.locator('#capture-title').textContent(), 'Dove hai scattato?')
+  assert.match(await page.locator('#capture-status').textContent(), /2 foto escluse.*coordinate GPS/)
+  assert.equal(await page.locator('#capture-title').textContent(), 'Le tue foto')
   await page.reload()
   await page.locator('#photo-map[data-ready]').waitFor()
-  await page.locator('#next').click()
-  const map = page.locator('#photo-map')
-  await map.scrollIntoViewIfNeeded()
-  const [x, y] = await map.evaluate(canvas => {
-    const r = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d')
-    for (let y = canvas.height * .4; y < canvas.height * .7; y += 6) {
-      for (let x = canvas.width * .3; x < canvas.width * .7; x += 6) {
-        const pixels = ctx.getImageData(x - 4, y - 4, 9, 9).data
-        if (pixels.every((v, i) => v === [194, 204, 199, 255][i % 4])) return [r.x + x * r.width / canvas.width, r.y + y * r.height / canvas.height]
-      }
-    }
-    throw new Error('Nessuna sagoma visibile')
-  })
-  if (mobile) await page.touchscreen.tap(x, y)
-  else await page.mouse.click(x, y)
-  await page.locator('#tip', { hasText: 'Palazzo selezionato' }).waitFor()
+  assert.equal(await page.locator('#strip img').count(), 1)
   await noOverflow(page)
   if (mobile) {
     await page.setViewportSize({ width: 844, height: 390 })
@@ -548,11 +507,11 @@ async function photoWalk(page, mobile) {
   await page.locator('#send').click()
   const zip = unzipSync(await readFile(await (await pending).path()))
   const entries = Object.keys(zip).filter(name => name.endsWith('serie.json')).map(name => JSON.parse(strFromU8(zip[name])))
-  assert.equal(entries.length, 2)
+  assert.equal(entries.length, 1)
   assert.equal(entries[0].foto[0].scattata_il, '2025-06-07')
   assert.equal(entries[0].foto[0].direzione, 123.4)
-  assert.ok(entries[1].edificio)
-  assert.equal(entries[1].foto[0].scattata_il, undefined)
+  assert.equal(entries[0].foto[0].gps_origine, 'foto')
+  assert.equal(entries[0].foto[0].longitudine, 16.25)
   for (const series of entries) {
     const file = zip[series.id + '/' + series.foto[0].file]
     assert.ok(file && !Buffer.from(file).includes('Exif'))

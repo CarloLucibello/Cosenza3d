@@ -106,15 +106,19 @@ Le tue foto di palazzi, strade e piazze ci aiutano a ricostruire Cosenza in 3D. 
 
 Con **Torna al gioco** in alto riprendi il volo o la passeggiata dalla stessa inquadratura. Ritrovi anche l’ora, le etichette e i metri percorsi a piedi. Puoi tornare prima di inviare le foto o dopo la conferma.
 
-Tocca **Fotografa** e premi il pulsante bianco per ogni scatto. Basta una foto, ma puoi farne altre senza chiudere la fotocamera. Il contatore e la miniatura si aggiornano a ogni foto salvata. Con **Fine** rivedi le foto e puoi togliere quelle da scartare. Con **Scatta ancora** continui la stessa serie.
+**Ogni foto deve avere le coordinate GPS.** Tocca **Fotografa**, consenti l’accesso alla fotocamera e alla posizione e aspetta che si attivi il pulsante bianco. Se il segnale si perde, il pulsante si riattiva appena il telefono ritrova la posizione.
 
-Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+Se hai negato il permesso, tocca **Consenti l’accesso alla posizione**. Se Safari ha bloccato la richiesta, apri **Come riattivare la posizione su iPhone** e segui le indicazioni. Se l’avviso rimane, verifica che Safari possa usare [Localizzazione su iPhone](https://support.apple.com/it-it/102647) e tocca **Ricarica e riprova**. Le foto restano in bozza.
+
+Basta una foto, ma puoi farne altre senza chiudere la fotocamera. Il contatore e la miniatura si aggiornano a ogni foto salvata. Con **Fine** rivedi le foto e puoi togliere quelle da scartare. Con **Scatta ancora** continui la stessa serie.
+
+Con **Carica dalla galleria** scegli gli originali con la posizione salvata. Il sito importa solo le foto con GPS e le raggruppa per data, ora e luogo. Se una vecchia bozza contiene foto senza GPS, rimuovile prima di inviarla. Se l’invio era già iniziato, scarta la bozza e prepara una nuova serie.
 
 Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 
-Sotto i comandi per le foto, in **Mappatura fotografica**, trovi la mappa e la scheda dell’edificio scelto. Tocca **Come leggere la mappa** per capire i colori.
+Sotto i comandi per le foto, in **Mappatura fotografica**, tocca un edificio per vedere quali foto mancano. La mappa serve per consultare le schede e lascia invariate le coordinate degli scatti. Tocca **Come leggere la mappa** per capire i colori.
 
-Se una serie è senza posizione, premi **Scegli il palazzo sulla mappa** e tocca la sagoma di un edificio visibile nelle foto. Se più serie mostrano lo stesso edificio, dopo la prima scelta puoi usare **Stesso palazzo per tutte**. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
+Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
 
 Puoi inviare le foto anche con i dati mobili. Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
 

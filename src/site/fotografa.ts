@@ -4,11 +4,12 @@ import type { NewShot } from './bozza-foto.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { acceptedTerms, acceptTerms, creditName, downloadCollection, sendCollection } from './invio-serie.ts'
+import { coordinates } from './gps.ts'
 import { gameHref, readReference, readView, rememberPhotos, verificationHref } from './links.ts'
 import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
-import { bytes, consentFor, drafts, maxBytes, maxShots, newConsent, regroup, type Collection, type Fix, type Series, type Shot } from './serie.ts'
+import { bytes, consentFor, drafts, maxBytes, maxShots, newConsent, regroup, shotPosition, type Collection, type Fix, type Series, type Shot } from './serie.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const button = (id: string) => el<HTMLButtonElement>(id)
@@ -20,11 +21,14 @@ const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorEl
 const strip = el('strip')
 const mapHint = el('map-hint')
 const status = el('capture-status')
+const allowLocation = button('allow-location'), locationHelp = el<HTMLDetailsElement>('location-help')
 const fragment = new URLSearchParams(location.hash.slice(1))
 const fromApp = fragment.get('ios') === '1'
 const address = fromApp || fragment.has('view') ? fragment : new URLSearchParams(location.search)
 const view = readView(address)
 const invitation = address.get('verifica')?.slice(0, 140)
+const retryLocation: { series?: string } | undefined = history.state?.retryLocation
+if (retryLocation) history.replaceState(null, '')
 
 if (view) {
   const game = el<HTMLAnchorElement>('photo-game')
@@ -42,16 +46,16 @@ if (view) {
 
 const urls = new Map<string, string>()
 let selection: string | undefined
-let index = 0, busy = true, locating = false, asked = false
+let index = 0, busy = true, asked = false
 let map: Awaited<ReturnType<typeof photoMap>> | undefined
 let session: Session | null = null
 let accepted = new Set<string>()
 let photos = new Map<string, PreparedPhoto>()
 let draft = newCollection(invitation)
-let gps: Fix | undefined, watch: number | undefined
+let watch: number | undefined
 let pending = Promise.resolve()
 let mapLoading: Promise<unknown> = Promise.resolve()
-let offer: string | undefined
+let referredBuilding: string | undefined
 let sector: Sector | undefined
 let street: string | undefined
 let receipt: { count: number; codes: string[] } | undefined
@@ -63,6 +67,8 @@ function message(text = '', error = false) {
   accept.removeAttribute('aria-invalid')
   status.textContent = text
   status.dataset.error = String(error)
+  el('location-access').hidden = true
+  locationHelp.open = false
 }
 function failure(error: unknown) {
   message(error instanceof Error ? error.message : 'Operazione non riuscita. Riprova.', true)
@@ -83,14 +89,8 @@ function reference(series: Series) {
     if (p?.gps && point) return { gps: p.gps, direction: p.direction, point }
   }
 }
-function unlocated(series: Series) { return !series.building && !reference(series) }
-function nextUnlocated() {
-  const count = draft.groups.length
-  for (let step = 1; step < count; step++) {
-    const i = (index + step) % count
-    if (unlocated(draft.groups[i])) return i
-  }
-  return -1
+function missingGps(series: Series) {
+  return series.shots.some(s => !shotPosition(photos.get(s.id)))
 }
 function total() { return draft.groups.reduce((n, series) => n + series.shots.length, 0) }
 function where(series: Series) {
@@ -99,7 +99,9 @@ function where(series: Series) {
   return whereIs(map.atlas, { building: series.building, point, hint: draft.hint })
 }
 function showGroup(i: number) {
+  if (asked) stopGps()
   index = i
+  selection = undefined
   message()
   render()
   const series = group()
@@ -211,7 +213,7 @@ function areaNeeds({ x, z, width, depth, visteDaTerra }: Sector) {
   const count = map!.atlas.places.filter(p => p.manca && !p.puntoIndicativo && p.punto
     && Math.abs(p.punto[0] - x) < width / 2 && Math.abs(p.punto[1] - z) < depth / 2).length
   const views = visteDaTerra === undefined ? '' : visteDaTerra + (visteDaTerra === 1 ? ' riferimento da terra. ' : ' riferimenti da terra. ')
-  const missing = count ? count + (count === 1 ? ' luogo da documentare.' : ' luoghi da documentare.') : 'Tocca un palazzo per sceglierlo.'
+  const missing = count ? count + (count === 1 ? ' luogo da documentare.' : ' luoghi da documentare.') : 'Tocca un palazzo per vedere quali foto mancano.'
   return views + missing
 }
 
@@ -229,8 +231,8 @@ function render() {
   const invited = draft.walk !== undefined
   const galleryDraft = hasPhotos && current.mode === 'galleria'
   const count = current?.shots.length ?? 0
-  const missing = hasPhotos && unlocated(current)
-  const label = current ? current.building : selection
+  const missing = hasPhotos ? draft.groups.findIndex(missingGps) : -1
+  const label = selection
   const totalGroups = draft.groups.length
   const photoCount = total()
   el('controls').dataset.state = receipt ? 'thanks' : ''
@@ -243,33 +245,30 @@ function render() {
   el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
   camera.hidden = galleryDraft
+  el('gps-required').hidden = hasPhotos
   gallery.hidden = invited || (hasPhotos && !galleryDraft)
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
   camera.querySelector('span')!.textContent = hasPhotos ? 'Scatta ancora' : invited ? 'Fotografa per la verifica' : 'Fotografa'
   el('kicker').textContent = invited ? 'Cosenza · Verifica privata'
     : hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
-  el('capture-title').textContent = locked ? 'Bozza privata' : missing ? 'Dove hai scattato?'
+  el('capture-title').textContent = locked ? 'Bozza privata'
     : hasPhotos ? 'Le tue foto' : invited ? 'Seconda passeggiata' : 'Fotografa la città'
   el('photo-tips').hidden = locked || hasPhotos || invited
   el('walk-tips').hidden = locked || hasPhotos || !invited
   el('again').textContent = invited ? 'Altra serie di verifica' : 'Fotografa ancora'
+  el('tip').dataset.error = String(missing >= 0)
   el('tip').textContent = locked ? 'Accedi con lo stesso account per riprendere la bozza.'
-    : !hasPhotos ? ''
-    : missing ? 'Tocca sulla mappa un palazzo che si vede nelle foto.'
-    : label ? 'Palazzo selezionato sulla mappa.' : 'Controlla la zona. Tocca la sagoma per indicare il palazzo.'
+    : missing < 0 ? ''
+    : frozen ? 'Questa bozza contiene foto senza GPS. Scartala e prepara un nuovo invio con foto geolocalizzate.'
+    : 'Rimuovi le foto senza GPS' + (totalGroups > 1 ? ' dalla serie ' + (missing + 1) : '') + ' per continuare.'
   map?.select(locked ? undefined : label)
   renderCard(locked ? undefined : label, hasPhotos)
   renderStreets(!invited && !locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
   el('unselect').hidden = !label || frozen || locked || !!receipt
   mapHint.hidden = locked || frozen || !!receipt || !el('place-card').hidden
-  mapHint.dataset.required = String(missing)
-  mapHint.textContent = missing && totalGroups > 1 ? 'Serie ' + (index + 1) + ' di ' + totalGroups + ' · Tocca un palazzo visibile in questa serie.'
-    : hasPhotos ? 'Tocca un palazzo che si vede nelle foto.'
-    : 'Tocca un edificio o un pallino per vedere quali foto mancano.'
+  mapHint.textContent = 'Tocca un edificio o un pallino per vedere quali foto mancano.'
   button('unselect').disabled = busy
-  button('same').hidden = !(missing && offer && !frozen)
-  button('same').disabled = busy
   if (hasPhotos) {
     button('previous').hidden = button('next').hidden = totalGroups < 2
     button('previous').disabled = busy || !index
@@ -290,6 +289,12 @@ function render() {
       cross.textContent = '×'
       cross.hidden = frozen
       item.append(image, cross)
+      if (!shotPosition(photos.get(id))) {
+        const warning = document.createElement('small')
+        warning.textContent = 'Senza GPS'
+        item.append(warning)
+        item.setAttribute('aria-label', item.getAttribute('aria-label') + ' senza GPS')
+      }
       item.onclick = () => void remove(id)
       strip.append(item)
     })
@@ -297,6 +302,8 @@ function render() {
   el('discard').hidden = locked || !current
   button('discard').disabled = busy
   el('submission').hidden = !hasPhotos
+  allowLocation.disabled = button('retry-location').disabled = busy
+  button('locate').disabled = busy || !map
   credit.hidden = !session || !draft.credit || locked
   credit.textContent = credit.hidden ? '' : 'Firma: ' + draft.credit
   const consent = collectionEnabled ? consentFor(draft) : 'zip'
@@ -310,9 +317,8 @@ function render() {
   }
   el('accept-terms').hidden = !collectionEnabled || !session || frozen || known
   accept.disabled = busy
-  send.disabled = busy || !hasPhotos
-  send.textContent = hasPhotos && draft.groups.some(unlocated) ? 'Scegli il palazzo sulla mappa'
-    : !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
+  send.disabled = busy || !hasPhotos || missing >= 0
+  send.textContent = !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
     : frozen ? 'Riprendi invio' : 'Invia ' + photoCount + ' foto'
 }
 function needsConsent() {
@@ -325,13 +331,14 @@ function revoke(id: string) {
   photos.delete(id)
 }
 async function clear() {
+  if (asked) stopGps()
   await pending.catch(() => {})
   await drafts.discard(draft.id)
   photos.forEach((_, id) => revoke(id))
   draft = newCollection(draft.walk)
   accept.checked = false
   index = 0
-  selection = offer = undefined
+  selection = referredBuilding = undefined
 }
 async function remove(id: string) {
   const current = group()
@@ -354,81 +361,64 @@ async function remove(id: string) {
   } finally { busy = false; render() }
 }
 
-async function choose(id?: string) {
+function inspectBuilding(id?: string) {
   if (!mutable()) return
-  const current = group()
-  message()
-  if (!current) {
-    selection = id
-    render()
-    return
-  }
-  const asking = !!id && unlocated(current)
-  const previous = current.building, previousSave = pending
-  // Show the confirmation only after a reload can recover the choice.
-  busy = true
+  selection = id
   render()
-  current.building = id
-  try { await save() }
-  catch (error) {
-    current.building = previous
-    pending = previousSave
-    failure(error)
-  } finally { busy = false }
-  const next = asking && current.building ? nextUnlocated() : -1
-  if (next >= 0) {
-    offer = id
-    showGroup(next)
-    el('groups').scrollIntoView({ block: 'center' })
-  } else {
-    render()
-    if (asking && current.building) el('submission').scrollIntoView({ block: 'center' })
-  }
-}
-function sameBuilding() {
-  if (!offer || !mutable()) return
-  for (const series of draft.groups) if (unlocated(series)) series.building = offer
-  offer = undefined
-  void save().catch(failure)
-  message()
-  render()
-  el('submission').scrollIntoView({ block: 'center' })
 }
 
-function locationFix() { return gps && Date.now() - gps.timestamp < 12_000 ? gps : undefined }
-function locate(follow: boolean, ask = false) {
-  if (ask) asked = true
+function showMap() {
+  el('photo-map').focus({ preventScroll: true })
+  mapHint.scrollIntoView({ block: 'start' })
+}
+function locate(source: 'map' | 'retry' | 'auto' | { update: (fix: Fix) => void; denied: () => void }) {
+  stopGps()
+  const capture = typeof source === 'object' ? source : undefined
   if (!navigator.geolocation) {
-    if (asked) message('GPS non disponibile. Scegli il palazzo sulla mappa.')
-    asked = false
+    message('GPS non disponibile in questo browser.', true)
+    capture?.denied()
     return
   }
-  locating = follow
-  if (watch !== undefined) {
-    if (follow && locationFix()) {
-      if (!map?.locate(gps!, true)) message('Sei fuori dall’area della città.')
-      locating = asked = false
-    }
-    return
-  }
-  watch = navigator.geolocation.watchPosition(p => {
+  let follow = !capture || !group()
+  asked = source === 'map' || source === 'retry'
+  if (asked) message('Cerco la tua posizione…')
+  const id = navigator.geolocation.watchPosition(p => {
+    if (watch !== id) return
     const { latitude, longitude, accuracy } = p.coords
-    gps = { latitude, longitude, accuracy, timestamp: p.timestamp }
-    const inside = map?.locate(gps, locating)
-    if (locating) message(inside ? '' : 'Sei fuori dall’area della città. Scegli il palazzo sulla mappa.')
-    locating = asked = false
+    const point = coordinates(latitude, longitude)
+    if (!point) return
+    capture?.update({ ...point, accuracy, timestamp: p.timestamp })
+    const inside = map?.locate(point, follow)
+    follow = false
+    if (!asked) return
+    asked = false
+    if (source === 'retry' && !camera.hidden) {
+      message('Posizione disponibile. Ora puoi scattare.')
+      camera.focus()
+    } else {
+      message(inside ? '' : 'Sei fuori dall’area della città.')
+      if (inside && !busy) showMap()
+    }
   }, error => {
-    // A timeout or a missing fix is passing: the watch goes on and the next position arrives by itself.
-    const denied = error.code === 1
-    if (denied) stopGps()
-    if (asked) message((denied ? 'Accesso alla posizione negato.' : 'Posizione non disponibile.') + ' Puoi scegliere il palazzo sulla mappa.')
-    if (denied) locating = asked = false
+    if (watch !== id) return
+    // A transient error leaves the watch active for the next reading.
+    if (error.code !== 1) {
+      if (asked) message('Posizione non disponibile. Riprova all’aperto.')
+      return
+    }
+    stopGps()
+    if (source === 'auto') return
+    capture?.denied()
+    message('Accesso alla posizione negato. Per scattare, abilitalo nelle impostazioni del sito.', true)
+    el('location-access').hidden = false
+    status.scrollIntoView({ block: 'start' })
   }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 12_000 })
+  watch = id
 }
 function stopGps() {
   if (watch !== undefined) navigator.geolocation.clearWatch(watch)
   watch = undefined
-  gps = undefined
+  asked = false
 }
 
 async function add(file: File, live?: Capture) {
@@ -446,24 +436,23 @@ async function add(file: File, live?: Capture) {
     photo.instant = live.instant
     if (live.lensKey) photo.lens = { key: live.lensKey }
     photo.date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date(live.instant))
-    photo.gps = live.fix ? { latitude: live.fix.latitude, longitude: live.fix.longitude } : null
+    photo.gps = { latitude: live.fix.latitude, longitude: live.fix.longitude }
     photo.direction = live.direction
     photo.north = ''
   }
-  const shot: Shot = { id: crypto.randomUUID(), fingerprint, pitch: live?.pitch, accuracy: live?.fix?.accuracy }
+  const shot: Shot = { id: crypto.randomUUID(), fingerprint, pitch: live?.pitch, accuracy: live?.fix.accuracy }
   const previous = draft.groups, previousSave = pending
   photos.set(shot.id, photo)
   if (live) {
     const current: Series = group() ?? {
-      id: crypto.randomUUID(), shots: [], building: selection,
+      id: crypto.randomUUID(), shots: [], building: referredBuilding,
       ...(draft.walk === undefined ? { mode: 'libera' } : { mode: 'strada', checkOnly: true }),
     }
     draft.groups = [{ ...current, shots: [...current.shots, shot] }]
   } else {
     // Regrouping keeps what was already chosen for the series that survive.
     draft.groups = regroup(previous, shot, photos)
-    const target = draft.groups.length === 1 ? draft.groups[0] : draft.groups.find(unlocated)
-    if (target && !target.building) target.building = selection
+    if (draft.groups.length === 1) draft.groups[0].building ??= referredBuilding
   }
   for (const series of draft.groups) {
     if (series.mode === 'strada' || series.building) continue
@@ -492,15 +481,19 @@ async function take() {
   busy = true
   message()
   render()
+  stopGps()
   try {
-    locate(!selection && !group())
-    const notice = await openCamera({ fix: locationFix, stopGps, draft: cameraDraft, save: live => add(live.file, live) })
-    if (notice) message(notice, true)
+    const notice = await openCamera({
+      startGps: (update, denied) => locate({ update, denied }), stopGps,
+      draft: cameraDraft, save: live => add(live.file, live),
+    })
+    if (notice && el('location-access').hidden) message(notice, true)
   } catch (error) { failure(error) }
   finally {
     busy = false
-    render()
     const current = group()
+    if (current) selection = undefined
+    render()
     if (current) map?.focus(reference(current)?.gps)
   }
 }
@@ -539,8 +532,8 @@ async function importPhotos(files: File[]) {
     release()
     busy = false
     input.value = ''
-    showGroup(Math.max(0, draft.groups.findIndex(unlocated)))
-    if (errors.length) message(errors.length + ' problemi · ' + [...new Set(errors)].slice(0, 3).join(' '), true)
+    showGroup(0)
+    if (errors.length) message(errors.length + (errors.length === 1 ? ' foto esclusa. ' : ' foto escluse. ') + [...new Set(errors)].slice(0, 3).join(' '), true)
   }
 }
 
@@ -563,13 +556,7 @@ function thank(count: number, codes: string[], checkOnly: boolean) {
 }
 async function submit() {
   if (busy || !group() || !allowed()) return
-  const missing = draft.groups.findIndex(unlocated)
-  if (missing >= 0) {
-    showGroup(missing)
-    el('photo-map').focus({ preventScroll: true })
-    mapHint.scrollIntoView({ block: 'start' })
-    return
-  }
+  if (draft.groups.some(missingGps)) return
   if (needsConsent()) {
     message('Per inviare le foto, leggi e accetta le condizioni.', true)
     accept.setAttribute('aria-invalid', 'true')
@@ -653,7 +640,7 @@ function applyAddress() {
   if (draft.walk !== undefined) {
     const point = map!.centerOf(draft.walk)
     if (point) map!.showPoint(point.x, point.z)
-    else message('Palazzo di partenza non trovato. Sceglilo sulla mappa. Le foto restano riservate alla verifica.')
+    else message('Palazzo di partenza non trovato. Le foto restano riservate alla verifica.')
     return true
   }
   const shot = readReference(address, 'scatto')
@@ -664,7 +651,7 @@ function applyAddress() {
     const place = map!.showPlace(ref)
     const outlines = place && refersToOneBuilding(place) ? map!.buildingsOf(place.id) : []
     draft.hint = place?.id
-    if (outlines.length === 1) selection = outlines[0]
+    if (outlines.length === 1) selection = referredBuilding = outlines[0]
   }
   const found = !!sector || !!draft.hint
   if (!found && view) map!.showPoint(view[0], view[2])
@@ -676,9 +663,14 @@ async function start() {
     message('Per scattare e preparare le foto apri il sito in HTTPS o su localhost.', true)
     return
   }
-  el('locate').onclick = () => locate(true, true)
-  el('unselect').onclick = () => choose()
-  button('same').onclick = sameBuilding
+  allowLocation.onclick = () => locate('retry')
+  el('locate').onclick = () => locate('map')
+  button('retry-location').onclick = () => {
+    // WebKit can keep returning the old denial until the page reloads.
+    history.replaceState({ retryLocation: { series: group()?.id } }, '')
+    location.reload()
+  }
+  el('unselect').onclick = () => inspectBuilding()
   button('again').onclick = again
   camera.onclick = () => void take()
   gallery.onclick = () => input.click()
@@ -715,6 +707,7 @@ async function start() {
   if (saved) {
     draft = saved.draft
     photos = saved.photos
+    if (retryLocation) index = Math.max(0, draft.groups.findIndex(series => series.id === retryLocation.series))
     if (resume && allowed() && draft.walk !== undefined) {
       history.replaceState(null, '', verificationHref(draft.walk))
     }
@@ -730,22 +723,23 @@ async function start() {
   }
   const place = readReference(address)
   if (draft.walk === undefined && !group() && place && !place.startsWith('settore-')) draft.hint = place
-  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose, inspectPlaces).then(loaded => { map = loaded })
+  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), inspectBuilding, inspectPlaces).then(loaded => { map = loaded })
   mapLoading = opening.catch(() => {})
   busy = false
   render()
   try {
     await opening
     render()
-    if (allowed() && group()) map!.focus(reference(group()!)?.gps)
+    if (allowed() && retryLocation) locate('retry')
+    else if (allowed() && group()) map!.focus(reference(group()!)?.gps)
     else if (!group()) {
       if (applyAddress()) render()
       else if (navigator.permissions) {
         const permission = await navigator.permissions.query({ name: 'geolocation' }).catch(() => null)
-        if (permission?.state === 'granted') locate(true)
+        if (permission?.state === 'granted' && !busy && watch === undefined) locate('auto')
       }
     }
-  } catch { message('Mappa non disponibile. Ricarica la pagina per scegliere il palazzo.', true) }
+  } catch { message('Mappa non disponibile. Ricarica la pagina per riprovare.', true) }
 }
 
 void start().catch(() => message('Impossibile aprire la bozza. Controlla lo spazio nel browser e ricarica la pagina.', true))

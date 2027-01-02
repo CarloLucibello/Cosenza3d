@@ -305,6 +305,21 @@ test('la serie accetta una sola foto, valida modo e metadati prima del database'
   assert.deepEqual(await data.server('select riferimento from contributi where id = $1', [placed.id]), [{ riferimento: 'settore-d1' }])
 })
 
+test('ogni foto richiede coordinate GPS valide anche con un edificio o un altro scatto già localizzato', async () => {
+  const missing = { latitudine: null, longitudine: null, gps_origine: null }
+  for (const invalid of [missing, { longitudine: null }, { latitudine: 91 }, { longitudine: -181 },
+    { latitudine: 0, longitudine: 0 }, { gps_origine: null }, { gps_origine: 'manuale' }, { gps_origine: 'attuale' }]) {
+    const series = { ...withSeries(2), modo: 'galleria' }
+    Object.assign(series.foto[1], invalid)
+    assert.equal((await send(series, { user: anna, path: '/rilievo' })).status, 400)
+  }
+  const legacy = withPhoto()
+  Object.assign(legacy.foto, missing)
+  assert.equal((await send(legacy, { user: anna })).status, 400)
+  assert.equal((await send({ ...withSeries(), modo: 'libera' }, { user: anna, path: '/rilievo' })).status, 400)
+  assert.equal((await send({ ...withSeries(), modo: 'galleria' }, { user: anna, path: '/rilievo' })).status, 200)
+})
+
 test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', async () => {
   const survey = withSurvey()
   survey.foto[0].scattata_il = ''
@@ -462,7 +477,7 @@ test('i rilievi scaduti con possibili copie in archivio restano individuabili pe
 
 const withSingleFile = (count = 1) => {
   const series = withSeries(count)
-  series.foto = series.foto.map(({ byte_revisione, ...file }) => ({ ...file, formato: 'jpg', byte_originale: review.length }))
+  series.foto = series.foto.map(({ byte_revisione, ...file }) => ({ ...file, gps_origine: 'attuale', formato: 'jpg', byte_originale: review.length }))
   return series
 }
 async function archiveShots(series, shots = series.foto) {

@@ -89,6 +89,8 @@ export async function preparePhoto(file: File, originalBytes: ArrayBuffer, previ
   }
   const format = tags.file?.FileType?.value
   if (!format || !['jpeg', 'png', 'webp', 'heic', 'avif'].includes(format)) throw new Error(formatError)
+  const position = coordinates(tags.gps?.Latitude, tags.gps?.Longitude)
+  if (!position) throw new Error('Mancano le coordinate GPS. Scegli gli originali con la posizione salvata.')
   const rational = tags.exif?.GPSImgDirection?.value
   const angle = rational ? rational[0] / rational[1] : NaN
   const ref = tags.exif?.GPSImgDirectionRef?.value[0]
@@ -111,6 +113,6 @@ export async function preparePhoto(file: File, originalBytes: ArrayBuffer, previ
     date, localTime, instant: Number.isFinite(stamp) ? new Date(stamp).toISOString() : undefined,
     direction: angle >= 0 && angle <= 360 ? Math.round(angle * 10) % 3600 / 10 : null,
     north: ref === 'M' || ref === 'T' ? ref : '',
-    gps: coordinates(tags.gps?.Latitude, tags.gps?.Longitude),
+    gps: position,
   }
 }

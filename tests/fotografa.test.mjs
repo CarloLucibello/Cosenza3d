@@ -13,7 +13,7 @@ const gps = { latitude: 39.30224, longitude: 16.25223 }
 const near = { ...gps, latitude: gps.latitude + .000027 }
 const far = { ...gps, latitude: gps.latitude + .003 }
 const shot = id => ({ id, fingerprint: id })
-const photo = (time, point = null, date = '2026-03-08') => ({
+const photo = (time, point = gps, date = '2026-03-08') => ({
   original: { size: 2 }, review: { size: 1 }, date: time ? date : '',
   localTime: time && date + 'T' + time, gps: point, direction: null, north: '', width: 640, height: 480,
 })
@@ -27,16 +27,24 @@ test('la galleria separa ora, luogo e scatti senza data mantenendo l’ordine fr
   assert.deepEqual(groups.map(g => g.shots.map(s => s.id)), [['a', 'b'], ['c'], ['d'], ['e', 'f']])
   const meta = shotMetadata(groups[3], photos)
   assert.equal(meta[0].scattata_il, undefined)
-  assert.equal(meta[0].latitudine, undefined)
+  assert.equal(meta[0].latitudine, gps.latitude)
   assert.equal(meta[0].istante, undefined)
   assert.equal(shotMetadata(groups[0], photos)[0].gps_origine, 'foto')
 })
 
-test('dieci foto senza GPS a un minuto l’una dall’altra restano una serie, il giorno o gli spostamenti la dividono', () => {
+test('una bozza con una sola foto senza GPS non si può inviare o esportare', () => {
+  const series = { mode: 'galleria', building: 'palazzo', shots: ['a', 'b'].map(shot) }
+  for (const invalid of [null, { latitude: 0, longitude: 0 }, { ...gps, longitude: 200 }, { ...gps, latitude: NaN }]) {
+    const photos = new Map([['a', photo('')], ['b', photo('', invalid)]])
+    assert.throws(() => shotMetadata(series, photos), /GPS/)
+  }
+})
+
+test('dieci foto a un minuto l’una dall’altra restano una serie, il giorno o gli spostamenti la dividono', () => {
   const minute = i => '10:' + String(i).padStart(2, '0') + ':00'
   const photos = new Map(Array.from({ length: 10 }, (_, i) => [String(i), photo(minute(i))]))
   assert.equal(groupGallery([...photos.keys()].map(shot), photos).length, 1)
-  photos.set('next', photo(minute(11), null, '2026-03-09'))
+  photos.set('next', photo(minute(11), gps, '2026-03-09'))
   photos.set('late', photo('14:00:00'))
   assert.deepEqual(groupGallery([...photos.keys()].map(shot), photos).map(g => g.shots.length), [10, 1, 1])
 })
