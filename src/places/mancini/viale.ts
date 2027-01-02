@@ -49,6 +49,7 @@ export function passeggiata({ k, obstacles }: Tratto, ground: (x: number, z: num
       if (s + 1.6 <= s1) {
         const n = along(viale, s + 1.6), [x2, z2] = side(n.p, n.u, 4.9 + .6 * Math.sin((s + 1.6) * .07))
         for (const h of [.42, .78, 1.04]) k.face('metal', [0, 1, 0], [x, y + h, z], [x2, ground(x2, z2) + h, z2], [x2, ground(x2, z2) + h + .05, z2], [x, y + h + .05, z])
+        obstacles.push({ ring: ribbon([[x, z], [x2, z2]], .08), top: Math.max(y, ground(x2, z2)) + 1.1 })
       }
     }
   }

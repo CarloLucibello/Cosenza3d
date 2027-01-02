@@ -69,7 +69,7 @@ function build(ground: Ground, _: unknown, mobile: boolean) {
   const foot = ground(...at(stair, reach)) + .07, steps = Math.ceil((level - foot) / .173)
   const rise = (level - foot) / steps, going = run / steps
   const edge = (start: number, end: number) => footprint(left - w - .36, .72, start, end)
-    // The stair leans on the house: on that side only a cheek level with the treads, and a handrail fixed to the wall (C3D-2F5667D9, foto 2).
+  // The stair leans on the house: on that side only a cheek level with the treads, and a handrail fixed to the wall (C3D-2F5667D9, foto 2).
   const parapet = edge(reach, reach - run), [ax, az] = terraceEdge[0]
   const height = (x: number, z: number) => foot + (reach - (x - ax) * wall.out[0] - (z - az) * wall.out[1]) * rise / going
   k.walls('muro', parapet, foot - .6, height)
@@ -82,7 +82,7 @@ function build(ground: Ground, _: unknown, mobile: boolean) {
     const ring = footprint(stair, w, d, d - going)
     k.prism('bordo', ring, foot - .6, top, i % 4 ? 'pietra' : 'lastre')
     near.block('pietra', stair, top - .052, w, .054, d + .028, d - .045)
-    obstacles.push({ ring, top, tread: true })
+    obstacles.push({ ring, top, tread: true }, { ring: edge(d, d - going), top })
   }
   const landing = footprint(stair, w, reach - run, -6.9)
   k.prism('bordo', landing, foot, level, 'pietra')
@@ -110,11 +110,6 @@ function build(ground: Ground, _: unknown, mobile: boolean) {
   railing(10, (t, h) => p(left + t * width, -.12, level + h))
   const curb = left - .12
   railing(5, (t, h) => p(curb, reach - run * t, foot + rise / 2 + t * (level - foot) + h))
-  beam(p(left - w + .08, reach, foot + .96), p(left - w + .08, reach - run, level + .96), .06)
-  for (let i = 0; i <= 4; i++) {
-    const d = reach - i / 4 * run, y = foot + .96 + i / 4 * (level - foot)
-    beam(p(left - w, d, y), p(left - w + .08, d, y), .045)
-  }
   obstacles.push({ ring: footprint(0, width, -.08, -.16), top: level + 1.09 })
   for (let i = 0; i < 5; i++) obstacles.push({
     ring: footprint(curb, .08, reach - run * i / 5, reach - run * (i + 1) / 5),

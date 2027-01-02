@@ -20,6 +20,7 @@ const upper: P2[] = [[-148.7, -758.7], [-144.5, -736.5], [-158.4, -723.8], [-141
 const WELLS: [number, number, number][] = [[-169, -651, 6.4], [-180.4, -719.5, 5.9]]
 /** Displays of clothes and shoes, doors and plain glass. */
 const DISPLAYS = [0, 3, 7, 2, 1, 21, 15, 20, 5, 16]
+const PLANT: P2[] = [[-138.6, -703], [-133.1, -670.4], [-123, -672.3], [-128.6, -703.8]], PLANT_TOP = 244.6
 const ROTUNDA: [number, number, number] = [-165, -611.7, 3.4]
 
 /** Centre, direction of the side along the front and step of the height: they stand in pairs, one a little above the other. */
@@ -132,7 +133,7 @@ function centre(k: Kit, ground: Ground, signs: THREE.Group, mobile: boolean) {
   // Solar panels and the white plant rooms on its roof.
   const f = frame(-141.2, -634.1, -9.9)
   for (let u = 19; u < 92; u += 3.6) if (u < 46 || u > 53) k.quad('solar', f.p3(u, BRICK - .1, 2), f.p3(u, BRICK - .1, 12), f.p3(u + 1.5, BRICK + .5, 12), f.p3(u + 1.5, BRICK + .5, 2))
-  k.prism('white', [[-138.6, -703], [-133.1, -670.4], [-123, -672.3], [-128.6, -703.8]], BRICK - .5, 244.6)
+  k.prism('white', PLANT, BRICK - .5, PLANT_TOP)
 
   k.walls('plaster', dark, foot, TERRACE - .3)
   k.cap('roof', dark, TERRACE - .5)
@@ -315,7 +316,7 @@ export default {
     details.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 180 : 500 })
     signs.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 180 : 500 })
     object.add(k.build(materials), details, signs, square(ground))
-    obstacles.push({ ring: [...shops, [-144.5, -736.5], [-158.4, -723.8]], top: TERRACE + .35 }, { ring: upper, top: BRICK }, { ring: circle(ROTUNDA, 12), top: TERRACE - .3 })
+    obstacles.push({ ring: [...shops, [-144.5, -736.5], [-158.4, -723.8]], top: TERRACE + .35 }, { ring: upper, top: BRICK }, { ring: PLANT, top: PLANT_TOP }, { ring: circle(ROTUNDA, 12), top: TERRACE - .3 })
     return { object, obstacles }
   },
 } satisfies Place

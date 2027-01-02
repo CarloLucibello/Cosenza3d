@@ -276,7 +276,6 @@ export default {
       }
       return w
     }
-    front(7, [[9.9, 1.9, true], [15.8, 4, false]])
     const wallA = front(7, [[9.9, 1.9, true], [15.8, 4, false]])
     front(9, [])
     // Lawn with a stone kerb 0.5 m high and a black lamp post in front of it, beyond the paved walk along the wall (C3D-51F2A76B, foto 6).

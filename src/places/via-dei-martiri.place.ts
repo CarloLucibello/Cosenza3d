@@ -52,7 +52,7 @@ export default {
     // The raised walk in front of the door, with its parapet and the steps down to the street.
     const walk: P2[] = [at(8.3, 0), at(8.3, 2.5), at(LENGTH + .4, 2.9), at(LENGTH + .4, 0)], level = STREET + FOOT - .1
     k.prism('stone', walk, (x, z) => ground(x, z) - .4, level)
-    obstacles.push({ ring: walk, top: level })
+    obstacles.push({ ring: walk, top: level, tread: true })
     for (const [from, to] of [[8.3, 14.2], [15.9, LENGTH + .4]]) {
       const o = (s: number) => mix(2.5, 2.9, (s - 8.3) / (LENGTH - 7.9)), ring: P2[] = [at(from, o(from) - .2), at(from, o(from)), at(to, o(to)), at(to, o(to) - .2)]
       k.prism('stone', ring, level - .1, level + .8)
@@ -62,7 +62,7 @@ export default {
       const top = level - .3 * (i + 1), ring: P2[] = [at(14.2, 2.7 + i * .32), at(14.2, 3.02 + i * .32), at(15.9, 3.02 + i * .32), at(15.9, 2.7 + i * .32)]
       if (top < ground(...ring[1]) + .05) break
       k.prism('stone', ring, (x, z) => ground(x, z) - .3, top)
-      obstacles.push({ ring, top })
+      obstacles.push({ ring, top, tread: true })
     }
     const extra = k.build({ quoins: paint(0xb79a72), stone: paint(0x8f897c, 'stone'), opening: paint(0x2a2826, 'smooth') })
     extra.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 200 : 600 })

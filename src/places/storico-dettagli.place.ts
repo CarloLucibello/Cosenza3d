@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Place } from '../places.ts'
 import { random } from '../geo.ts'
-import { freeAfterUpload } from '../telefono.ts'
+import { freeAfterUpload, side } from '../telefono.ts'
 import { Kit, paint, type P2, type P3 } from './kit.ts'
 import { lanternaABraccio } from './fronti/braccio.ts'
 import { dipintoCorteo, dipintoVicolo } from './fronti/dipinti.ts'
@@ -10,9 +10,10 @@ import { poster } from './ovest/insegne.ts'
 /** Orange plastic netting: a lattice of thin strands, cut out so that what lies behind shows through. */
 function netting() {
   if (typeof document === 'undefined') return new THREE.MeshLambertMaterial({ color: 0xe8621a, transparent: true, opacity: .5, side: THREE.DoubleSide })
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 256
+  const canvas = document.createElement('canvas'), size = side(256)
+  canvas.width = canvas.height = size
   const g = canvas.getContext('2d')!
+  g.scale(size / 256, size / 256)
   g.strokeStyle = '#e8621a'
   g.lineWidth = 3
   g.beginPath()
@@ -175,8 +176,6 @@ export default {
     object.add(body)
     object.add(signs)
     for (const sign of signs.children) sign.userData.range = mobile ? 120 : 260
-    // The lane needs one solid piece for the model to count: the base of the corner lantern.
-    const c: P2 = [53.65, -101.91], y = ground(...c)
-    return { object, obstacles: [{ ring: [[c[0] - .1, c[1] - .1], [c[0] + .1, c[1] - .1], [c[0] + .1, c[1] + .1], [c[0] - .1, c[1] + .1]], top: y + .3 }, ...fence] }
+    return { object, obstacles: fence }
   },
 } satisfies Place

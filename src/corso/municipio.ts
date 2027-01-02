@@ -242,12 +242,12 @@ function build(ground: Ground, _: unknown, mobile = false) {
     if (dark) { e.pierced('lava', s0 - .12, s1 + .12, h0 - .12, h1 + .12, [[s0, s1, h0, h1]], .05); e.box('lava', s0 + .1, s1 - .1, h0 + .1, h0 + .9, near, .06) } else if (!mobile) e.box('stone', s0 - .06, s1 + .06, h0 - .09, h0, out, out + .1)
   }
   const strip = [40.92, ...columns.slice(2)].map(s => [s - .65, s + .65, 1.5, 4.6]), door = [32.1, 34.3, 0, 3.45], small = [37, 38.6, 2.3, 4.4]
-  const vents = [40.92, ...columns].map(s => [s - .3, s + .3, .3, .75])
+  const vents = [40.92, columns[0], ...columns.slice(2)].map(s => [s - .3, s + .3, .3, .75])
   e.pierced('granite', 0, 44.7, -1, 5, [...strip, ...vents, door, small]); e.rect('granite', 44.7, e.L, SOFFIT, 5)
   for (const [s0, s1, h0, h1] of [...strip, door, small]) { e.reveal('granite', s0, s1, h0, h1, 0, -.35); e.rect(s0 === 32.1 ? 'frame' : 'glass', s0, s1, h0, h1, -.35) }
   for (const [s0, s1, h0, h1] of vents) { e.reveal('lava', s0, s1, h0, h1, 0, -.2); e.rect('lava', s0, s1, h0, h1, -.2) }
-  for (const [s0, s1] of strip) { e.rect('glass', s0, s1, 1.5, 4.6, 0.02); for (let i = 1; i < 6; i++) e.rect('frame', s0 + (s1 - s0) * i / 6 - .015, s0 + (s1 - s0) * i / 6 + .015, 1.5, 4.6, .03) }
-  e.box('stone', 0, 44.7, 0, .42, .05, .55)
+  for (const [s0, s1, h0, h1] of strip) for (let i = 1; i < 6; i++) e.rect('frame', s0 + (s1 - s0) * i / 6 - .015, s0 + (s1 - s0) * i / 6 + .015, h0, h1, -.33)
+  for (const [s0, s1] of [[0, door[0]], [door[1], 44.7]]) e.box('stone', s0, s1, 0, .42, .05, .55)
   // The two floodlights on the cornice that wash the front (photo 2).
   for (const s of [14, 31]) accendi('flood', e.p(s, TOP - .4, .9), { radius: 15, strength: .8 })
 

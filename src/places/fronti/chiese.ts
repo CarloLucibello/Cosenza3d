@@ -67,8 +67,12 @@ export function chiese(ground: Ground, obstacles: Obstacle[], mobile: boolean): 
     const fine = 12.55 + 22.95
     for (let s = 12.55; s < fine;) {
       if (s >= 21.3 && s < 23.6) {
-        const { f, low, high } = tratto(21.3, 23.6, 1.4)
-        for (let i = 0; i < 3; i++) f.block('travertino', 0, low - .3, 2.3, .3 + .17 * (i + 1) + high - low, .7 - .4 * i, -.7)
+        // In the game the ground is level on both sides: two low steps up and down again, which people can walk over.
+        for (const [thick, rise] of [[1.4, .15], [.7, .3]]) {
+          const { f, w, ring, low, high } = tratto(21.3, 23.6, thick)
+          f.block('travertino', 0, low - .3, w, high - low + .3 + rise, thick / 2, -thick / 2)
+          obstacles.push({ ring, top: high + rise, tread: true })
+        }
         s = 23.6
         continue
       }
