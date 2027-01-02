@@ -4,7 +4,9 @@
 
 ## Mappa 3D
 
-Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto, e da lì puoi salire fino a vedere quasi tutta la città o scendere fra le case.
+Con **Mappa 3D** in cima alla home parti sopra il centro storico. Per iniziare altrove, scegli un luogo nella sezione **Da dove vuoi partire?** Sotto ogni foto, **Mappa 3D** centra la mappa su quel luogo e **In volo** ti porta lì con il drone.
+
+Puoi usare la mappa con il telefono in verticale o in orizzontale. Parti con il nord in alto e puoi salire fino a vedere quasi tutta la città o scendere fra le case.
 
 - **Spostarsi.** Trascina con un dito o con il mouse. Il punto che hai preso resta sotto il dito. In strada, trascinando verso il basso vai avanti. Se mentre trascini incontri una casa, la vista ci passa sopra e poi ridiscende.
 - **Avvicinarsi e allontanarsi.** Usa due dita, la rotella o **+** e **−**. Ti avvicini al punto sotto le dita o sotto il puntatore. Se ti allontani dalla strada la vista risale sopra i tetti.
@@ -90,6 +92,7 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 | Parametro | Effetto |
 |---|---|
 | `?mappa3d` | Apre la Mappa 3D sul centro storico alle 15 |
+| `?mappa3d=Corso+Mazzini` | Centra la Mappa 3D su Corso Mazzini. Per un’altra meta usa il nome nell’elenco **Luoghi**, con `+` al posto degli spazi |
 | `?luogo=marulla` | Parte da un luogo: `piazza-bilotti`, `citta-2000`, `via-degli-stadi`, `marulla`, `campo-scuola`, `torre-alta`, `parco-green`, `piscina`, `vaglio-lise`, `via-mascagni`, `municipio-rende`, `palapirossigeno`, `lorenzon`, `cimitero`, `palasport`, `stazione-casali` |
 | `?piedi` | Parte a piedi dalla confluenza. Con `=telesio`, `=duomo` o `=rendano` da un altro punto della passeggiata, con `&luogo=…` da un luogo |
 | `?corso&piedi` | Parte a piedi da Piazza dei Bruzi |

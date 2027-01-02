@@ -65,7 +65,7 @@ h4 { font-size: 1rem }
 .site-nav nav { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(12px, 2.5vw, 36px) }
 .site-nav nav a { min-height: 44px; display: flex; align-items: center; color: #e4ebe9; font-size: .92rem; font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent }
 .site-nav nav a:hover, .site-nav nav a[aria-current] { color: var(--gold); border-bottom-color: var(--gold) }
-.button, .text-link, .quiet-link { display: inline-flex; align-items: center; gap: 9px; font-weight: 750 }
+.button, .text-link { display: inline-flex; align-items: center; gap: 9px; font-weight: 750 }
 .button { justify-content: center; min-height: 46px; border: 1px solid transparent; padding: 10px 19px; border-radius: 8px; text-align: center; line-height: 1.35; text-decoration: none; font-size: .94rem }
 .button.primary { background: var(--gold); color: var(--ink) }
 .button.primary:hover { background: #ffda7c }
@@ -73,7 +73,6 @@ h4 { font-size: 1rem }
 .button.secondary:hover { border-color: var(--accent); background: #f1f5ef }
 .text-link { border: 0; background: transparent; padding: 8px 0; text-decoration: none; color: var(--accent); min-height: 43px }
 .text-link:hover { text-decoration: underline }
-.quiet-link { font-size: .88rem; color: var(--muted) }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px }
 
 .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 550px; background: #192b36; color: #fff; overflow: hidden }
@@ -109,7 +108,8 @@ h4 { font-size: 1rem }
 .destination-body { display: flex; flex-direction: column; flex: 1; padding: 19px 20px 16px }
 .destination-body h3 { font-size: 1.26rem }
 .destination-body p { margin-block: 9px 13px; font-size: .91rem; color: var(--muted) }
-.destination-body .actions { margin-top: auto; gap: 9px 15px }
+.destination-body .actions { margin-top: auto; column-gap: 24px }
+.destination-body .text-link { text-decoration: underline }
 .contribution-section { background: #e7eee6; border-block: 1px solid #d5e0d6 }
 .contribution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center }
 .contribution-grid p { margin-block: 13px 22px; max-width: 520px; color: #3e5954 }
