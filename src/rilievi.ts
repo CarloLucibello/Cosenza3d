@@ -2,13 +2,13 @@ import * as THREE from 'three'
 import type { Batch, Vec } from './buildings.ts'
 import type { Point } from './geo.ts'
 import { FRAME_COLORS, PIETRA, unpack } from './prospetto.ts'
-import { aperture, type Apertura } from './prospettoAperture.ts'
+import { aperture, aperturaAssegnata, stileApertura, type Apertura, type AperturaMisurata } from './prospettoAperture.ts'
 
 export const distanzaRilievi=(mobile:boolean)=>mobile?70:115
 const frames=FRAME_COLORS.map(hex=>new THREE.Color(hex)), metal=new THREE.Color('#514d47')
 const threshold=new THREE.Color('#b6a78e')
 type Code=[number,number,number,number]
-type Bay={origin:Vec,along:Point,normal:Point,width:number,bottom:number,top:number,code:Code,color:THREE.Color}
+type Bay={origin:Vec,along:Point,normal:Point,width:number,bottom:number,top:number,code:Code,color:THREE.Color,misura?:AperturaMisurata}
 type Vertex=[u:number,v:number,depth:number]
 
 class Surface {
@@ -19,25 +19,41 @@ class Surface {
   setback:number[]=[]
   indices:number[]=[]
 
-  face({origin:[x,y,z],along:[dx,dz],normal:[nx,nz],color}:Bay,corners:Vertex[],reverse:boolean,code?:Code) {
-    const first=this.positions.length/3, {r,g,b}=color
+  face(b:Bay,corners:Vertex[],reverse:boolean,code?:Code) {
+    const {origin:[x,y,z],along:[dx,dz],normal:[nx,nz],color}=b
+    const first=this.positions.length/3, {r,g,b:blue}=color
     for (const [u,v,d] of corners) {
       this.positions.push(x+u*dx+d*nx,y+v,z+u*dz+d*nz)
-      this.colors.push(r,g,b)
+      this.colors.push(r,g,blue)
       if (code) {
         this.uv.push(u,v)
         this.bay.push(...code)
         this.setback.push(Math.max(0,-d))
       }
     }
+    if (code && b.misura) this.measured.push({first,count:corners.length,a:b.misura})
     for (let i=2;i<corners.length;i++) this.indices.push(first,first+(reverse?i:i-1),first+(reverse?i-1:i))
   }
+
+  measured: {first:number,count:number,a:AperturaMisurata}[]=[]
 
   geometry() {
     const geometry=new THREE.BufferGeometry()
     for (const [name,numbers,size] of [['position',this.positions,3],['color',this.colors,3],['uv',this.uv,2],
       ['bay',this.bay,4],['setback',this.setback,1]] as const) {
       if (numbers.length) geometry.setAttribute(name,new THREE.Float32BufferAttribute(numbers,size))
+    }
+    if (this.measured.length) {
+      const count=this.positions.length/3, opening=new Float32Array(count*4), style=new Float32Array(count*3)
+      for (const {first,count,a} of this.measured) {
+        const bounds=aperturaAssegnata(a), options=stileApertura(a)
+        for (let i=first;i<first+count;i++) {
+          opening.set(bounds,4*i)
+          style.set(options,3*i)
+        }
+      }
+      geometry.setAttribute('opening',new THREE.BufferAttribute(opening,4))
+      geometry.setAttribute('openingStyle',new THREE.BufferAttribute(style,3))
     }
     geometry.setIndex(this.indices)
     geometry.computeVertexNormals()
@@ -69,10 +85,14 @@ function model(b:Bay,wall:Surface,trim:Surface) {
     if (y1>y0+.001) wall.face(b,quads(x0,x1,y0,y1),flip,code)
   }
   let at=bottom
-  for (const a of aperture(m)) {
+  for (const a of b.misura?[b.misura]:aperture(m)) {
     const {left,right,head,depth,rise,sill}=a, low=a.bottom
-    if (left<.015 || right>width-.015 || head>top-.005 || low<at-.001 || right-left<.22 || head-low<.24) continue
-    if (rise && head-low<rise+.05) continue
+    if (b.misura) {
+      if (left<0 || right>width+.001 || head>top+.001 || low<at-.001) continue
+    } else {
+      if (left<.015 || right>width-.015 || head>top-.005 || low<at-.001 || right-left<.22 || head-low<.24) continue
+      if (rise && head-low<rise+.05) continue
+    }
 
     rect(0,width,at,low)
     rect(0,left,low,head)
@@ -80,11 +100,11 @@ function model(b:Bay,wall:Surface,trim:Surface) {
     at=head
 
     const edge=contour(a,0,0), liner=contour(a,0,-depth), frame=a.frame?Math.min(.052,(right-left)*.12):0
-    const pane=frame?contour(a,frame,-depth-.022):liner
+    const pane=frame?contour(a,frame,b.misura?-depth:-depth-.022):liner
     const frameBay=frame?{...b,color:low<0 && m.ground!=='W'?metal:frames[m.frame]}:b
     for (let i=0;i<edge.length;i++) {
       const j=(i+1)%edge.length
-      trim.face(jamb,[edge[i],edge[j],liner[j],liner[i]],flip)
+      if (depth) trim.face(jamb,[edge[i],edge[j],liner[j],liner[i]],flip)
       if (frame) trim.face(frameBay,[liner[i],liner[j],pane[j],pane[i]],flip)
       if (rise && i>=2 && j>=3) {
         const [u,v]=edge[i], [s,t]=edge[j]
@@ -110,7 +130,7 @@ function model(b:Bay,wall:Surface,trim:Surface) {
 }
 
 /** Build the perforated walls and their fittings from the planar bays of the sector. */
-export function rilievi({positions:p,uv,colors,bay}:Batch&{bay:number[]}) {
+export function rilievi({positions:p,uv,colors,bay,misura}:Batch&{bay:number[]}) {
   const wall=new Surface(), trim=new Surface()
   // Both triangles start at the foot. The other two corners of the first triangle are at the far end of the bay.
   for (let v=0;v<p.length/3;v+=6) {
@@ -118,7 +138,7 @@ export function rilievi({positions:p,uv,colors,bay}:Batch&{bay:number[]}) {
     const firstAtFoot=uv[a+3]===bottom, foot=firstAtFoot?v+1:v+2, head=firstAtFoot?v+2:v+1
     const dx=p[foot*3]-p[i], dz=p[foot*3+2]-p[i+2], len=Math.hypot(dx,dz), flip=(code[3]>>20)&1
     const along:Point=[dx/len,dz/len], normal:Point=flip?[along[1],-along[0]]:[-along[1],along[0]]
-    model({origin:[p[i],p[i+1]-bottom,p[i+2]],along,normal,width:uv[foot*2],bottom,top:uv[head*2+1],code,
+    model({origin:[p[i],p[i+1]-bottom,p[i+2]],along,normal,width:uv[foot*2],bottom,top:uv[head*2+1],code,misura:misura?.get(v),
       color:new THREE.Color(colors[i],colors[i+1],colors[i+2])},wall,trim)
   }
   if (trim.indices.length) return [wall.geometry(),trim.geometry()] as const

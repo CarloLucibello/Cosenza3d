@@ -19,6 +19,8 @@ export type Zoccolo='nessuno'|'pietra'|'fascia'|'bugnato'
 export type Cornice='nessuna'|'fascia'|'cornicione'|'parapetto'
 export type Cima='normale'|'attico'|'loggia'|'terrazza'
 
+export type MisuraApertura={piano:number,campata:number,sinistra:number,destra:number,basso:number,alto:number,out?:number,sporgenza?:number}
+
 export type Prospetto={
   side:Lato
   wall:string                  // plaster, or brick
@@ -26,6 +28,7 @@ export type Prospetto={
   bayWidths:number[]           // metres, left to right looking at the wall from outside
   ground:string                // one letter per bay
   rows:string[]                // one per upper floor, from the first floor up, one letter per bay
+  aperture?:MisuraApertura[]   // upper floors from 1, bays from 0; metres from the street-facing left edge and absolute Y
   floors:number                // upper floors drawn
   stair:number                 // bay of the stairwell, -1 none
   shutter:'nessuna'|'persiane'|'tapparelle'
