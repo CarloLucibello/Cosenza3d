@@ -411,17 +411,17 @@ export const glazing=patch('vetrata',(material:THREE.MeshLambertMaterial)=>{
   material.customProgramCacheKey=()=>'vetrata'
 })
 
-const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean,relief:boolean=false)=>{
+const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean,relief:boolean=false,measured:boolean=false)=>{
   material.onBeforeCompile=shader=>{
     shader.uniforms.signs=uniform('insegne')
-    shader.vertexShader=vertexDeclarations(relief)+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody(relief))
+    shader.vertexShader=vertexDeclarations(relief,measured)+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody(relief,measured))
     if (relief) shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',shadowAtOpening+'\n#include <shadowmap_vertex>')
-    shader.fragmentShader=fragmentDeclarations(relief)+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone,relief))
+    shader.fragmentShader=fragmentDeclarations(relief,measured)+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone,relief,measured))
     glass(shader)
   }
-  material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')+(relief?'-rilievo':'')
+  material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')+(relief?'-rilievo':'')+(measured?'-misurato':'')
 })
-export const prospetti=(phone:boolean,relief=false)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone,relief)
+export const prospetti=(phone:boolean,relief:boolean=false,measured:boolean=false)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone,relief,...measured?[true]:[])
 
 export const parapetti=patch('parapetti',(material:THREE.MeshLambertMaterial)=>{
   material.onBeforeCompile=shader=>{

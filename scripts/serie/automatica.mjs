@@ -3,8 +3,10 @@ import { applica, inversa, omografiaDaPosa, ottica, parete, risoluzione } from '
 import { divario } from '../facciate/posa.mjs'
 import { edificiDavanti, spigoli } from '../facciate/spigoli.mjs'
 import { ricerca, stimaCamera } from './camera.mjs'
-import { correggiLettura, leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
-import { misuraFile, verificaProspetto } from './prospetti.mjs'
+import { esclusioni, otticaAffidabile } from './correzione.mjs'
+import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
+import { multivista } from './multivista.mjs'
+import { misuraFile } from './prospetti.mjs'
 import { confermaBasso, misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
 import { attraversa, distinta } from './viste.mjs'
 
@@ -60,7 +62,7 @@ export function visteSulMuro(base, scatti, coppie, muro, H) {
   return { viste: scatti.filter(f => incluse.has(f)), riscontri }
 }
 
-export function controlla(base, dati, posa, lato) {
+export function controlla(base, dati, posa, lato, parziale = false) {
   const { size, centro, raggio } = dati, { sagoma, muro } = lato
   const [camera] = posa.candidate, [x, , z, azimut] = camera.pose
   const { punto, lunghezza } = parete(muro), H = omografiaDaPosa(camera, size, muro)
@@ -76,6 +78,7 @@ export function controlla(base, dati, posa, lato) {
   const pixel = ottica(camera, size).pixel
   const poligono = [[0, muro.alto], [lunghezza, muro.alto], [lunghezza, muro.basso], [0, muro.basso]].map(p => pixel(punto(p)))
   const motivi = []
+  if (posa.spigoli?.stato === 'discordante') motivi.push('Spostamento sistematico sugli spigoli laterali esclusi dalla posa')
   if (posa.livello !== 'sicura') motivi.push('Posa ' + posa.livello)
   else if (posa.candidate.slice(1).some(c => camera.punteggio - c.punteggio <= 7 && divario(camera, c, muro, size) > 1.2))
     motivi.push('Pose concorrenti con scale diverse sul muro')
@@ -83,6 +86,7 @@ export function controlla(base, dati, posa, lato) {
   if (base.direzione && Math.cos((azimut - base.direzione.gradi) * Math.PI / 180) < Math.cos(Math.PI / 4))
     motivi.push('Direzione incompatibile con la bussola')
   if (source !== 'LiDAR') motivi.push('Quote senza LiDAR')
+  if (parziale) return { motivi, H, poligono, visibile }
   if (!poligono.every(p => p && p.every((v, i) => v >= 0 && v < size[i]))) motivi.push('Muro tagliato dalla foto')
   if (Array.from({ length: 10 }, (_, i) => visibile((i + .5) * lunghezza / 10)).includes(false))
     motivi.push('Un altro edificio nasconde parte del muro')
@@ -93,7 +97,7 @@ export function controlla(base, dati, posa, lato) {
 
 function prova(scatti, coppie, base, dati, posa, vani) {
   const { livello, margine, prove } = posa
-  const tentativo = { riferimento: base.id, livello, margine, prove }
+  const tentativo = { riferimento: base.id, livello, margine, prove, spigoli: posa.spigoli }
   const [camera] = posa.candidate
   // A shot of a series may frame only the neighbours of its building: they are read all the same.
   const lato = camera && [dati.sagome, base.candidati.map(b => b.id)].reduce((trovato, ids) => trovato ?? latoInquadrato(ids, camera, dati.size), null)
@@ -138,34 +142,44 @@ function prova(scatti, coppie, base, dati, posa, vani) {
 const valore = r => r.prospetto ? 3 : r.propostaBassa?.pianiAlti ? 2 : r.propostaBassa ? 1 : 0
 
 const consultaCache = (f, dati) => stimaCamera(f, dati, { soloCache: true })
-const pianta = c => [c.pose[0], c.pose[2]]
 
 async function calibra(scelta, scatti, legami, pose, manifest, consulta) {
   const { riferimento, sagoma, lato, lettura, foto } = scelta, { muro } = lettura
-  const centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
   const base = scatti.find(f => f.id === riferimento), H = omografiaDaPosa(foto.camera, foto.size, muro)
   const { viste } = visteSulMuro(base, scatti, legami, muro, H)
-  const scatto = (f, camera) => ({ id: f.id, sha256: f.sha256, size: [f.larghezza, f.altezza], camera,
-    livello: 'sicura', oggetti: f.proposte.oggetti })
-  const disponibili = [scatto(base, foto.camera)]
-  for (const f of viste) {
-    if (f === base || f.riservata || f.esclusaStime || disponibili.some(v => v.sha256 === f.sha256)) continue
+  const esclusa = esclusioni(scatti), { coordinate } = parete(muro)
+  const centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
+  const pianta = ({ camera: { pose: [x, , z] } }) => [x, z]
+  const disponibili = []
+  let coppia = []
+  for (const f of [base, ...viste.filter(f => f !== base)]) {
+    if (esclusa(f) || f.esclusaStime || f.sha256 && disponibili.some(v => v.sha256 === f.sha256)) continue
     const dati = ricerca(f, manifest.edificio)
     if (!dati) continue
     const posa = pose.has(f.id) ? pose.get(f.id) : await consulta(f, dati)
     const camera = posa?.candidate?.[0]
-    if (!camera || posa.livello !== 'sicura' || camera.specchiata || disponibili.some(v => !distinta(pianta(v.camera), pianta(camera), centro))) continue
-    if (parete(muro).coordinate(camera.pose).out <= 1 || controlla(f, dati, posa, { sagoma, muro }).motivi.length) continue
-    disponibili.push(scatto(f, camera))
-    if (disponibili.length >= 5) break
+    if (!camera || posa.livello !== 'sicura' || camera.specchiata) continue
+    const scatto = { ...f, size: dati.size, camera, livello: posa.livello }
+    if (!otticaAffidabile(scatto) || coordinate(camera.pose).out <= 1) continue
+    const { motivi, visibile } = controlla(f, dati, posa, { sagoma, muro }, true)
+    if (motivi.length) continue
+    scatto.visibile = visibile
+    if (!coppia.length) {
+      const altra = disponibili.find(v => distinta(pianta(v), pianta(scatto), centro))
+      if (altra) coppia = [altra, scatto]
+    }
+    disponibili.push(scatto)
+    if (coppia.length && disponibili.length >= 5) break
   }
-  if (disponibili.length < 2) return scelta
-  const { corrette, ...rapporto } = correggiLettura(lettura, disponibili)
-  const nuova = { ...lettura, aperture: corrette }
-  const { prospetto, motivi, scartoCampateM, ...misure } = verificaProspetto(nuova, riferimento, rapporto.aperture)
-  const correzione = { ...rapporto, foto: disponibili.map(f => f.id), motivi, prospetto, scartoCampateM }
-  if (!prospetto) return { ...scelta, correzione }
-  return { ...scelta, ...misure, prospetto, correzione, lettura: nuova }
+  if (!coppia.length) return scelta
+  const selezione = new Set(coppia)
+  for (const v of disponibili) if (selezione.size < 5) selezione.add(v)
+  const utilizzate = disponibili.filter(v => selezione.has(v))
+  const { lettura: nuova, ...rapporto } = multivista(muro, utilizzate, sagoma, true)
+  const correzione = { ...rapporto, foto: utilizzate.map(f => f.id) }
+  if (!rapporto.prospetto) return { ...scelta, prospetto: undefined, correzione }
+  const { prospetto, centriConcordi, perPiano } = rapporto
+  return { ...scelta, motivi: [], centriConcordi, perPiano, prospetto, correzione, lettura: { ...lettura, ...nuova } }
 }
 
 export async function automatizza(partecipanti, coppie, manifest, cerca = stimaCamera, consulta = cerca === stimaCamera ? consultaCache : () => null) {
@@ -201,7 +215,8 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
       gruppi.push({ gruppo, insufficiente: true, motivi: ['Mancano posizione o edificio, oppure aperture leggibili'] })
       continue
     }
-    if (scelta.prospetto && !scelta.letturaBassa) scelta = await calibra(scelta, scatti, legami, pose, manifest, consulta)
+    if (scelta.lettura && !scelta.letturaBassa && !scelta.propostaBassa && scelta.livello === 'sicura')
+      scelta = await calibra(scelta, scatti, legami, pose, manifest, consulta)
     const { foto, fronte, lettura, ...dati } = scelta
     gruppi.push({ gruppo, tentativi, ...dati, camera: foto?.camera, insufficiente: !dati.prospetto && !dati.centriConcordi })
     if (lettura) {

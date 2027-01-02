@@ -15,7 +15,7 @@ export function unisciProspetti(attuali, muri) {
   const next = structuredClone(attuali)
   for (const { sagoma, lato, prospetto } of muri) {
     next[sagoma] ??= structuredClone(next[sagoma.split(':')[0]] ?? {})
-    const { bayWidths, rows, ground, floors, ...altro } = next[sagoma][lato] ?? {}
+    const { bayWidths, rows, ground, floors, aperture, ...altro } = next[sagoma][lato] ?? {}
     next[sagoma][lato] = { ...altro, ...prospetto }
   }
   return ordinato(Object.fromEntries(Object.entries(next).map(([id, lati]) => [id, ordinato(lati)])))

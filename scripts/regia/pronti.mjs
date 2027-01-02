@@ -79,6 +79,13 @@ function qualita([una, due, angoli, unaProbabile, dueProbabili, angoliProbabili]
 
 const confronta = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
+// A third direction can test parallax even when two shots already cover the wall.
+function terzaVista([a, b, c]) {
+  if (!c || !distinte(a, b) || !distinte(a, c) || !distinte(b, c)) return 0
+  const comuni = a.celle.reduce((n, m, i) => n + conta(m & b.celle[i] & c.celle[i]), 0)
+  return comuni ? 2 * comuni + Number(new Set([a, b, c].map(s => s.v.contributo)).size > 1) : 0
+}
+
 function fotoDelMuro(viste) {
   const migliori = viste.slice(0, FOTO)
   if (!migliori.every(v => v.copertura)) return {
@@ -89,7 +96,7 @@ function fotoDelMuro(viste) {
   let scelta = letture.slice(0, FOTO), migliore = qualita(riscontriMigliori), misureScelte = riscontriMigliori
   function prova(foto, misure) {
     if (!misure.every((c, i) => (c & riscontriMigliori[i]) === riscontriMigliori[i])) return
-    const valore = qualita(misure), ordine = confronta(valore, migliore)
+    const valore = qualita(misure), ordine = confronta(valore, migliore) || terzaVista(foto) - terzaVista(scelta)
     if (ordine > 0 || (ordine === 0 && foto.length < scelta.length)) {
       scelta = foto
       migliore = valore

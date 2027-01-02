@@ -81,6 +81,14 @@ test('due angoli opposti contano anche quando l’angolo senza segno è uguale',
   assert.ok(fronte.punteggio > calcola(scatti.slice(0, 2))[0].punteggio)
 })
 
+test('tre angoli diversi restano per la parallasse anche quando due coprono già tutto il muro', () => {
+  const scatti = [0, 15, 16, -15].map((angolo, i) => vista(i + 1, Math.abs(angolo), angolo, .2 - i * .01, () => 48))
+  const [fronte] = calcola(scatti)
+  assert.deepEqual(fronte.muri[0].foto.map(f => f.ordine), [1, 2, 4])
+  const altraSerie = { ...scatti[3], ordine: 5, contributo: 'altra', codice: 'T', foto: 'T-5' }
+  assert.deepEqual(calcola([...scatti, altraSerie])[0].muri[0].foto.map(f => f.ordine), [1, 2, 5])
+})
+
 test('una cella confermata da due foto resta coperta da entrambe le soglie', () => {
   const scatti = [
     vista(1, 5, 5, .2, () => 48),

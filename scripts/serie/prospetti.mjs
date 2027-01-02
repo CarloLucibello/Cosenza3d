@@ -16,7 +16,7 @@ function limitiDagliAssi(assi, lunghezza) {
 // Two views may agree on where a window is while disagreeing on the railing in front of it.
 export function misuraFile({ muro, piani, aperture }, riferimento, geometria = false) {
   const { lunghezza } = parete(muro)
-  const confermate = aperture.filter(a => a.piano && a.foto.includes(riferimento) && a.foto.length >= 2 && a.punteggio >= .4 &&
+  const confermate = aperture.filter(a => a.piano && (geometria || a.foto.includes(riferimento)) && a.foto.length >= 2 && a.punteggio >= .4 &&
     a.scartoCentriM != null && a.scartoCentriM <= .6 &&
     !a.dubbi.some(d => ['al bordo del muro', 'coperta da un ostacolo', 'balcone senza finestra'].includes(d)))
   const file = piani.slice(1).map((_, i) => confermate.filter(a => a.piano === i + 1))
@@ -45,25 +45,37 @@ export function misuraFile({ muro, piani, aperture }, riferimento, geometria = f
       assi.every((s, i) => Math.abs(s - (limiti[i] + limiti[i + 1]) / 2) <= (geometria ? .3 : .75)) &&
       aperture.every(a => !a.piano || a.dubbi.includes('al bordo del muro') || ritrovata(a))) {
     prospetto.bayWidths = larghezze
-    // SAM cannot distinguish balconies from recessed loggias. Leave those letters unset.
-    if (cols.every(c => c.list.length === file.length && c.list.every(a => !a.dubbi.length && 'WDA'.includes(a.tipo))))
+    const tipoSicuro = a => 'WDA'.includes(a.tipo) || (geometria &&
+      (a.tipo === 'B' && a.sporgenza > 0 || a.tipo === 'L' && a.out < -.5 && a.parapetto))
+    if (cols.every(c => c.list.length === file.length && c.list.every(a => !a.dubbi.length && tipoSicuro(a)))) {
       prospetto.rows = file.map((_, i) => cols.map(c => c.list.find(a => a.piano === i + 1).tipo).join(''))
+      if (geometria) prospetto.aperture = cols.flatMap(({ list }, campata) => list.map(a => ({
+        piano: a.piano, campata, ...a.rettangolo,
+        ...a.parapetto && { parapetto: a.parapetto },
+        ...a.out < 0 && { out: a.out }, ...a.sporgenza > 0 && { sporgenza: a.sporgenza },
+      }))).sort((a, b) => a.piano - b.piano || a.campata - b.campata)
+    }
   }
   return { ...misure, prospetto }
 }
 
-export function verificaProspetto(lettura, riferimento, aperture) {
+export function verificaProspetto(lettura, aperture) {
   const alte = aperture.filter(a => a.piano)
   if (alte.some(a => a.tipo === null)) return { motivi: ['Tipo di apertura discordante fra le viste'] }
-  if (!alte.length || alte.some(a => !a.correzione || !a.residui.some(r => r.foto === riferimento && r.usata)))
+  if (!alte.length || alte.some(a => !a.correzione || a.residui.filter(r => r.usata).length < 2))
     return { motivi: ['Geometria da confermare per una o più aperture dei piani alti'] }
-  const misure = misuraFile(lettura, riferimento, true), { prospetto } = misure
+  const misure = misuraFile(lettura, null, true), { prospetto } = misure
   if (!prospetto?.rows) return { motivi: [...misure.motivi, 'Campate o tipi delle aperture non rappresentabili con il prospetto generico'] }
   let bordo = 0
   const assi = prospetto.bayWidths.map(w => {
     bordo += w
     return bordo - w / 2
   })
+  const dentro = (campata, { sinistra, destra }) => sinistra >= assi[campata] - prospetto.bayWidths[campata] / 2 &&
+    destra <= assi[campata] + prospetto.bayWidths[campata] / 2
+  if (prospetto.aperture.length !== alte.length || prospetto.aperture.some(a =>
+    !dentro(a.campata, a) || a.parapetto && !dentro(a.campata, a.parapetto)))
+    return { motivi: ['Aperture fuori dalle rispettive campate'] }
   const scarto = Math.max(...lettura.aperture.filter(a => a.piano).map(a => Math.min(...assi.map(s => Math.abs(a.s - s)))))
   if (scarto > .3) return { motivi: ['Campate del prospetto troppo lontane dagli assi misurati'] }
   return { ...misure, scartoCampateM: +scarto.toFixed(3) }

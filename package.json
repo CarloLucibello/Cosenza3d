@@ -23,7 +23,7 @@
     "metro": "node --experimental-strip-types scripts/metro.mjs",
     "raccolta": "node --experimental-strip-types --no-warnings scripts/raccolta/lavoro.mjs",
     "regia": "node --experimental-strip-types --no-warnings scripts/regia.mjs",
-    "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
+    "test": "npm run check:world && npm run build && npm run check:site && node --experimental-strip-types tests/aperture-misurate-browser.mjs && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",
     "check:ios-web": "node --experimental-strip-types scripts/app-check.mjs ios",

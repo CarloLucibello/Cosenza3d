@@ -1,6 +1,7 @@
 import { discesa, ottica, parete } from '../facciate/geometria.mjs'
 import { mediana } from '../facciate/scheda.mjs'
 import { scalaDi, sulPiano } from '../posa/calcolo.mjs'
+import { stimaProfondita } from './profondita.mjs'
 import { distinta } from './viste.mjs'
 
 const CAMPI = ['sinistra', 'destra', 'basso', 'alto']
@@ -17,9 +18,21 @@ const daRiquadro = ([s, b, d, a]) => ({ sinistra: s, destra: d, basso: b, alto: 
 const taglia = (a, b) => Math.max(...CAMPI.map(k => Math.abs(a[k] - b[k])))
 const rettangoloMediano = misure => coord(misure[0].rettangolo, (_, k) => mediana(misure.map(m => m.rettangolo[k])))
 
+const riservata = f => f.riservata || f.uso === 'verifica' || f.ruolo === 'verifica'
+
+// An ordinary burst can retain one frame. A reserved image excludes all its copies.
+export function esclusioni(foto, riservate = []) {
+  const vietate = new Set(riservate)
+  for (const f of foto) if (riservata(f) || vietate.has(f.id)) {
+    vietate.add(f.id)
+    if (f.sha256) vietate.add(f.sha256)
+  }
+  return f => vietate.has(f.id) || vietate.has(f.sha256)
+}
+
 export function otticaAffidabile(f) {
   const { camera, size } = f
-  if (f.riservata || f.esclusaStime || f.uso === 'verifica' || f.ruolo === 'verifica' || f.livello !== 'sicura' ||
+  if (riservata(f) || f.esclusaStime || f.livello !== 'sicura' ||
       !puntoValido(size) || size.some(v => v <= 0) || !Array.isArray(camera?.pose) ||
       camera.pose.length !== 5 || !camera.pose.every(Number.isFinite) || !Number.isFinite(camera.fov) || !(camera.fov > 0 && camera.fov < 130) ||
       !Number.isFinite(camera.roll ?? 0) || (camera.centro && !puntoValido(camera.centro))) return
@@ -53,7 +66,7 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
   if (sul.some(p => !p || ![p.s, p.y].every(Number.isFinite))) return { motivo: 'Raggi senza intersezione con il muro' }
   const s = mediana(sul.map(p => p.s))
   if (davanti < .25 * Math.hypot(s - piano.coordinate(vista.centro).s, davanti)) return { motivo: 'Vista troppo radente' }
-  const proietta = r => angoli(r).map(q => vista.pixel(piano.punto(q, out)))
+  const proietta = (r, offset = out) => angoli(r).map(q => vista.pixel(piano.punto(q, offset)))
   let rettangolo
   if (segnati) rettangolo = { sinistra: (sul[0].s + sul[2].s) / 2, destra: (sul[1].s + sul[3].s) / 2,
     basso: (sul[2].y + sul[3].y) / 2, alto: (sul[0].y + sul[1].y) / 2 }
@@ -63,8 +76,8 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
     if (contorno && area(p) < .64 * larghezza(rettangolo) * altezza(rettangolo))
       return { motivo: 'Contorno troppo irregolare per misurare un rettangolo' }
   }
-  const erroriBox = r => {
-    const proiettati = proietta(r)
+  const erroriBox = (r, offset) => {
+    const proiettati = proietta(r, offset)
     return proiettati.every(Boolean) ? riquadro(proiettati).map((a, i) => a - box[i]) : [1e4, 1e4, 1e4, 1e4]
   }
   // In a perspective view the corners of a box enclose the opening without usually touching a corner of it.
@@ -75,9 +88,9 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
     return { motivo: 'Apertura fuori dal muro o misure non plausibili' }
 
   const bersaglio = segnati ?? proietta(rettangolo)
-  const scarti = r => {
-    if (!segnati && !contorno) return erroriBox(r).map(Math.abs)
-    const angoli = proietta(r)
+  const scarti = (r, offset) => {
+    if (!segnati && !contorno) return erroriBox(r, offset).map(Math.abs)
+    const angoli = proietta(r, offset)
     if (!bersaglio.every(Boolean) || !angoli.every(Boolean)) return [Infinity]
     const vertici = angoli.map(([x, y], i) => Math.hypot(x - bersaglio[i][0], y - bersaglio[i][1]))
     if (segnati) return vertici
@@ -87,7 +100,13 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
   if (Math.max(...scarti(rettangolo)) > tolleranzaPx * vista.fattore) return { motivo: 'Punti incompatibili con il rettangolo sul muro' }
   const mPerPx = Math.max(larghezza(rettangolo) / (w - u), altezza(rettangolo) / (h - v))
   if (mPerPx > .06) return { motivo: 'Risoluzione insufficiente sul muro' }
-  return { rettangolo, scarti, fattore: vista.fattore, pianta: vista.pianta }
+  const riproiezione = (r, offset) => {
+    const vertici = proietta(r, offset)
+    if (!vertici.every(Boolean) || !bersaglio.every(Boolean)) return Infinity
+    const somma = vertici.reduce((totale, [x, y], i) => totale + (x - bersaglio[i][0]) ** 2 + (y - bersaglio[i][1]) ** 2, 0)
+    return Math.sqrt(somma / vertici.length) / vista.fattore
+  }
+  return { rettangolo, scarti, riproiezione, fattore: vista.fattore, pianta: vista.pianta, metri: mPerPx * vista.fattore }
 }
 
 function riassunto(errori, fattore) {
@@ -97,10 +116,32 @@ function riassunto(errori, fattore) {
     scartiPx: errori.map(e => arrotonda(e, 2)) }
 }
 
-function combina({ id, out = 0, osservazioni, precedente }, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro }) {
+function indipendenti(misure, centro) {
+  const distinte = new Map(misure.map(a => [a, new Set(misure.filter(b => distinta(a.pianta, b.pianta, centro)))]))
+  if (misure.every(m => distinte.get(m).size === misure.length - 1)) return new Set(misure)
+  const ordinate = misure.toSorted((a, b) => distinte.get(b).size - distinte.get(a).size || a.foto.localeCompare(b.foto))
+  let migliori = []
+  function cerca(gruppo, restanti) {
+    if (gruppo.length > migliori.length) migliori = gruppo
+    // At most one photo from each group of mutually too-close poses.
+    const fasce = []
+    for (const m of restanti) {
+      const fascia = fasce.find(f => f.every(n => !distinte.get(m).has(n)))
+      if (fascia) fascia.push(m)
+      else fasce.push([m])
+    }
+    if (gruppo.length + fasce.length <= migliori.length) return
+    for (let i = 0; gruppo.length + restanti.length - i > migliori.length; i++) {
+      const m = restanti[i]
+      cerca([...gruppo, m], restanti.slice(i + 1).filter(n => distinte.get(m).has(n)))
+    }
+  }
+  cerca([], ordinate)
+  return new Set(migliori)
+}
+
+function raccogli(osservazioni, out, { piano, muro, viste, tolleranzaPx, centro }) {
   const difetti = [], misure = [], impronte = new Set(), scatti = new Set()
-  if (!Number.isFinite(out)) return { id, difetti: [{ motivo: 'Offset del piano non valido' }] }
-  if (precedente !== undefined && !scatolaValida(precedente)) return { id, difetti: [{ motivo: 'Rettangolo precedente non valido' }] }
   for (const o of osservazioni) {
     const f = viste.get(o.foto)
     if (!f?.vista) { difetti.push({ foto: o.foto, motivo: f?.motivo ?? 'Foto sconosciuta' }); continue }
@@ -111,11 +152,23 @@ function combina({ id, out = 0, osservazioni, precedente }, { piano, muro, viste
     if (misura.motivo) { difetti.push({ foto: o.foto, motivo: misura.motivo }); continue }
     scatti.add(o.foto)
     if (f.sha256) impronte.add(f.sha256)
-    if (misure.some(m => !distinta(m.pianta, misura.pianta, centro))) {
-      difetti.push({ foto: o.foto, motivo: 'Punto di scatto troppo vicino a un altro' }); continue
-    }
-    misure.push({ ...misura, foto: o.foto })
+    misure.push({ ...misura, foto: o.foto, camera: piano.coordinate(f.vista.centro) })
   }
+  const selezione = indipendenti(misure, centro)
+  return { difetti, misure: misure.filter(m => {
+    if (selezione.has(m)) return true
+    difetti.push({ foto: m.foto, motivo: 'Punto di scatto troppo vicino a un altro' })
+    return false
+  }) }
+}
+
+function combina({ id, out, osservazioni, precedente, pianoPrecedente = out }, contesto) {
+  if (!Number.isFinite(out)) return { id, difetti: [{ motivo: 'Offset del piano non valido' }] }
+  if (precedente !== undefined && !scatolaValida(precedente)) return { id, difetti: [{ motivo: 'Rettangolo precedente non valido' }] }
+  if (precedente?.out !== undefined && !Number.isFinite(precedente.out)) return { id, difetti: [{ motivo: 'Offset precedente non valido' }] }
+  const outPrecedente = precedente?.out ?? pianoPrecedente
+  const { tolleranzaPx, tolleranzaM } = contesto
+  const { difetti, misure } = raccogli(osservazioni, out, contesto)
   const entro = (m, r) => Math.max(...m.scarti(r)) <= tolleranzaPx * m.fattore && taglia(m.rettangolo, r) <= tolleranzaM
   const concordano = (a, b) => entro(a, b.rettangolo) && entro(b, a.rettangolo)
   const gruppi = misure.map(a => misure.filter(b => concordano(a, b))).sort((a, b) => b.length - a.length)
@@ -133,7 +186,7 @@ function combina({ id, out = 0, osservazioni, precedente }, { piano, muro, viste
     if (!usata) difetti.push({ foto: m.foto, motivo: 'Misura discordante' })
     return { foto: m.foto, usata,
       residuo: riassunto(m.scarti(rettangolo), m.fattore), indipendente: riassunto(m.scarti(esclusa), m.fattore),
-      ...(confronto && { precedente: riassunto(m.scarti(precedente), m.fattore) }) }
+      ...(confronto && { precedente: riassunto(m.scarti(precedente, outPrecedente), m.fattore) }) }
   })
   const usati = residui.filter(r => r.usata)
   const migliora = !confronto || (usati.every(r => !r.precedente || r.indipendente.medioPx <= r.precedente.medioPx &&
@@ -153,11 +206,29 @@ export function misuraAperture({ muro, foto, aperture, tolleranzaPx = 5, tollera
       !muro.da.some((v, i) => v !== muro.a[i])) throw Error('Muro non valido')
   if (![tolleranzaPx, tolleranzaM].every(v => Number.isFinite(v) && v > 0)) throw Error('Tolleranze non valide')
   const piano = parete(muro), centro = muro.da.map((v, i) => (v + muro.a[i]) / 2)
-  const escluse = new Set([...riservate, ...foto.filter(f => f.riservata || f.uso === 'verifica' || f.ruolo === 'verifica').flatMap(f => [f.id, f.sha256].filter(Boolean))])
+  const esclusa = esclusioni(foto, riservate)
   const viste = new Map(foto.map(f => {
-    const riservata = escluse.has(f.id) || escluse.has(f.sha256), vista = !riservata && otticaAffidabile(f)
-    return [f.id, { sha256: f.sha256, vista, motivo: riservata ? 'Foto riservata' : 'Posa non affidabile' }]
+    const vietata = esclusa(f), vista = !vietata && otticaAffidabile(f)
+    return [f.id, { sha256: f.sha256, vista, motivo: vietata ? 'Foto riservata' : 'Posa non affidabile' }]
   }))
   return { unita: { muro: 'm', residui: 'px originali', tolleranza: 'px su lato lungo di 1280' }, tolleranzaPx, tolleranzaM,
-    aperture: aperture.map(a => combina({ out: muro.out ?? 0, ...a }, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro })) }
+    aperture: aperture.map(a => misuraConProfondita(a, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro })) }
+}
+
+function misuraConProfondita(a, contesto) {
+  const out = a.out === undefined ? contesto.muro.out : a.out
+  if (out !== undefined) return { ...combina({ ...a, out }, contesto), profondita: { stato: 'esplicita', motivo: 'Offset fornito' } }
+  const conContorni = a.osservazioni.filter(o => o.angoli || o.contorno)
+  const { misure } = raccogli(conContorni, 0, contesto)
+  const profondita = stimaProfondita(misure, contesto.tolleranzaPx, a.classe)
+  if (profondita.stato === 'stimata') {
+    const controllo = new Set(profondita.foto)
+    const sulPianoStimato = combina({ ...a, out: profondita.out, pianoPrecedente: 0,
+      osservazioni: conContorni.filter(o => controllo.has(o.foto)) }, contesto)
+    if (sulPianoStimato.rettangolo) return { ...sulPianoStimato, profondita }
+    profondita.stato = 'incerta'
+    profondita.motivo = 'Rettangolo discordante sul piano stimato'
+    delete profondita.out
+  }
+  return { ...combina({ ...a, out: 0 }, contesto), profondita }
 }

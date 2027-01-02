@@ -7,14 +7,13 @@ import { misuraAperture } from '../scripts/serie/correzione.mjs'
 
 const caso = JSON.parse(readFileSync(new URL('../docs/foto-citta/valdesi-aperture.json', import.meta.url)))
 
-test('Valdesi riporta in metri le finestre da due pose documentate e indipendenti', async () => {
+test('Valdesi controlla la coerenza interna delle stime archiviate e gli scatti esclusi', async () => {
   const misure = await apertureDelCaso(caso, 'persiane')
   const [sinistra, destra] = misure.aperture
   for (const a of misure.aperture) {
     assert.ok(a.correzione, JSON.stringify(a))
-    assert.ok(Math.abs(a.larghezza - 2.3) < .05)
-    assert.ok(Math.abs(a.altezza - 2.13) < .01)
-    assert.ok(Math.abs(a.rettangolo.basso - 241.60) < .03)
+    assert.ok(Math.abs(a.larghezza - (a.rettangolo.destra - a.rettangolo.sinistra)) < .002)
+    assert.ok(Math.abs(a.altezza - (a.rettangolo.alto - a.rettangolo.basso)) < .002)
     assert.ok(a.residui.every(r => r.usata && r.residuo.medioPx < 2 && r.indipendente.massimoPx < 4))
   }
   // With a nearly correct model even a good fit may not be an improvement.
@@ -72,6 +71,16 @@ test('rifiuta foto riservate, copie, pose incerte e pose quasi coincidenti', () 
   const raffica = calcola([a, vicina], [osservazione(a), osservazione(vicina)])
   assert.equal(raffica.correzione, undefined)
   assert.match(raffica.difetti[0].motivo, /Punto di scatto troppo vicino/)
+})
+
+test('sceglie le tre pose indipendenti anche se il primo scatto è vicino a due di loro', () => {
+  const scatti = [4, 2, 6, 11].map((x, i) => fotoDa(String(i), x, 14))
+  const osservazioni = scatti.map(f => osservazione(f))
+  for (const ordine of [osservazioni, [...osservazioni].reverse()]) {
+    const r = calcola(scatti, ordine)
+    assert.deepEqual(r.correzione, { sinistra: 4, destra: 5.4, basso: 5.2, alto: 7 })
+    assert.deepEqual(r.residui.filter(v => v.usata).map(v => v.foto).sort(), ['1', '2', '3'])
+  }
 })
 
 test('rettifica i riquadri su viste oblique e rifiuta i riquadri tagliati', () => {

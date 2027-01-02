@@ -104,11 +104,12 @@ export function leggiFronti(piano, viste) {
   })
 }
 
-const classiGeometriche = { finestra: 'WDB', porta: 'PDB', vetrina: 'S', serranda: 'G' }
+const classiGeometriche = { finestra: 'WDB', porta: 'PDB', vetrina: 'S', serranda: 'G', arco: 'A', balcone: 'B' }
 
 function osservazioniDirette(scatti, lettura) {
   const { muro, aperture } = lettura, piano = parete(muro)
   const osservazioni = aperture.map((a, id) => ({ id, osservazioni: [] }))
+  const balconi = new Map(aperture.flatMap((a, id) => a.tipo === 'B' ? [[id, { id, classe: 'balcone', osservazioni: [] }]] : []))
   for (const scatto of scatti) {
     const vista = otticaAffidabile(scatto)
     if (!vista) continue
@@ -118,35 +119,57 @@ function osservazioniDirette(scatti, lettura) {
       const [x0, y0, x1, y1] = o.riquadro, x = (x0 + x1) / 2, y = (y0 + y1) / 2
       const dove = sulPiano(vista, piano, vista.originale([x, y]), muro.out ?? 0)
       if (!dove) return []
-      const vicine = aperture.flatMap((a, i) => classiGeometriche[o.classe].includes(a.tipo ?? '?') &&
-        !a.dubbi?.some(d => ['coperta da un ostacolo', 'al bordo del muro', 'balcone senza finestra'].includes(d)) &&
-        (!a.dubbi?.includes('tipi discordanti') || o.classe === 'finestra') &&
-        Math.abs(dove.s - a.s) < Math.max(.35, a.larghezza * .35) && Math.abs(dove.y - (a.basso + a.alto) / 2) < .45 ? [i] : [])
-      return vicine.length === 1 ? [{ indice: vicine[0], o }] : []
+      const ringhiera = o.classe === 'balcone'
+      const vicine = aperture.flatMap((a, i) => {
+        if (!classiGeometriche[o.classe].includes(a.tipo ?? '?') ||
+            a.dubbi?.some(d => ['coperta da un ostacolo', 'al bordo del muro', 'balcone senza finestra'].includes(d)) ||
+            a.dubbi?.includes('tipi discordanti') && o.classe !== 'finestra') return []
+        const vicina = ringhiera ? Math.abs(dove.s - a.s) < 1.1 && Math.abs(dove.y - a.basso - .45) < .95 :
+          Math.abs(dove.s - a.s) < Math.max(.55, a.larghezza * .35) && Math.abs(dove.y - (a.basso + a.alto) / 2) < .55
+        return vicina ? [ringhiera ? balconi.get(i) : osservazioni[i]] : []
+      })
+      return vicine.length === 1 ? [{ bersaglio: vicine[0], o }] : []
     })
-    for (const [indice, [prima, altra]] of Map.groupBy(associazioni, a => a.indice)) {
+    for (const [bersaglio, [prima, altra]] of Map.groupBy(associazioni, a => a.bersaglio)) {
       if (altra) continue
       const { contorno, riquadro } = prima.o
-      const soloRiquadro = contorno?.length === 4 && contorno.every(([x, y]) =>
+      // Older caches store rounded box corners when SAM returned no mask.
+      const soloRiquadro = prima.o.soloRiquadro ?? (contorno?.length === 4 && contorno.every(([x, y]) =>
         [riquadro[0], riquadro[2]].some(v => Math.abs(x - v) < 1) &&
-        [riquadro[1], riquadro[3]].some(v => Math.abs(y - v) < 1))
-      osservazioni[indice].osservazioni.push({ foto: id, contorno: soloRiquadro ? undefined : contorno, riquadro })
+        [riquadro[1], riquadro[3]].some(v => Math.abs(y - v) < 1)))
+      bersaglio.osservazioni.push({ foto: id, contorno: soloRiquadro ? undefined : contorno, riquadro })
     }
   }
-  return osservazioni
+  return { aperture: osservazioni, balconi: [...balconi.values()] }
+}
+
+// A railing on the wall plane and a recessed opening behind it distinguish a loggia from a projecting balcony.
+function loggia(vano, ringhiera) {
+  if (!vano.correzione || vano.profondita.stato !== 'stimata' || vano.out >= -.5 || !ringhiera?.correzione ||
+      ringhiera.out !== 0 || ringhiera.scartoM > .1 || Math.abs(vano.s - ringhiera.s) > ringhiera.larghezza / 2) return false
+  const prove = ringhiera.profondita.verifica ?? []
+  return prove.length >= 3 && prove.every(p => p.pianoPx1280 <= 3 && Math.abs(p.out) <= .15)
 }
 
 /** Re-measure native SAM contours using each camera's own pose. The aligned reading supplies opening identities and types. */
 export function correggiLettura(lettura, scatti) {
-  const aperture = osservazioniDirette(scatti, lettura)
-  const relazione = misuraAperture({ muro: lettura.muro, foto: scatti, aperture, tolleranzaPx: 10, tolleranzaM: .3 })
+  const { aperture, balconi } = osservazioniDirette(scatti, lettura)
+  const misura = aperture => misuraAperture({ muro: lettura.muro, foto: scatti, aperture, tolleranzaPx: 10, tolleranzaM: .3 })
+  const relazione = misura(aperture)
+  const ringhiere = new Map(misura(balconi).aperture.map(m => [m.id, m]))
   const misure = relazione.aperture.map(m => {
     const { piano, tipo, s, dubbi } = lettura.aperture[m.id]
-    return { ...m, piano, tipo: dubbi?.includes('tipi discordanti') ? null : tipo, sRiferimento: s }
+    const balcone = ringhiere.get(m.id)
+    const risultato = dubbi?.includes('tipi discordanti') ? null : loggia(m, balcone) ? 'L' : tipo
+    return { ...m, piano, tipo: risultato, sRiferimento: s, ...balcone && { balcone } }
   })
   const corrette = lettura.aperture.map((a, i) => {
     const misura = misure[i], r = misura.correzione
-    return r ? { ...a, s: misura.s, larghezza: misura.larghezza, basso: r.basso, alto: r.alto,
+    const b = misura.balcone
+    return r ? { ...a, tipo: misura.tipo ?? a.tipo, s: misura.s, larghezza: misura.larghezza, basso: r.basso, alto: r.alto,
+      rettangolo: r, ...misura.profondita.stato === 'stimata' && { out: misura.out },
+      ...misura.tipo === 'L' && { parapetto: b.correzione },
+      ...b?.correzione && b.profondita.stato === 'stimata' && b.out > 0 && { sporgenza: b.out },
       foto: misura.residui.filter(r => r.usata).map(r => r.foto),
       scartoCentriM: misura.scartoM,
       dubbi: (a.dubbi ?? []).filter(d => d !== 'una sola vista') } : a

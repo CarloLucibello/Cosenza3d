@@ -8,6 +8,7 @@ import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Prof
 import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
 import { usaEdifici, type Balcone, apertura, letteraAl, unpack } from './prospetto.ts'
+import { attributiAperture, pareteForata, type AperturaShader, type MisureCampata } from './prospettoAperture.ts'
 import { facadeDetails, type Front } from './segni.ts'
 import { distanzaRilievi, rilievi } from './rilievi.ts'
 
@@ -36,10 +37,10 @@ export type BuildingPart = {
 }
 
 export type Vec=[number,number,number]
-export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
+export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[], aperture?:Map<number,AperturaShader> }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
 export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'reliefs',Batch>&{
-  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
+  x:number, z:number, prospetti:Batch&{bay:number[],misure?:Map<number,MisureCampata>}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
 }
 type Panel={corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness:number,hold:boolean}
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
@@ -494,6 +495,17 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render'|'remote')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
   const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile), perforated=prospetti(mobile,true)
+  let measured:THREE.Material|undefined, measuredRelief:THREE.Material|undefined
+  const wallsMaterial=(geo:THREE.BufferGeometry)=>{
+    if (!geo.hasAttribute('opening')) return front
+    if (!measured) {
+      measured=prospetti(mobile,false,true)
+      measured.shadowSide=front.shadowSide
+    }
+    return measured
+  }
+  const reliefMaterial=(geo:THREE.BufferGeometry)=>
+    geo.hasAttribute('opening')?measuredRelief??=prospetti(mobile,true,true):perforated
   surface('insegne')
   const roof=material(surface('roof'),'tiles'), plain=material(null,district?'render':'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
@@ -527,20 +539,27 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
    * that hold no cell with relief, each with a threshold of its own. The squares of 500 m pick their bays from the vertices of the
    * whole block, the cells from those of their square of 250 m, and are stored with them.
    */
-  function split(flat:Bays[],whole:THREE.BufferGeometry,name:string,parent:THREE.Object3D) {
-    const {positions:p,uv,colors,bay}=join(flat)
+  function split(raw:Bays[],flat:Bays[],whole:THREE.BufferGeometry,name:string,parent:THREE.Object3D) {
+    const walls=join(flat,raw), {positions:p,origini}=walls, full=origini?join(raw):walls
     const divide=(bays:number[],size:number)=>{
       const squares=new Map<string,number[]>()
       for (const v of bays) {
-        const where=Math.floor(p[3*v]/size)+' '+Math.floor(p[3*v+2]/size)
+        const source=origini?.[v/6]??v, positions=full.positions
+        const where=Math.floor(positions[3*source]/size)+' '+Math.floor(positions[3*source+2]/size)
         if (!squares.has(where)) squares.set(where,[])
         squares.get(where)!.push(v)
       }
       return squares
     }
-    const cut=(bays:number[]):Bays=>{
+    const cut=({positions,colors,uv,bay,aperture,misure}:Bays,bays:number[]):Bays=>{
       const take=(from:number[],n:number)=>bays.flatMap(v=>from.slice(n*v,n*v+6*n))
-      return {...makeBatch(),positions:take(p,3),colors:take(colors,3),uv:take(uv,2),bay:take(bay,4)}
+      const result:Bays={...makeBatch(),positions:take(positions,3),colors:take(colors,3),uv:take(uv,2),bay:take(bay,4)}
+      if (aperture || misure) bays.forEach((v,i)=>{
+        const a=aperture?.get(v), m=misure?.get(v)
+        if (a) (result.aperture??=new Map()).set(6*i,a)
+        if (m) (result.misure??=new Map()).set(6*i,m)
+      })
+      return result
     }
     // The six vertices of each bay, among those of `geo`.
     const pick=(geo:THREE.BufferGeometry,starts:number[])=>{
@@ -561,19 +580,19 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
     }
     const all=Array.from({length:p.length/18},(_,i)=>6*i), [large,middle,small]=cells
     for (const [,bays] of divide(all,large)) {
-      const zone=boundsOf(cut(bays))
-      add('Prospetti di settore',pick(whole,bays),front,{block:name,zone,beyond:near+8},false,parent)
+      const zone=boundsOf(cut(walls,bays))
+      add('Prospetti di settore',pick(whole,bays),wallsMaterial(whole),{block:name,zone,beyond:near+8},false,parent)
       const quarter=nest(zone,near+8,parent)
       for (const [where,list] of divide(bays,middle)) {
-        const square=cut(list), zone=boundsOf(square), geo=geometry([square]), block=name+' · '+where
-        add('Prospetti di settore',geo,front,{block,reach:reliefReach,zone,beyond:near+4},false,quarter)
+        const square=cut(walls,list), zone=boundsOf(square), geo=geometry([square]), block=name+' · '+where
+        add('Prospetti di settore',geo,wallsMaterial(geo),{block,reach:reliefReach,zone,beyond:near+4},false,quarter)
         const inner=nest(zone,near+4,quarter), number=new Map(list.map((v,i)=>[v,6*i]))
         for (const [,own] of divide(list,small)) {
-          const cell=cut(own), zone=boundsOf(cell), detail=rilievi(cell)
-          add('Prospetti di settore',pick(geo,own.map(v=>number.get(v)!)),front,{block,reach:reliefReach,...detail?{zone,beyond:near}:{}},false,inner)
+          const cell=cut(full,origini?[...new Set(own.map(v=>origini[v/6]))]:own), zone=boundsOf(cell), detail=rilievi(cell)
+          add('Prospetti di settore',pick(geo,own.map(v=>number.get(v)!)),wallsMaterial(geo),{block,reach:reliefReach,...detail?{zone,beyond:near}:{}},false,inner)
           if (!detail) continue
           const visible={zone,range:near,reach:reliefReach,square:125}
-          add('Prospetti forati',detail[0],perforated,visible,false,inner)
+          add('Prospetti forati',detail[0],reliefMaterial(detail[0]),visible,false,inner)
           add('Rilievi delle aperture',detail[1],plain,visible,false,inner)
         }
       }
@@ -607,18 +626,19 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
       const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
       if (batches.length) add(name,geometry(batches),look,district?{}:{zone,range:afar})
     }
-    const bays=sectors.map(s=>s.prospetti).filter(b=>b.positions.length)
+    const raw=sectors.map(s=>s.prospetti).filter(b=>b.positions.length)
+    const bays=raw.map(dividiProspetti)
     if (bays.length) {
-      const versions=bays.map(flat=>({flat,detail:rilievi(flat)})), detailed=versions.some(v=>v.detail)
+      const versions=bays.map((flat,i)=>({flat,detail:rilievi(raw[i])})), detailed=versions.some(v=>v.detail)
       const gate=district?{}:{zone,range:afar}
       // One draw for the whole block from afar, and the same walls for the shadow map at every distance.
       const whole=geometry(bays), name=`prospetti ${area.x} ${key}`
       if (mobile) {
         // On phones the bare walls take the wide shadow map at every distance, and the view from `bare` metres on.
-        add('Muri',geometry([bareWalls(bays)]),remote,{...gate,zone,beyond:bare,shadow:'wide'})
-        add('Prospetti',whole,front,{zone,range:bare,shadow:'sharp',...detailed?{beyond:sectorsAt,block:name}:{}})
+        add('Muri',geometry([bareWalls(raw)]),remote,{...gate,zone,beyond:bare,shadow:'wide'})
+        add('Prospetti',whole,wallsMaterial(whole),{zone,range:bare,shadow:'sharp',...detailed?{beyond:sectorsAt,block:name}:{}})
       }
-      else add('Prospetti',whole,front,{...gate,...detailed?{zone,beyond:sectorsAt}:{}})
+      else add('Prospetti',whole,wallsMaterial(whole),{...gate,...detailed?{zone,beyond:sectorsAt}:{}})
       if (detailed) {
         const group=new THREE.Group()
         group.userData={zone,range:sectorsAt}
@@ -629,13 +649,14 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
           scene.add(block)
           block.add(group)
         }
-        if (mobile) split(bays,whole,name,group)
+        if (mobile) split(raw,bays,whole,name,group)
         else for (const {flat,detail} of versions) {
           const cell=boundsOf(flat)
-          add('Prospetti di settore',geometry([flat]),front,{reach:reliefReach,...detail?{zone:cell,beyond:near}:{}},false,group)
+          const geo=geometry([flat])
+          add('Prospetti di settore',geo,wallsMaterial(geo),{reach:reliefReach,...detail?{zone:cell,beyond:near}:{}},false,group)
           if (detail) {
             const visible={zone:cell,range:near,reach:reliefReach}
-            add('Prospetti forati',detail[0],perforated,visible,false,group)
+            add('Prospetti forati',detail[0],reliefMaterial(detail[0]),visible,false,group)
             add('Rilievi delle aperture',detail[1],plain,visible,false,group)
           }
         }
@@ -648,7 +669,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
 
 const pane=new THREE.Color(.1,.1,.105)
 /** Phones: the walls of the bays from where a window is under a pixel, one quad for each straight stretch, with the mean of wall and openings. */
-export function bareWalls(flat:Bays[]) {
+export function bareWalls(flat:Sector['prospetti'][]) {
   const out=makeBatch()
   type Stretch={from:number[], to:number[], low:number, high:number, color:THREE.Color, length:number, flip:boolean}
   let open:Stretch|undefined
@@ -659,11 +680,17 @@ export function bareWalls(flat:Bays[]) {
     quad(out,[ax,low,az],[bx,low,bz],[bx,high,bz],[ax,high,az],c,[side*(bz-az),0,side*(ax-bx)])
     open=undefined
   }
-  for (const {positions:p,uv,colors,bay} of flat) for (let v=0;v<p.length/3;v+=6) {
+  for (const {positions:p,uv,colors,bay,misure} of flat) for (let v=0;v<p.length/3;v+=6) {
     const foot=uv[2*v+3]===uv[2*v+1]?v+1:v+2, code=unpack(bay.slice(4*v,4*v+4)), {width,storey,floors,column,top,ground,groundHeight}=code
     const from=[p[3*v],p[3*v+2]], to=[p[3*foot],p[3*foot+2]], ys=[0,1,2,3,4,5].map(k=>p[3*(v+k)+1]), low=Math.min(...ys), high=Math.max(...ys)
     let dark='SAGHFX'.includes(ground)?.6*width*Math.min(2.6,groundHeight):ground==='.'?0:2.6
-    for (let j=0;j<floors;j++) { const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0); if (a) dark+=a.width*(a.high-a.low) }
+    const reading=misure?.get(v)
+    if (reading) for (const m of reading.aperture.values()) dark+=(m.right-m.left)*(m.head-m.bottom)
+    for (let j=0;j<floors;j++) {
+      if (reading && reading.skip&(1<<(floors-1-j))) continue
+      const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0)
+      if (a) dark+=a.width*(a.high-a.low)
+    }
     const length=Math.hypot(to[0]-from[0],to[1]-from[1]), color=new THREE.Color(colors[3*v],colors[3*v+1],colors[3*v+2]).lerp(pane,Math.min(.6,dark/Math.max(1,length*(high-low)))).multiplyScalar(length)
     if (open) {
       const {from:a,to:b}=open, l=Math.hypot(b[0]-a[0],b[1]-a[1]), straight=Math.abs((b[0]-a[0])*(to[1]-from[1])-(b[1]-a[1])*(to[0]-from[0]))<.03*l*length
@@ -683,8 +710,64 @@ export function bareWalls(flat:Bays[]) {
   return out
 }
 
-type Bays=Sector['prospetti']
-const join=(list:Bays[]):Bays=>({...makeBatch(),positions:list.flatMap(b=>b.positions),colors:list.flatMap(b=>b.colors),uv:list.flatMap(b=>b.uv),bay:list.flatMap(b=>b.bay)})
+type Bays=Sector['prospetti']&{origini?:number[]} // Original bay of each flat quad, for the near cells on phones.
+
+function dividiProspetti(batch:Sector['prospetti']):Bays {
+  const {positions:p,uv,colors,bay,misure}=batch
+  if (!misure?.size) return batch
+  const origini:number[]=[], aperture=new Map<number,AperturaShader>()
+  const out:Bays={...makeBatch(),bay:[],origini,aperture}
+  for (let v=0;v<p.length/3;v+=6) {
+    const m=misure.get(v)
+    if (!m) {
+      origini.push(v)
+      out.positions.push(...p.slice(3*v,3*v+18))
+      out.colors.push(...colors.slice(3*v,3*v+18))
+      out.bay.push(...bay.slice(4*v,4*v+24))
+      out.uv.push(...uv.slice(2*v,2*v+12))
+      continue
+    }
+    const code=bay.slice(4*v,4*v+4), bottom=uv[2*v+1], atFoot=uv[2*v+3]===bottom, foot=atFoot?v+1:v+2, head=atFoot?v+2:v+1
+    const width=uv[2*foot], top=uv[2*head+1], x=p[3*v], z=p[3*v+2]
+    const dx=p[3*foot]-x, dz=p[3*foot+2]-z, floor=p[3*v+1]-bottom
+    const rect=(left:number,right:number,low:number,high:number,a:AperturaShader)=>{
+      origini.push(v)
+      aperture.set(out.positions.length/3,a)
+      for (let i=v;i<v+6;i++) {
+        const s=uv[2*i]===0?left:right, h=uv[2*i+1]===bottom?low:high
+        out.positions.push(x+dx*s/width,floor+h,z+dz*s/width)
+        out.colors.push(colors[3*i],colors[3*i+1],colors[3*i+2])
+        out.uv.push(s,h)
+        out.bay.push(...code)
+      }
+    }
+    const wall={skip:m.skip}
+    const contorni=Array.from(m.aperture.values(),a=>a.contorno)
+    pareteForata(width,bottom,top,contorni,(l,r,low,high)=>rect(l,r,low,high,wall))
+    for (const [piano,misura] of m.aperture) {
+      const {left,right,bottom,head}=misura.contorno
+      rect(left,right,bottom,head,{skip:m.skip,piano,misura})
+    }
+  }
+  return out
+}
+
+const join=(list:Bays[],raw=list):Bays=>{
+  const result:Bays={positions:list.flatMap(b=>b.positions),colors:list.flatMap(b=>b.colors),uv:list.flatMap(b=>b.uv),bay:list.flatMap(b=>b.bay)}
+  const expanded=list.some(b=>b.origini)
+  let offset=0, source=0
+  for (const [i,batch] of list.entries()) {
+    batch.aperture?.forEach((a,v)=>(result.aperture??=new Map()).set(offset+v,a))
+    batch.misure?.forEach((a,v)=>(result.misure??=new Map()).set(offset+v,a))
+    if (expanded) {
+      const origins=result.origini??=[]
+      for (let v=0;v<batch.positions.length/18;v++) origins.push(source+(batch.origini?.[v]??6*v))
+    }
+    offset+=batch.positions.length/3
+    source+=raw[i].positions.length/3
+  }
+  return result
+}
 function boundsOf({positions}:Pick<Batch,'positions'>) {
   const box=new THREE.Box3(), p=new THREE.Vector3()
   for (let i=0;i<positions.length;i+=3) box.expandByPoint(p.fromArray(positions,i))
@@ -716,6 +799,15 @@ export function geometry(batches:Batch[]) {
     if (!array.length) continue
     batches.reduce((offset,b)=>{ array.set(b[key]??[],offset); return offset+(b[key]?.length??0) },0)
     geo.setAttribute(name,new THREE.BufferAttribute(array,size))
+  }
+  if (batches.some(b=>b.aperture?.size)) {
+    const faces:[number,number,AperturaShader][]=[]
+    let offset=0
+    for (const batch of batches) {
+      batch.aperture?.forEach((a,v)=>faces.push([offset+v,6,a]))
+      offset+=batch.positions.length/3
+    }
+    attributiAperture(geo,faces)
   }
   geo.computeVertexNormals()
   return geo

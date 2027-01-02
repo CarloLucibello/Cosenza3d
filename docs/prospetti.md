@@ -18,6 +18,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 | `bayWidths` | larghezze delle campate in metri, da sinistra a destra guardando il muro da fuori; la somma è la lunghezza del muro |
 | `ground` | una lettera per campata, piano terra |
 | `rows` | una stringa per piano alto, dal primo in su, una lettera per campata |
+| `aperture` | misure facoltative dei vani ai piani alti, con quote e distanze in metri |
 | `floors` | piani alti disegnati |
 | `stair` | campata del vano scale, `-1` se manca |
 | `shutter`, `shutterColor`, `frame` | persiane, tapparelle o niente; colore nella tavolozza dello shader; telaio bianco, crema, legno o metallo scuro |
@@ -28,6 +29,14 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 Le lettere sono quelle di `Row` in `src/corso/types.ts`. Piani alti: `W` finestra, `D` portafinestra con ringhiera a filo, `B` portafinestra con balcone proprio, `C` balcone continuo con le `C` vicine, `L` loggia, `S` nastro di vetro, `A` finestra ad arco, `.` muro cieco, `-` cieco dietro un balcone condiviso. Aggiunte: `N` finestrella del vano scale, `V` veranda chiusa, `l` la loggia come viene costruita, con parapetto e muro di fondo (`L` nelle descrizioni). Piano terra: `S` vetrina, `P` portone, `Q` portone ad arco, `A` vetrina ad arco, `G` serranda, `H` serranda con lunetta, `O` portico, `W` finestra con grata, `F` portale, `.` muro cieco. Aggiunte: `R` autorimessa, `E` androne aperto, `X` negozio chiuso.
 
 Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. Lo shader riceve per ogni campata la lettera della colonna, quella dell'ultimo piano e due bit per ognuno dei sette piani sotto, che dicono se quel piano fa eccezione: la stessa, la variante (`B` diventa `D`), cieca, finestra. Una lettura da foto con piani diversi fra loro viene ridotta così.
+
+Una misura in `aperture` identifica il vano con `piano` (dal primo piano alto) e `campata` (da zero). `sinistra` e `destra` sono le distanze dal bordo sinistro del muro visto dalla strada. `basso` e `alto` sono quote assolute nel gioco. Se presente, `out` è la distanza del vano dal piano della facciata, con segno negativo per un rientro. Per un balcone isolato (`B`), `sporgenza` misura la distanza del bordo dal piano della facciata.
+
+Per una loggia (`L`), i quattro bordi e `out` descrivono il vano sulla parete di fondo. Il campo `parapetto` contiene i quattro bordi della ringhiera a filo facciata, nello stesso sistema di coordinate. L’apertura esterna comprende entrambi i rettangoli. La quota dell’architrave esterno resta stimata.
+
+Il prospetto piatto e la geometria vicino al muro usano le stesse misure, anche sul telefono. Il vano può attraversare la divisione stimata tra due piani o stare del tutto al di sotto. Sostituisce la stima del suo piano e lascia intatte le altre finestre che non interseca. Se il vano esce dalla campata, si sovrappone a un’altra misura o a un’apertura del piano terra, oppure è nascosto dal terreno, conserva la resa generata. Il rettangolo di una finestra ad arco dà l’ingombro dell’apertura, mentre la curva rimane quella del tipo `A`.
+
+Per ripetere il controllo WebGL di `npm test` basta `node --experimental-strip-types tests/aperture-misurate-browser.mjs`. Costruisce una parete sintetica con due finestre da 90 × 120 e 165 × 180 cm e una loggia, salva i blocchi e li rilegge nel browser. Controlla i bordi e le cornici delle finestre e la posizione del vetro sul fondo della loggia in entrambe le versioni. Salva le immagini in `.cache/aperture-misurate/`.
 
 ## Tinte contate sulle foto
 

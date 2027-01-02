@@ -13,7 +13,7 @@ import { citta, muroDi, quotaTetto } from './facciate/citta.mjs'
 import { ottica, parete } from './facciate/geometria.mjs'
 import { otticaFoto } from './facciate/ottica.mjs'
 import { fotoRiservate } from './facciate/riservate.mjs'
-import { testo } from './facciate/scheda.mjs'
+import { mediana, testo } from './facciate/scheda.mjs'
 import { calcola, ruotato } from './posa/calcolo.mjs'
 import { cerca, impostaRicerca, impostaRicercaCatalogo, stimaCamera } from './posa/ritrova.mjs'
 
@@ -32,7 +32,7 @@ const edificio = id => {
 export function sciogli(caso, ottiche = new Map()) {
   const { ground } = citta(), muri = {}, lati = {}
   for (const [nome, m] of Object.entries(caso.muri ?? {})) {
-    if (m.sagoma) { const b = edificio(m.sagoma), { da, a } = muroDi(b, m.lato); lati[nome] = b; muri[nome] = { da, a, gira: m.gira } } else muri[nome] = m
+    if (m.sagoma) { const b = edificio(m.sagoma), { da, a } = muroDi(b, m.lato); lati[nome] = b; muri[nome] = { da, a, gira: m.gira, sagoma: m.sagoma } } else muri[nome] = m
   }
   const punti = caso.punti.map(p => {
     if (p.mondo) return p
@@ -51,7 +51,9 @@ export function sciogli(caso, ottiche = new Map()) {
 
 /** What stops a camera from being used, in words. */
 export function giudizio(r, foto, { verificheRichieste = true } = {}) {
-  const mie = r.letture.flatMap(l => l.scatti.filter(s => s.foto === foto.id).map(s => ({ ...s, uso: l.uso, scartoM: l.nota.s || l.nota.y || l.scatti.length > 1 || !l.muro ? l.scartoM : null }))), calcolo = mie.filter(m => m.uso === 'calcolo' && m.scartoPx !== null)
+  const mie = r.letture.flatMap(l => l.scatti.filter(s => s.foto === foto.id).map(s => ({ ...s, uso: l.uso, riscontro: l.riscontro,
+    scartoM: l.nota.s || l.nota.y || l.scatti.length > 1 || !l.muro ? l.scartoM : null })))
+  const calcolo = mie.filter(m => m.uso === 'calcolo' && m.scartoPx !== null)
   const medio = Math.sqrt(calcolo.reduce((s, m) => s + m.scartoPx ** 2, 0) / calcolo.length), verifiche = mie.filter(m => m.uso === 'verifica' && m.scartoM !== null), sigma = r.sigma[r.camere.findIndex((_, i) => r.ordine[i] === foto.id)]
   const incerta = Math.hypot(sigma.x, sigma.z), motivi = []
   if (!Number.isFinite(medio) || !Number.isFinite(incerta) || mie.some(v => v.scartoPx === null))
@@ -61,9 +63,20 @@ export function giudizio(r, foto, { verificheRichieste = true } = {}) {
   if (incerta > 1) motivi.push(`posizione incerta di ${incerta.toFixed(1)} m`)
   if (r.ambigue.some(a => a.foto === foto.id)) motivi.push('un’altra posizione spiega quasi altrettanto bene i punti')
   const massimo = Math.max(0, ...verifiche.map(v => v.scartoM))
-  if (verificheRichieste && !verifiche.length) motivi.push('nessun punto di verifica')
+  const massimoPx = Math.max(0, ...mie.filter(v => v.scartoM === null && v.residuoVerificaPx1280)
+    .map(v => Math.hypot(...v.residuoVerificaPx1280)))
+  const gruppi = Map.groupBy(mie.filter(m => m.residuoVerificaPx1280), m => m.riscontro)
+  const riscontri = [...gruppi].map(([geometria, punti]) => ({
+    geometria, punti: punti.length, residuoPx1280: [0, 1].map(k => mediana(punti.map(p => p.residuoVerificaPx1280[k]))),
+  }))
+  const concordi = riscontri.filter(({ residuoPx1280: [x, y] }, i) => Math.hypot(x, y) >= 5 &&
+    riscontri.some(({ residuoPx1280: [u, v] }, j) => i !== j && Math.hypot(u, v) >= 5 &&
+      x * u + y * v >= .8 * Math.hypot(x, y) * Math.hypot(u, v)))
+  if (concordi.length) motivi.push(`scarto sistematico su geometrie distinte (${concordi.map(r => r.geometria).join(', ')})`)
+  if (verificheRichieste && !verifiche.length && !riscontri.length) motivi.push('nessun punto di verifica')
   else if (massimo > .5) motivi.push(`un punto di verifica cade a ${n2(massimo)} m dal suo posto`)
-  return { medio, incerta, motivi }
+  if (massimoPx > 8) motivi.push(`un punto di verifica ha uno scarto di ${n2(massimoPx)} px su 1280`)
+  return { medio, incerta, motivi, riscontri }
 }
 
 export const risolviCaso = (caso, ottiche) => { const dati = sciogli(caso, ottiche); return { ...calcola(dati), ordine: caso.foto.map(f => f.id), dati } }
@@ -252,10 +265,11 @@ export async function apertureDelCaso(caso, nome, sam = false) {
   if (r?.gira[nome]) Object.assign(muro, ruotato(muro, r.gira[nome]))
   const { frontiMisurati, riscontri } = await import('./ciclo/misure.mjs')
   const fronti = r ? [] : frontiMisurati()
+  const giudizi = r ? caso.foto.map(f => ({ foto: f.id, ...giudizio(r, f) })) : []
   const foto = caso.foto.map((f, i) => {
     let camera
     if (r) {
-      if (!giudizio(r, f).motivi.length) camera = r.camere[i]
+      if (!giudizi[i].motivi.length) camera = r.camere[i]
     } else {
       const fonte = fronti.find(v => v.foto.id === f.id && v.foto.sha256 === f.sha256 &&
         v.foto.size.every((x, i) => x === f.size[i]) && v.scala)
@@ -264,16 +278,16 @@ export async function apertureDelCaso(caso, nome, sam = false) {
         if (larghezza.stato === 'compatibile' && gronda.stato === 'compatibile' && gronda.indipendente) camera = fonte.foto.camera
       }
     }
-    return { id: f.id, size: f.size, sha256: impronteFoto.get(f.id), camera, livello: camera ? 'sicura' : 'incerta' }
+    return { id: f.id, serie: f.serie, size: f.size, sha256: impronteFoto.get(f.id), camera, livello: camera ? 'sicura' : 'incerta' }
   })
   if (aperture) {
     const { misuraAperture } = await import('./serie/correzione.mjs')
-    return { muro, ...misuraAperture({ muro, foto, aperture }) }
+    return { muro, giudizi, ...misuraAperture({ muro, foto, aperture }) }
   }
   const { leggiAperture, maschere } = await import('./raccolta/aperture.mjs')
   const sicure = foto.filter(f => f.camera).map(f => ({ ...f, file: percorsi.get(f.id), larghezza: f.size[0], altezza: f.size[1] }))
   if (sicure.length > 1) maschere(sicure)
-  return { muro, ...leggiAperture(muro, sicure, m.sagoma) }
+  return { muro, giudizi, ...leggiAperture(muro, sicure, m.sagoma) }
 }
 
 async function main() {
@@ -304,9 +318,11 @@ async function main() {
     const file = join(dir, caso.id + (values.sam ? '-sam' : '') + '-aperture.json')
     await mkdir(dir, { recursive: true, mode: 0o700 })
     await writeFile(file, JSON.stringify({ nome: values.aperture, ...rapporto }, null, 1), { mode: 0o600 })
-    console.table(rapporto.aperture.map(a => ({ id: a.id, larghezza: a.larghezza, altezza: a.altezza, base: a.rettangolo?.basso,
+    console.table(rapporto.aperture.map(a => ({ id: a.id, larghezza: a.larghezza, altezza: a.altezza, base: a.rettangolo?.basso, 'offset m': a.out,
+      profondità: a.profondita?.motivo,
       esito: a.correzione ? a.tipo === null ? 'geometria, tipo incerto' : 'proposta' : a.difetti.at(-1)?.motivo })))
     console.log(...rapporto.motivi ?? [], file)
+    for (const g of rapporto.giudizi.filter(g => g.motivi.length)) console.log(`${g.foto} · DA RIVEDERE · ${g.motivi.join(' · ')}`)
     if (!rapporto.aperture.some(a => a.correzione)) process.exitCode = 2
     return
   }
@@ -324,7 +340,7 @@ async function main() {
     if (g.motivi.length) ferme++
     if (values.scrivi) foto.camera = c
   }
-  console.log('\nDettagli, in metri dall’estremo sinistro del muro e di quota assoluta. Con l’asterisco i valori dati in partenza.')
+  console.log('\nDettagli in metri dall’estremo sinistro del muro e di quota assoluta. L’asterisco indica un’ipotesi della scheda. I punti di verifica sono esclusi dalla calibrazione e controllano l’accordo con la geometria di riferimento.')
   console.table(r.letture.map(l => ({ nome: l.nome, muro: l.muro ?? 'nel mondo', uso: l.uso, s: n2(l.s) + (l.nota.s ? '*' : ''), y: n2(l.y) + (l.nota.y ? '*' : ''), 'scarto m': n2(l.scartoM), px: l.scatti.map(s => s.scartoPx === null ? '–' : s.scartoPx.toFixed(1)).join(' / '), foto: l.scatti.length })))
   if (values.scrivi && ferme) console.log('Camere invariate. Restano pose da rivedere.')
   if (values.scrivi && !ferme) {
