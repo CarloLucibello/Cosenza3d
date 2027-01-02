@@ -276,15 +276,22 @@ export function calcola({ foto, muri = {}, punti, suolo }) {
   const viste = foto.map((f, i) => ottica(camere[i], f.size))
   const noto = (p, k) => m.valore(q, p, k)
   const letture = punti.map(p => {
+    const ancorata = { s: typeof p.s === 'number', y: ['number', 'function'].includes(typeof p.y) }
+    const riscontro = p.riscontro ?? muri[p.muro]?.sagoma ?? p.muro ?? 'mondo'
     const scatti = foto.flatMap((f, i) => {
       const pixel = p.pixel[f.id]
       if (!pixel) return []
       const u = previsto(p, viste[i], pixel, qui, noto), v = u && viste[i].pixel(u), su = p.mondo ? null : sulPiano(viste[i], qui[p.muro], pixel, p.out ?? 0)
-      return [{ foto: f.id, scartoPx: v ? Math.hypot(v[0] - pixel[0], v[1] - pixel[1]) / scalaDi(f.size) : null, s: su?.s ?? null, y: su?.y ?? null }]
+      const scarto = v?.map((q, k) => (pixel[k] - q) / scalaDi(f.size))
+      const fissato = (p, k) => ancorata[k] ? p[k] : undefined
+      const atteso = p.uso === 'verifica' && (p.mondo || ancorata.s || ancorata.y) && previsto(p, viste[i], pixel, qui, fissato)
+      const attesoPx = atteso && viste[i].pixel(atteso)
+      return [{ foto: f.id, scartoPx: scarto ? Math.hypot(...scarto) : null, s: su?.s ?? null, y: su?.y ?? null,
+        ...(attesoPx && { residuoVerificaPx1280: attesoPx.map((q, k) => (pixel[k] - q) / scalaDi(f.size)) }) }]
     })
     const letti = k => scatti.map(v => v[k]).filter(v => v !== null), s = noto(p, 's'), linea = noto(p, 'y')
     const y = typeof linea === 'function' ? s !== undefined || letti('s').length ? linea(s ?? media(letti('s'))) : undefined : linea
-    return { nome: p.nome, muro: p.muro ?? null, uso: p.uso ?? 'calcolo', s: s ?? (letti('s').length ? media(letti('s')) : null), y: y ?? (letti('y').length ? media(letti('y')) : null), nota: { s: typeof p.s === 'number', y: ['number', 'function'].includes(typeof p.y) }, scatti,
+    return { nome: p.nome, muro: p.muro ?? null, riscontro, uso: p.uso ?? 'calcolo', s: s ?? (letti('s').length ? media(letti('s')) : null), y: y ?? (letti('y').length ? media(letti('y')) : null), nota: ancorata, scatti,
       // How far apart the photographs put the same detail, or how far a check lands from where it is known to be.
       scartoM: p.mondo || !scatti.length ? null : Math.max(0, ...scatti.flatMap(v => [s !== undefined && v.s !== null ? Math.abs(v.s - s) : 0, y !== undefined && v.y !== null ? Math.abs(v.y - (typeof linea === 'function' && s === undefined ? linea(v.s) : y)) : 0]), ...['s', 'y'].map(k => letti(k).length > 1 ? Math.max(...letti(k)) - Math.min(...letti(k)) : 0)) }
   })

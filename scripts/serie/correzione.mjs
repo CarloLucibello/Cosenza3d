@@ -1,6 +1,7 @@
 import { discesa, ottica, parete } from '../facciate/geometria.mjs'
 import { mediana } from '../facciate/scheda.mjs'
 import { scalaDi, sulPiano } from '../posa/calcolo.mjs'
+import { stimaProfondita } from './profondita.mjs'
 import { distinta } from './viste.mjs'
 
 const CAMPI = ['sinistra', 'destra', 'basso', 'alto']
@@ -53,7 +54,7 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
   if (sul.some(p => !p || ![p.s, p.y].every(Number.isFinite))) return { motivo: 'Raggi senza intersezione con il muro' }
   const s = mediana(sul.map(p => p.s))
   if (davanti < .25 * Math.hypot(s - piano.coordinate(vista.centro).s, davanti)) return { motivo: 'Vista troppo radente' }
-  const proietta = r => angoli(r).map(q => vista.pixel(piano.punto(q, out)))
+  const proietta = (r, offset = out) => angoli(r).map(q => vista.pixel(piano.punto(q, offset)))
   let rettangolo
   if (segnati) rettangolo = { sinistra: (sul[0].s + sul[2].s) / 2, destra: (sul[1].s + sul[3].s) / 2,
     basso: (sul[2].y + sul[3].y) / 2, alto: (sul[0].y + sul[1].y) / 2 }
@@ -87,7 +88,13 @@ function misuraOsservazione(piano, muro, vista, { angoli: segnati, contorno, riq
   if (Math.max(...scarti(rettangolo)) > tolleranzaPx * vista.fattore) return { motivo: 'Punti incompatibili con il rettangolo sul muro' }
   const mPerPx = Math.max(larghezza(rettangolo) / (w - u), altezza(rettangolo) / (h - v))
   if (mPerPx > .06) return { motivo: 'Risoluzione insufficiente sul muro' }
-  return { rettangolo, scarti, fattore: vista.fattore, pianta: vista.pianta }
+  const riproiezione = (r, offset) => {
+    const vertici = proietta(r, offset)
+    if (!vertici.every(Boolean) || !bersaglio.every(Boolean)) return Infinity
+    const somma = vertici.reduce((totale, [x, y], i) => totale + (x - bersaglio[i][0]) ** 2 + (y - bersaglio[i][1]) ** 2, 0)
+    return Math.sqrt(somma / vertici.length) / vista.fattore
+  }
+  return { rettangolo, scarti, riproiezione, fattore: vista.fattore, pianta: vista.pianta, metri: mPerPx * vista.fattore }
 }
 
 function riassunto(errori, fattore) {
@@ -97,10 +104,8 @@ function riassunto(errori, fattore) {
     scartiPx: errori.map(e => arrotonda(e, 2)) }
 }
 
-function combina({ id, out = 0, osservazioni, precedente }, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro }) {
+function raccogli(osservazioni, out, { piano, muro, viste, tolleranzaPx, centro }) {
   const difetti = [], misure = [], impronte = new Set(), scatti = new Set()
-  if (!Number.isFinite(out)) return { id, difetti: [{ motivo: 'Offset del piano non valido' }] }
-  if (precedente !== undefined && !scatolaValida(precedente)) return { id, difetti: [{ motivo: 'Rettangolo precedente non valido' }] }
   for (const o of osservazioni) {
     const f = viste.get(o.foto)
     if (!f?.vista) { difetti.push({ foto: o.foto, motivo: f?.motivo ?? 'Foto sconosciuta' }); continue }
@@ -114,8 +119,16 @@ function combina({ id, out = 0, osservazioni, precedente }, { piano, muro, viste
     if (misure.some(m => !distinta(m.pianta, misura.pianta, centro))) {
       difetti.push({ foto: o.foto, motivo: 'Punto di scatto troppo vicino a un altro' }); continue
     }
-    misure.push({ ...misura, foto: o.foto })
+    misure.push({ ...misura, foto: o.foto, camera: piano.coordinate(f.vista.centro) })
   }
+  return { difetti, misure }
+}
+
+function combina({ id, out, osservazioni, precedente }, contesto) {
+  if (!Number.isFinite(out)) return { id, difetti: [{ motivo: 'Offset del piano non valido' }] }
+  if (precedente !== undefined && !scatolaValida(precedente)) return { id, difetti: [{ motivo: 'Rettangolo precedente non valido' }] }
+  const { tolleranzaPx, tolleranzaM } = contesto
+  const { difetti, misure } = raccogli(osservazioni, out, contesto)
   const entro = (m, r) => Math.max(...m.scarti(r)) <= tolleranzaPx * m.fattore && taglia(m.rettangolo, r) <= tolleranzaM
   const concordano = (a, b) => entro(a, b.rettangolo) && entro(b, a.rettangolo)
   const gruppi = misure.map(a => misure.filter(b => concordano(a, b))).sort((a, b) => b.length - a.length)
@@ -159,5 +172,22 @@ export function misuraAperture({ muro, foto, aperture, tolleranzaPx = 5, tollera
     return [f.id, { sha256: f.sha256, vista, motivo: riservata ? 'Foto riservata' : 'Posa non affidabile' }]
   }))
   return { unita: { muro: 'm', residui: 'px originali', tolleranza: 'px su lato lungo di 1280' }, tolleranzaPx, tolleranzaM,
-    aperture: aperture.map(a => combina({ out: muro.out ?? 0, ...a }, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro })) }
+    aperture: aperture.map(a => misuraConProfondita(a, { piano, muro, viste, tolleranzaPx, tolleranzaM, centro })) }
+}
+
+function misuraConProfondita(a, contesto) {
+  const out = a.out === undefined ? contesto.muro.out : a.out
+  if (out !== undefined) return { ...combina({ ...a, out }, contesto), profondita: { stato: 'esplicita', motivo: 'Offset fornito' } }
+  const conContorni = a.osservazioni.filter(o => o.angoli || o.contorno)
+  const { misure } = raccogli(conContorni, 0, contesto)
+  const profondita = stimaProfondita(misure, contesto.tolleranzaPx, a.classe)
+  if (profondita.stato === 'stimata') {
+    const controllo = new Set(profondita.foto)
+    const sulPianoStimato = combina({ ...a, out: profondita.out, osservazioni: conContorni.filter(o => controllo.has(o.foto)) }, contesto)
+    if (sulPianoStimato.rettangolo) return { ...sulPianoStimato, profondita }
+    profondita.stato = 'incerta'
+    profondita.motivo = 'Rettangolo discordante sul piano stimato'
+    delete profondita.out
+  }
+  return { ...combina({ ...a, out: 0 }, contesto), profondita }
 }
