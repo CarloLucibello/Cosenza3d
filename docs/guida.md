@@ -1,6 +1,6 @@
 # Guida al gioco
 
-[Mappa 3D](https://www.cosenza3d.it/gioca.html?mappa3d) · [Gioca](https://www.cosenza3d.it/gioca.html) · [Comandi principali](../README.md#comandi)
+[Gioca](https://www.cosenza3d.it/gioca.html) · [Mappa 3D](https://www.cosenza3d.it/gioca.html?mappa3d) · [Comandi principali](../README.md#comandi)
 
 ## Mappa 3D
 
