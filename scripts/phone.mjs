@@ -72,8 +72,16 @@ async function start(browser,url,slowdown,errors,device=phone) {
 }
 
 const flight=(page,route,isComputer)=>page.evaluate(async ([route,isComputer])=>{
-  const {visit,renderer,blocks,scene}=window.sim, samples=[], memory={}
-  let peak=0
+  const {visit,renderer,blocks,scene,camera}=window.sim, samples=[], memory={}
+  const render=renderer.render
+  let shadowCalls=0, shadowTriangles=0, peak=0
+  renderer.render=function(object,eye) {
+    if (eye===camera) {
+      shadowCalls=renderer.info.render.calls
+      shadowTriangles=renderer.info.render.triangles
+    }
+    return render.call(this,object,eye)
+  }
   const frame=async ()=>{
     await new Promise(requestAnimationFrame)
     peak=Math.max(peak,renderer.info.render.calls)
@@ -91,7 +99,7 @@ const flight=(page,route,isComputer)=>page.evaluate(async ([route,isComputer])=>
     // A lost context counts nothing, and would pass any limit.
     if (renderer.getContext().isContextLost()) throw new Error('Contesto grafico perso: la misura non vale')
     const {calls,triangles}=renderer.info.render, bytes=window.gpuBytes()
-    samples.push({t,calls,triangles})
+    samples.push({t,calls:calls-shadowCalls,triangles:triangles-shadowTriangles})
     for (const k in bytes) memory[k]=Math.max(memory[k] ?? 0,bytes[k])
   }
   return {samples,peak,memory,failedPages:blocks.pages?.failures}

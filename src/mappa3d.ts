@@ -33,17 +33,27 @@ const groups:[string,Place[]][]=[
   ...extensions.map(({nome,luoghi}):[string,Place[]]=>[nome,luoghi.map(({nome:name,x,z})=>({name,x,z,pose:views.get(name)}))]),
 ]
 
+const surroundings=({x,z}:Target,floor:Ground)=>facing({x,y:floor(x,z),z},400)
+
+export function mapOpening(floor:Ground) {
+  const saved=(history.state as Partial<View>|null)?.pose
+  if (saved) return saved
+  const name=gameQuery.get('mappa3d')
+  const place=name && groups.flatMap(([,items])=>items).find(item=>item.name===name)
+  return place?surroundings(place,floor):start(floor)
+}
+
 /** Metres over the ground under which the view is that of a place, and over which it is that of the map again. */
 const entering=100, leavingAt=350
 
-export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string)=>string) {
+export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string)=>string,
+  territory:{readyAt:(x:number,z:number,radius:number)=>boolean, prepareAt:(x:number,z:number,radius:number)=>Promise<void>}) {
   const ui=el('map3d'), surface=el('map-surface'), back=el('map-back'), dial=el('map-turn'), needle=el('map-needle'), hint=el('map-hint'), title=el('map-name')
   const list=el('map-list'), places=el<HTMLDialogElement>('map-places')
   const closer=el<HTMLButtonElement>('map-in'), farther=el<HTMLButtonElement>('map-out')
   const still=matchMedia('(prefers-reduced-motion: reduce)'), address=location.pathname
   // Outside the city the ground is as high as at its nearest point.
   const floor:Ground=(x,z)=>flight.floor(...insideArea(city,x,z))
-  const surroundings=({x,z}:Target)=>facing({x,y:floor(x,z),z},400)
   const top:Ground=(x,z)=>Math.max(floor(x,z),flight.obstacle(x,z))
   /** Lowest altitude of the camera, as for the drone. */
   const clear:Ground=(x,z)=>Math.max(floor(x,z)+2.5,flight.obstacle(x,z)+1.5)
@@ -56,6 +66,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   let glide:Pixel|undefined, dirty=true, moving=true
   let place:View['place'], changed=-Infinity, switched=-Infinity, returning=false, leaving=false, returnTo:Pose|undefined
   let previous:HTMLElement=list
+  let destination=0
 
   function lifted() {
     let y=clear(goal.x,goal.z)
@@ -67,6 +78,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     return lift(goal,y)
   }
   function halt() {
+    destination++
     flight.pose.heading=wrap(flight.pose.heading)
     trip=turn=glide=held=undefined
     goal={...flight.pose}
@@ -145,6 +157,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
 
   function travel(to:Pose) {
     halt()
+    flight.airspace.approach?.(to.x,to.z)
     trip={...journey(goal,to,floor),time:0}
   }
   function north() {
@@ -196,7 +209,20 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     const views=[Math.max(at?-35:-40,at?pitch:-90),-45,-55,-65,-75].map(p=>within(facing(spot,away,heading,p),floor))
     return views.find(eye=>sees(eye,spot,top)) ?? views.at(-1)!
   }
-  function see(target:Target,from:HTMLElement) {
+  async function see(target:Target,from:HTMLElement) {
+    const {x,z}=target
+    if (!territory.readyAt(x,z,110)) {
+      halt()
+      const request=destination
+      say('Caricamento della zona…',4000)
+      try { await territory.prepareAt(x,z,110) }
+      catch {
+        if (request===destination) say('Zona non disponibile · Riprova',3500)
+        return
+      }
+      if (request!==destination) return
+      say('',0)
+    }
     previous=from
     const pose=target.pose??approach(target), view:View={pose,place:{...target,pose}}
     if (place) history.replaceState(view,'')
@@ -260,7 +286,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
       choice.onclick=()=>{
         places.close()
         // The way back leads to the map of the surroundings.
-        returnTo=surroundings(item)
+        returnTo=surroundings(item,floor)
         see(item,list)
       }
     }
@@ -341,7 +367,12 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
       const k=there?1:1-Math.exp(-now/lag), mix=(a:number,b:number,share=k)=>there?b:a+share*(b-a)
       // It rises quickly over a house, and comes down gently after it.
       const rise=to!==goal && to.y>eye.y?1-Math.exp(-now/.03):held && turned && to.y<eye.y && mode==='pan'?1-Math.exp(-now/.16):k
-      flight.pose={x:mix(eye.x,to.x),y:mix(eye.y,to.y,rise),z:mix(eye.z,to.z),heading:mix(eye.heading,to.heading),pitch:mix(eye.pitch,to.pitch,rise)}
+      const x=mix(eye.x,to.x), z=mix(eye.z,to.z)
+      if (flight.airspace.available?.(x,z)===false) {
+        flight.airspace.approach?.(x,z)
+        return
+      }
+      flight.pose={x,y:Math.max(clear(x,z),mix(eye.y,to.y,rise)),z,heading:mix(eye.heading,to.heading),pitch:mix(eye.pitch,to.pitch,rise)}
       if (now) flight.speed=k*gap/now
       dirty=moving=true
       ui.dataset.moving='true'
@@ -537,9 +568,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   }
 
   const saved=history.state as Partial<View>|null
-  const destination=gameQuery.get('mappa3d')
-  const initial=pins.find(({place})=>place.name===destination)?.place
-  goal=saved?.pose??(initial?surroundings(initial):start(floor))
+  goal=mapOpening(floor)
   flight.pose={...goal}
   show(saved?.place)
   return {update,input:{clear:clearPointers},back:goBack,say,paused:()=>places.open,seen:()=>focus(flight.pose,floor)}

@@ -860,6 +860,22 @@ Trovare la pagina costa una lettura in più per pixel: il passaggio principale d
 
 `scripts/confronta.mjs` non trova differenze visibili in 85 viste per profilo, alle 9 e alle 21:30, e sul computer anche alle 18:30. Lo stesso vale per 20 viste dai bordi della mappa verso l’esterno, dove le pagine sono meno dettagliate. Lo scarto massimo è 1,3 livelli su 255, a parte una vista sul bordo che ripetuta è rientrata nel rumore della cattura.
 
+## Caricamento progressivo all’avvio
+
+Primo fotogramma di **Gioca** e **Mappa 3D** in Chromium 156 su arrakis con RTX 5090. Il server locale ha limitato il traffico a 10 Mbit/s e atteso 100 ms prima di ogni risposta. Ogni apertura parte con la cache vuota. I MB contano i corpi delle risposte completate entro il primo fotogramma, comprese quelle dei worker. Sono singole misure per profilo, con il telefono emulato in orizzontale. La build precedente è `7022ba3`.
+
+| Apertura | Tempo prima | Tempo dopo | Scaricati prima | Scaricati dopo |
+|---|---:|---:|---:|---:|
+| Gioca · computer | 29,49 s | 21,28 s | 35,23 MB | 24,81 MB |
+| Gioca · telefono | 18,98 s | 15,91 s | 22,44 MB | 18,10 MB |
+| Mappa 3D · telefono | 15,47 s | 12,83 s | 18,13 MB | 14,42 MB |
+
+Il primo blocco di geometrie pesa ancora 6,00 MB sul computer e 2,30 MB sul telefono. Il primo fotogramma conserva i parapetti vicini e le aperture degli edifici davanti al drone. Le montagne lontane si aggiungono dopo. Nelle catture a scena assestata della confluenza, del Duomo e del Corso i pixel coincidono. A Rende lo scarto medio è inferiore a 0,01 livelli su 255. [Prima](volo/avvio/prima.jpg) · [Dopo](volo/avvio/dopo.jpg)
+
+Le collisioni per settore restituiscono le stesse quote e gli stessi ostacoli del file unico in 378.910 punti, inclusi i bordi. Le tabelle delle strade concordano in tutte le 681.442 celle. [Che cosa si carica all’avvio](blocchi.md#che-cosa-si-carica-allavvio)
+
+Il collaudo di volo conta le chiamate e i triangoli della scena a partire dal passaggio della camera. Il picco con le ombre usa il totale del fotogramma, anche quando il ridisegno avviene dopo l’arrivo di un settore di alberi.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

@@ -15,7 +15,7 @@ const blocks=index.blocks.map(({file})=>Buffer.from(files.get(file)).toString('b
 const out=resolve(process.argv[2]??'.cache/aperture-misurate')
 await mkdir(out,{recursive:true})
 const vite=await createServer({
-  configFile:false,optimizeDeps:{noDiscovery:true,include:['three']},server:{host:'127.0.0.1',port:0},
+  configFile:false,optimizeDeps:{noDiscovery:true,include:['three']},server:{host:'127.0.0.1',port:0,watch:null},
   plugins:[{name:'aperture-fixture',configureServer(server) {
     server.middlewares.use('/aperture-fixture',(_req,res)=>{
       res.setHeader('content-type','text/html')

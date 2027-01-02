@@ -57,6 +57,7 @@ export function split(bytes:Uint8Array):Uint8Array[] {
 }
 
 export type Grid={x:number,z:number,cols:number,rows:number,step:number}
+export type Bounds=[east:number,south:number,side:number]
 export type Meta={version:number, grid:Grid, weights:number[], rice:number[], area:[number,number,number,number][], counts:Record<string,number>}
 
 /** A signed number written as two planes, with an overflow column for the rare large ones. */
@@ -262,7 +263,16 @@ export function lay(box:number[],code:number) {
 }
 
 /** Obstacles of all the tables in typed arrays, with an index of the squares that they touch. */
-function obstacles(meta:Meta,sections:Uint8Array[][]) {
+function localGrid(grid:Grid,side:number,bounds?:Bounds) {
+  const cols=Math.ceil((grid.cols-1)*grid.step/side)+1, rows=Math.ceil((grid.rows-1)*grid.step/side)+1
+  if (!bounds) return {gx:grid.x,gz:grid.z,cols,rows}
+  const [x,z,width]=bounds
+  const left=Math.max(0,Math.floor((x-grid.x)/side)-1), top=Math.max(0,Math.floor((z-grid.z)/side)-1)
+  const right=Math.min(cols,Math.ceil((x+width-grid.x)/side)+1), bottom=Math.min(rows,Math.ceil((z+width-grid.z)/side)+1)
+  return {gx:grid.x+left*side,gz:grid.z+top*side,cols:right-left,rows:bottom-top}
+}
+
+function obstacles(meta:Meta,sections:Uint8Array[][],bounds?:Bounds) {
   const count=tables.map(t=>meta.counts[t]), total=count.reduce((a,b)=>a+b,0)
   const tops=new Float64Array(total), stop=new Uint8Array(total), box=new Float64Array(4*total), start=new Int32Array(total+1), codes=new Uint8Array(total)
   const parts=tables.map((_,t)=>rings(sections[t],count[t],regular[t])), holes=rings(sections[tables.length],meta.counts.holes,false)
@@ -322,7 +332,7 @@ function obstacles(meta:Meta,sections:Uint8Array[][]) {
     return rasters=found
   }
   // The squares of 32 m that the obstacles touch, with the widest margin that is asked of them.
-  const {x:gx,z:gz,cols:gc,rows:gr,step}=meta.grid, side=squares[0], cols=Math.ceil((gc-1)*step/side)+1, rows=Math.ceil((gr-1)*step/side)+1
+  const side=squares[0], {gx,gz,cols,rows}=localGrid(meta.grid,side,bounds)
   const begin=new Int32Array(cols*rows+1)
   const visit=(each:(i:number,cell:number)=>void)=>{
     for (let i=0;i<total;i++) {
@@ -365,7 +375,7 @@ function obstacles(meta:Meta,sections:Uint8Array[][]) {
 }
 
 /** Trunks of the trees: positions in decimetres, and the centimetres by which a few depart from them; heights in half metres, which the width of the trunk follows within a centimetre. */
-function trunks(meta:Meta,c:Uint8Array[]) {
+function trunks(meta:Meta,c:Uint8Array[],bounds?:Bounds) {
   const count=meta.counts.trunks, x=new Float64Array(count), z=new Float64Array(count), height=new Float64Array(count)
   const overflow=new Cursor(c[2]), east=Planes.of(c[0],c[1],overflow), south=Planes.of(c[3],c[4],overflow), heights=new Cursor(c[5]), gaps=new Cursor(c[6]), moves=new Cursor(c[7])
   let tx=0, tz=0, th=0, next=gaps.done?-1:gaps.varint()
@@ -379,7 +389,7 @@ function trunks(meta:Meta,c:Uint8Array[]) {
     z[i]=(tz*10+dz)/100
     height[i]=th/2
   }
-  const {x:gx,z:gz,cols:gc,rows:gr,step}=meta.grid, side=squares[1], cols=Math.ceil((gc-1)*step/side)+1, rows=Math.ceil((gr-1)*step/side)+1
+  const side=squares[1], {gx,gz,cols,rows}=localGrid(meta.grid,side,bounds)
   const begin=new Int32Array(cols*rows+1), where=new Int32Array(count)
   for (let i=0;i<count;i++) { where[i]=Math.floor((z[i]-gz)/side)*cols+Math.floor((x[i]-gx)/side); begin[where[i]+1]++ }
   for (let i=0;i<cols*rows;i++) begin[i+1]+=begin[i]
@@ -398,8 +408,8 @@ function trunks(meta:Meta,c:Uint8Array[]) {
 }
 
 /** The strips of the sidewalks: the kerb, the inner edge of the kerbstone and the edge towards the houses of sections that follow one another. */
-function pavements(meta:Meta,heights:Float32Array,c:Uint8Array[]):Ground {
-  const count=meta.counts.sections, {x:gx,z:gz,cols:gc,rows:gr,step}=meta.grid, relief=sampleGrid(heights,meta.grid)
+function pavements(meta:Meta,heights:Float32Array,c:Uint8Array[],bounds?:Bounds):Ground {
+  const count=meta.counts.sections, relief=sampleGrid(heights,meta.grid)
   const lengths=new Cursor(c[0]), shift=new Cursor(c[3]), widen=new Cursor(c[8])
   const kx=Planes.of(c[1],c[2],shift), kz=Planes.of(c[4],c[5],shift), wx=Planes.of(c[6],c[7],widen), wz=Planes.of(c[9],c[10],widen)
   const dy=[new Cursor(c[11]),new Cursor(c[12]),new Cursor(c[13])]
@@ -421,14 +431,15 @@ function pavements(meta:Meta,heights:Float32Array,c:Uint8Array[]):Ground {
       Y[3*i+2]=relief(bx,bz)+dy[2].zig()/100
     }
   }
-  const side=squares[2], cols=Math.ceil((gc-1)*step/side)+1, rows=Math.ceil((gr-1)*step/side)+1
+  const side=squares[2], {gx,gz,cols,rows}=localGrid(meta.grid,side,bounds)
   const begin=new Int32Array(cols*rows+1)
   const visit=(each:(i:number,cell:number)=>void)=>{
     for (let i=1;i<count;i++) {
       if (!joined[i]) continue
       const a=Math.floor((Math.min(K[2*i-2],C[2*i-2],B[2*i-2],K[2*i],C[2*i],B[2*i])-gx)/side), b=Math.floor((Math.max(K[2*i-2],C[2*i-2],B[2*i-2],K[2*i],C[2*i],B[2*i])-gx)/side)
       const c=Math.floor((Math.min(K[2*i-1],C[2*i-1],B[2*i-1],K[2*i+1],C[2*i+1],B[2*i+1])-gz)/side), d=Math.floor((Math.max(K[2*i-1],C[2*i-1],B[2*i-1],K[2*i+1],C[2*i+1],B[2*i+1])-gz)/side)
-      for (let v=c;v<=d;v++) for (let u=a;u<=b;u++) each(i,v*cols+u)
+      for (let v=Math.max(0,c);v<=Math.min(rows-1,d);v++)
+        for (let u=Math.max(0,a);u<=Math.min(cols-1,b);u++) each(i,v*cols+u)
     }
   }
   visit((_,cell)=>begin[cell+1]++)
@@ -478,15 +489,36 @@ function decks(c:Uint8Array[]):Deck[] {
 /** What is built when somebody first walks: the trunks, the sidewalks and the decks of the bridges. */
 const once=<T>(make:()=>T)=>{ let value:T|undefined; return ()=>value ??= make() }
 
-export function openSolids(bytes:Uint8Array):Opened {
+function sectionsOf(bytes:Uint8Array) {
   const [head,...sections]=split(bytes), meta=JSON.parse(new TextDecoder().decode(head)) as Meta
   if (meta.version!==version) throw new Error('Collisioni scritte in un altro formato: '+meta.version)
-  const parts=sections.map(split), part=(name:typeof layout[number])=>parts[layout.indexOf(name)]
-  const {ground,floor,lattice}=openSurvey(meta,[part('terrain'),part('riverbed'),part('water')])
-  const {highest,read}=obstacles(meta,[...tables.map(part),part('holes'),part('rasters')])
-  const walking=once(()=>({trunk:trunks(meta,part('trunks')),sidewalk:pavements(meta,lattice.heights,part('pavements')),deck:deckSurface(decks(part('decks')))}))
+  return {meta,parts:sections.map(split)}
+}
+
+function surface(meta:Meta,parts:Uint8Array[][],survey:ReturnType<typeof openSurvey>,deck:Ground,bounds?:Bounds):Opened {
+  const {ground,floor,lattice}=survey
+  const obstacleParts=tables.length+2, {highest,read}=obstacles(meta,parts.slice(0,obstacleParts),bounds)
+  const [treeParts,pavementParts]=parts.slice(obstacleParts)
+  const walking=once(()=>({trunk:trunks(meta,treeParts,bounds),sidewalk:pavements(meta,lattice.heights,pavementParts,bounds)}))
   const inside=(x:number,z:number)=>meta.area.some(([px,pz,w,d])=>Math.min(w/2-Math.abs(x-px),d/2-Math.abs(z-pz))>=0)
   return {ground,floor,prepare:()=>{ walking(); read() },obstacle:(x,z)=>highest(x,z,1,1.3),
-    footway:footway({inside,blocked:(x,z)=>highest(x,z,2,.45),deck:(x,z)=>walking().deck(x,z),floor,ground,banks:(x,z)=>highest(x,z,8,.35),
+    footway:footway({inside,blocked:(x,z)=>highest(x,z,2,.45),deck,floor,ground,banks:(x,z)=>highest(x,z,8,.35),
       trunk:(x,z)=>walking().trunk(x,z),steps:(x,z)=>highest(x,z,4,treadMargin,true),sidewalk:(x,z)=>walking().sidewalk(x,z)})}
+}
+
+export function openSolids(bytes:Uint8Array):Opened {
+  const {meta,parts}=sectionsOf(bytes)
+  return surface(meta,parts.slice(3),openSurvey(meta,parts.slice(0,3)),deckSurface(decks(parts.at(-1)!)))
+}
+
+export function openRelief(bytes:Uint8Array) {
+  const {meta,parts}=sectionsOf(bytes), survey=openSurvey(meta,parts), deck=deckSurface(decks(parts[3]))
+  return {
+    floor:survey.floor,
+    open(bytes:Uint8Array,bounds:Bounds) {
+      const [head,...local]=split(bytes)
+      const counts=JSON.parse(new TextDecoder().decode(head)) as Meta['counts']
+      return surface({...meta,counts},local.map(split),survey,deck,bounds)
+    }
+  }
 }

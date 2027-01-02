@@ -105,22 +105,32 @@ function blocks(app:boolean,revision:number):Plugin {
     async writeBundle({dir}) {
       if (!ready) return
       const {folder,names}=await ready
-      const index=JSON.parse(readFileSync(folder+'/'+names.telefono,'utf8')) as Index
-      const inputs=new Map([...cityFiles(names.telefono,index)].map(file=>['citta/'+file,folder+'/'+file]))
-      for (const file of phoneData()) inputs.set(file,'public/'+file)
+      function inputsOf(name:string) {
+        const index=JSON.parse(readFileSync(folder+'/'+name,'utf8')) as Index
+        const inputs=new Map([...cityFiles(name,index)].map(file=>['citta/'+file,folder+'/'+file]))
+        for (const file of phoneData()) inputs.set(file,'public/'+file)
+        return inputs
+      }
+      const inputs=inputsOf(names.telefono)
       if (!app) cpSync(folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
       else for (const [file,source] of inputs) {
         const destination=dir+'/'+file
         mkdirSync(dirname(destination),{recursive:true})
         cpSync(source,destination)
       }
-      const files=Object.fromEntries([...inputs.keys()].sort().map(file=>{
-        const bytes=readFileSync(dir+'/'+file)
-        return [file,{size:bytes.length,hash:digest(bytes)}]
-      }))
-      const manifest:CityManifest={format:cityFormat,revision,id:digest(Buffer.from(JSON.stringify(files))),
-        index:'citta/'+names.telefono,files}
-      writeFileSync(dir+'/'+phoneManifest,JSON.stringify(manifest))
+      function writeManifest(path:string,format:number,name:string,input:Map<string,string>) {
+        const files=Object.fromEntries([...input.keys()].sort().map(file=>{
+          const bytes=readFileSync(dir+'/'+file)
+          return [file,{size:bytes.length,hash:digest(bytes)}]
+        }))
+        const manifest:CityManifest={format,revision,id:digest(Buffer.from(JSON.stringify(files))),index:'citta/'+name,files}
+        writeFileSync(dir+'/'+path,JSON.stringify(manifest))
+      }
+      writeManifest(phoneManifest,cityFormat,names.telefono,inputs)
+      if (!app) {
+        const old=readFileSync(folder+'/telefono-v2.nome','utf8')
+        writeManifest('citta/telefono-v2.json',2,old,inputsOf(old))
+      }
     },
     configureServer(server) {
       // The page does not import the code that builds the city, so Vite would not reload it.

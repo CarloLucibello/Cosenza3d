@@ -28,6 +28,7 @@ const loading=(page,screen)=>page.waitForFunction(screen=>{
     document.querySelector('#loading-percent').textContent===bar.value+'%'
 },screen)
 const pose=page=>page.evaluate(()=>window.sim.flight.pose)
+const arrival=page=>page.locator('#panel').waitFor({state:'hidden'})
 const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resource')
   .filter(resource=>new URL(resource.name).pathname.endsWith('/ovest.webp')).length)
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
@@ -227,12 +228,14 @@ async function controls(page) {
   await page.click('#pins')
   await page.click('#mini')
   await page.locator('#locations button').filter({hasText:'Duomo'}).click()
+  await arrival(page)
   assert.ok((await pose(page)).z>-50)
   await page.click('#home')
   for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Palazzo Arnone',226,-80],['Teatro Rendano',295,313],['Piazza Bilotti',-545,-1350],['Piazza XI Settembre',-398,-850]]) {
     await page.keyboard.press('m')
     if (z<-450) await page.locator('#areas button').filter({hasText:'Corso Mazzini'}).click()
     await page.locator('#locations button').filter({hasText:label}).click()
+    await arrival(page)
     const p=await pose(page)
     assert.deepEqual([p.x,p.z],[x,z])
   }
@@ -340,6 +343,22 @@ async function timeOfDay(page) {
   console.log('Ora del giorno OK · tastiera, mouse, ombre e indirizzo')
 }
 
+function advanceFlight(page,steps,heading) {
+  return page.evaluate(async ({steps,heading})=>{
+    const f=window.sim.flight, input={forward:1,right:0,climb:0,turn:0,tilt:0,boost:true}
+    const deadline=performance.now()+20_000
+    if (heading!==undefined) f.pose.heading=heading
+    for (let i=0;i<steps;i++) {
+      f.step(.1,input)
+      const waiting=f.warning==='Caricamento della zona…'
+      if (waiting && performance.now()>deadline) throw new Error('Collisioni non disponibili durante il volo')
+      if (waiting || i%30===0) await new Promise(requestAnimationFrame)
+      if (waiting) i--
+    }
+    return f.pose
+  },{steps,heading})
+}
+
 async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
@@ -349,28 +368,15 @@ async function connectedCity(page) {
   await page.keyboard.down('w')
   await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
   await page.keyboard.up('w')
-  await page.evaluate(()=>{
-    const f=window.sim.flight
-    f.pose.heading=315
-    for (let i=0;i<320;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
-  })
-  const crossed=await pose(page)
+  const crossed=await advanceFlight(page,320,315)
   assert.ok(crossed.x< -840 && crossed.z< -1620,'Il volo raggiunge il precedente settore ovest')
   assert.equal(await page.evaluate(()=>window.sim.scene.uuid),scene)
   assert.deepEqual(await page.evaluate(()=>window.sim.flight.area),area)
-  const reached=await page.evaluate(()=>{
-    const f=window.sim.flight
-    window.sim.visit({x:-900,y:330,z:-2700,heading:0,pitch:-12})
-    for (let i=0;i<1500;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
-    return f.pose.z
-  })
+  await page.evaluate(()=>window.sim.visit({x:-900,y:330,z:-2700,heading:0,pitch:-12}))
+  const {z:reached}=await advanceFlight(page,1500)
   assert.ok(reached< -6650,'Il volo passa a nord e a Rende senza interruzioni: z='+reached)
-  const upstream=await page.evaluate(()=>{
-    const f=window.sim.flight
-    window.sim.visit({x:400,y:420,z:100,heading:75,pitch:-12})
-    for (let i=0;i<900;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
-    return f.pose.x
-  })
+  await page.evaluate(()=>window.sim.visit({x:400,y:420,z:100,heading:75,pitch:-12}))
+  const {x:upstream}=await advanceFlight(page,900)
   assert.ok(upstream>1350,'Il volo passa a est senza interruzioni: x='+upstream)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
@@ -389,6 +395,7 @@ async function connectedCity(page) {
     await district.click()
     assert.equal(await district.getAttribute('aria-pressed'),'true')
     await page.locator('#locations button').filter({hasText:name}).click()
+    await arrival(page)
     const p=await pose(page)
     assert.ok(p.x<-840 && p.z<-1620)
     if (!i) {
@@ -404,6 +411,7 @@ async function connectedCity(page) {
     await page.click('#mini')
     await tabs.filter({hasText:'Vaglio Lise'}).click()
     await page.locator('#locations button').filter({hasText:name}).click()
+    await arrival(page)
     assert.ok((await pose(page)).z< -3000)
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,place??name,{timeout:5000})
     if (place) await shot(page,'vaglio-lise')
@@ -412,6 +420,7 @@ async function connectedCity(page) {
     await page.click('#mini')
     await tabs.filter({hasText:/^Rende$/}).click()
     await page.locator('#locations button').filter({hasText:name}).click()
+    await arrival(page)
     assert.ok((await pose(page)).z< -4300)
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
     if (name==='Via Pietro Mascagni') await shot(page,'rende')
@@ -420,6 +429,7 @@ async function connectedCity(page) {
     await page.click('#mini')
     await tabs.filter({hasText:/^Casali e cimitero$/}).click()
     await page.locator('#locations button').filter({hasText:name}).click()
+    await arrival(page)
     assert.ok((await pose(page)).x>500)
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
     if (name==='Cimitero di Cosenza') await shot(page,'cimitero')
@@ -428,6 +438,7 @@ async function connectedCity(page) {
     await page.click('#mini')
     await page.locator('#areas').getByRole('button',{name:nome,exact:true}).click()
     await page.locator('#locations button').filter({hasText:first.nome}).first().click()
+    await arrival(page)
     const p=await pose(page)
     assert.ok(Math.hypot(p.x-first.x,p.z-first.z)<140,first.nome)
     if (first.pose) assert.deepEqual(p,first.pose,first.nome)
@@ -441,6 +452,20 @@ async function connectedCity(page) {
   await direct.keyboard.press('g')
   assert.equal(await direct.evaluate(()=>window.sim.flight.elapsed),null)
   assert.deepEqual(await pose(direct),parked)
+  const collision=Promise.withResolvers()
+  await direct.route('**/citta/ostacoli-*.bin',async route=>{
+    await collision.promise
+    await route.continue()
+  })
+  try {
+    await direct.keyboard.press('r')
+    await direct.locator('#notice').filter({hasText:'Caricamento della zona…'}).waitFor()
+    await direct.keyboard.press('p')
+    await direct.getByRole('heading',{name:'Volo in pausa'}).waitFor()
+  } finally { collision.resolve() }
+  await direct.waitForFunction(({x,z})=>window.sim.flight.airspace.available(x,z),origin)
+  assert.ok(await direct.locator('#panel').isVisible(),'L’arrivo dei dati non chiude la pausa')
+  assert.deepEqual(await pose(direct),parked,'La pausa annulla il rientro ancora in caricamento')
   await direct.close()
   const bilotti=await open('&luogo=piazza-bilotti')
   await ready(bilotti)
@@ -507,11 +532,13 @@ async function walking(page) {
   await page.click('#mini')
   await page.locator('#areas button').filter({hasText:'Città 2000'}).click()
   await page.locator('#locations button').filter({hasText:'Marulla'}).click()
+  await arrival(page)
   assert.ok(await page.evaluate(()=>window.sim.flight.pose.x===-2430.62 && !!window.sim.flight.walker))
   for (const {nome,luoghi} of extensions) for (const place of luoghi) if (place.walk) {
     await page.click('#mini')
     await page.locator('#areas').getByRole('button',{name:nome,exact:true}).click()
     await page.locator('#locations button').filter({hasText:place.nome}).first().click()
+    await arrival(page)
     const {x,z,heading,pitch}=await pose(page)
     assert.ok(Math.hypot(x-place.x,z-place.z)<.1,place.nome)
     assert.deepEqual({heading,pitch},place.walk,place.nome)
@@ -790,9 +817,9 @@ async function fixedLevers(page,touch,[left,right]) {
 }
 
 async function mobile(phone) {
-  const index=Promise.withResolvers()
-  await phone.route('**/citta/indice-*.json',async route=>{
-    await index.promise
+  const firstBlock=Promise.withResolvers()
+  await phone.route('**/citta/blocco-*.bin',async route=>{
+    await firstBlock.promise
     await route.continue()
   },{times:1})
   const page=await open('',phone)
@@ -806,7 +833,7 @@ async function mobile(phone) {
     assert.ok(await instructions.isHidden())
     await help.tap()
     assert.ok(await instructions.isVisible())
-  } finally {index.resolve()}
+  } finally {firstBlock.resolve()}
   await ready(page)
   assert.ok(await page.locator('#rotate').isVisible())
   assert.equal(await page.locator('#rotate #loading-phase').innerText(),'Il gioco è pronto.')
@@ -876,9 +903,11 @@ async function mobile(phone) {
   })
   await page.tap('#mini')
   await tapMap(page,-1325,-3507)
+  await arrival(page)
   assert.equal((await pose(page)).x,-1215,'Sulla mappa si tocca anche la piscina')
   await page.tap('#mini')
   await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
+  await arrival(page)
   assert.equal((await pose(page)).x,295)
   await page.tap('#mini')
   await page.locator('#areas button').filter({hasText:'Città 2000'}).tap()
@@ -886,6 +915,7 @@ async function mobile(phone) {
   await west.waitFor()
   await shot(page,'mappa-ovest-mobile')
   await west.tap()
+  await arrival(page)
   assert.ok((await pose(page)).x<-1300)
   await page.setViewportSize({width:390,height:844})
   await page.locator('#rotate[open]').waitFor()
@@ -893,6 +923,7 @@ async function mobile(phone) {
   await page.locator('#rotate').waitFor({state:'hidden'})
   await page.tap('#mini')
   await page.locator('#locations button').filter({hasText:'Campo Scuola'}).tap()
+  await arrival(page)
   assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
@@ -934,6 +965,7 @@ async function mobile(phone) {
   await touch('touchEnd',[])
   await page.tap('#mini')
   await page.locator('#locations button').filter({hasText:'Piazza Duomo'}).tap()
+  await arrival(page)
   await shot(page,'piedi-mobile')
   await page.tap('#tutorial-start')
   await page.tap('#tutorial-next')
@@ -1081,10 +1113,48 @@ async function desktop() {
   }
 }
 
+async function progressiveStart() {
+  const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true})
+  try {
+    const page=await context.newPage()
+    const fullSheets=[], missing='ortofoto-collaudo-nord.webp'
+    let triedPreview=false
+    await context.route('**/citta/indice-*.json',async route=>{
+      const response=await route.fetch(), index=await response.json()
+      index.orthophotos.nord=missing
+      await route.fulfill({response,json:index})
+    },{times:1})
+    await context.route('**/citta/'+missing,route=>{
+      triedPreview=true
+      return route.fulfill({status:404,body:''})
+    })
+    await context.route('**/data/telefono/{nord,rende}.ktx2',route=>{
+      fullSheets.push(new URL(route.request().url()).pathname.split('/').at(-1))
+      return route.continue()
+    })
+    page.on('pageerror',error=>errors.push(String(error)))
+    const game=new URL('gioca.html',url)
+    await page.goto(game.href,{waitUntil:'domcontentloaded'})
+    await ready(page)
+    assert.ok(triedPreview)
+    assert.deepEqual(fullSheets,['nord.ktx2'],'Tiene l’anteprima di Rende e recupera l’ortofoto del Nord')
+    await page.tap('#mini')
+    await page.getByRole('button',{name:'Rende',exact:true}).tap()
+    await page.getByRole('button',{name:'A piedi',exact:true}).tap()
+    await page.locator('#locations button').first().tap()
+    await page.waitForFunction(()=>document.querySelector('#mode').textContent==='A piedi')
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/rende.ktx2')))
+    assert.ok(fullSheets.includes('rende.ktx2'))
+    assert.equal(await page.locator('#loading').isHidden(),true)
+  } finally { await context.close() }
+  console.log('Avvio progressivo OK · recupero dell’anteprima mancante e arrivo a piedi a Rende')
+}
+
 try {
   const flown=args.includes('--benchmark') || args.includes('--soak')
   const onlyPhone=args.includes('--phone') || args.includes('--phone-load'), onlyComputer=!onlyPhone && args.includes('--computer-load')
   if (!onlyPhone && !onlyComputer) await desktop()
+  if (!flown && !onlyPhone && !onlyComputer) await progressiveStart()
   if (!flown) {
     // Together in the full run: these counts do not depend on how busy the computer is.
     const [onPhone,onComputer]=await Promise.all([

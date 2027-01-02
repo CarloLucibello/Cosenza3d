@@ -12,50 +12,88 @@ import { gzip } from 'node:zlib'
 import { createCanvas } from '@napi-rs/canvas'
 import { openSite } from './cantiere.mjs'
 import { code, counts, prune, reuse, reuseLater } from './riuso.mjs'
-import { encodePage, encodeTexture, registerFonts } from './tele.mjs'
+import { encodePage, encodeTexture, previewSheet, registerFonts } from './tele.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url))
 
 /** `choose` picks the data to build from, `finish` adds to the scene before it is written: see scripts/tratto.mjs. */
-export async function prepare(mobile,{choose,finish}={}) {
+export async function prepare(mobile,{choose,finish,legacy=false}={}) {
   registerFonts()
   const site=await openSite(mobile)
   try {
     const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
-    const {compact,digest,distant,drawMap,pack,packSolids,skyFile,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta'])
+    const {compact,digest,distant,drawMap,pack,packCollisionSectors,skyFile,trim,writeBlocks,cutStreets,square,plantCell}=await load([
+      'compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta','blocchi/strade','blocchi/settore','vegetation'])
     const {scene,lamps,span,streets,lanes,plants,covered,map,solids}=await site.city(choose && (data=>choose(data,site)))
     await finish?.(scene,solids,site)
     await distant(scene,mobile)
     trim(scene)
     await compact(scene)
     const {index,files}=await writeBlocks(scene,encodeTexture,mobile?undefined:encodePage)
-    const add=(role,bytes,extension='bin')=>{ const file=`${role}-${digest(bytes)}.${extension}`; files.set(file,bytes); index.files[role]=file }
+    const add=(role,bytes,extension='bin')=>{
+      const file=`${role}-${digest(bytes)}.${extension}`
+      files.set(file,bytes)
+      return file
+    }
+    const keep=(role,bytes,extension)=>{ index.files[role]=add(role,bytes,extension) }
     // Thirds of a millimetre are lost in the place of a tree, nothing in the roads.
-    add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
-    add('strade',pack({lanes:lanes.map(({kind,width,path})=>[kind,width,path.length])},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}],['long:8',{numbers:Int32Array.from(lanes.flatMap(({path})=>path.flat()),v=>Math.round(4*v))}]])))
-    add('luci',pack({span},new Map([['long:16',{numbers:lamps}]])))
-    add('collisioni',packSolids(solids))
-    add('coperto',covered)
-    add('cielo',skyFile(solids.ground,solids.structures,(parts,make)=>reuse('cielo',[code('src/blocchi/volta.ts','src/cielo.ts'),...parts],make)))
+    const rounded=plants.map(plant=>plant.map(v=>Math.round(v*1024)/1024))
+    const origin=rounded.reduce(([x,z],p)=>[Math.min(x,p[0]),Math.min(z,p[2])],[Infinity,Infinity])
+    const trees={side:8*plantCell,origin:rounded.length?origin:[0,0],files:{}}, treeTiles=new Map()
+    const plantFile=numbers=>add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(numbers)}]])))
+    for (const plant of rounded) {
+      const key=square(trees,plant[0],plant[2]).join()
+      if (!treeTiles.has(key)) treeTiles.set(key,[])
+      treeTiles.get(key).push(...plant)
+    }
+    for (const [key,list] of treeTiles) trees.files[key]=plantFile(list)
+    const roads=cutStreets(streets), collision=packCollisionSectors(solids,legacy)
+    for (const [key,bytes] of roads.tiles) roads.region.files[key]=add('strade',bytes)
+    for (const [key,bytes] of collision.tiles) collision.region.files[key]=add('ostacoli',bytes)
+    index.regions={collisions:collision.region,trees,treeCount:plants.length,streets:roads.region}
+    index.orthophotos=Object.fromEntries(['city','corso','collegamento','nord','est','rende'].map(name=>[name,add('ortofoto',previewSheet(name),'webp')]))
+    const laneHeader={lanes:lanes.map(({kind,width,path})=>[kind,width,path.length])}
+    const lanePoints={numbers:Int32Array.from(lanes.flatMap(({path})=>path.flat()),v=>Math.round(4*v))}
+    keep('strade',pack({...laneHeader,offsetSize:streets.offsets.length,dataSize:streets.segments.length},new Map([
+      ['long:4',{numbers:roads.starts}],['long:8',lanePoints],
+    ])))
+    keep('luci',pack({span},new Map([['long:16',{numbers:lamps}]])))
+    keep('collisioni',collision.relief)
+    keep('coperto',covered)
+    keep('cielo',skyFile(solids.ground,solids.structures,(parts,make)=>reuse('cielo',[code('src/blocchi/volta.ts','src/cielo.ts'),...parts],make)))
     const tile=createCanvas(1,1)
     drawMap(tile,map)
-    add('mappa',encodeTexture(tile,75).bytes,'webp')
+    keep('mappa',encodeTexture(tile,75).bytes,'webp')
+    const old=legacy?{...index,regions:undefined,orthophotos:undefined,files:{...index.files,
+      collisioni:add('collisioni',collision.legacy),
+      piante:plantFile(rounded.flat()),
+      strade:add('strade',pack(laneHeader,new Map([
+        ['long:4',{numbers:streets.offsets}],['float:32',{numbers:streets.segments}],['long:8',lanePoints],
+      ]))),
+    }}:undefined
     const level=9, zlib=`gzip ${level} ${process.versions.zlib}`
     await Promise.all([...files].filter(([file])=>file.endsWith('.bin')).map(async ([file,bytes])=>
       files.set(file,await reuseLater('blocchi',[zlib,bytes],()=>promisify(gzip)(bytes,{level})))))
-    return {index,files}
+    return {index,files,old}
   } finally { await site.close() }
 }
 
 const versions={telefono:true,computer:false}
 /** Writes one version. `list` fixes the name of its index, which otherwise changes with the content. */
 export async function write(out,name,{list,...options}={}) {
-  const start=performance.now(), {index,files}=await prepare(versions[name],options), text=JSON.stringify(index)
-  list??=`indice-${createHash('sha256').update(text).digest('hex').slice(0,14)}.json`
+  const start=performance.now(), {index,files,old}=await prepare(versions[name],{...options,legacy:name==='telefono' && !list})
+  const indexName=text=>`indice-${createHash('sha256').update(text).digest('hex').slice(0,14)}.json`
+  const text=JSON.stringify(index)
+  list??=indexName(text)
   files.set(list,text)
   await mkdir(out,{recursive:true})
   for (const [file,bytes] of files) await writeFile(join(out,file),bytes)
   await writeFile(join(out,name+'.nome'),list)
+  if (old) {
+    const text=JSON.stringify(old), file=indexName(text)
+    await writeFile(join(out,file),text)
+    await writeFile(join(out,'telefono-v2.nome'),file)
+  }
   prune()
   const MB=list=>(list.reduce((n,b)=>n+b.length,0)/1e6).toFixed(2)+' MB', of=start=>[...files].filter(([f])=>f.startsWith(start)).map(([,b])=>b)
   console.log(`Città · ${name}: ${index.blocks.length} blocchi, ${MB(of('blocco'))}, il primo ${MB([files.get(index.blocks[0].file)])}; ${of('tela').length} tele, ${MB(of('tela'))}; `+
@@ -70,7 +108,8 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 export function sources() {
   const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/riuso.mjs','scripts/suolo-leggi.mjs',
     'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp',
-    'docs/riferimenti/confronti/issue-61.json','dati/edifici.json','src/estensioni.json'])
+    'docs/riferimenti/confronti/issue-61.json','dati/edifici.json','src/estensioni.json',
+    ...['city','corso','collegamento','nord','est','rende'].map(name=>'public/data/'+name+'.webp')])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return
@@ -80,7 +119,7 @@ export function sources() {
     for (const [,name] of text.matchAll(/localPhoto\('([^']+)'\)/g)) found.add('public/data/'+name+'.webp')
   }
   // The places come from import.meta.glob, which leaves no import to follow.
-  for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts','src/blocchi/volta.ts',...folder('src/places')]) visit(path)
+  for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts','src/blocchi/strade.ts','src/blocchi/volta.ts',...folder('src/places')]) visit(path)
   for (const path of folder('public/data')) if (/\.(json|bin)$/.test(path)) found.add(path)
   for (const {id} of JSON.parse(readFileSync(root+'src/estensioni.json','utf8'))) found.add('public/data/suolo-'+id+'.webp')
   return [...found].sort()

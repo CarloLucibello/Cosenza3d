@@ -51,12 +51,12 @@ export function within<T>(ms:number,promise:Promise<T>) {
 }
 
 /** The KTX2 loader, if this browser can run its WASM transcoder and keep some compressed format in the GPU. */
-export async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,workers=3,phone=false) {
+async function openTranscoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean) {
   try {
     if (typeof WebAssembly!=='object') throw new Error('WebAssembly non disponibile')
     const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js')
     // The start waits for these textures; each worker holds a copy of the transcoder in memory until they are ready.
-    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(workers).detectSupport(renderer)
+    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(phone?3:2).detectSupport(renderer)
     const {astcHDRSupported,...formats}=loader.workerConfig
     // Keep opaque ETC1S sheets at 4 bits per texel on phones without ETC2 too. BC7 would double them.
     if (phone && !formats.etc2Supported && formats.dxtSupported && renderer.extensions.has('WEBGL_compressed_texture_s3tc_srgb'))
@@ -76,9 +76,31 @@ export async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.Load
   }
 }
 
+type SharedTranscoder={ready:ReturnType<typeof openTranscoder>,users:number}
+const transcoders=new WeakMap<THREE.WebGLRenderer,SharedTranscoder>()
+
+/** Photos and local detail pages can arrive at the same time and use the same workers. */
+export function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone=false) {
+  let shared=transcoders.get(renderer)
+  if (!shared) {
+    shared={ready:openTranscoder(renderer,manager,phone),users:0}
+    transcoders.set(renderer,shared)
+  }
+  const entry=shared
+  entry.users++
+  return {
+    ready:entry.ready,
+    dispose() {
+      if (--entry.users>0) return
+      transcoders.delete(renderer)
+      void entry.ready.then(support=>support?.loader.dispose())
+    },
+  }
+}
+
 export interface Photos {
   /** `halve` only applies to the WebP files that stand in for a KTX2 file: it halves the sides. */
-  load(name:string,halve?:boolean):Promise<THREE.Texture>
+  load(name:string,halve?:boolean,phoneValley?:boolean):Promise<THREE.Texture>
   /** Frees the transcoder and its worker. Call it when all the textures are loaded. */
   dispose():void
 }
@@ -93,9 +115,9 @@ const large=new Set(['valley'])
  */
 export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean,
   locate=(path:string)=>import.meta.env.BASE_URL+path):Photos {
-  let compressed=phone?transcoder(renderer,manager,3,true):undefined
-  async function ktx2(name:string,support:NonNullable<Awaited<typeof compressed>>) {
-    const url=locate('data/'+(phone?'telefono/':'computer/')+name+'.ktx2')
+  let compressed:ReturnType<typeof transcoder>|undefined
+  async function ktx2(name:string,support:NonNullable<Awaited<ReturnType<typeof openTranscoder>>>,phoneValley:boolean) {
+    const url=locate('data/'+(phone||phoneValley?'telefono/':'computer/')+name+'.ktx2')
     manager.itemStart(url)
     let buffer:ArrayBuffer
     try {
@@ -106,18 +128,18 @@ export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager
     return within(20000,support.decode(buffer))
   }
   return {
-    async load(name,halve=true) {
-      if (large.has(name)) compressed??=transcoder(renderer,manager,1)
-      const support=phone || large.has(name)?await compressed:undefined
+    async load(name,halve=true,phoneValley=false) {
+      if (phone || large.has(name)) compressed??=transcoder(renderer,manager,phone)
+      const support=phone || large.has(name)?await compressed?.ready:undefined
       if (support) {
-        try { return await ktx2(name,support) } catch (error) {
+        try { return await ktx2(name,support,phoneValley) } catch (error) {
           console.warn('Uso l’immagine WebP al posto della texture compressa · '+name+' · '+(error instanceof Error?error.message:error))
         }
       }
       return loadTexture(locate('data/'+name+'.webp'),manager,phone && halve)
     },
     dispose() {
-      compressed?.then(support=>support?.loader.dispose())
+      compressed?.dispose()
       compressed=undefined
     },
   }

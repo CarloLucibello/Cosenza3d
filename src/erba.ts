@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { classGrid, extraByte, groundKinds, isWoodland, type GroundKind, type GroundSheet } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
-import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
+import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, unloadedRoad, west as roadWest } from './roadShader.ts'
 import { uniform } from './ricette.ts'
 
 /**
@@ -80,7 +80,7 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
     const bucket=row*roadColumns+col
     for (let j=offsets[bucket];j<offsets[bucket+1];j++) {
       const index=offsets[j]
-      if (index<0) continue
+      if (index<0 || index===unloadedRoad) continue
       const i=index*4, length=segments[i+4], half=segments[i+5]
       if (!length || segments[i+6]<0) continue
       const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3], t=clamp(u*dx+v*dz,0,length)
@@ -193,7 +193,7 @@ const cardShader=/* glsl */`
 /** Grass and weeds around the camera, on the classes of the ground, with the floor of the walk. `classes` may arrive late. */
 export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)=>boolean,mobile:boolean,classes:Promise<Classes>,atlas:Promise<THREE.Texture>) {
   const range=mobile?12:22, step=mobile?.4:.3, load=range+4, capacity=mobile?3200:22000
-  const chunks=new Map<number,Float32Array>()
+  const chunks=new Map<number,{x:number,z:number,tufts:Float32Array}>()
   const geometry=template()
   const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*STRIDE),STRIDE)
   buffer.setUsage(THREE.DynamicDrawUsage)
@@ -231,6 +231,14 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
 
   let ready:Classes|undefined, lastX=Infinity, lastZ=Infinity, pending=false, loaded:number|undefined
   const eye=new THREE.Vector3()
+  function invalidate(x:number,z:number,side:number) {
+    // Checks around the edge of a square reach into its neighbours.
+    for (const [key,chunk] of chunks) {
+      if (chunk.x+CHUNK+1<x || chunk.x-1>x+side || chunk.z+CHUNK+1<z || chunk.z-1>z+side) continue
+      chunks.delete(key)
+      lastX=Infinity
+    }
+  }
   /** Missing squares near the camera are made a few at a time, so that a step never costs more than a frame can spare. */
   function update(camera:THREE.Camera) {
     if (!ready || !map.value) return
@@ -254,12 +262,13 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     pending=false
     for (let j=d0;j<=d1;j++) for (let i=c0;i<=c1;i++) {
       const key=(i+4096)+(j+4096)*8192
-      let list=chunks.get(key)
-      if (!list) {
+      let chunk=chunks.get(key)
+      if (!chunk) {
         if (performance.now()-start>1.5) { pending=true; continue }
-        list=Float32Array.from(plantChunk(i,j,ready,floor,step,blocked))
-        chunks.set(key,list)
+        chunk={x:i*CHUNK,z:j*CHUNK,tufts:Float32Array.from(plantChunk(i,j,ready,floor,step,blocked))}
+        chunks.set(key,chunk)
       }
+      const {tufts:list}=chunk
       for (let k=0;k<list.length && n<capacity;k+=STRIDE) {
         const dx=list[k]-eye.x, dz=list[k+2]-eye.z
         if (dx*dx+dz*dz>load*load) continue
@@ -283,5 +292,5 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     // Shadow passes draw the scene again from another camera: the tufts do not cast.
     if (!args[0].shadowMap.needsUpdate) update(args[2])
   }
-  return settled
+  return {ready:settled,invalidate}
 }

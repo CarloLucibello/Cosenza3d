@@ -188,6 +188,28 @@ test('Chi fa ombra da solo resta finché la luce lo raggiunge, e la mappa si rid
   assert.equal(blocks.stale(1e9,true),false)
 })
 
+test('La prima vista carica i dettagli inquadrati e lascia in coda quelli alle spalle',async ()=>{
+  const scene=new THREE.Scene()
+  for (const [name,z,range] of [['facciata',-80,230],['parapetto',-155,175],['dietro',80,230]]) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(6,4,3),material[0])
+    mesh.name=name
+    mesh.position.z=z
+    mesh.userData.range=range
+    scene.add(mesh)
+  }
+  const packed=await writeBlocks(scene,painted), opened=await game(packed)
+  const camera=new THREE.PerspectiveCamera(59,1.6,.4,900)
+  const view=new THREE.Frustum().setFromProjectionMatrix(camera.projectionMatrix)
+  const start=eye(0)
+  opened.blocks.startAt(start,[view],120)
+  await opened.blocks.settled()
+  opened.blocks.seen(start)
+  assert.deepEqual(opened.shown(),['facciata','parapetto'])
+  opened.blocks.finishStart()
+  await opened.go(0)
+  assert.deepEqual(opened.shown(),['dietro','facciata','parapetto'])
+})
+
 test('Le lampade restano accese dove sono',async ()=>{
   const scene=new THREE.Scene(), porch=new THREE.Group(), lamp=new THREE.PointLight(0xffe0b7,.55,6,2)
   porch.position.set(-60,380,300)

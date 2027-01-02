@@ -1,12 +1,14 @@
 import type { Index } from './formato.ts'
 
-export const cityFormat=2
+export const cityFormat=3
 export const phoneManifest=`citta/telefono-v${cityFormat}.json`
 export type CityFile={size:number, hash:string}
 export type CityManifest={format:number, revision:number, id:string, index:string, files:Record<string,CityFile>}
 
 export function cityFiles(name:string,index:Index) {
   return new Set([name,...Object.values(index.files),...index.blocks.map(block=>block.file),
+    ...Object.values(index.orthophotos??{}),
+    ...[index.regions?.collisions,index.regions?.trees,index.regions?.streets].flatMap(region=>Object.values(region?.files??{})),
     ...index.textures.flatMap(texture=>texture.file?[texture.file]:[])])
 }
 

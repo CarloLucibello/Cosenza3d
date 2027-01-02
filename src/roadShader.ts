@@ -43,6 +43,7 @@ function courtShader({origin,axis,rects,size,color}:typeof forecourts[number]) {
 export const cell=16, rowSize=1024
 export const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2
 export const columns=Math.ceil(cityTile.width/cell), rows=Math.ceil(cityTile.depth/cell)
+export const unloadedRoad=2**24-1
 
 const roadShader=/* glsl */`
 // Phones skip the wear that a pixel of px metres would smear anyway: it costs more than all the rest of the road.
@@ -152,6 +153,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
   float fade=1.-smoothstep(350.,620.,range);
   ${forecourts.map(courtShader).join('\n')}
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
+  if (first<last && streetAt(first)==${unloadedRoad}) return ground;
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
   float branch=-100., mainDepth=-100., cap=0., fraction=0., spanLength=0.;
   float paving=0.;
@@ -474,9 +476,12 @@ export const streetShader=roadKinds.map((name,i)=>`const int road_${name} = ${i}
 
 /** Gives the tables of roadSurface() to the shader of the ground. */
 export function layStreets({offsets,segments}:{offsets:Float32Array<ArrayBuffer>,segments:Float32Array<ArrayBuffer>}) {
+  const maps:THREE.DataTexture[]=[]
   for (const [name,data,channels,format] of [['strade-indice',offsets,1,THREE.RedFormat],['strade-dati',segments,4,THREE.RGBAFormat]] as const) {
     const map=new THREE.DataTexture(data,rowSize,data.length/(rowSize*channels),format,THREE.FloatType)
     map.needsUpdate=true
     uniform(name).value=map
+    maps.push(map)
   }
+  return () => { for (const map of maps) map.needsUpdate=true }
 }

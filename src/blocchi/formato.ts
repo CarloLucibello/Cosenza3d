@@ -1,5 +1,6 @@
 import type { Recipe } from '../ricette.ts'
 import { decode, encode, type Kind } from './codice.ts'
+import type { Region } from './settore.ts'
 
 /**
  * The city prepared by the build. An index in JSON lists materials, textures, blocks and gates; every block is a file with the meshes
@@ -17,6 +18,13 @@ export type Index={
   lights:LightRecord[]
   /** Other files, by role. */
   files:Record<string,string>
+  regions?:{
+    collisions:Region
+    trees:Region
+    treeCount:number
+    streets:Region
+  }
+  orthophotos?:Record<string,string>
 }
 
 /** A local colour map replaces the small texture in the same UV space. Only the nearby users ask for it. */

@@ -9,7 +9,8 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 | Costruzione | `src/citta.ts` | Assembla terreno, edifici, luoghi e arredi in una scena di Three.js. |
 | Versioni lontane | `src/blocchi/lontano.ts` | Semplifica i modelli per le viste da lontano. |
 | Scrittura | `src/blocchi/scrivi.ts` | Divide le mesh in blocchi e scrive l'indice con materiali, texture e soglie. |
-| Collisioni | `src/blocchi/impacchetta.ts` | Scrive ostacoli, suolo e percorsi a piedi in un file unico. |
+| Collisioni | `src/blocchi/impacchetta.ts` | Scrive il rilievo comune e divide ostacoli e superfici pedonali in settori. |
+| Strade | `src/blocchi/strade.ts` | Divide la tavola dei tratti, dei cigli e dei piazzali in settori. |
 | Luci della notte | `src/lampade.ts` | Raccoglie i lampioni dei modelli, ne stima altri lungo le vie abitate e lungo le strade oltre il limite di volo, e aggiunge le luci dei paesi attorno. |
 | Texture dipinte e mappa | `scripts/tele.mjs`, `src/mappa.ts` | Dipinge intonaci, insegne e mappa con caratteri inclusi nel progetto. |
 | Lettura | `src/blocchi/lettore.ts` | Scarica e decodifica i file in un worker. |
@@ -26,7 +27,7 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 
 ## Aggiornamenti nelle app
 
-La build pubblica `citta/telefono-v2.json` insieme ai file che già servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, le collisioni, le texture, le ortofoto e gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città.
+La build pubblica `citta/telefono-v3.json` insieme ai file che servono al sito. Il manifesto elenca l’indice del profilo telefono, i blocchi, i settori, le texture e tutti gli altri dati letti dal gioco, con dimensione e impronta di ogni file. Le build iOS e Android includono lo stesso manifesto per la loro copia della città. Il sito pubblica anche `citta/telefono-v2.json` con i file unici di collisioni, alberi e strade per le app precedenti.
 
 Quando il gioco è pronto e c’è connessione, l’app legge il manifesto dal sito pubblico. Riusa i file inclusi nel pacchetto e quelli già salvati sul dispositivo. Verifica e salva in IndexedDB i file che mancano. Attiva il nuovo insieme solo dopo averli salvati tutti. Il gioco in corso continua a usare la versione con cui è partito. Al prossimo avvio, anche offline, l’app usa la nuova città. Se il download si interrompe, i file già salvati si riusano al prossimo tentativo.
 
@@ -46,7 +47,15 @@ Sul telefono `distant()` in [lontano.ts](../src/blocchi/lontano.ts) aggiunge alt
 
 Ogni mesh del blocco conserva anche il suo ingombro nel mondo. Prima di disegnare la scena si escludono gli ingombri fuori dall’inquadratura, con 10 cm di margine per l’arrotondamento delle coordinate. Il passaggio delle ombre usa il volume visto dalla luce e solo gli oggetti che proiettano ombre. Una casa alle spalle del giocatore può ancora fare ombra sulla strada davanti a lui.
 
-All'avvio il gioco aspetta il primo blocco e ciò che si vede entro 120 m. Il resto arriva durante il volo, dal più vicino al più lontano. Se un blocco non arriva resta la versione lontana: il gioco lo richiede dopo 15 secondi, poi a intervalli più lunghi, e avvisa chi gioca se le richieste continuano a fallire. Senza il primo blocco il gioco non parte e propone di riprovare.
+## Che cosa si carica all’avvio
+
+Il primo blocco contiene la città vista da lontano. Entro 120 m l’avvio aspetta i dettagli nelle inquadrature di partenza e quelli che servono alle ombre. Aspetta anche i blocchi piccoli inquadrati entro 180 m, come quelli con i parapetti dei ponti. Durante il volo la coda dà priorità ai blocchi inquadrati e a quelli vicini. Se un blocco tarda resta visibile la versione semplificata. Il gioco lo richiede di nuovo dopo 15 secondi, poi a intervalli più lunghi. Se manca il primo blocco il gioco propone di riprovare.
+
+- **Ortofoto.** Per le zone lontane l’avvio usa anteprime WebP di 512 pixel sul lato lungo. Avvicinandosi carica l’ortofoto completa. Sul computer la valle usa inizialmente la texture del telefono e passa alla risoluzione piena dopo il primo fotogramma. Erba e montagne cominciano a scaricarsi quando il gioco è pronto.
+- **Alberi e strade.** Gli alberi sono divisi in quadrati di 768 m. I disegni di strade, stalli e piazzali sono divisi in quadrati di 512 m. I tracciati delle vie da lontano restano in una tabella comune. I settori delle strade sostituiscono le voci nelle stesse posizioni delle tabelle, così una strada mantiene cigli e segnaletica da una parte all’altra del confine.
+- **Collisioni.** Il rilievo, i fiumi e i profili dei ponti sono comuni. I contorni, le scale, i tronchi e i marciapiedi sono divisi in quadrati di 640 m con sovrapposizione ai bordi. Il gioco anticipa la richiesta lungo il percorso. Per partire da un punto scelto aspetta il settore necessario e, a piedi, quelli entro la distanza usata per trovare un punto libero.
+
+Con `?check=1` il gioco aspetta i dettagli per rendere confrontabili le catture. Per catturare il primo fotogramma dell’avvio normale usa `node scripts/views.mjs <cartella> "volo=avvio" "mappa=avvio:mappa3d"`. [Misure di avvio](prova-di-volo.md#caricamento-progressivo-allavvio)
 
 ## Passaggi di dettaglio
 
@@ -77,7 +86,7 @@ La build si ferma se trova uno shader modificato senza ricetta, un tipo di mater
 
 ## Pagine di dettaglio su computer
 
-Per una tavola a colori sRGB usata solo da vicino, imposta `texture.userData.local = true` sulla `map` del materiale. Usa una tela o un’immagine WebP di `public/data/` con entrambi i lati multipli di quattro. Raggruppa le superfici vicine nella stessa tavola con margini fra i ritagli e usa le stesse UV per tutti i livelli. Le [insegne](../src/places/ovest/insegne.ts) riempiono una tavola da 1024 × 1024 per zona prima di aprirne un’altra. Le ortofoto, le texture ripetute per tutta la città e le uniformi comuni restano nel percorso ordinario.
+Per una tavola a colori sRGB usata solo da vicino, imposta `texture.userData.local = true` sulla `map` del materiale. Usa una tela o un’immagine WebP di `public/data/` con entrambi i lati multipli di quattro. Raggruppa le superfici vicine nella stessa tavola con margini fra i ritagli e usa le stesse UV per tutti i livelli. Le [insegne](../src/places/ovest/insegne.ts) riempiono una tavola da 1024 × 1024 per zona prima di aprirne un’altra. Le ortofoto usano il caricamento per zona descritto sopra.
 
 Su computer la build crea un’anteprima WebP a un quarto del lato e una pagina KTX2 UASTC con i livelli fino a 1 × 1. Ribalta la tavola prima di comprimerla per allinearla all’anteprima. Per il timpano del Duomo entrambe le versioni derivano dal [campione di Benjamin Smith, CC BY-SA 4.0](../public/data/README.txt). Sul telefono la build conserva le tavole originali e omette `pages` dall’indice.
 

@@ -84,7 +84,8 @@ export function insideArea(area:Area,x:number,z:number):Point {
 /** Pitch that keeps the ground 333 m ahead in the middle of the view: -14° at 83 m, -37° at 250 m. */
 const restingPitch=(height:number)=>-Math.atan(height/333)/rad
 
-export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground }
+export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground,
+  available?:(x:number,z:number)=>boolean, approach?:(x:number,z:number)=>void }
 
 export class Flight {
   pose:Pose = {...departure}
@@ -144,7 +145,7 @@ export class Flight {
     if(!p) return false
     this.stop()
     this.pose=p
-    this.walker=new Walker(surface)
+    this.walker=new Walker(surface,this.airspace.available,this.airspace.approach)
     return true
   }
 
@@ -209,8 +210,19 @@ export class Flight {
     if (this.elapsed!==null && (k.forward || k.right || k.climb)) this.interrupt()
     if (this.elapsed!==null) {
       this.look(k.turn*dt*78,k.tilt*dt*57)
-      this.elapsed=Math.min(duration,this.elapsed+dt)
-      const p=this.detour.step(tourPose(this.elapsed,this.route),dt,k.hold)
+      const elapsed=Math.min(duration,this.elapsed+dt), next=tourPose(elapsed,this.route)
+      if (this.airspace.available?.(next.x,next.z)===false) {
+        this.airspace.approach?.(next.x,next.z)
+        this.speed=0
+        return
+      }
+      const p=this.detour.step(next,dt,k.hold)
+      if (this.airspace.available?.(p.x,p.z)===false) {
+        this.airspace.approach?.(p.x,p.z)
+        this.speed=0
+        return
+      }
+      this.elapsed=elapsed
       p.y=Math.max(p.y,this.floor(p.x,p.z)+3,this.obstacle(p.x,p.z)+2)
       this.speed=Math.hypot(p.x-this.pose.x,p.z-this.pose.z,p.y-this.pose.y)/dt
       this.pose=p
@@ -241,9 +253,18 @@ export class Flight {
         this.vx=0
         x=clamp(x,west,east)
       }
-      const pass=(ex:number,ez:number)=>this.obstacle(ex,ez)+1.5<=p.y+.001
+      const pass=(ex:number,ez:number)=>{
+        if (this.airspace.available?.(ex,ez)===false) {
+          this.airspace.approach?.(ex,ez)
+          this.warning='Caricamento della zona…'
+          return false
+        }
+        if (this.obstacle(ex,ez)+1.5<=p.y+.001) return true
+        this.warning='Ostacolo · Prendi quota'
+        return false
+      }
       if (pass(x,p.z)) p.x=x
-      else { this.vx=0; this.warning='Ostacolo · Prendi quota' }
+      else this.vx=0
       const [north,south]=reach(this.area,1,p.x,p.z)
       if (z<north || z>south) {
         this.warning='Limite dell’area di volo'
@@ -251,7 +272,7 @@ export class Flight {
         z=clamp(z,north,south)
       }
       if (pass(p.x,z)) p.z=z
-      else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
+      else this.vz=0
       const min=this.minimumAltitude(p.x,p.z), max=this.ceiling(p.x,p.z)
       const y=p.y+this.vy*h, from=Math.max(p.y,min)
       p.y=clamp(y,min,max)
