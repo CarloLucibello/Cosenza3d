@@ -8,11 +8,22 @@ Con **Mappa 3D** in cima alla home parti sopra il centro storico. Per iniziare a
 
 Puoi usare la mappa con il telefono in verticale o in orizzontale. Parti con il nord in alto e puoi salire fino a vedere quasi tutta la città o scendere fra le case.
 
+La prima volta una scheda ti fa provare quattro gesti, uno alla volta, e va avanti da sola quando li fai. Puoi saltarne uno con **Avanti** o chiuderla. La ritrovi in **Comandi → Avvia il tutorial**.
+
 - **Spostarsi.** Trascina con un dito o con il mouse. Il punto che hai preso resta sotto il dito. In strada, trascinando verso il basso vai avanti. Se mentre trascini incontri una casa, la vista ci passa sopra e poi ridiscende.
 - **Avvicinarsi e allontanarsi.** Usa due dita, la rotella o **+** e **−**. Ti avvicini al punto sotto le dita o sotto il puntatore. Se ti allontani dalla strada la vista risale sopra i tetti.
 - **Girare e inclinare.** Trascina con due dita insieme, oppure con il tasto destro del mouse. Dall’alto giri attorno al centro della vista, in strada ti guardi intorno. Puoi anche ruotare due dita, come su una mappa di carta.
 - **Bussola.** Trascinala per girare e inclinare con un dito solo, o tocca le sue frecce. Toccala al centro per rimettere il nord in alto. Toccala di nuovo per riavere l’inclinazione iniziale o, in strada, per guardare dritto davanti a te.
 - **Andare in un punto.** Tocca un nome, una casa o la strada. Ogni tocco ti porta più vicino. Quando sei in strada, toccala più avanti per camminare fin lì. Da vicino leggi in basso il nome del luogo o l’indirizzo di ciò che guardi, che cambia quando ti sposti.
+
+I pulsanti in alto a destra:
+
+- **Invia foto** apre [Fotografa la città](#fotografare-la-città) sul luogo che stai guardando. Con **Torna alla Mappa 3D** ritrovi la stessa vista.
+- **Etichette**, o il tasto **L**, nasconde e mostra i nomi dei luoghi. Anche senza nomi puoi toccare case e strade.
+- I **quattro angoli**, o il tasto **F**, attivano e disattivano lo schermo intero. Il pulsante compare solo nei browser che lo permettono.
+- **Comandi**, o il tasto **?**, spiega i gesti. Su uno schermo touch mostra quelli con le dita, altrimenti quelli con mouse e tastiera. Sul telefono può restare solo il punto interrogativo.
+
+[Il tutorial](volo/mappa-3d/tutorial.jpg) · [I comandi sul telefono](volo/mappa-3d/comandi-telefono.jpg) · [I comandi sul computer](volo/mappa-3d/comandi-computer.jpg) · [Senza etichette](volo/mappa-3d/senza-etichette.jpg)
 
 **Luoghi** apre l’elenco delle mete. **Torna alla mappa** ripristina la vista di prima. Se hai scelto dall’elenco, ti porta sopra i dintorni del luogo. **Centro storico** ti riporta alla vista iniziale.
 
@@ -81,7 +92,7 @@ La Mappa 3D mostra la città alle 15. Con **Gioca** si parte alle 18:30, con il 
 
 La **Mappa 3D** funziona in entrambi gli orientamenti. Per volare e camminare tieni il telefono in orizzontale. Se giri il telefono il gioco si ferma e riprende dallo stesso punto. Se l’immagine resta in verticale, tocca **Lo schermo non gira?** sotto l’invito a ruotare il telefono per sapere come attivare la rotazione automatica.
 
-- Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
+- Da **Gioca** e **Mappa 3D** nella home, o al primo tocco se apri il loro indirizzo o torni dalle foto, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
 - Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - La **versione** in uso è in **Pausa**. Sul sito il gioco carica da solo quella più recente all’avvio. Se ne esce una mentre giochi, **Aggiorna** lo riapre dallo stesso punto.
 - Nelle app per iPhone e Android puoi giocare offline fin dal primo avvio. Quando hai una connessione, l’app scarica i file della città che sono cambiati. Dopo averli salvati tutti, usa la nuova città dal prossimo avvio.
@@ -95,6 +106,7 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 |---|---|
 | `?mappa3d` | Apre la Mappa 3D sul centro storico alle 15 |
 | `?mappa3d=Corso+Mazzini` | Centra la Mappa 3D su Corso Mazzini. Per un’altra meta usa il nome nell’elenco **Luoghi**, con `+` al posto degli spazi |
+| `?etichette=0` | Parte senza i nomi dei luoghi, anche con `?mappa3d&etichette=0` |
 | `?luogo=marulla` | Parte da un luogo: `piazza-bilotti`, `citta-2000`, `via-degli-stadi`, `marulla`, `campo-scuola`, `torre-alta`, `parco-green`, `piscina`, `vaglio-lise`, `via-mascagni`, `municipio-rende`, `palapirossigeno`, `lorenzon`, `cimitero`, `palasport`, `stazione-casali` |
 | `?piedi` | Parte a piedi dalla confluenza. Con `=telesio`, `=duomo` o `=rendano` da un altro punto della passeggiata, con `&luogo=…` da un luogo |
 | `?corso&piedi` | Parte a piedi da Piazza dei Bruzi |
@@ -107,7 +119,7 @@ Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è s
 
 ## Fotografare la città
 
-Le tue foto di palazzi, strade e piazze ci aiutano a ricostruire Cosenza in 3D. In volo o a piedi, scegli **Invia foto** in alto a sinistra oppure **Pausa → Fotografa qui**. Si apre [Fotografa la città](https://www.cosenza3d.it/fotografa.html) con la mappa centrata sul punto in cui sei nel gioco. Anche dall’app per iPhone le foto si inviano sul sito.
+Le tue foto di palazzi, strade e piazze ci aiutano a ricostruire Cosenza in 3D. In volo o a piedi, scegli **Invia foto** in alto a sinistra oppure **Pausa → Fotografa qui**. Si apre [Fotografa la città](https://www.cosenza3d.it/fotografa.html) con la mappa centrata sul punto in cui sei nel gioco. Dalla Mappa 3D scegli **Invia foto** in alto a destra: la mappa è centrata sul luogo che stai guardando. Anche dall’app per iPhone le foto si inviano sul sito.
 
 Con **Torna al gioco** in alto riprendi il volo o la passeggiata dalla stessa inquadratura. Ritrovi anche l’ora, le etichette e i metri percorsi a piedi. Puoi tornare prima di inviare le foto o dopo la conferma.
 
