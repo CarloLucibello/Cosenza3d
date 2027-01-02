@@ -452,7 +452,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
       }
       for (let j=0;j<p.floors;j++) {
         const y=top-(j+1)*storey
-        const spans:{l:number,r:number,y:number,depth:number}[]=[], low=new Set<number>()
+        const spans:{l:number,r:number,y:number,depth:number,measured?:boolean}[]=[], low=new Set<number>()
         for (let k=0;k<bays;k++) {
           const letter=letterOf(k,j), [t0,t1]=[edges[k],edges[k+1]]
           if (!ledged[i]) break
@@ -464,7 +464,8 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           }
           if (letter==='B') {
             const half=Math.min(2.6,.86*(t1-t0)*length)/2/length, mid=a?(a.l+a.r)/2:(t0+t1)/2
-            spans.push({l:Math.max(t0,Math.min(a?.l??t1,mid-half)),r:Math.min(t1,Math.max(a?.r??t0,mid+half)),y:a?.y??y,depth:a?.sporgenza??depth})
+            spans.push({l:Math.max(t0,Math.min(a?.l??t1,mid-half)),r:Math.min(t1,Math.max(a?.r??t0,mid+half)),
+              y:a?.y??y,depth:a?.sporgenza??depth,measured:!!a})
           } else if (letter==='C') {
             let end=k
             for (let m=k+1;m<bays;m++) {
@@ -484,7 +485,8 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           const a=measured(k,j), hole=apertura(letter,(edges[k+1]-edges[k])*length,storey,j===0)!
           const mid=a?(a.l+a.r)/2:(edges[k]+edges[k+1])/2, half=a?(a.r-a.l)/2:hole.width/2/length
           const floor=a?.y??y
-          if (floor<bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,groundAt([mid,mid])+.2)-.001) continue
+          const grade=groundAt([mid,mid])+.2
+          if (floor<(a?grade:bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,grade))-.001) continue
           const flush=(t:number,h:number):Vec=>{
             const [x,z]=spot(t)
             return [x+facing[0]*.07,floor+(a?0:.02)+h,z+facing[2]*.07]
@@ -493,10 +495,11 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         }
         // Houses have only a few.
         if (hold && look.family==='casa' && j>0 && j<p.floors-1) continue
-        for (const {l,r,y,depth} of spans) {
+        for (const {l,r,y,depth,measured} of spans) {
           // A balcony omitted on a slope must not move the tanks and stair heads on the roof.
           const fabric=!mobile && cloths()<=.085?canvas[Math.floor(cloths()*canvas.length)]:undefined
-          const grade=bands.reduce((high,{left,right,split})=>l<right && r>left?Math.max(high,split):high,groundAt([l,r],depth)+.2)
+          const ground=groundAt([l,r],depth)
+          const grade=measured?ground+2.1:bands.reduce((high,{left,right,split})=>l<right && r>left?Math.max(high,split):high,ground+.2)
           if (y<grade-.001) continue
           ledge(i,l,r,j,y,depth,facing,balcony)
           front.balconies.push({from:l,to:r,y,depth})

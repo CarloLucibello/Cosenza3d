@@ -796,8 +796,8 @@ export const fragmentBody=(phone:boolean,relief:boolean,measured=false)=>/* glsl
 
     float topH=float(floors)*gSt;
     float yg=w.y+gh;
-    if (w.y>=0.) {
-      float k=floor(w.y/gSt);
+    if (w.y>=0.${measured?' || vOpeningStyle.x>0.':''}) {
+      float k=${measured?'max(0.,floor(w.y/gSt))':'floor(w.y/gSt)'};
       float fy=w.y-k*gSt;
       int j=floors-1-int(k);
       if (j>=0 && w.y<topH) {

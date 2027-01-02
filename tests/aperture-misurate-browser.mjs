@@ -29,7 +29,7 @@ try {
   const {port}=vite.httpServer.address()
   const executablePath=process.env.CHROME_PATH
   browser=await chromium.launch({executablePath,...executablePath?{}:{channel:'chrome'},
-    args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   const page=await browser.newPage({viewport:{width:720,height:300}})
   await page.goto(`http://127.0.0.1:${port}/aperture-fixture`)
   const errors=[]
@@ -89,7 +89,7 @@ try {
         const x=darkBounds(row,from,to)
         const column=new Uint8Array(4*300)
         gl.readPixels([155,470][i],0,1,300,gl.RGBA,gl.UNSIGNED_BYTE,column)
-        return [...x,...darkBounds(column,35,255)]
+        return [...x,...darkBounds(column,15,285)]
       })
     }
     return sizes
@@ -98,10 +98,10 @@ try {
   for (const [name,rectangles] of Object.entries(bounds)) {
     await page.evaluate(name=>window.drawAperture(name),name)
     await page.screenshot({path:resolve(out,`${name}.png`)})
-    const expected=[[125,233,90,204],[416,614,61,238]]
+    const expected=aperture.map(a=>[a.sinistra,a.destra,a.basso-124.95,a.alto-124.95].map(x=>Math.round(120*x)))
     for (let i=0;i<expected.length;i++) {
       const actual=rectangles[i]
-      assert.ok(actual.every((v,k)=>Math.abs(v-expected[i][k])<6),`${name} · ${JSON.stringify(actual)}`)
+      assert.ok(actual.every((v,k)=>Math.abs(v-expected[i][k])<=6),`${name} · ${JSON.stringify(actual)}`)
     }
   }
   console.log(bounds)

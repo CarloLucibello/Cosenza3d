@@ -101,17 +101,18 @@ export const stileApertura=(a:AperturaMisurata)=>[a.kind,a.depth,a.floor]
 /** Convert measurements to the metres of the packed bay without changing their size or centring them. */
 export function apertureMisurate(m:Campata,row:(piano:number)=>string|undefined,misure:readonly MisuraApertura[],
   from:number,width:number,wall:number,split:number,top:number,reverse:boolean) {
-  const aperture=new Map<number,AperturaMisurata>()
-  let previous=-Infinity
+  const measured=new Map<number,AperturaMisurata>()
+  // The estimated ground floor can end above a measured sill. Preserve terrain clearance and the actual shop or door below it.
+  let previous=Math.max(.2-m.groundHeight,...aperture(m).filter(a=>a.bottom<0).map(a=>a.head+.03))
   for (const {piano,sinistra,destra,basso,alto,out,sporgenza} of [...misure].sort((a,b)=>a.piano-b.piano)) {
-    if (!Number.isInteger(piano) || piano<1 || piano>m.floors || aperture.has(piano-1)) continue
+    if (!Number.isInteger(piano) || piano<1 || piano>m.floors || measured.has(piano-1)) continue
     const l=row(piano)
     if (!l || !'WDBCLSANVl'.includes(l)) continue
     const kind=upperCode(l), floor=piano-1, floorY=floor*m.storey
     const left=(reverse?wall-destra:sinistra)-from, right=(reverse?wall-sinistra:destra)-from
     const bottom=basso-split, head=alto-split, centre=(bottom+head)/2
     if (![left,right,bottom,head].every(Number.isFinite) || left<0 || right>width ||
-      right-left<.02 || head-bottom<.02 || bottom<Math.max(0,previous) || head>Math.min(top,m.floors*m.storey) ||
+      right-left<.02 || head-bottom<.02 || bottom<previous || head>Math.min(top,m.floors*m.storey) ||
       centre<floorY || centre>=floorY+m.storey) continue
     const rise=l==='A'?(right-left)*.5:0
     if (rise && head-bottom<=rise) continue
@@ -119,7 +120,7 @@ export function apertureMisurate(m:Campata,row:(piano:number)=>string|undefined,
     const depth=out!==undefined && Number.isFinite(out) && out<=0?-out:estimated
     const sill=m.sill && 'WAN'.includes(l)?m.sill>1?.1:.06:0
     previous=head
-    aperture.set(floor,{left,right,bottom,head,depth,rise,frame:l!=='l',sill,floor,kind,sporgenza:l==='B' && sporgenza!==undefined && sporgenza>0 && Number.isFinite(sporgenza)?sporgenza:undefined})
+    measured.set(floor,{left,right,bottom,head,depth,rise,frame:l!=='l',sill,floor,kind,sporgenza:l==='B' && sporgenza!==undefined && sporgenza>0 && Number.isFinite(sporgenza)?sporgenza:undefined})
   }
-  return aperture
+  return measured
 }

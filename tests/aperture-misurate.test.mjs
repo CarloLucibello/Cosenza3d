@@ -45,6 +45,15 @@ test('Le campate senza misure restano compatte, quelle misurate arrivano nei blo
   }
 })
 
+test('Un davanzale può scendere sotto la divisione stimata del piano terra',()=>{
+  const a=aperture[1], scene=city(false,[a],{height:13})
+  const detail=scene.getObjectByName('Prospetti forati')
+  const mesh=new Mesh(detail.geometry,new MeshBasicMaterial())
+  const hit=y=>new Raycaster(new Vector3(12-(a.sinistra+a.destra)/2,y,-4),new Vector3(0,0,1)).intersectObject(mesh)[0]?.point.z
+  assert.ok(Math.abs(hit(a.basso+.055)+a.out)<.001)
+  assert.ok(Math.abs(hit(a.basso-.055))<.001)
+})
+
 test('Il contorno misurato può attraversare il marcapiano',()=>{
   const [a]=aperture
   const scene=city(false,[{...a,basso:125.7,alto:129}])
