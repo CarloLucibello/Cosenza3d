@@ -800,9 +800,9 @@ async function fixedLevers(page,touch,[left,right]) {
 }
 
 async function mobile(phone) {
-  const index=Promise.withResolvers()
-  await phone.route('**/citta/indice-*.json',async route=>{
-    await index.promise
+  const firstBlock=Promise.withResolvers()
+  await phone.route('**/citta/blocco-*.bin',async route=>{
+    await firstBlock.promise
     await route.continue()
   },{times:1})
   const page=await open('',phone)
@@ -816,7 +816,7 @@ async function mobile(phone) {
     assert.ok(await instructions.isHidden())
     await help.tap()
     assert.ok(await instructions.isVisible())
-  } finally {index.resolve()}
+  } finally {firstBlock.resolve()}
   await ready(page)
   assert.ok(await page.locator('#rotate').isVisible())
   assert.equal(await page.locator('#rotate #loading-phase').innerText(),'Il gioco è pronto.')
