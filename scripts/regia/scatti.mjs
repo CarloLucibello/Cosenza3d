@@ -3,7 +3,7 @@ import { gpsLabel } from '../../src/coordinate.ts'
 import { frontiMisurati, riscontri } from '../ciclo/misure.mjs'
 import { muroDi } from '../facciate/citta.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
-import { occupato } from '../facciate/spigoli.mjs'
+import { occupato } from '#city3d/foto/spigoli'
 import { attraversa, distinta, grigliaMuro, muriVisti } from '../serie/viste.mjs'
 import { campioniMarciapiede } from './sezioni.mjs'
 

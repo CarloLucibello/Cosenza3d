@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cityPosition } from '../src/geo.ts'
+import { cityPosition } from '../src/coordinate.ts'
 
 test('La posizione sul terreno coincide con il rilievo in tutte le zone',()=>{
   // pyproj, EPSG:32633 → EPSG:4326, a partire dai punti di partenza della mappa.

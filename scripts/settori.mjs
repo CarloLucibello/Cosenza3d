@@ -1,4 +1,5 @@
 import { contains, east, north, rende, south } from '../src/areas.ts'
+import origin from '../dati/coordinate.json' with { type: 'json' }
 
 // One grid for each part of the city: a new part gets letters of its own, so that the old sectors never move.
 export const griglie = [
@@ -43,11 +44,11 @@ export function griglia(places) {
 
 function imagery(x, z) {
   const base = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/'
-  const e = 608550 + x, n = 4349660 - z
+  const { east, north, epsg } = origin, e = east + x, n = north - z
   const box = [e - 230, n - 237, e + 230, n + 237].map(v => v.toFixed(2)).join('%2C')
   return {
-    immagine: base + 'export?bbox=' + box + '&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false',
-    url: base + 'identify?geometry=' + e.toFixed(2) + '%2C' + n.toFixed(2) + '&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=' + box + '&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json',
+    immagine: base + 'export?bbox=' + box + `&bboxSR=${epsg}&imageSR=${epsg}&size=1380%2C1422&format=jpg&f=image&transparent=false`,
+    url: base + 'identify?geometry=' + e.toFixed(2) + '%2C' + n.toFixed(2) + `&geometryType=esriGeometryPoint&sr=${epsg}&layers=all&tolerance=1&mapExtent=` + box + '&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json',
   }
 }
 

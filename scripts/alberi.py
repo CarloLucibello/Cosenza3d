@@ -52,6 +52,7 @@ from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts/facciate")]
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS  # noqa: E402
 import colori  # noqa: E402  (AGEA tiles, registration of the outlines)
 import lidar  # noqa: E402
 import canopy  # noqa: E402
@@ -65,7 +66,6 @@ DATA = ROOT / "public/data"
 RILIEVI = ROOT / "scripts/alberi-rilievi.json"
 CACHE = ROOT / ".cache/alberi"
 OUT = DATA / "alberi.bin"
-ORIGIN_E, ORIGIN_N = colori.ORIGIN_E, colori.ORIGIN_N
 RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760), "east": (500, -1100, 1400, 500),
          "rende": (-2400, -6700, 100, -4300)}
 CORE, MARGIN = 300, 25
@@ -113,14 +113,14 @@ def ortho(west, north, east, south, step):
     from rasterio.warp import reproject
     ZOOM, EDGE = colori.ZOOM, colori.EDGE
     size = 2 * EDGE / 2 ** ZOOM
-    to_web = Transformer.from_crs(32633, 3857, always_xy=True)
+    to_web = Transformer.from_crs(EPSG, 3857, always_xy=True)
     xs, ys = to_web.transform([ORIGIN_E + x for x in (west, east, west, east)], [ORIGIN_N - z for z in (north, north, south, south)])
     c0, c1 = (math.floor((v + EDGE) / size) for v in (min(xs), max(xs)))
     r0, r1 = (math.floor((EDGE - v) / size) for v in (max(ys), min(ys)))
     sheet = np.concatenate([np.concatenate([colori.tile(r, c) for c in range(c0, c1 + 1)], 1) for r in range(r0, r1 + 1)])
     out = np.zeros((3, round((south - north) / step), round((east - west) / step)), np.float32)
     pixel = size / 256
-    reproject(np.moveaxis(sheet.astype(np.float32), 2, 0), out, src_crs="EPSG:3857", dst_crs="EPSG:32633", resampling=Resampling.cubic,
+    reproject(np.moveaxis(sheet.astype(np.float32), 2, 0), out, src_crs="EPSG:3857", dst_crs=UTM_CRS, resampling=Resampling.cubic,
               src_transform=Affine(pixel, 0, c0 * size - EDGE, 0, -pixel, EDGE - r0 * size),
               dst_transform=Affine(step, 0, ORIGIN_E + west, 0, -step, ORIGIN_N - north))
     return np.clip(np.moveaxis(out, 0, 2), 0, 255).astype(np.uint8)

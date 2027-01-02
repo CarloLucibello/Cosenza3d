@@ -1,24 +1,27 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2.0", "pyproj>=3.7", "rasterio>=1.4",
+# dependencies = ["city3d-tools", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2.0", "pyproj>=3.7", "rasterio>=1.4",
 #                 "scipy>=1.14", "shapely>=2.0"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """Houses with their measured roofs, from the EUBUCCO footprints and the LiDAR surface."""
 
 import json
 import re
 import zlib
+from functools import partial
 from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
+from city3d_tools import roofs
 from scipy.ndimage import map_coordinates
 from shapely import STRtree, contains_xy, get_coordinates
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import split, unary_union
 
 import lidar
-import roofs
 from footprints import records
 from terrain import bare_ground
 
@@ -30,6 +33,7 @@ GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin
 RASTER = (-850, -1600, 580, 580)  # LiDAR heights around the houses, in local coordinates
 SURROUNDINGS = (-3500, -3800, 2900, 2600)
 STEP = 0.5
+MIN_HEIGHT = 2.2  # lower surfaces are courtyards or gardens
 
 # The old town and the Corso Mazzini district, the parts of `center` in src/areas.ts.
 WINDOW = unary_union([box(-500, -500, 500, 500), box(-770, -1520, 0, -450)])
@@ -184,7 +188,7 @@ def roof_blocks(poly, cuts):
     return blocks
 
 
-def measured(poly, cuts=()):
+def measured(poly, cuts=(), **roof_options):
     """Parts of a footprint with the roof planes, relative to the first corner of each ring.
 
     Empty if the LiDAR shows no building, None if it does not reach this place.
@@ -192,7 +196,7 @@ def measured(poly, cuts=()):
     surface, _ = HEIGHTS(*get_coordinates(poly.segmentize(4)).T)
     if np.isfinite(surface).mean() < .8:
         return None
-    parts = [p for block in roof_blocks(poly, cuts) for p in roofs.houses(block, HEIGHTS) if p[3] > roofs.OPEN]
+    parts = [p for block in roof_blocks(poly, cuts) for p in roofs.houses(block, HEIGHTS, **roof_options) if p[3] > MIN_HEIGHT]
     result = []
     for (part, planes, error, _), look in zip(parts, connected(parts)):
         origin = np.round(part.exterior.coords[0], 2)
@@ -208,14 +212,15 @@ def measured(poly, cuts=()):
     return result
 
 
-def measure(polygons, bounds, cuts=None):
+def measure(polygons, bounds, cuts=None, **roof_options):
     """`measured` for many footprints inside a rectangle covered by the LiDAR."""
     global HEIGHTS
     HEIGHTS = Heights(bounds)
+    fit = partial(measured, **roof_options)
     with get_context("fork").Pool() as pool:  # the workers share the heights
         if cuts is None:
-            return pool.map(measured, polygons, chunksize=1)
-        return pool.starmap(measured, zip(polygons, cuts, strict=True), chunksize=1)
+            return pool.map(fit, polygons, chunksize=1)
+        return pool.starmap(fit, zip(polygons, cuts, strict=True), chunksize=1)
 
 
 def overall(polygons, estimates, bounds):
@@ -237,7 +242,7 @@ def overall(polygons, estimates, bounds):
         if len(found) < max(4, .8 * inside.sum()):
             result.append(estimate)
         else:
-            roof = found[found > roofs.OPEN]
+            roof = found[found > MIN_HEIGHT]
             built = len(roof) > .3 * len(found)
             result.append(float(np.percentile(roof, 60)) if built else estimate if poly.area > 100 else None)
     return result
@@ -249,10 +254,10 @@ def modelled(*folders):
     return {ident for p in files for ident in re.findall(r"[0-9a-f]{16}-\d+", p.read_text())}
 
 
-def assemble(jobs, bounds, kept, terrain=None):
+def assemble(jobs, bounds, kept, terrain=None, *, pairs=False):
     """Items of the data files from (id, polygon, estimated height, source, override)."""
     selected, shapes, wrong, parts = [], [], [], {}
-    roofs_by_job = measure([job[1] for job in jobs], bounds, [job[4].get("cuts", ()) for job in jobs])
+    roofs_by_job = measure([job[1] for job in jobs], bounds, [job[4].get("cuts", ()) for job in jobs], pairs=pairs)
     for (ident, poly, h, source, edit), found in zip(jobs, roofs_by_job):
         if edit.get("add") and edit.get("new"):
             found = []  # what the LiDAR shows here was replaced

@@ -1,4 +1,5 @@
 // The edges of the city that a photograph can show: corners and eaves of the footprints, at the heights of the LiDAR, and what hides them.
+import { ottica, parete } from './geometria.mjs'
 
 const RAGGIO = 170 // metres around the camera
 const SETTORI = 1440
@@ -7,7 +8,7 @@ const k = SETTORI / (2 * Math.PI)
 const raggi = f => Float64Array.from({ length: 2 * SETTORI }, (_, i) => f((i - SETTORI + .5) / k))
 const seno = raggi(Math.sin), coseno = raggi(Math.cos)
 
-const quotaTetto = (b, [x, z]) => b.roof ? Math.min(...b.roof.map(([a, c, d]) => a * (x - b.ring[0][0]) + c * (z - b.ring[0][1]) + d)) : undefined
+export const quotaTetto = (b, [x, z]) => b.roof ? Math.min(...b.roof.map(([a, c, d]) => a * (x - b.ring[0][0]) + c * (z - b.ring[0][1]) + d)) : undefined
 
 /** Walls and corners of the buildings within `raggio` of a point. Heights are absolute. */
 export function spigoli(edifici, ground, [cx, cz], raggio = RAGGIO + 130, conta = () => 1) {
@@ -118,4 +119,30 @@ export function visibili(modello, camera, monti) {
     return best
   })
   return { pezzi: Float32Array.from(out), profilo, davanti }
+}
+
+/** A side of a footprint as the wall of a record: left to right from the street, from the pavement to the eaves. */
+export function muroDi(b, i, ground) {
+  const { ring } = b, n = ring.length, p = ring[i], q = ring[(i + 1) % n]
+  const turn = Math.sign(ring.reduce((s, a, k) => { const c = ring[(k + 1) % n]; return s + a[0] * c[1] - c[0] * a[1] }, 0)), fuori = [(q[1] - p[1]) * turn, -(q[0] - p[0]) * turn]
+  const [da, a] = (q[0] - p[0]) * fuori[1] - (q[1] - p[1]) * fuori[0] > 0 ? [p, q] : [q, p]
+  const tetto = p => b.roof ? quotaTetto(b, p) : ring.reduce((s, r) => s + ground(...r), 0) / n + b.h
+  const round = v => +v.toFixed(2)
+  return { da, a, basso: round(Math.min(ground(...p), ground(...q))), alto: round((tetto(p) + tetto(q)) / 2) }
+}
+
+/** The side of these footprints that fills most of the frame, seen from in front. */
+export function latoInquadrato(edifici, camera, size, ground) {
+  let best = null
+  for (const b of edifici) b.ring.forEach((_, i) => {
+    if (b.party?.includes(i)) return
+    const muro = muroDi(b, i, ground), { lunghezza, punto, coordinate } = parete(muro), view = ottica(camera, size)
+    const front = coordinate(camera.pose), slant = Math.hypot(front.s - Math.max(0, Math.min(lunghezza, front.s)), front.out)
+    if (lunghezza < 5 || front.out < 1 || front.out / slant < .25) return
+    let seen = 0
+    for (let k = 0; k < 20; k++) for (const g of [.3, .8]) { const p = view.pixel(punto([(k + .5) / 20 * lunghezza, muro.basso + g * (muro.alto - muro.basso)])); if (p && p[0] > 0 && p[0] < size[0] && p[1] > 0 && p[1] < size[1]) seen++ }
+    const area = seen / 40 * lunghezza * (muro.alto - muro.basso) * front.out / slant ** 3
+    if (!best || area > best.area) best = { sagoma: b.id, lato: i, muro, area }
+  })
+  return best
 }

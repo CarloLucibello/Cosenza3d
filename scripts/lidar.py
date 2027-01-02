@@ -27,12 +27,13 @@ from rasterio.enums import Resampling
 from rasterio.merge import merge
 from rasterio.warp import reproject
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
+
 ROOT = Path(__file__).resolve().parents[1]
 TILES = ROOT / ".cache/lidar/tavole"
 INDEX = "https://gis.platform.sim.mase.gov.it/portalgis/rest/services/Hosted/Grigliato_lidar/FeatureServer/2/query"
 SERVICE = "https://sim.mase.gov.it/core/api/esri/api/v1/downloads"
-ORIGIN_E, ORIGIN_N = 608550, 4349660
-CITY = (605000, 4347000, 611500, 4358500)  # the whole town and Rende up to Quattromiglia, EPSG:32633
+CITY = (605000, 4347000, 611500, 4358500)  # the whole town and Rende up to Quattromiglia
 # Bare ground, first return (roofs and crowns), last return (roofs without most of the crowns).
 PRODUCTS = {"dtm": "dtm_1x1", "first": "dsm_first_1x1", "last": "dsm_last_1x1"}
 SUFFIX = {"dtm": "DTM", "first": "DSMFirst", "last": "DSMLast"}
@@ -51,7 +52,7 @@ def fetch(url, payload=None):
 def index():
     query = urllib.parse.urlencode({
         "f": "json", "where": "1=1", "geometry": ",".join(map(str, CITY)), "geometryType": "esriGeometryEnvelope",
-        "inSR": 32633, "spatialRel": "esriSpatialRelIntersects", "returnGeometry": "false",
+        "inSR": EPSG, "spatialRel": "esriSpatialRelIntersects", "returnGeometry": "false",
         "outFields": "fid,tavola,regione,contratto,data"})
     return [f["attributes"] for f in json.loads(fetch(f"{INDEX}?{query}"))["features"]]
 
@@ -109,7 +110,7 @@ def grid(product, bounds, step):
     data, transform = mosaic(product)
     reproject(data, out, src_transform=transform, src_crs="EPSG:4326", src_nodata=NODATA,
               dst_transform=Affine(step, 0, ORIGIN_E + x0 - step / 2, 0, -step, ORIGIN_N - z0 + step / 2),
-              dst_crs="EPSG:32633", dst_nodata=np.nan, num_threads=4,
+              dst_crs=UTM_CRS, dst_nodata=np.nan, num_threads=4,
               resampling=Resampling.average if step > 1 else Resampling.bilinear)
     return out
 

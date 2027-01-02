@@ -14,7 +14,7 @@ import { ottica, parete } from './facciate/geometria.mjs'
 import { otticaFoto } from './facciate/ottica.mjs'
 import { fotoRiservate } from './facciate/riservate.mjs'
 import { mediana, testo } from './facciate/scheda.mjs'
-import { calcola, ruotato } from './posa/calcolo.mjs'
+import { calcola, ruotato } from '#city3d/foto/posa-punti'
 import { cerca, impostaRicerca, impostaRicercaCatalogo, stimaCamera } from './posa/ritrova.mjs'
 
 const cartella = join(radice, 'docs/verifica-fronti/isolati'), manifesto = join(radice, 'docs/riferimenti/confronti/issue-61.json')

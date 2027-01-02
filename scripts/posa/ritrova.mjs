@@ -5,7 +5,7 @@ import { percorsoFoto, radice } from '../facciate/archivio.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
 import { otticaFoto } from '../facciate/ottica.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
-import { calcola, scalaDi, sulPiano } from './calcolo.mjs'
+import { calcola, scalaDi, sulPiano } from '#city3d/foto/posa-punti'
 
 const distanza = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const media = v => v.reduce((s, x) => s + x, 0) / v.length

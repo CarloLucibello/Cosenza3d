@@ -1,6 +1,6 @@
 // Streets with missing views, ranked. Names and lines in public/data/vie.json.
 import { dist } from '../../src/geo.ts'
-import { occupato } from '../facciate/spigoli.mjs'
+import { occupato } from '#city3d/foto/spigoli'
 
 const CELLA = 40, FRONTE = 25, LATO_MINIMO = 5
 export const CENTRO = [-375, -975] // Corso Mazzini

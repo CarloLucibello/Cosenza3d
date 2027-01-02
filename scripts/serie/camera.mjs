@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { coordinate, sorgente } from '../strumenti.mjs'
 import { trovaCamera } from '../facciate/automatica.mjs'
 import { radice } from '../facciate/archivio.mjs'
 import { citta, sagome } from '../facciate/citta.mjs'
@@ -16,8 +17,10 @@ function versionePosa() {
   const dati = ['buildings.json', 'network.json', 'terrain.bin', 'valley.bin',
     ...['ovest', 'nord', 'est', 'rende', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])]
   const terreno = ['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo']
-  for (const file of ['scripts/serie/camera.mjs', 'scripts/serie/spigoli-controllo.mjs', ...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
-    ...['segmenti.py', 'automatica.mjs', 'citta.mjs', 'geometria.mjs', 'spigoli.mjs', 'posa.mjs'].map(x => 'scripts/facciate/' + x)])
+  for (const file of ['scripts/serie/camera.mjs', 'scripts/serie/spigoli-controllo.mjs', ...coordinate,
+    ...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
+    ...['segmenti.py', 'automatica.mjs', 'citta.mjs', 'geometria.mjs'].map(x => 'scripts/facciate/' + x),
+    ...['foto/geometria', 'foto/spigoli', 'foto/posa-spigoli', 'foto/posa-punti'].map(sorgente)])
     hash.update(readFileSync(join(radice, file)))
   return hash.digest('hex')
 }

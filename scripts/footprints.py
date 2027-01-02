@@ -8,11 +8,12 @@ import numpy as np
 from pyproj import Transformer
 from shapely import transform, wkb
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
+
 PARQUET = Path(__file__).resolve().parents[1] / ".cache/edifici/ITF6.parquet"
 CITY_ID = "IT078045"
-ORIGIN_E, ORIGIN_N = 608550, 4349660
-TO_UTM = Transformer.from_crs(3035, 32633, always_xy=True).transform
-FROM_UTM = Transformer.from_crs(32633, 3035, always_xy=True).transform
+TO_UTM = Transformer.from_crs(3035, EPSG, always_xy=True).transform
+FROM_UTM = Transformer.from_crs(EPSG, 3035, always_xy=True).transform
 
 
 def to_local(coordinates):

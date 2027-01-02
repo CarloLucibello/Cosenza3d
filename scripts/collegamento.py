@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
+# dependencies = ["city3d-tools", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
 #                 "scipy>=1.14", "shapely>=2.1"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """Prepare data connecting the old town and Città 2000 tiles."""
 
@@ -20,7 +22,8 @@ from shapely.ops import unary_union
 
 import buildings as building_data
 import canopy
-from footprints import ORIGIN_E, ORIGIN_N, records
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
+from footprints import records
 from streets import PALETTE, VALLEY, VALLEY_SCALE, WIDTHS, download, fbm, mix, smooth
 from terrain import near_grid, save
 
@@ -58,7 +61,7 @@ CONTEXT_CENTER = ((X0 + X1) / 2, (Z0 + Z1) / 2)
 CONTEXT_AREA = box(CONTEXT_CENTER[0] - 3200, CONTEXT_CENTER[1] - 3200,
                    CONTEXT_CENTER[0] + 3200, CONTEXT_CENTER[1] + 3200)
 NETWORK_EXCLUDE = unary_union((WEST_NETWORK, CENTER_NETWORK))
-TO_WGS = Transformer.from_crs(4326, 32633, always_xy=True)
+TO_WGS = Transformer.from_crs(4326, EPSG, always_xy=True)
 TREES = 12000  # plants of the whole sheet, the biggest crowns and the groups first
 FADE = 120  # metres from the edge of the sheet over which the measured ground gives way to the valley
 VEGETATION = {"wood", "forest", "scrub", "grass", "meadow", "orchard", "park", "garden", "cemetery"}

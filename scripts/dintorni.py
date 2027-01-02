@@ -1,7 +1,9 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["affine", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7,<4", "rasterio>=1.4", "scikit-learn>=1.5",
+# dependencies = ["city3d-tools", "affine", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7,<4", "rasterio>=1.4", "scikit-learn>=1.5",
 #                 "scipy>=1.14", "shapely>=2.1,<3", "wasmtime>=40"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """What lies between the detailed sheets of the city and the edge of the valley.
 
@@ -46,9 +48,10 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from shapely.geometry import box
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA, CACHE = ROOT / "public/data", ROOT / ".cache/dintorni"
-ORIGIN_E, ORIGIN_N = 608550, 4349660
 VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
 SHEET_BOUNDS = ((-3420, -3120, 750, 750), (-2300, -4660, 750, -2560), (420, -1380, 1680, 720), (-2700, -7060, 350, -4060))
 SHEETS = shapely.union_all([box(*bounds) for bounds in SHEET_BOUNDS])
@@ -104,7 +107,7 @@ def tile(place):
 
 def photograph():
     size = 2 * EDGE / 2 ** ZOOM
-    to_web = Transformer.from_crs(32633, 3857, always_xy=True)
+    to_web = Transformer.from_crs(EPSG, 3857, always_xy=True)
     xs, ys = to_web.transform([ORIGIN_E + x for x in (VALLEY[0], VALLEY[2]) for _ in "ab"], [ORIGIN_N - z for _ in "ab" for z in (VALLEY[1], VALLEY[3])])
     c0, c1 = (math.floor((v + EDGE) / size) for v in (min(xs) - 5, max(xs) + 5))
     r0, r1 = (math.floor((EDGE - v) / size) for v in (max(ys) + 5, min(ys) - 5))
@@ -113,7 +116,7 @@ def photograph():
     across = c1 - c0 + 1
     sheet = np.concatenate([np.concatenate(parts[k:k + across], 1) for k in range(0, len(parts), across)])
     out, pixel = np.zeros((3, DEPTH, WIDTH), np.uint8), size / 256
-    reproject(np.moveaxis(sheet, 2, 0), out, src_crs="EPSG:3857", dst_crs="EPSG:32633", resampling=Resampling.cubic, num_threads=8,
+    reproject(np.moveaxis(sheet, 2, 0), out, src_crs="EPSG:3857", dst_crs=UTM_CRS, resampling=Resampling.cubic, num_threads=8,
               src_transform=Affine(pixel, 0, c0 * size - EDGE, 0, -pixel, EDGE - r0 * size),
               dst_transform=Affine(1, 0, ORIGIN_E + VALLEY[0], 0, -1, ORIGIN_N - VALLEY[1]))
     return np.moveaxis(out, 0, 2)
@@ -187,14 +190,14 @@ def openstreetmap(name, kinds):
     """The ways of the whole valley with one of the tags, as pairs of tags and points."""
     path = ROOT / f".cache/osm/{name}.json"
     if not path.exists():
-        to_wgs = Transformer.from_crs(32633, 4326, always_xy=True)
+        to_wgs = Transformer.from_crs(EPSG, 4326, always_xy=True)
         lon, lat = to_wgs.transform([ORIGIN_E + x for x in (VALLEY[0], VALLEY[2]) for _ in "ab"], [ORIGIN_N - z for _ in "ab" for z in (VALLEY[1], VALLEY[3])])
         query = (f"[out:json][timeout:180][bbox:{min(lat) - .001:.5f},{min(lon) - .001:.5f},{max(lat) + .001:.5f},{max(lon) + .001:.5f}];"
                  f"({''.join(f'way[{k}];' for k in kinds)});out geom;")
         body = urllib.parse.urlencode({"data": query}).encode()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter", body, AGENT), timeout=240).read())
-    to_utm, found = Transformer.from_crs(4326, 32633, always_xy=True), []
+    to_utm, found = Transformer.from_crs(4326, EPSG, always_xy=True), []
     for way in json.loads(path.read_text())["elements"]:
         if way["type"] == "way" and way["tags"].get("tunnel", "no") == "no":
             e, n = to_utm.transform([p["lon"] for p in way["geometry"]], [p["lat"] for p in way["geometry"]])

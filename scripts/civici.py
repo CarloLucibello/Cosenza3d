@@ -11,6 +11,7 @@ import re
 from shapely.geometry import MultiLineString, MultiPoint, Point
 from shapely.strtree import STRtree
 
+from coordinate import ORIGIN_E, ORIGIN_N
 from stradario import key, kind, project, same_street, table
 from streets import DATA
 from vie import CITY
@@ -36,7 +37,7 @@ def main():
         if r["CODICE_ISTAT"][:3] != "078" or not r["COORD_X_COMUNE"].strip() or not r["CIVICO"].strip("0 "):
             continue
         e, n = project.transform(*(float(r[f"COORD_{c}_COMUNE"].replace(",", ".")) for c in "XY"))
-        p = Point(e - 608550, 4349660 - n)
+        p = Point(e - ORIGIN_E, ORIGIN_N - n)
         if not CITY.contains(p):
             continue
         # One number per place: the plain one stands for the doors 12/A and 12/B beside it.

@@ -11,6 +11,7 @@ import shapely
 from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, substring
 
+from coordinate import ORIGIN_E, ORIGIN_N
 from streets import DATA, ROOT, download, project
 
 QUERY = """[out:json][timeout:120][bbox:39.265,16.215,39.36,16.30];
@@ -30,7 +31,7 @@ ADDITIONS = json.loads((ROOT / "scripts/vie_aggiunte.json").read_text())
 
 def trace(way):
     points = [project.transform(p["lon"], p["lat"]) for p in way["geometry"]]
-    return LineString([(e - 608550, 4349660 - n) for e, n in points])
+    return LineString([(e - ORIGIN_E, ORIGIN_N - n) for e, n in points])
 
 
 def additions():

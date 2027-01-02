@@ -25,6 +25,7 @@ from rasterio.features import rasterize
 from rasterio.warp import reproject
 from scipy.ndimage import distance_transform_edt, zoom
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N, UTM_CRS
 import lidar
 from footprints import footprints
 
@@ -32,8 +33,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/rilievo"
 WCS = "http://tinitaly.pi.ingv.it/TINItaly_1_1/wcs"
 COVERAGE = "TINItaly_1_1__tinitaly_dem"
-ORIGIN_E = 608550.0
-ORIGIN_N = 4349660.0
 # Local bounds of the detailed grid, the same as `centerTile` in src/areas.ts.
 NEAR = (-990, -1740, 750, 750)
 VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
@@ -46,7 +45,7 @@ def get_source() -> Path:
     if path.exists() and path.stat().st_size > 1_000_000:
         return path
 
-    transform = Transformer.from_crs(32633, 32632, always_xy=True)
+    transform = Transformer.from_crs(EPSG, 32632, always_xy=True)
     corners = [
         transform.transform(ORIGIN_E + x, ORIGIN_N - z)
         for x in (VALLEY[0] - 100, VALLEY[2] + 100)
@@ -92,7 +91,7 @@ def tinitaly(source: Path, bounds: tuple[int, int, int, int], step: int) -> np.n
             src_crs=src.crs,
             src_nodata=src.nodata,
             dst_transform=Affine(step, 0, ORIGIN_E + x0 - step / 2, 0, -step, ORIGIN_N - z0 + step / 2),
-            dst_crs="EPSG:32633",
+            dst_crs=UTM_CRS,
             dst_nodata=np.nan,
             resampling=Resampling.bilinear,
             num_threads=2,

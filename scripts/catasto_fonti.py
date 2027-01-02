@@ -19,9 +19,10 @@ from rasterio.features import shapes
 from scipy import ndimage
 from shapely.geometry import shape
 
+from coordinate import EPSG, ORIGIN_E, ORIGIN_N
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/catasto"
-E, N = 608550, 4349660
 WMS = "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?"
 BULK = "https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/GetDataset.php?dataset=CALABRIA.zip"
 
@@ -99,7 +100,7 @@ def buildings(city, threshold):
                 continue
             path = CACHE / "fabbricati" / f"{x}_{z}.png"
             params = dict(SERVICE="WMS", VERSION="1.3.0", REQUEST="GetMap", LAYERS="fabbricati",
-                          STYLES="default", CRS="EPSG:25833", BBOX=f"{E+x},{N-z-1000},{E+x+1000},{N-z}",
+                          STYLES="default", CRS="EPSG:25833", BBOX=f"{ORIGIN_E+x},{ORIGIN_N-z-1000},{ORIGIN_E+x+1000},{ORIGIN_N-z}",
                           WIDTH=2000, HEIGHT=2000, FORMAT="image/png", TRANSPARENT="TRUE")
             download(WMS + urlencode(params), path)
             with Image.open(path) as im:
@@ -115,7 +116,7 @@ def local(polys, epsg):
 
     def convert(x, y):
         east, north = tr.transform(x, y)
-        return east-E, N-north
+        return east-ORIGIN_E, ORIGIN_N-north
 
     return sh.transform(polys, convert, interleaved=False)
 
@@ -164,7 +165,7 @@ def parcels(city):
     path = CACHE / "CALABRIA.zip"
     download(BULK, path)
     x, z, X, Z = city.bounds
-    bounds = Transformer.from_crs(25833, 6706).transform_bounds(E+x, N-Z, E+X, N-z)
+    bounds = Transformer.from_crs(25833, 6706).transform_bounds(ORIGIN_E+x, ORIGIN_N-Z, ORIGIN_E+X, ORIGIN_N-z)
     items = []
     with ZipFile(path) as region, ZipFile(BytesIO(region.read("CS.zip"))) as province:
         for town in province.namelist():
@@ -188,14 +189,14 @@ def photos(out):
     from colori import EDGE, TILES, ZOOM
 
     size = 2*EDGE / 2**ZOOM
-    transform = Transformer.from_crs(3857, 32633, always_xy=True)
+    transform = Transformer.from_crs(3857, EPSG, always_xy=True)
     for path in sorted(TILES.glob(f"{ZOOM}-*-*.jpg")):
         _, row, col = map(int, path.stem.split("-"))
         x, y = col*size-EDGE, EDGE-row*size
         east, north = transform.transform([x, x+size, x], [y, y, y-size])
         a, b, c = east
         u, v, w = north
-        yield os.path.relpath(path, out), a-E, N-u, b-a, u-v, c-a, u-w
+        yield os.path.relpath(path, out), a-ORIGIN_E, ORIGIN_N-u, b-a, u-v, c-a, u-w
 
 
 def survey(city):

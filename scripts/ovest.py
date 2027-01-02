@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "shapely>=2.1"]
+# dependencies = ["city3d-tools", "certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "shapely>=2.1"]
+# [tool.uv.sources]
+# city3d-tools = { path = "../tools", editable = true }
 # ///
 """Dati della zona di volo Città 2000 – via degli Stadi: terreno, edifici e alberi dal LiDAR."""
 
@@ -19,7 +21,6 @@ from shapely.geometry import LineString, Polygon, box
 import buildings
 import footprints
 import lidar
-import roofs
 import terrain
 from streets import DATA, WIDTHS, download, local, smooth
 from terrain import ROOT
@@ -235,17 +236,15 @@ def housing(areas, roads):
             elif not LINK.intersects(poly):
                 outside.append((poly, h))
     jobs.extend(buildings.additions(overrides, DETAIL))
-    roofs.PAIRS = True
-    selected = buildings.assemble(jobs, RASTER, set())
-    roofs.PAIRS = False
+    selected = buildings.assemble(jobs, RASTER, set(), pairs=True)
     # A model replaces the whole footprint and reads its height, so the footprint stays in one piece.
     # The roof planes of a model of ordinary size are kept as `parts`, for models that follow the LiDAR roofs.
     roof = np.nan_to_num(lidar.grid("last", RASTER, .5) - lidar.grid("dtm", RASTER, .5)) > 3
     models = [(i, aligned(p, roof), h, source, edit) for i, p, h, source, edit in models]
     polygons = [m[1] for m in models]
-    roofs.CUT = 20  # a model has few parts and needs the courtyards cut out
+    # A model has few parts and needs the courtyards cut out.
     for (ident, poly, h, source, edit), top, found in zip(
-            models, buildings.overall(polygons, [None]*len(models), RASTER), buildings.measure(polygons, RASTER)):
+            models, buildings.overall(polygons, [None]*len(models), RASTER), buildings.measure(polygons, RASTER, cut_cost=20)):
         item = {"id": ident, "ring": buildings.local_points(list(poly.exterior.coords)[:-1]),
                 "source": "LiDAR" if top else source, "h": round(top if top else h, 1)}
         if poly.interiors:

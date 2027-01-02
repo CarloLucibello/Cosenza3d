@@ -1,6 +1,6 @@
 import { ottica } from '../facciate/geometria.mjs'
-import { spigoli, visibili } from '../facciate/spigoli.mjs'
-import { scalaDi } from '../posa/calcolo.mjs'
+import { spigoli, visibili } from '#city3d/foto/spigoli'
+import { scalaDi } from '#city3d/foto/posa-punti'
 
 // Pick the control regions before estimating a camera. Keep enough verticals for perspective.
 export function riservaSpigoli(segmenti, [w, h]) {

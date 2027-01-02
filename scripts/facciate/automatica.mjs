@@ -2,7 +2,7 @@
 import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 import { citta } from './citta.mjs'
-import { fiducia, giri, prepara } from './posa.mjs'
+import { fiducia, giri, prepara } from '#city3d/foto/posa-spigoli'
 
 const STRADA = [1.6, 2.6], A_PIEDI = [1.6], ALTO = [4.5, 7, 10, 14]
 
