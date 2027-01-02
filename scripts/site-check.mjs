@@ -133,9 +133,90 @@ const gameReady = page => page.waitForFunction(() => document.body.dataset.ready
 // The map ignores for a moment the taps that follow a change of view.
 const pause = page => page.waitForTimeout(450)
 
-async function mapTouches(page, back) {
+const mapAtRest = async page => {
+  // A command shows its effect in the next frames.
+  await page.evaluate(async () => { for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame) })
+  await page.locator('#map3d:not([data-moving])').waitFor()
+}
+const mapPose = async page => {
+  await mapAtRest(page)
+  return page.evaluate(() => history.state.pose)
+}
+
+async function fingers(page) {
   const cdp = await page.context().newCDPSession(page)
   const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  // Each finger goes from its first point to its second.
+  const swipe = async (...paths) => {
+    const at = k => paths.map(([[x, y], [u, v]], id) => ({ x: x + k * (u - x), y: y + k * (v - y), id }))
+    await touch('touchStart', at(0))
+    for (let i = 1; i <= 8; i++) await touch('touchMove', at(i / 8))
+    await page.waitForTimeout(100)
+    await touch('touchEnd', [])
+  }
+  return { touch, swipe }
+}
+
+// From the map to the street and back: to turn, to move near the ground, to come closer with a tap, to rise again.
+async function mapNavigation(page, options, press, back) {
+  const { width, height } = page.viewportSize(), x = width / 2, y = height / 2
+  const { swipe } = options.hasTouch ? await fingers(page) : {}
+  const drag = async ([a, b], [c, d], button = 'left') => {
+    if (options.hasTouch) return button === 'left' ? swipe([[a, b], [c, d]]) : swipe([[a - 50, b], [c - 50, d]], [[a + 50, b], [c + 50, d]])
+    await page.mouse.move(a, b)
+    await page.mouse.down({ button })
+    await page.mouse.move(c, d, { steps: 8 })
+    await page.waitForTimeout(100)
+    await page.mouse.up({ button })
+  }
+  const dial = page.locator('#map-turn'), metres = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+  const first = await mapPose(page)
+  await drag([x, y], [x + 80, y - 80], 'right')
+  const turned = await mapPose(page)
+  assert.ok(turned.heading > 15 && turned.pitch > first.pitch + 10 && turned.y < first.y, 'La vista gira e si inclina')
+  const box = await dial.boundingBox(), middle = [box.x + box.width / 2, box.y + box.height / 2]
+  await drag(middle, [middle[0] - 60, middle[1]])
+  assert.ok((await mapPose(page)).heading < turned.heading - 10, 'La bussola gira la vista con un dito')
+  await press(dial)
+  assert.ok(Math.abs((await mapPose(page)).heading) < .01, 'La bussola rimette il nord in alto')
+  if (options.hasTouch) await page.touchscreen.tap(middle[0] + 26, middle[1])
+  else await page.mouse.click(middle[0] + 26, middle[1])
+  assert.ok(Math.abs((await mapPose(page)).heading - 30) < .01, 'Ogni freccia della bussola gira di uno scatto')
+  await press(dial)
+  await mapAtRest(page)
+  if (options.hasTouch) {
+    await swipe([[x - 70, y], [x, y - 70]], [[x + 70, y], [x, y + 70]])
+    assert.ok(Math.abs((await mapPose(page)).heading) > 30, 'Due dita che ruotano girano la mappa')
+    await press(dial)
+    await mapAtRest(page)
+  }
+  assert.ok(await back.isHidden(), 'Girare la vista non apre un luogo')
+  await press(page.locator('#map-list'))
+  await press(page.locator('#map-places').getByRole('button', { name: 'Corso Mazzini' }))
+  await back.waitFor()
+  const high = await mapPose(page)
+  if (options.hasTouch) await page.touchscreen.tap(x, height * .66)
+  else await page.mouse.click(x, height * .66)
+  const street = await mapPose(page)
+  assert.ok(street.y < high.y - 10 && metres(street, high) > 15, 'Un tocco sulla strada porta più vicino')
+  await drag([x, height * .7], [x, height * .8])
+  const ahead = await mapPose(page)
+  assert.ok(metres(ahead, street) > 1 && Math.abs(ahead.y - street.y) < 3, 'Trascinando si avanza lungo la strada')
+  await drag([x, y], [x + 60, y], 'right')
+  const around = await mapPose(page)
+  assert.ok(metres(around, ahead) < .1 && around.heading > ahead.heading + 10, 'Dalla strada ci si guarda intorno sul posto')
+  assert.ok(await back.isVisible())
+  for (let i = 0; i < 12 && await back.isVisible(); i++) {
+    if (options.hasTouch) await swipe([[x - 120, y], [x - 20, y]], [[x + 120, y], [x + 20, y]])
+    else { await page.mouse.move(x, y); await page.mouse.wheel(0, 400) }
+    await mapAtRest(page)
+  }
+  assert.ok(await page.locator('#map-home').isVisible(), 'Allontanandosi dalla strada si torna alla mappa')
+  assert.ok((await mapPose(page)).y > around.y + 300)
+}
+
+async function mapTouches(page, back) {
+  const { touch } = await fingers(page)
   await page.locator('#map-out').evaluate(button => button.addEventListener('click', () => { button.dataset.pressed = 'true' }))
   await touch('touchStart', [{ x: 300, y: 500 }])
   for (const x of [220, 140, 60]) await touch('touchMove', [{ x, y: 500 }])
@@ -187,7 +268,7 @@ async function cityMap(page, options, press) {
   if (options.hasTouch) {
     await mapTouches(page, back)
     await press(page.locator('#map-centre'))
-    await pause(page)
+    await mapAtRest(page)
   }
   const pin = await duomo.elementHandle()
   const start = await duomo.boundingBox()
@@ -202,6 +283,7 @@ async function cityMap(page, options, press) {
   }
   await page.waitForFunction(({ pin, x }) => Math.abs(pin.getBoundingClientRect().x - x) > 10, { pin, x: start.x })
   assert.ok(await back.isHidden(), 'Trascinare un nome sposta la mappa senza aprire il luogo')
+  await mapAtRest(page)
   const before = await duomo.boundingBox()
   await press(duomo)
   await back.waitFor()
@@ -215,6 +297,9 @@ async function cityMap(page, options, press) {
   } else await mapHistory(page, back)
   await duomo.waitFor()
   await page.waitForFunction(({ pin, x }) => pin.getBoundingClientRect().x === x, { pin: await duomo.elementHandle(), x: before.x })
+  await pause(page)
+  await press(page.locator('#map-centre'))
+  await mapNavigation(page, options, press, back)
   await pause(page)
   await press(page.locator('#map-list'))
   await press(page.getByRole('button', { name: 'Campus UniCal' }))

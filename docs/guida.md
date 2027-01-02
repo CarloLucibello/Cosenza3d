@@ -4,15 +4,19 @@
 
 ## Mappa 3D
 
-Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto. Trascina la città con il dito o con il mouse. Per avvicinarti o allontanarti usa **+** e **−**, due dita o la rotella del mouse.
+Scegli **Mappa 3D** nella home. Puoi tenere il telefono in verticale o in orizzontale. Parti sopra il centro storico, con il nord in alto, e da lì puoi salire fino a vedere tutta la città o scendere fra le case.
 
-Tocca un nome per vedere il luogo da vicino. Puoi anche toccare una casa o un altro punto senza nome. Se c’è un indirizzo nelle vicinanze lo leggi in basso. Trascina per guardarti intorno. **Torna alla mappa** ripristina la posizione e lo zoom di prima.
+- **Spostarsi.** Trascina con un dito o con il mouse. Il punto che hai preso resta sotto il dito. In strada, trascinando verso il basso vai avanti. Se incontri una casa la vista ci passa sopra.
+- **Avvicinarsi e allontanarsi.** Usa due dita, la rotella o **+** e **−**. Ti avvicini al punto sotto le dita o sotto il puntatore. Se ti allontani dalla strada la vista risale sopra i tetti.
+- **Girare e inclinare.** Trascina con due dita insieme, oppure con il tasto destro del mouse. Dall’alto giri attorno al centro della vista, in strada ti guardi intorno. Puoi anche ruotare due dita, come su una mappa di carta.
+- **Bussola.** Trascinala per girare e inclinare con un dito solo, o tocca le sue frecce. Toccala al centro per rimettere il nord in alto. Toccala di nuovo per riavere l’inclinazione iniziale.
+- **Andare in un punto.** Tocca un nome, una casa o la strada. Ogni tocco ti porta più vicino. In basso leggi il nome del luogo o l’indirizzo più vicino, che cambia mentre ti sposti.
 
-Per andare lontano, apri **Luoghi** e scegli dall’elenco. Quando torni alla mappa puoi esplorare i dintorni del luogo scelto. **Centro storico** ti riporta alla vista iniziale.
+**Luoghi** apre l’elenco delle mete. **Torna alla mappa** ripristina la vista di prima. Se hai scelto dall’elenco, ti porta sopra i dintorni del luogo. **Centro storico** ti riporta alla vista iniziale.
 
-Con la tastiera puoi usare le frecce per spostare la mappa o guardarti intorno, **+** e **−** per lo zoom, **Esc** per tornare alla mappa e **Home** per ritrovare il centro storico.
+Con la tastiera usa le frecce per spostarti, **Maiusc** con le frecce per girare e inclinare, **+** e **−** per lo zoom, **Esc** per tornare alla mappa e **Home** per ritrovare il centro storico. Senza tasto destro puoi trascinare tenendo premuto **Maiusc** o **Ctrl**.
 
-[La mappa sul telefono](volo/mappa-3d/telefono.jpg) · [Il Duomo da vicino](volo/mappa-3d/duomo.jpg) · [La mappa sul computer](volo/mappa-3d/computer.jpg)
+[La mappa sul telefono](volo/mappa-3d/telefono.jpg) · [Girata e inclinata](volo/mappa-3d/inclinata.jpg) · [Il Duomo da vicino](volo/mappa-3d/duomo.jpg) · [In strada, su Corso Mazzini](volo/mappa-3d/strada.jpg) · [La mappa sul computer](volo/mappa-3d/computer.jpg)
 
 ## In volo
 
