@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import fs, { readdirSync, readFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { after, before, beforeEach, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { atlante, esegui, racconta } from '../scripts/raccolta/decidi.mjs'
 import { decidi, fileMetodo, improntaMetodo, ripiegoDi, rivedi, scattoDi, vedute } from '../scripts/raccolta/decisioni.mjs'
 import { controllaAppunti, dubbi, fotoDelFronte, scriviAppunti, unisciRisposte } from '../scripts/raccolta/lavoro.mjs'
@@ -237,4 +238,19 @@ test('l’impronta del metodo copre i file da cui dipende il calcolo', async t =
   const letti = letture.mock.calls.map(c => String(c.arguments[0])).filter(x => x.includes('/public/data/')).map(x => x.slice(x.indexOf('public/data/')))
   assert.ok(letti.length > 10)
   assert.deepEqual(letti.filter(x => !fileMetodo().includes(x)), [])
+})
+
+test('il workflow decide senza installare pacchetti npm', () => {
+  const visti = new Set(), esterni = []
+  const visita = file => {
+    if (visti.has(file)) return
+    visti.add(file)
+    for (const [, nome] of readFileSync(fileURLToPath(file), 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'"`;]*?\sfrom\s+)?'([^']+)'/gm)) {
+      const url = nome.startsWith('#city3d/') ? import.meta.resolve(nome) : nome.startsWith('.') ? new URL(nome, file).href : null
+      if (url) { if (/\.(mjs|ts|js)$/.test(url)) visita(url) } else if (!nome.startsWith('node:')) esterni.push(`${nome} in ${file.split('/').slice(-2).join('/')}`)
+    }
+  }
+  visita(new URL('../scripts/raccolta/decidi.mjs', import.meta.url).href)
+  assert.ok(visti.size > 15, 'segue gli import')
+  assert.deepEqual(esterni, [])
 })

@@ -77,8 +77,8 @@ function mediana(valori) {
  * `vista` is `incerta` when those cameras disagree. `lati` has the same measures for each wall. Null when the phone gave no position or direction.
  * The wall's `copertura` stores the signed median angle at its midpoint and one byte per cell (in column order) counting the cameras that see it.
  */
-export function inquadrati(scatto, { edifici, ground, muroDi }) {
-  const camera = cameraTelefono(scatto, ground)
+export function inquadrati(scatto, { edifici, ground, muroDi, piano = ground }) {
+  const camera = cameraTelefono(scatto, piano)
   if (!camera) return null
   const { x, z } = scatto.posizione, entro = (lista, r) => lista.filter(b => b.ring.some(p => Math.hypot(p[0] - x, p[1] - z) < r))
   const vicini = entro(edifici, RAGGIO), attorno = entro(vicini, 120), perId = new Map(vicini.map(b => [b.id, b]))
@@ -89,7 +89,7 @@ export function inquadrati(scatto, { edifici, ground, muroDi }) {
     if (pose === POSE) break
     pose++
     const [px, , pz] = prova.pose
-    prova.pose[1] = ground(px, pz) + OCCHIO
+    prova.pose[1] = piano(px, pz) + OCCHIO
     const visti = muriVisti(prova, { edifici: vicini, ground, muroDi: muro, modello }).map(m => misura(m, prova, muro(perId.get(m.id), m.lato)))
     for (const [id, suoi] of Map.groupBy(visti, m => m.id)) {
       suoi.sort((a, b) => b.quadro - a.quadro)
@@ -122,25 +122,34 @@ export function inquadrati(scatto, { edifici, ground, muroDi }) {
   }).filter(b => b.p >= SOGLIE.possibile && b.quadro >= SOGLIE.quadro).sort((a, b) => b.p * b.quadro - a.p * a.quadro)
 }
 
-/** Outlines of the walls of these buildings as the phone saw them, in fractions of the frame: an estimate to recognise them by, not a measure. */
-export function contorni(scatto, sagome, { edifici, ground, muroDi }) {
-  const camera = cameraTelefono(scatto, ground)
-  if (!camera) return {}
-  const { x, z } = scatto.posizione, [w, h] = camera.size, out = {}
+/**
+ * The camera of a photo and the outlines of the walls it sees, in fractions of the frame: an estimate to recognise them by, not a measure.
+ * Null when the phone gave no position or direction.
+ */
+export function profili(scatto, { edifici, ground, muroDi, piano = ground }) {
+  const camera = cameraTelefono(scatto, piano)
+  if (!camera) return null
+  const { x, z } = scatto.posizione, [w, h] = camera.size
   const entro = r => edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - x, p[1] - z) < r)), vicini = entro(RAGGIO), attorno = entro(120)
   // Where the GPS fell inside a house nothing is in sight: the first plausible camera stands in the street.
   for (const prova of plausibili(camera, scatto.precisione ?? 15, p => occupato(attorno, p), 0)) { camera.pose = prova.pose; break }
-  camera.pose[1] = ground(camera.pose[0], camera.pose[2]) + OCCHIO
-  const { pixel } = ottica(camera, camera.size)
+  camera.pose[1] = piano(camera.pose[0], camera.pose[2]) + OCCHIO
+  const { pixel } = ottica(camera, camera.size), muri = []
   for (const { id, lato, lunghezza } of muriVisti(camera, { edifici: vicini, ground, muroDi })) {
-    if (!sagome.includes(id)) continue
     const { basso, alto, ...muro } = muroDi(vicini.find(b => b.id === id), lato), { punto } = parete(muro)
     const giro = [[0, basso], [lunghezza, basso], [lunghezza, alto], [0, alto]], punti = giro.flatMap((a, i) => {
       const b = giro[(i + 1) % 4]
       // A wall that passes beside the camera has corners behind it: only the part in front is drawn.
       return Array.from({ length: 12 }, (_, k) => pixel(punto([0, 1].map(j => a[j] + (b[j] - a[j]) * k / 12)))).filter(p => p && Math.abs(p[0]) < 4 * w && Math.abs(p[1]) < 4 * h)
     })
-    if (punti.length > 2) (out[id] ??= []).push(punti.map(([u, v]) => [+(u / w).toFixed(4), +(v / h).toFixed(4)]))
+    if (punti.length > 2) muri.push({ id, lato, punti: punti.map(([u, v]) => [+(u / w).toFixed(4), +(v / h).toFixed(4)]) })
   }
+  return { camera, muri }
+}
+
+/** The same outlines by building, for these buildings. */
+export function contorni(scatto, sagome, tutta) {
+  const out = {}
+  for (const { id, punti } of profili(scatto, tutta)?.muri ?? []) if (sagome.includes(id)) (out[id] ??= []).push(punti)
   return out
 }

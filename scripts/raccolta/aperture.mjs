@@ -8,6 +8,7 @@ import { esclusioni } from '../serie/correzione.mjs'
 import { multivista } from '../serie/multivista.mjs'
 import { azimutVero } from '../serie/inquadrati.mjs'
 import { leggiMaschere, segmenta } from '../serie/lettura.mjs'
+import { SCORCIO } from '../regia/pronti.mjs'
 import { scattoDi } from './decisioni.mjs'
 
 export function maschere(foto) {
@@ -25,7 +26,8 @@ export async function misuraFronte(fronte, scatti, { segmentazione = maschere, p
   const perId = new Map(scatti.map(s => [s.foto, s]))
   const esclusa = esclusioni(fronte.foto)
   const lavori = fronte.muri.map(m => {
-    const viste = m.foto.map(v => fronte.foto.find(f => f.id === v.foto)).filter(f => f && !f.esclusaStime && !esclusa(f))
+    // Grazing views tell storeys and openings, never widths.
+    const viste = m.foto.filter(v => !(v.angolo > SCORCIO)).map(v => fronte.foto.find(f => f.id === v.foto)).filter(f => f && !f.esclusaStime && !esclusa(f))
     const uniche = [...new Map(viste.map(f => [f.sha256 ?? f.id, f])).values()]
     return { ...m, foto: uniche }
   })

@@ -2,7 +2,6 @@ import { readdirSync } from 'node:fs'
 import { buildingLooks, houseKey } from '../../src/palazzi.ts'
 import { modelliCentro } from '../../src/places/fronti/centro.ts'
 import { riformaSud } from '../../src/places/fronti/prospetti.ts'
-import { frontages } from '../../src/walk/shops.ts'
 import { citta } from '../facciate/citta.mjs'
 
 export async function destinazioniMuri() {
@@ -16,11 +15,10 @@ export async function destinazioniMuri() {
   }
   const luogo = id => luoghi.get(id) ?? luoghi.get(id.split(':')[0])
   const rimaste = edifici.filter(b => !luogo(b.id))
-  const { edges } = frontages(rimaste, ground)
   const aspetti = buildingLooks(rimaste)
   const destinazioni = new Map()
   for (const b of rimaste) {
-    const tipo = !b.profile ? 'senza profilo' : b.ring.some(p => edges.has(p)) ? 'negozi' :
+    const tipo = !b.profile ? 'senza profilo' :
       aspetti.get(houseKey(b)).family === 'capannone' ? 'capannone' : 'generico'
     destinazioni.set(b.id, tipo)
   }
@@ -37,7 +35,6 @@ export async function destinazioniMuri() {
     if (file) return { tipo: 'dedicato', file }
     const tipo = destinazioni.get(id) ?? 'sconosciuto'
     if (tipo === 'generico') return { tipo, file: 'public/data/prospetti.json' }
-    if (tipo === 'negozi') return { tipo, file: 'src/walk/shops.ts' }
     return { tipo }
   }
 }
@@ -45,4 +42,22 @@ export async function destinazioniMuri() {
 export async function muriGenerici() {
   const destinazione = await destinazioniMuri()
   return (id, lato) => destinazione(id, lato).tipo === 'generico'
+}
+
+/**
+ * What a photo can do for a wall: `famiglia` is `generico` or `capannone` for those that take a reading, `fatto` ones have a model or a reading already.
+ * `descrivi` says it in words.
+ */
+export async function statoMuri(prospetti) {
+  const destinazione = await destinazioniMuri(), lettura = chiave => { const [id, lato] = chiave.split('/'); return (prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato] }
+  const tipo = (id, lato) => destinazione(id, lato).tipo
+  return {
+    famiglia: tipo,
+    generico: (id, lato) => tipo(id, lato) === 'generico',
+    fatto: (id, lato) => tipo(id, lato) === 'dedicato' || lettura(id + '/' + lato)?.floors != null || tipo(id, lato) === 'capannone' && !!lettura(id + '/' + lato),
+    descrivi: chiave => {
+      const [id, lato] = chiave.split('/'), { tipo, file } = destinazione(id, +lato), l = lettura(chiave)
+      return tipo === 'dedicato' ? file.replace(/^src\/places\//, '') : l ? `letto: ${l.floors ?? '?'} piani, a terra ${l.ground ?? '?'}` : tipo
+    },
+  }
 }

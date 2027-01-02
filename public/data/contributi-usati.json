@@ -8,7 +8,7 @@
   },
   {
     "codice": "C3D-15467C16",
-    "elementi": ["via-isonzo"],
+    "elementi": ["via-isonzo", "prospetti"],
     "novita": "ricostruire i tavolini e la vetrina del Foor Nada in cima alla scalinata dei Due Leoni e accendere le lampadine rosse della piazzetta",
     "vista": [-689.42, 251.62, -581.83, 137, -5],
     "a_piedi": true
@@ -36,7 +36,7 @@
   },
   {
     "codice": "C3D-434BA73C",
-    "elementi": ["corso-sud", "monte-santo-piave", "via-isonzo"],
+    "elementi": ["corso-sud", "monte-santo-piave", "via-isonzo", "prospetti"],
     "novita": "ricostruire il palazzo con le balaustre di via Piave, i balconi di via Monte Santo e il caffè all’angolo con via Isonzo",
     "vista": [-374.05, 233.8, -627.7, 225, 12],
     "a_piedi": true
@@ -57,28 +57,28 @@
   },
   {
     "codice": "C3D-EBC330D3",
-    "elementi": ["parco-benessere"],
+    "elementi": ["parco-benessere", "prospetti"],
     "novita": "ricostruire i quattro timpani della carrozzeria, le terrazze del condominio accanto e le finestre del fabbricato color ocra di fronte",
     "vista": [-223, 228.65, -1019.5, 283, 7],
     "a_piedi": true
   },
   {
     "codice": "C3D-3DE0B9FF",
-    "elementi": ["parco-benessere"],
+    "elementi": ["parco-benessere", "prospetti"],
     "novita": "ricostruire la vetrata curva e gli archi sulla terrazza, le logge sopra i negozi e il fronte degli uffici lungo il Parco del Benessere",
     "vista": [-249, 228.46, -1137.6, 276, 14],
     "a_piedi": true
   },
   {
     "codice": "C3D-71F8A555",
-    "elementi": ["officine-mancini"],
+    "elementi": ["officine-mancini", "prospetti"],
     "novita": "ridisegnare il fronte delle ex officine sul viale, con i finestroni a griglia, le aperture murate e i pluviali",
     "vista": [-256, 227.8, -1281.3, 88, -9.5],
     "a_piedi": true
   },
   {
     "codice": "C3D-3EE0F3FE",
-    "elementi": ["officine-mancini"],
+    "elementi": ["officine-mancini", "prospetti"],
     "novita": "ricostruire il cortile delle ex officine, le scale esterne, i pannelli colorati e i muri dipinti",
     "vista": [-225.1, 225.15, -1355.8, 234, 1],
     "a_piedi": true
@@ -135,13 +135,13 @@
   },
   {
     "codice": "C3D-DC17773D",
-    "elementi": ["san-tommaso", "prospetti"],
+    "elementi": ["san-tommaso", "prospetti", "fronti/prospetti"],
     "novita": "ricostruire la terrazza di via San Tommaso con le quattro serrande colorate e i lampioni a braccio",
     "vista": [49, 242.6, -101, 215, 16]
   },
   {
     "codice": "C3D-2F5667D9",
-    "elementi": ["san-tommaso"],
+    "elementi": ["san-tommaso", "fronti/prospetti", "prospetti"],
     "novita": "ricostruire la scalinata di via San Tommaso, il corrimano e la ringhiera in ferro sul muro della terrazza",
     "vista": [50.4, 242.6, -89.7, 218, 10]
   },

@@ -186,6 +186,10 @@ La chiave esterna è l'id della sagoma (vale anche per le sue parti `:1`, `:2`),
 
 Il gioco legge il file quando costruisce la città (`scripts/cantiere.mjs`, `leggiProspetti` in `src/citta.ts`): dopo averlo cambiato basta ripetere la build. Se un campo è fuori misura (lettere mancanti, larghezze che non sommano alla lunghezza) viene completato o riscalato.
 
+Anche le case con una bottega di Corso Telesio usano questo generatore e le sue letture. I modelli delle botteghe di [`shops.ts`](../src/walk/shops.ts) stanno al centro del muro, davanti a campate lasciate cieche, e spariscono dove una foto ha letto il piano terra o dove il fronte ha un modello suo. Restano le botteghe documentate.
+
+Il record di una campata contiene piani fino a 3,95 m. Per i palazzi con piani più alti serve un fronte in [`prospetti.ts`](../src/places/fronti/prospetti.ts), altrimenti sopra il piano terra resta una fascia vuota.
+
 ## Rilievo da vicino
 
 [`prospettoAperture.ts`](../src/prospettoAperture.ts) ricava i contorni dalla campata già impacchettata. Quote, verso del muro, altezze interpiano e soglie vengono quindi dalle stesse misure usate dallo shader. Le aperture che escono dalla parete della campata si disegnano con lo shader. Le campate cieche restano piene.

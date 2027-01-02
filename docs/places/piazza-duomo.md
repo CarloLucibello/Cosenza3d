@@ -26,13 +26,13 @@ Le ascisse e le distanze sono riferite alla facciata, come in `squareLocal` di `
 | Piano della piazza | da 249,8 a 248,8 m, in discesa verso Corso Telesio | LiDAR, scarto tipico 5 cm |
 | Scalinata bassa | 7 alzate da circa 14 cm, fino a 32 m dalla facciata | foto del 2022, quote dal LiDAR |
 | Disegno centrale | ottagono regolare con otto petali, raggi 1,4 e 2,5 m, dentro una cornice larga 10 m, dritta verso il Duomo | foto del 2022 e 2026 |
-| Corso Telesio | due corsie d'asfalto e una striscia centrale di ciottoli | foto del 2022 |
+| Corso Telesio | due corsie a lastre di basalto e una striscia centrale di ciottoli | foto ricevute del 1º gennaio 2027; nel 2022 le corsie erano d'asfalto |
 
 Prima il gioco metteva le due scalinate una sotto l'altra, separate da un ripiano. Fra le due c'è invece tutta la piazza.
 
 **Suolo.** `scripts/piazza.py` scrive in `src/duomo/rilievo.ts` il suolo ogni metro, escludendo case, muro sulla strada in discesa e gradini. In quest'area anche la maglia del terreno è tre volte più fitta.
 
-**Selciato.** Ciottoli, disegno, asfalto ed erba sono calcolati nello shader di `src/duomo/selciato.ts`, senza texture. Lo usano sia il terreno sia le pedate dei gradini. Le normali seguono la forma dei ciottoli, quindi la luce cambia con l'ora.
+**Selciato.** Ciottoli, disegno, lastre ed erba sono calcolati nello shader di `src/duomo/selciato.ts`, senza texture. Lo usano sia il terreno sia le pedate dei gradini. Le normali seguono la forma dei ciottoli, quindi la luce cambia con l'ora.
 
 ## Case
 

@@ -4,6 +4,7 @@ import { appendFileSync } from 'node:fs'
 import { mappaFoto } from '../mappa-foto.mjs'
 import { improntaMetodo, ripiegoDi, rivedi, scattoDi } from './decisioni.mjs'
 import { apriPalazzi, calcolabile } from './palazzi.mjs'
+import { completaPosizioni } from './posizioni.mjs'
 
 /** The public map and the subjects it knows. */
 export function atlante() {
@@ -26,7 +27,7 @@ export async function calcola(scatti) {
 /** `servizio(corpo)` reads the list with `{}` and saves `{ decisioni, accolte }`. */
 export async function esegui(servizio, opzioni = {}) {
   const { mappa, noti } = atlante()
-  const { scatti } = await servizio({})
+  const scatti = completaPosizioni((await servizio({})).scatti)
   const esito = await rivedi(scatti, {
     metodo: opzioni.metodo ?? improntaMetodo(), calcola: opzioni.calcola ?? calcola,
     ripiego: s => ripiegoDi({ ...s, posizione: scattoDi(s).posizione }, mappa, noti),

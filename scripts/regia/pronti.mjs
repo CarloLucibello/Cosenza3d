@@ -1,9 +1,11 @@
 // The street fronts worth working on next: walls still drawn by the generator that the received photos show well,
-// and walls already done that photos received since then show again.
+// and walls already done that a photo nobody has read shows again, or that a photo shows different from the game.
 import { dist, rad } from '../../src/geo.ts'
 
-/** A wall counts when the phone surely had it in the frame, not grazing, for a good part and not too small. Next to one of these, `accanto` is enough. */
-export const VISTO_BENE = { p: .7, accanto: .5, angolo: 55, celle: 24, quadro: .02 }
+/** A wall counts when the phone likely had it in the frame, for a good part and not too small. Grazing views count too: in a lane there are no others, and they still tell storeys, openings and balconies. */
+export const VISTO_BENE = { p: .5, angolo: 80, celle: 24, quadro: .02 }
+/** Beyond this angle from straight on widths cannot be measured. */
+export const SCORCIO = 55
 // Metres between two walls of one front, side streets included, and out of line with each other; degrees between their directions, and between two views.
 const VARCO = 18, RIENTRO = 6, SVOLTA = 30, SECONDA = 8, FOTO = 3
 const COMPAGNE = 8
@@ -28,15 +30,17 @@ const concordi = (m, n) => scalare(m.normale, n.normale) >= Math.cos(SVOLTA * ra
 /** From 0 to 1: how much of the wall a photo shows, how straight on and how large. */
 const resa = ({ p, celle, angolo, quadro }) => p * celle / 60 * Math.cos(angolo * rad) * Math.min(1, quadro / .25)
 
-function muriFotografati({ scatti, edifici, generico, fatto, usata, muroDi }) {
+function muriFotografati({ scatti, edifici, generico, fatto, lettura, muroDi }) {
   const perId = new Map(edifici.map(b => [b.id, b])), muri = new Map()
   for (const { palazzi, contributo, codice, foto, ordine } of scatti) for (const { sagoma, lati } of palazzi ?? []) for (const l of lati) {
-    if (l.p < VISTO_BENE.accanto || l.angolo > VISTO_BENE.angolo || l.celle < VISTO_BENE.celle || l.quadro < VISTO_BENE.quadro) continue
+    if (l.p < VISTO_BENE.p || l.angolo > VISTO_BENE.angolo || l.celle < VISTO_BENE.celle || l.quadro < VISTO_BENE.quadro) continue
     if (!perId.has(sagoma)) continue
     const motivo = fatto(sagoma, l.lato) ? 'rivedere' : generico(sagoma, l.lato) ? 'fare' : null
-    if (!motivo || motivo === 'rivedere' && usata(codice)) continue
-    const chiave = sagoma + '/' + l.lato
-    if (!muri.has(chiave)) muri.set(chiave, { chiave, sagoma, lato: l.lato, motivo, ...geometria(muroDi(perId.get(sagoma), l.lato)), viste: [] })
+    const chiave = sagoma + '/' + l.lato, letta = lettura(codice, ordine, chiave)
+    // Who read the photo found that the wall is as it should be, or that there is nothing to take from it.
+    if (!motivo || letta && !letta.manca && (motivo === 'rivedere' || letta.esito)) continue
+    if (!muri.has(chiave)) muri.set(chiave, { chiave, sagoma, lato: l.lato, motivo, ...geometria(muroDi(perId.get(sagoma), l.lato)), viste: [], note: new Set() })
+    if (letta?.manca) muri.get(chiave).note.add(letta.esito.replace(/^manca: /, ''))
     muri.get(chiave).viste.push({ contributo, codice, foto, ordine, p: l.p, angolo: l.angolo, quadro: l.quadro, resa: resa(l), copertura: l.copertura })
   }
   for (const { viste } of muri.values()) viste.sort((a, b) => b.resa - a.resa || a.codice.localeCompare(b.codice) || a.ordine - b.ordine)
@@ -131,19 +135,18 @@ function unisci(muri) {
 
 /**
  * Fronts to work on, the most useful first. `scatti` has one entry per photo with the buildings of `inquadrati` in `palazzi`; `generico(id, lato)` says
- * whether the generator draws a wall, `fatto(id, lato)` whether somebody already did it, `usata(codice)` whether a series is already in the game;
+ * whether the generator draws a wall, `fatto(id, lato)` whether somebody already did it, `lettura(codice, ordine, muro)` what the register says of a photo;
  * `trovaVia` is the index of vie.mjs. A front is one job: neighbours done together match. `motivo` is `fare` or `rivedere`.
  */
 export function pronti({ trovaVia, ...dati }) {
-  const sicuro = m => m.viste.some(v => v.p >= VISTO_BENE.p)
-  return unisci(muriFotografati(dati)).filter(f => f.some(sicuro)).map(muri => {
+  return unisci(muriFotografati(dati)).map(muri => {
     const [primo] = muri, lungo = m => scalare(m.centro, primo.asse)
     // The street most of the front looks at. One that only passes nearby is a hint to find the place.
     const nome = trova => [...Map.groupBy(muri, m => trova(m)?.nome)].filter(([nome]) => nome)
       .map(([nome, suoi]) => ({ nome, metri: suoi.reduce((s, m) => s + m.metri, 0) })).sort((a, b) => b.metri - a.metri)[0]?.nome ?? null
     const via = nome(m => trovaVia(m.centro, m.normale))
     let punteggio = 0
-    const fotoMuri = new Map()
+    const fotoMuri = new Map(), note = new Map(muri.map(m => [m.chiave, [...m.note].sort()]))
     for (const m of muri) {
       const { foto, seconda } = fotoDelMuro(m.viste)
       fotoMuri.set(m.chiave, foto)
@@ -154,7 +157,7 @@ export function pronti({ trovaVia, ...dati }) {
       metri: Math.round(muri.reduce((s, m) => s + m.metri, 0)), palazzi: new Set(muri.map(m => m.sagoma)).size,
       serie: [...new Set(muri.flatMap(m => m.viste.map(v => v.codice)))].sort(), punteggio: +punteggio.toFixed(1),
       muri: muri.sort((a, b) => lungo(a) - lungo(b)).map(({ chiave, sagoma, lato, metri, da, a }) => ({
-        sagoma, lato, metri: +metri.toFixed(1), da, a, foto: fotoMuri.get(chiave).map(({ contributo, codice, foto, ordine, angolo, quadro }) => ({ contributo, codice, foto, ordine, angolo, quadro })),
+        sagoma, lato, metri: +metri.toFixed(1), da, a, ...fotoMuri.get(chiave).every(f => f.angolo > SCORCIO) && { scorcio: true }, ...note.get(chiave).length && { note: note.get(chiave) }, foto: fotoMuri.get(chiave).map(({ contributo, codice, foto, ordine, angolo, quadro }) => ({ contributo, codice, foto, ordine, angolo, quadro })),
       })),
     }
   }).sort((a, b) => b.punteggio - a.punteggio || a.id.localeCompare(b.id))

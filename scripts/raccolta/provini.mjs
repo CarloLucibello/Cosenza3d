@@ -1,19 +1,20 @@
 // Contact sheets of the received photos with the outlines of the buildings in doubt and a small plan turned the way the phone looked. They stay on this computer.
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 
-const ALTA = 620, COLONNE = 4, RIGHE = 2, COLORI = ['#5cc8ff', '#ff8a6b', '#ffd23f', '#8ee06b', '#ff8af0', '#b9a5ff', '#ffb347', '#4fe0c0']
+const ALTA = 620, COLONNE = 4, RIGHE = 2
+export const COLORI = ['#5cc8ff', '#ff8a6b', '#ffd23f', '#8ee06b', '#ff8af0', '#b9a5ff', '#ffb347', '#4fe0c0']
 
 const LATO = 230, DAVANTI = 78, DIETRO = 22, rad = Math.PI / 180
 
 /** The houses around the phone, seen from above with the direction of the shot upwards. `intorno` is `{ posizione, azimut, fov, precisione, case: [{ ring, lettera }] }`. */
-function pianta(g, { posizione: [x, z], azimut, fov, precisione, case: case_ }, domande) {
+export function pianta(g, { posizione: [x, z], azimut, fov, precisione, case: case_ }, domande) {
   const scala = LATO / (DAVANTI + DIETRO), s = Math.sin(azimut * rad), c = Math.cos(azimut * rad)
   const p = ([a, b]) => { const e = a - x, n = z - b; return [LATO / 2 + (e * c - n * s) * scala, (DAVANTI - (e * s + n * c)) * scala] }
   const giro = punti => { g.beginPath(); punti.forEach(q => g.lineTo(...p(q))); g.closePath() }
   g.beginPath(); g.rect(0, 0, LATO, LATO); g.clip()
   g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, LATO, LATO)
   for (const { ring, lettera } of case_) {
-    const n = domande.findIndex(d => d.lettera === lettera)
+    const n = lettera ? domande.findIndex(d => lettera.split(' ')[0] === d.lettera) : -1
     giro(ring); g.fillStyle = n < 0 ? '#c9c4b8' : COLORI[n % COLORI.length]; g.fill()
     g.lineWidth = 1; g.strokeStyle = '#555'; g.stroke()
   }

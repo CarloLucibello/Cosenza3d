@@ -254,8 +254,20 @@ def modelled(*folders):
     return {ident for p in files for ident in re.findall(r"[0-9a-f]{16}-\d+", p.read_text())}
 
 
+def standing(jobs):
+    """The footprints without the parts demolished since the survey, drawn in `vuoti`."""
+    for ident, poly, h, source, edit in jobs:
+        for ring in edit.get("vuoti", ()):
+            left = poly.difference(Polygon(ring))
+            if poly.area - left.area < 3:
+                raise ValueError(f"Vuoto senza effetto su {ident}")
+            poly = left
+        yield from ((ident, piece, h, source, edit) for piece in getattr(poly, "geoms", [poly]) if piece.area > 3)
+
+
 def assemble(jobs, bounds, kept, terrain=None, *, pairs=False):
     """Items of the data files from (id, polygon, estimated height, source, override)."""
+    jobs = list(standing(jobs))
     selected, shapes, wrong, parts = [], [], [], {}
     roofs_by_job = measure([job[1] for job in jobs], bounds, [job[4].get("cuts", ()) for job in jobs], pairs=pairs)
     for (ident, poly, h, source, edit), found in zip(jobs, roofs_by_job):

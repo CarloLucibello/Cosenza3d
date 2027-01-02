@@ -262,25 +262,24 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
       if (!standIns.has(blockKey)) standIns.set(blockKey,[])
       standIns.get(blockKey)!.push([b.ring,b.h,tones(b) ?? {wall:new THREE.Color(profile?.wall??b.wall??'#eadfc7'),roof:new THREE.Color(profile?.cover??b.cover??(shape.kind==='flat'?'#aaa49b':'#927c6a'))}])
     }
-    // The old town too goes through the generator of the façades, except the walls of the shops that have their own models.
-    const generic=profile && !b.ring.some(p=>shopEdges?.has(p))
-    if (district || generic) {
-      apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district,fronts?.[b.id])
+    // The old town too goes through the generator of the façades. The shops that have their own models stand in front of blank bays.
+    if (district || profile) {
+      apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district,fronts?.[b.id],shopEdges)
       continue
     }
     const {bottom,eave,kind,planes,faces:parts}=shape, holes=b.holes??[]
     const detailed=z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
-    const wall=new THREE.Color(profile?.wall??b.wall??'#eadfc7')
-    const cover=new THREE.Color(profile?.cover??b.cover??(kind==='flat'?'#aaa49b':'#927c6a'))
+    const wall=new THREE.Color(b.wall??'#eadfc7')
+    const cover=new THREE.Color(b.cover??(kind==='flat'?'#aaa49b':'#927c6a'))
     const tiled=tileTint(cover)
     const rough=wall.clone().lerp(raw,.72)
     const edge=choose(gutter), frame=choose(shutters)
     const parapet=kind==='flat'?.8:0
-    const storey=profile?THREE.MathUtils.clamp((eave-buildingBase(b,ground))/profile.floors,2.85,3.8):3.15+tint()*.35
+    const storey=3.15+tint()*.35
     const row=Math.floor(rand()*8)
 
-    const sheet=profile?.sheet??b.sheet
+    const sheet=b.sheet
     const ridge=cover.clone().lerp(clay,sheet?0:.15)
     const deck=kind==='flat' || sheet?cover:null
     for (const {plane,triangle} of parts) {

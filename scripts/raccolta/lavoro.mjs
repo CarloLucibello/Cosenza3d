@@ -11,19 +11,39 @@ import { catalogo, fotoEsclusa } from '../riferimenti.mjs'
 import { misure, testo, titolo } from '../regia/app/fronte.js'
 import { ASSENTE, edificioDi, scattoDi, VISTE, vedute } from './decisioni.mjs'
 import { atlante, calcola } from './decidi.mjs'
+import { esitoDi, leggiLetture, registra, resoconto, riserva, scriviLetture } from './letture.mjs'
+import { completaPosizioni } from './posizioni.mjs'
 
 const esegui = promisify(execFile), PROGETTO = 'epttyqtylxahxhyhyhxu', BUCKET = 'cosenza3d-foto', WRANGLER = 'wrangler@4.177.0'
-const cartella = join(radice, '.cache/raccolta'), APPUNTI = new URL('revisioni.json', import.meta.url)
+const cartella = join(radice, '.cache/raccolta'), APPUNTI = new URL('revisioni.json', import.meta.url), LETTURE = new URL('letture.json', import.meta.url)
 const leggiAppunti = () => JSON.parse(readFileSync(APPUNTI, 'utf8'))
 const IRRISOLTO = '?'
 /** Score interval for the contact sheets. */
 const DUBBIO = { da: .3, a: .9 }
 
+// The shots kept for verification are not in the list of the service: they are only for whoever compares the finished work with them.
+const INTERROGAZIONE = `select public.scatti_da_decidere() as scatti,
+  coalesce((select jsonb_agg(jsonb_build_object('foto', f.id, 'ordine', f.ordine, 'contributo', c.id, 'codice', c.codice, 'stato', c.stato, 'chiave', f.chiave_revisione,
+    'ruolo', f.ruolo, 'solo_verifica', c.solo_verifica, 'consenso', f.consenso, 'istante', f.istante,
+    'larghezza', f.larghezza, 'altezza', f.altezza, 'latitudine', f.latitudine, 'longitudine', f.longitudine, 'gps_precisione', f.gps_precisione,
+    'direzione', f.direzione, 'nord', f.nord, 'inclinazione', f.inclinazione, 'viste', '[]'::jsonb) order by c.creato_il, f.ordine)
+    from public.foto f join public.contributi c on c.id = f.contributo
+    where c.stato = 'approvato' and (c.solo_verifica or f.ruolo = 'verifica') and f.caricata_il is not null), '[]') as riservati`
+
+/** The working shots and the ones kept for verification, with the positions that their series can tell. */
 async function leggiScatti() {
-  // For trials without the service: a file with the same list.
-  if (process.env.RACCOLTA_SCATTI) return JSON.parse(readFileSync(process.env.RACCOLTA_SCATTI, 'utf8'))
-  const { stdout } = await esegui('supabase', ['db', 'query', '--remote=' + PROGETTO, '--read-only', '--output-format', 'json', 'select public.scatti_da_decidere() as scatti'], { maxBuffer: 1 << 28 })
-  return JSON.parse(stdout).rows[0].scatti
+  let dati
+  // For trials without the service: a file with the same lists.
+  if (process.env.RACCOLTA_SCATTI) dati = JSON.parse(readFileSync(process.env.RACCOLTA_SCATTI, 'utf8'))
+  else {
+    const { stdout } = await esegui('supabase', ['db', 'query', '--remote=' + PROGETTO, '--read-only', '--output-format', 'json', INTERROGAZIONE], { maxBuffer: 1 << 28 })
+    ;[dati] = JSON.parse(stdout).rows
+  }
+  const diVerifica = new Set(dati.riservati.map(s => s.foto))
+  return {
+    lavoro: completaPosizioni(dati.scatti),
+    riservati: completaPosizioni([...dati.scatti, ...dati.riservati]).filter(s => diVerifica.has(s.foto)).map(s => ({ ...s, riserva: riserva(s) })),
+  }
 }
 
 /** The review copies, a few at a time. They are private: whoever asks for them deletes them when done. */
@@ -106,17 +126,44 @@ async function escludiCopie(foto) {
   }
 }
 
+/** The public data of the game. The readings of the walls are there only after the first one is published. */
+const dati = (nome, vuoto) => { const file = join(radice, 'public/data', nome + '.json'); return vuoto && !existsSync(file) ? vuoto : JSON.parse(readFileSync(file, 'utf8')) }
+
 async function fronti(scatti, esiti) {
-  const [{ pronti }, { destinazioniMuri }, { citta, muroDi }, { indiceVie }] = await Promise.all([import('../regia/pronti.mjs'), import('../serie/generici.mjs'), import('../facciate/citta.mjs'), import('../regia/vie.mjs')])
-  // The readings of the walls are there only after the first one is published.
-  const dati = (nome, vuoto) => { const file = join(radice, 'public/data', nome + '.json'); return vuoto && !existsSync(file) ? vuoto : JSON.parse(readFileSync(file, 'utf8')) }, prospetti = dati('prospetti', {}), usati = new Set(dati('contributi-usati').map(u => u.codice)), destinazione = await destinazioniMuri()
-  const generico = (id, lato) => destinazione(id, lato).tipo === 'generico'
+  const [{ pronti }, { statoMuri }, { citta, muroDi }, { indiceVie }] = await Promise.all([import('../regia/pronti.mjs'), import('../serie/generici.mjs'), import('../facciate/citta.mjs'), import('../regia/vie.mjs')])
+  const letture = leggiLetture(), { famiglia, generico, fatto } = await statoMuri(dati('prospetti', {}))
   const lista = pronti({
     scatti: scatti.map(s => ({ contributo: s.contributo, codice: s.codice, foto: s.foto, ordine: s.ordine, palazzi: vedute(esiti.get(s.foto)?.palazzi, s.viste) })),
-    edifici: citta().edifici, muroDi, trovaVia: indiceVie(dati('vie')), usata: codice => usati.has(codice), generico,
-    fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || (prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors != null,
+    edifici: citta().edifici, muroDi, trovaVia: indiceVie(dati('vie')), lettura: (codice, ordine, muro) => esitoDi(letture, codice, ordine, muro),
+    generico: (id, lato) => ['generico', 'capannone'].includes(famiglia(id, lato)), fatto,
   })
   return { lista, generico }
+}
+
+/** The photos nobody has read yet, one sheet every four, and the file for the answers. */
+async function preparaLettura(scatti, dove, riservati) {
+  const [{ catture, daChiedere, fogli }, { statoMuri }] = await Promise.all([import('./fogli.mjs'), import('../serie/generici.mjs')])
+  const esiti = await calcola(scatti), muri = await statoMuri(dati('prospetti', {})), nome = s => `${s.codice}-${String(s.ordine).padStart(2, '0')}`
+  await scarica(scatti, dove, nome)
+  const voci = scatti.map(s => ({ nome: `${s.codice}/${s.ordine}`, file: nome(s), immagine: join(dove, nome(s) + '.jpg'), gioco: join(dove, 'gioco', nome(s) + '.jpg'), scatto: scattoDi(s), riserva: s.riserva ?? null, ...daChiedere(scattoDi(s), esiti.get(s.foto)) }))
+  await catture(voci, process.env.DIST ?? join(radice, 'dist'), join(dove, 'gioco'))
+  for (const [i, foglio] of (await fogli(voci, muri.descrivi)).entries()) writeFileSync(join(dove, `foglio-${String(i + 1).padStart(2, '0')}.jpg`), foglio, { mode: 0o600 })
+  writeFileSync(join(dove, 'domande.json'), JSON.stringify(Object.fromEntries(voci.map(v => [v.nome, { lettere: Object.fromEntries(v.muri.map(m => [m.lettera, m.chiave])), riserva: v.riserva, attorno: v.attorno }])), null, 1))
+  writeFileSync(join(dove, 'risposte.json'), '{\n' + voci.map(v => `  "${v.nome}": ${JSON.stringify({ ...v.muri.length ? Object.fromEntries(v.muri.map(m => [m.lettera, ''])) : { foto: '' }, altro: [] })}`).join(',\n') + '\n}\n')
+  console.log(`${voci.length} foto${riservati ? ' di verifica' : ''} in ${Math.ceil(voci.length / 4)} fogli in ${dove}. Rispondi a ogni lettera in risposte.json, poi npm run raccolta -- salva. Guida: docs/raccolta.md, «Leggere tutto da ogni foto».`)
+}
+
+async function salvaLettura(dove) {
+  const [{ citta, muroDi }, { statoMuri }, { unisciProspetti }] = await Promise.all([import('../facciate/citta.mjs'), import('../serie/generici.mjs'), import('../regia/pubblica.mjs')])
+  const leggi = nome => JSON.parse(readFileSync(join(dove, nome + '.json'), 'utf8')), domande = leggi('domande'), perId = new Map(citta().edifici.map(b => [b.id, b])), prospetti = dati('prospetti', {})
+  const nota = chiave => { const [id, lato] = chiave.split('/'); return (prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato] }
+  const { letture, muri } = registra({ letture: leggiLetture(), domande, risposte: leggi('risposte'), famiglia: (await statoMuri(prospetti)).famiglia, muroDi: (sagoma, lato) => muroDi(perId.get(sagoma), lato), esiste: (sagoma, lato) => !!perId.get(sagoma)?.ring[lato], nota })
+  writeFileSync(LETTURE, scriviLetture(letture))
+  if (muri.length) writeFileSync(join(radice, 'public/data/prospetti.json'), JSON.stringify(unisciProspetti(prospetti, muri), null, 1) + '\n')
+  rmSync(dove, { recursive: true })
+  const private_ = Object.values(domande).filter(d => d.riserva === 'sempre').length
+  console.log(`${muri.length} muri letti in public/data/prospetti.json, le altre risposte in scripts/raccolta/letture.json. Le foto sono cancellate.` +
+    (private_ ? ` Di ${private_} scatti riservati al confronto privato resta scritto solo che sono stati confrontati.` : ''))
 }
 
 const USO = `npm run raccolta                         che cosa è arrivato, che cosa resta in dubbio, il prossimo fronte
@@ -125,12 +172,20 @@ npm run raccolta -- pronti <n>            scarica le foto del fronte n in .cache
 npm run raccolta -- pronti <n> --aperture misura le aperture dei muri con almeno due viste
 npm run raccolta -- serie <codice>        scarica le foto di una serie in .cache/raccolta/<codice>, con il numero dello scatto
 npm run raccolta -- rivedi [--tutti]      prepara i provini dei casi dubbi in .cache/raccolta/rivedi
-npm run raccolta -- salva                 registra gli appunti in scripts/raccolta/revisioni.json e cancella i provini`
+npm run raccolta -- leggi [codici|tutte]  prepara i fogli foto e gioco delle foto che nessuno ha ancora letto, in .cache/raccolta/leggi
+npm run raccolta -- verifica [codici]     lo stesso con gli scatti tenuti da parte, a lavoro finito
+                                          con <codice>/<numero> i due comandi rileggono un solo scatto
+npm run raccolta -- manca                 che cosa mostrano le foto lette e il gioco non ha ancora, via per via
+npm run raccolta -- salva                 registra le risposte di leggi e gli appunti di rivedi, e cancella le foto`
 
-async function principale([comando = 'stato', opzione, misura]) {
-  const rivedi = join(cartella, 'rivedi'), leggi = nome => JSON.parse(readFileSync(join(rivedi, nome + '.json'), 'utf8'))
-  if (!['stato', 'pronti', 'serie', 'rivedi', 'salva'].includes(comando)) return console.log(USO)
+async function principale([comando = 'stato', opzione, misura, ...altri]) {
+  const rivedi = join(cartella, 'rivedi'), lettura = join(cartella, 'leggi'), leggi = nome => JSON.parse(readFileSync(join(rivedi, nome + '.json'), 'utf8'))
+  if (!['stato', 'pronti', 'serie', 'rivedi', 'leggi', 'verifica', 'manca', 'salva'].includes(comando)) return console.log(USO)
   if (comando === 'salva') {
+    // A folder without the file of the answers is left from a preparation that broke: the photos in it are used again.
+    const fatte = existsSync(join(lettura, 'risposte.json'))
+    if (fatte) await salvaLettura(lettura)
+    if (fatte && !existsSync(rivedi)) return
     const nuove = controllaAppunti(unisciRisposte({}, leggi('risposte'), leggi('domande')), atlante().noti)
     const archivio = leggiAppunti()
     for (const [codice, scatti] of Object.entries(nuove)) for (const [ordine, soggetti] of Object.entries(scatti)) {
@@ -141,7 +196,27 @@ async function principale([comando = 'stato', opzione, misura]) {
     rmSync(rivedi, { recursive: true })
     return console.log('Appunti archiviati in scripts/raccolta/revisioni.json.')
   }
-  const scatti = await leggiScatti()
+  const { lavoro, riservati } = await leggiScatti(), registro = leggiLetture()
+  // Once compared, a shot whose author shared it is worth as much as the others.
+  const scatti = comando === 'verifica' ? riservati : ['manca', 'pronti', 'stato'].includes(comando) ? [...lavoro, ...riservati.filter(s => s.riserva === 'dopo' && registro[s.codice]?.[s.ordine])] : lavoro
+  if (comando === 'leggi' || comando === 'verifica') {
+    if (existsSync(join(lettura, 'risposte.json'))) throw Error(`In ${lettura} ci sono già fogli da finire: rispondi e poi npm run raccolta -- salva, oppure cancella la cartella.`)
+    const usate = new Set(dati('contributi-usati').map(u => u.codice)), codici = [opzione, misura, ...altri].filter(c => c && c !== 'tutte')
+    const { daLeggere } = resoconto(scatti, registro), serie = [...Map.groupBy(daLeggere, s => s.codice)].sort(([, a], [, b]) => b.length - a.length)
+    const scelte = codici.length ? codici : opzione === 'tutte' ? serie.map(([c]) => c) : comando === 'verifica' ? serie.map(([c]) => c).filter(c => usate.has(c)) : serie.slice(0, 1).map(([c]) => c)
+    // A single shot, `<codice>/<numero>`, can be read again.
+    const sue = scatti.filter(s => scelte.includes(`${s.codice}/${s.ordine}`) || scelte.includes(s.codice) && daLeggere.includes(s))
+    return sue.length ? preparaLettura(sue, lettura, comando === 'verifica') : console.log('Nessuna foto da leggere.')
+  }
+  if (comando === 'manca') {
+    const [{ citta, muroDi }, { indiceVie }] = await Promise.all([import('../facciate/citta.mjs'), import('../regia/vie.mjs')]), perId = new Map(citta().edifici.map(b => [b.id, b])), trova = indiceVie(dati('vie'))
+    const via = ({ muro, codice, ordine }) => {
+      const [id, lato] = muro?.split('/') ?? [], m = perId.has(id) && muroDi(perId.get(id), +lato), s = scatti.find(s => s.codice === codice && s.ordine === ordine), p = m ? [(m.da[0] + m.a[0]) / 2, (m.da[1] + m.a[1]) / 2] : s && Object.values(scattoDi(s).posizione ?? {})
+      return p?.length && trova(p)?.nome || 'Strada senza nome'
+    }
+    const aperte = Map.groupBy(resoconto(scatti, registro).aperte, via)
+    return console.log([...aperte].sort(([, a], [, b]) => b.length - a.length).map(([nome, voci]) => `${nome} · ${voci.length}\n` + voci.map(v => `- ${v.muro ?? 'attorno'}: ${v.nota} (${v.codice}/${v.ordine})`).join('\n')).join('\n\n') || 'Le foto lette non mostrano altro.')
+  }
   if (comando === 'serie') {
     const sue = scatti.filter(s => s.codice === opzione), dove = join(cartella, String(opzione))
     if (!sue.length) throw Error('Serie sconosciuta: ' + opzione)
@@ -149,7 +224,7 @@ async function principale([comando = 'stato', opzione, misura]) {
     return console.log(`${sue.length} foto in ${dove}. Sono private: cancellale a lavoro finito.`)
   }
   const esiti = await calcola(scatti)
-  const incerti = comando === 'pronti' ? [] : dubbi(scatti, esiti, { appunti: leggiAppunti(), tutti: opzione === '--tutti' })
+  const incerti = comando === 'pronti' ? [] : dubbi(opzione === '--tutti' ? scatti : scatti.filter(s => !registro[s.codice]?.[s.ordine]), esiti, { appunti: leggiAppunti(), tutti: opzione === '--tutti' })
   if (comando === 'rivedi') {
     if (!incerti.length) return console.log('Nessun caso dubbio.')
     const [{ provini }, { citta }, { azimutVero, lente }] = await Promise.all([import('./provini.mjs'), import('../facciate/citta.mjs'), import('../serie/inquadrati.mjs')]), { edifici } = citta()
@@ -188,9 +263,12 @@ async function principale([comando = 'stato', opzione, misura]) {
     return console.log(testo(f) + `\n${sue.size} foto in ${dove}, con il nome in fronte.json. Sono private: cancellale a lavoro finito.`)
   }
   if (comando === 'pronti') return console.log(lista.map((f, i) => `${i + 1}. ${testo(f)}`).join('\n') || 'Nessun fronte pronto.')
-  const aperte = [...Map.groupBy(scatti.filter(s => s.stato !== 'approvato'), s => s.codice)], mute = aperte.filter(([, sue]) => sue.every(s => !esiti.get(s.foto))).map(([codice]) => codice)
-  console.log([`${scatti.length} foto in ${new Set(scatti.map(s => s.codice)).size} serie, ${aperte.length} non ancora accolte. Già decise: ${scatti.filter(s => s.decisa_con).length}.`,
+  const { daLeggere, aperte } = resoconto(scatti, registro), daConfrontare = resoconto(riservati, registro).daLeggere, attesa = [...Map.groupBy(scatti.filter(s => s.stato !== 'approvato'), s => s.codice)], mute = attesa.filter(([, sue]) => sue.every(s => !esiti.get(s.foto))).map(([codice]) => codice)
+  console.log([`${lavoro.length} foto in ${new Set(lavoro.map(s => s.codice)).size} serie, ${attesa.length} non ancora accolte. Già decise: ${lavoro.filter(s => s.decisa_con).length}.`,
     mute.length && `Serie senza posizione, da guardare a mano: ${mute.join(', ')} (npm run raccolta -- serie <codice>).`,
+    daLeggere.length ? `Foto che nessuno ha ancora letto: ${daLeggere.length} su ${lavoro.length} (npm run raccolta -- leggi).` : 'Tutte le foto sono state lette.',
+    daConfrontare.length && `Scatti di verifica da confrontare a lavoro finito: ${daConfrontare.length} (npm run raccolta -- verifica).`,
+    aperte.length && `Le foto lette mostrano ancora ${aperte.length} cose che il gioco non ha (npm run raccolta -- manca).`,
     `Foto con un palazzo in dubbio: ${incerti.length}${incerti.length ? ' (npm run raccolta -- rivedi)' : ''}.`,
     lista.length ? `Prossimo fronte: ${titolo(lista[0])} · ${misure(lista[0])}. In tutto ${lista.length} (npm run raccolta -- pronti).` : 'Nessun fronte pronto.'].filter(Boolean).join('\n'))
 }

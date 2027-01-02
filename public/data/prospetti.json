@@ -1,4 +1,36 @@
 {
+ "1a622713eed74043-1:8": {
+  "1": {
+   "floors": 0
+  }
+ },
+ "3c60e7544a9242a1-0:1": {
+  "1": {
+   "floors": 0,
+   "ground": "........",
+   "wall": "#9c917e",
+   "dirt": 6,
+   "plinth": "nessuno",
+   "cornice": "nessuna"
+  }
+ },
+ "3e96b5383cef4371-1:15": {
+  "1": {
+   "floors": 4,
+   "ground": "..",
+   "rows": [
+    "W.",
+    "BW",
+    "CC",
+    "WW"
+   ],
+   "wall": "#d9cbaa",
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "dirt": 6
+  }
+ },
  "3e96b5383cef4371-1:16": {
   "0": {
    "wall": "#c3ab93",
@@ -21,6 +53,60 @@
    "hood": 1
   }
  },
+ "3f1d9f09a4f64ef9-0:1": {
+  "2": {
+   "floors": 2,
+   "wall": "#e2d9c6",
+   "balcony": "pieno",
+   "shutter": "tapparelle",
+   "rows": [
+    "WCC.",
+    "WCC."
+   ],
+   "ground": "WWW.",
+   "bayWidths": [
+    4.1,
+    2.7,
+    2.6,
+    2.7
+   ]
+  }
+ },
+ "3f1d9f09a4f64ef9-0:2": {
+  "0": {
+   "floors": 2,
+   "ground": ".",
+   "rows": [
+    ".",
+    "."
+   ],
+   "wall": "#e2d9c6",
+   "brick": false
+  }
+ },
+ "3f1d9f09a4f64ef9-0:3": {
+  "0": {
+   "floors": 2,
+   "wall": "#e2d9c6",
+   "balcony": "pieno",
+   "shutter": "tapparelle",
+   "rows": [
+    "CCW",
+    "CCW"
+   ],
+   "ground": "WWW",
+   "bayWidths": [
+    2.8,
+    2.7,
+    5.8
+   ]
+  },
+  "1": {
+   "floors": 2,
+   "wall": "#e2d9c6",
+   "balcony": "pieno"
+  }
+ },
  "3f553cbaebdb4b5a-0:3": {
   "1": {
    "wall": "#d6b98b",
@@ -39,6 +125,76 @@
    "bands": false,
    "pilasters": false,
    "brick": false
+  }
+ },
+ "4be96e9229174f6b-0": {
+  "3": {
+   "floors": 1,
+   "wall": "#e9e0c4"
+  }
+ },
+ "4cda378322e742ba-0:2": {
+  "4": {
+   "floors": 5,
+   "balcony": "vetro",
+   "wall": "#bdb6aa"
+  }
+ },
+ "6cffee83a52043ad-0:4": {
+  "3": {
+   "floors": 3,
+   "ground": "A",
+   "rows": [
+    "W",
+    "B",
+    "B"
+   ],
+   "wall": "#e3cb93",
+   "pale": true,
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "cornice": "cornicione",
+   "dirt": 2,
+   "plinth": "nessuno"
+  }
+ },
+ "6cffee83a52043ad-0:5": {
+  "2": {
+   "floors": 3,
+   "ground": "QQQQ",
+   "rows": [
+    "WWWW",
+    "BBBB",
+    "BBBB"
+   ],
+   "wall": "#e3cb93",
+   "pale": true,
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "cornice": "cornicione",
+   "dirt": 2,
+   "plinth": "nessuno"
+  }
+ },
+ "6cffee83a52043ad-0:10": {
+  "1": {
+   "floors": 5,
+   "ground": "...",
+   "rows": [
+    ".D.",
+    ".W.",
+    "...",
+    "...",
+    "..."
+   ],
+   "wall": "#a69178",
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "dirt": 7,
+   "plinth": "nessuno",
+   "bands": false
   }
  },
  "6cffee83a52043ad-1:1": {
@@ -83,6 +239,29 @@
    "brick": false,
    "plinth": "bugnato",
    "hood": 1
+  }
+ },
+ "8c1401a51a1d4cb8-0:2": {
+  "1": {
+   "floors": 3,
+   "ground": "PWW..",
+   "rows": [
+    "WDDD.",
+    "BBBB.",
+    "BBBB."
+   ],
+   "wall": "#d8bd9c",
+   "pale": true,
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "cornice": "cornicione",
+   "dirt": 4
+  },
+  "2": {
+   "floors": 3,
+   "ground": "..",
+   "wall": "#d8bd9c"
   }
  },
  "08d9a52e0f004926-0:4": {
@@ -260,6 +439,23 @@
    "plinth": "pietra"
   }
  },
+ "37ab3237bb5d477b-0:10": {
+  "9": {
+   "floors": 3,
+   "ground": "AQGGGGG",
+   "rows": [
+    ".BBBBBB",
+    ".BBBBBB",
+    "CCCCCCC"
+   ],
+   "wall": "#c9b494",
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "cornice": "cornicione",
+   "dirt": 6
+  }
+ },
  "65c88bd2534f486a-0:1": {
   "1": {
    "wall": "#e6d6c1",
@@ -298,6 +494,47 @@
    "pilasters": false,
    "brick": false,
    "hood": 0
+  }
+ },
+ "68e82d9e88794b87-0": {
+  "2": {
+   "floors": 0
+  }
+ },
+ "136d2468336b4a59-0:1": {
+  "0": {
+   "floors": 6,
+   "bands": true,
+   "balcony": "ferro",
+   "shutter": "tapparelle",
+   "shutterColor": 1,
+   "wall": "#d8ccb0"
+  }
+ },
+ "136d2468336b4a59-0:4": {
+  "2": {
+   "floors": 6,
+   "bands": true,
+   "balcony": "ferro",
+   "shutter": "tapparelle",
+   "shutterColor": 1,
+   "wall": "#d8ccb0",
+   "rows": [
+    ".BWCC",
+    ".BWCC",
+    ".BWCC",
+    ".BWCC",
+    ".BWCC",
+    ".BWCC"
+   ],
+   "ground": "GGGSS",
+   "bayWidths": [
+    4.4,
+    3.3,
+    4.1,
+    2.4,
+    2.4
+   ]
   }
  },
  "602c91f795b643b8-2:3": {
@@ -364,6 +601,39 @@
    "plinth": "nessuno"
   }
  },
+ "a1a3a7366d644f2b-0:1": {
+  "3": {
+   "floors": 4,
+   "ground": "....",
+   "rows": [
+    "....",
+    "....",
+    "....",
+    "...."
+   ],
+   "wall": "#b5a58c",
+   "dirt": 7,
+   "plinth": "nessuno",
+   "cornice": "nessuna",
+   "bands": false
+  }
+ },
+ "a1a3a7366d644f2b-0:2": {
+  "2": {
+   "floors": 2,
+   "ground": "..",
+   "rows": [
+    ".W",
+    ".B"
+   ],
+   "wall": "#b9a58a",
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "dirt": 7,
+   "plinth": "nessuno",
+   "bands": false
+  }
+ },
  "a42adb2179bc4b74-2:2": {
   "5": {
    "wall": "#e0cb9e",
@@ -385,6 +655,54 @@
    "brick": false,
    "pale": true,
    "hood": 1
+  }
+ },
+ "b01695212f0742fc-0:2": {
+  "1": {
+   "plinth": "pietra"
+  }
+ },
+ "ce352617b31342be-0:1": {
+  "1": {
+   "floors": 1,
+   "ground": "...",
+   "rows": [
+    "WW."
+   ],
+   "wall": "#dcb75f",
+   "shutter": "persiane",
+   "shutterColor": 1,
+   "dirt": 4
+  }
+ },
+ "e7a459e503894d88-0:1": {
+  "0": {
+   "floors": 5,
+   "wall": "#6d4741",
+   "balcony": "ferro",
+   "shutter": "persiane",
+   "shutterColor": 6
+  }
+ },
+ "e7a459e503894d88-0:2": {
+  "1": {
+   "floors": 5,
+   "wall": "#d9d2c2",
+   "balcony": "ferro",
+   "rows": [
+    "CC",
+    "CC",
+    "CC",
+    "CC",
+    ".W"
+   ],
+   "ground": "G."
+  }
+ },
+ "e7a459e503894d88-0:3": {
+  "4": {
+   "wall": "#d9d2c2",
+   "balcony": "ferro"
   }
  },
  "e889794ae8544514-0:3": {
@@ -527,6 +845,22 @@
    "brick": false,
    "hood": 1,
    "plinth": "nessuno"
+  }
+ },
+ "ee4e04b3f5dc4d81-0:6": {
+  "2": {
+   "floors": 3,
+   "ground": "GP",
+   "rows": [
+    "WB",
+    ".B",
+    ".B"
+   ],
+   "wall": "#cbb58f",
+   "balcony": "ferro",
+   "shutter": "nessuna",
+   "frame": 2,
+   "dirt": 6
   }
  }
 }

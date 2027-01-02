@@ -259,6 +259,7 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   assert.deepEqual(ottica(reviewed[0].file.metadati.foto), [26, 1])
   const [{ scatti }] = await server('select scatti_da_decidere() as scatti')
   assert.deepEqual(ottica(scatti.find(s => s.foto === manifest.foto[0].id)), [26, 1])
+  assert.equal(Date.parse(scatti.find(s => s.foto === manifest.foto[0].id).istante), Date.parse(manifest.foto[0].istante))
   assert.ok(!scatti.some(s => s.foto === manifest.foto[7].id))
   const ottiche = 'select focale_35, gruppo_ottico from foto where contributo = $1 order by ordine'
   assert.deepEqual((await as('authenticated', anna, ottiche, [manifest.id])).map(ottica).slice(7), [[null, null], [null, null]])
@@ -406,7 +407,7 @@ test('una foto conta per ogni palazzo che mostra e una sola volta per la zona', 
 
   const { viste: prima, scatti } = await listed(c.id)
   assert.equal(prima, null)
-  assert.deepEqual(scatti, Object.fromEntries(c.foto.map(f => [f.id, { larghezza: f.larghezza, altezza: f.altezza, latitudine: f.latitudine,
+  assert.deepEqual(scatti, Object.fromEntries(c.foto.map(f => [f.id, { istante: f.istante.replace('.000Z', '+00:00'), larghezza: f.larghezza, altezza: f.altezza, latitudine: f.latitudine,
     longitudine: f.longitudine, gps_precisione: f.gps_precisione, direzione: null, nord: null, inclinazione: f.inclinazione }])))
   for (const errata of [[a, { ...a, vista: 'alto' }], Array.from({ length: 25 }, (_, i) => ({ ...a, soggetto: 'edificio-' + i })), [[a]], ['frontale'],
     [{ soggetto: a.soggetto }], [{ ...a, soggetto: null }], [{ ...a, vista: 1 }], [{ ...a, nota: '' }], a, null])

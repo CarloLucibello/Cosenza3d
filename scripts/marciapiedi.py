@@ -370,7 +370,7 @@ def exclusions(ways, networks, ground):
     for b in (b for n in networks for b in n["bridges"]):
         if len(b["p"]) < 2:
             continue
-        # The ramps of src/bridges.ts go on beyond both ends.
+        # The ramps of src/impalcati.ts go on beyond both ends.
         p = np.array(b["p"], float)
         reach = [3., 3.]
         if b.get("y"):
