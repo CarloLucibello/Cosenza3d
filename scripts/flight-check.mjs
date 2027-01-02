@@ -346,11 +346,14 @@ async function timeOfDay(page) {
 function advanceFlight(page,steps,heading) {
   return page.evaluate(async ({steps,heading})=>{
     const f=window.sim.flight, input={forward:1,right:0,climb:0,turn:0,tilt:0,boost:true}
+    const deadline=performance.now()+20_000
     if (heading!==undefined) f.pose.heading=heading
     for (let i=0;i<steps;i++) {
       f.step(.1,input)
-      // Let the game request and receive collision sectors during accelerated flight.
-      if (i%30===0) await new Promise(resolve=>setTimeout(resolve,35))
+      const waiting=f.warning==='Caricamento della zona…'
+      if (waiting && performance.now()>deadline) throw new Error('Collisioni non disponibili durante il volo')
+      if (waiting || i%30===0) await new Promise(requestAnimationFrame)
+      if (waiting) i--
     }
     return f.pose
   },{steps,heading})
