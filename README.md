@@ -26,6 +26,7 @@ Nella home, ogni scheda ti permette di aprire la **Mappa 3D** sul luogo scelto o
 | Andare in un punto | Clic | Tocco |
 | Nascondere o mostrare i nomi dei luoghi | L, o **Etichette** | Etichetta in alto a destra |
 | Contribuire con fotografie | **Invia foto** | **Invia foto** |
+| Attivare o lasciare lo schermo intero | F, o i quattro angoli | I quattro angoli in alto a destra |
 | Rivedere i comandi | ?, o **Comandi** | Punto interrogativo in alto a destra |
 
 **Torna alla mappa** ti riporta al punto da cui guardavi.

@@ -15,6 +15,7 @@ import { publicSite } from './site/indirizzo.ts'
 import { inApp } from './app.ts'
 import { clockTime, daytime, hourOf, moments, phaseAt } from './sun.ts'
 import { showResults } from './prestazioni.ts'
+import { fullscreenButton } from './schermo.ts'
 import { showReport } from './segnalazione.ts'
 import { tutorial } from './tutorial.ts'
 
@@ -248,37 +249,12 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (show) slider.focus({preventScroll:true})
     else slider.blur()
   }
-  const full=el<HTMLButtonElement>('full')
-  // This media query also matches when the site has already asked for fullscreen, and then the button is needed to leave it.
-  const installed=!document.fullscreenElement && matchMedia('(display-mode: fullscreen)').matches
-  full.hidden=inApp || !document.fullscreenEnabled || (touch.matches && installed)
   el('locate').hidden=inApp
-  function firstTouch(e:TouchEvent) {
-    if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
-    void fullscreen('auto')
-  }
-  if (touch.matches && !full.hidden && !document.fullscreenElement) document.addEventListener('touchend',firstTouch)
-  async function fullscreen(mode:'auto'|'toggle'='toggle') {
-    document.removeEventListener('touchend',firstTouch)
-    if (full.hidden) return
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'})
-      else if (mode==='toggle') await document.exitFullscreen()
-    } catch {
-      if (mode==='toggle') notify('Schermo intero non disponibile.',3000)
-    }
-  }
-  function showFullscreen() {
-    const active=!!document.fullscreenElement
-    const label=active?'Esci dallo schermo intero':'Schermo intero'
-    full.innerHTML=svg(active?'small':'full')
-    full.setAttribute('aria-label',label)
-    full.title=label+' (F)'
-  }
-  showFullscreen()
-  document.addEventListener('fullscreenchange',()=>{
-    showFullscreen()
-    noticeUntil=0
+  const fullscreen=fullscreenButton(el<HTMLButtonElement>('full'),{
+    touch:touch.matches,
+    busy:()=>ui.hidden || rotate.open || dialog.open,
+    refused:()=>notify('Schermo intero non disponibile.',3000),
+    changed:()=>{ noticeUntil=0 },
   })
   const here=()=>currentGame(flight,Number(slider.value),labels)
   let inPhotos=false
@@ -494,7 +470,6 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   el('mini').onclick=()=>open('map')
   el('pins').onclick=togglePins
   el('sun').onclick=()=>toggleHours()
-  full.onclick=()=>fullscreen()
   el('stop-test').onclick=()=>{ input.clear(); endMeasure() }
   el('walk').onclick=changeMode
   el('home').onclick=home
@@ -525,7 +500,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (e.code==='KeyL' && !flight.walker) togglePins()
     if (e.code==='KeyR') home()
     if (e.code==='KeyT') changeMode()
-    if (e.code==='KeyF') void fullscreen()
+    if (e.code==='KeyF') fullscreen()
   })
 
   /** While the drone is seen from outside only the levers and one sentence are on show. */

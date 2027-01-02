@@ -8,6 +8,7 @@ import { el } from './hud.ts'
 import { openAddresses } from './indirizzi.ts'
 import { corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
 import { currentMap, gameQuery, openPhotos } from './partita.ts'
+import { fullscreenButton } from './schermo.ts'
 import { readCamera } from './site/links.ts'
 import { beyond, facing, focus, highest, journey, lift, nearest, orbit, pan, resting, retract, sees, shallowest, start, touched, within, wrap, zoom, type Pixel, type Spot } from './vistaMappa.ts'
 
@@ -279,7 +280,14 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
   },true)
   back.onclick=goBack
   list.onclick=()=>places.showModal()
-  guide.querySelector('ul')!.innerHTML=mapGuide(touch)
+  const full=el<HTMLButtonElement>('map-full'), fullscreen=fullscreenButton(full,{
+    touch,
+    // Not on the way to another page.
+    busy:at=>ui.hidden || covered() || !!at.closest('a,#map-photo'),
+    refused:()=>say('Schermo intero non disponibile',3000),
+    changed:()=>{ dirty=true },
+  })
+  guide.querySelector('ul')!.innerHTML=mapGuide(touch,!full.hidden)
   const explain=()=>guide.showModal()
   const lesson=mapTutorial(touch,(open,alone)=>{
     hint.hidden=dirty=true
@@ -603,6 +611,7 @@ export function map3d(flight:Flight,camera:PerspectiveCamera,locate:(file:string
     else if (e.key==='Escape' && lesson.open()) lesson.close()
     else if (e.key==='?') explain()
     else if (e.key==='l' || e.key==='L') { if (!e.repeat) toggleLabels() }
+    else if (e.key==='f' || e.key==='F') { if (!e.repeat) fullscreen() }
     else if (e.key==='Home') {
       if (place) {
         returnTo=start(floor)

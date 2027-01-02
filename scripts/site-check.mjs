@@ -304,6 +304,19 @@ async function mapLessons(page, options, press) {
   await press(card.getByRole('button', { name: 'Chiudi il tutorial' }))
 }
 
+// As in the game: on a phone the first touch brings fullscreen back, and who leaves it with the button stays out.
+async function mapFullscreen(page, options, press) {
+  const button = name => page.getByRole('button', { name, exact: true })
+  if (!options.hasTouch) await press(button('Schermo intero'))
+  await page.waitForFunction(isFull)
+  await pause(page)
+  await press(button('Esci dallo schermo intero'))
+  await page.waitForFunction(() => !document.fullscreenElement)
+  await press(page.locator('#map-centre'))
+  await mapAtRest(page)
+  assert.ok(await page.evaluate(() => !document.fullscreenElement), 'Dopo l’uscita la mappa resta nella finestra')
+}
+
 // The commands explained, the names that can be hidden, and the page of the photos with the way back.
 async function mapTools(page, options, press, back) {
   const guide = page.locator('#map-guide'), labels = page.locator('#map-labels')
@@ -391,6 +404,7 @@ async function cityMap(page, options, press) {
     await press(page.locator('#map-centre'))
     await mapAtRest(page)
   }
+  await mapFullscreen(page, options, press)
   await duomo.waitFor()
   assert.equal(await page.getByRole('link', { name: /OpenStreetMap/ }).getAttribute('href'), './crediti.html')
   await pause(page)

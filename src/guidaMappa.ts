@@ -35,7 +35,8 @@ const byMouse:Row[]=[
   [icon('locate'),'Centro storico','Torna alla vista iniziale.','Home'],
 ]
 
-export const mapGuide=(touch:boolean)=>(touch?byTouch:byMouse).map(([picture,title,text,keys])=>
+const screen=(keys?:string):Row=>[icon('full'),'Schermo intero','Entra o esci dallo schermo intero.',keys]
+export const mapGuide=(touch:boolean,full:boolean)=>[...touch?byTouch:byMouse,...full?[screen(touch?undefined:'F')]:[]].map(([picture,title,text,keys])=>
   `<li>${picture}<div><h3>${title}</h3><p>${text}</p></div>${keys?'<span>'+keys.split(' ').map(key=>`<kbd>${key}</kbd>`).join('')+'</span>':''}</li>`).join('')
 
 /** A card with a gesture at a time, which goes on by itself once the gesture has been tried: `changed` then gets `alone`. */

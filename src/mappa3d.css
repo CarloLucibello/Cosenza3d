@@ -68,6 +68,9 @@
 #map-guide p { font-size:15px;line-height:1.4;color:#d7e1e9 }
 #map-guide li>span { display:flex;gap:3px }
 #map-lesson-start { width:100%;margin-top:10px }
+@media (min-height:481px) {
+  #map3d #map-lesson-start { position:sticky;bottom:0;box-shadow:0 0 0 20px #172b38 }
+}
 #map-lesson {
   left:50%;transform:translateX(-50%);width:min(440px,calc(100% - var(--left) - var(--right)));
   display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:12px;
@@ -90,12 +93,15 @@
   #map3d .primary:enabled:hover,#map3d #map-surface button:hover { background:#ffda7c }
   #map3d #map-places section button:hover { color:var(--gold) }
 }
+#map3d #map-full { width:50px;padding:0 }
 @media (max-width:840px) {
   #map-hint { min-height:0;font-size:16px }
+}
+@media (max-width:880px) {
   #map-tools button:not(#map-photo) span { display:none }
   #map3d :is(#map-labels,#map-help) { width:50px;padding:0 }
 }
-@media (min-width:561px) and (max-width:640px) {
+@media (min-width:561px) and (max-width:700px) {
   #map-photo span { display:none }
   #map3d #map-photo { width:50px;padding:0 }
 }
@@ -111,6 +117,10 @@
   #map-photo span { display:none }
   #map3d #map-photo { width:50px;padding:0 }
   #map-hint,#map-status { right:calc(var(--right) + 174px) }
+}
+/* There is no room. A screen this small is part of a split one. */
+@media (max-width:560px) and (max-height:400px),(min-width:561px) and (max-width:590px) {
+  #map-full { display:none }
 }
 @media (max-width:360px) {
   #map3d button,.map-home { padding-inline:10px;font-size:16px }

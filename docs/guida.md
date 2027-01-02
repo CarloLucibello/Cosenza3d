@@ -20,6 +20,7 @@ I pulsanti in alto a destra:
 
 - **Invia foto** apre [Fotografa la città](#fotografare-la-città) sul luogo che stai guardando. Con **Torna alla Mappa 3D** ritrovi la stessa vista.
 - **Etichette**, o il tasto **L**, nasconde e mostra i nomi dei luoghi. Anche senza nomi puoi toccare case e strade.
+- I **quattro angoli**, o il tasto **F**, attivano e disattivano lo schermo intero. Il pulsante compare solo nei browser che lo permettono.
 - **Comandi**, o il tasto **?**, spiega i gesti. Su uno schermo touch mostra quelli con le dita, altrimenti quelli con mouse e tastiera. Sul telefono può restare solo il punto interrogativo.
 
 [Il tutorial](volo/mappa-3d/tutorial.jpg) · [I comandi sul telefono](volo/mappa-3d/comandi-telefono.jpg) · [I comandi sul computer](volo/mappa-3d/comandi-computer.jpg) · [Senza etichette](volo/mappa-3d/senza-etichette.jpg)
@@ -91,7 +92,7 @@ La Mappa 3D mostra la città alle 15. Con **Gioca** si parte alle 18:30, con il 
 
 La **Mappa 3D** funziona in entrambi gli orientamenti. Per volare e camminare tieni il telefono in orizzontale. Se giri il telefono il gioco si ferma e riprende dallo stesso punto. Se l’immagine resta in verticale, tocca **Lo schermo non gira?** sotto l’invito a ruotare il telefono per sapere come attivare la rotazione automatica.
 
-- Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
+- Da **Gioca** e **Mappa 3D** nella home, o al primo tocco se apri il loro indirizzo o torni dalle foto, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
 - Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - La **versione** in uso è in **Pausa**. Sul sito il gioco carica da solo quella più recente all’avvio. Se ne esce una mentre giochi, **Aggiorna** lo riapre dallo stesso punto.
 - Nelle app per iPhone e Android puoi giocare offline fin dal primo avvio. Quando hai una connessione, l’app scarica i file della città che sono cambiati. Dopo averli salvati tutti, usa la nuova città dal prossimo avvio.
