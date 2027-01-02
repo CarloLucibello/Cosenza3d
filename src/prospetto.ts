@@ -19,7 +19,8 @@ export type Zoccolo='nessuno'|'pietra'|'fascia'|'bugnato'
 export type Cornice='nessuna'|'fascia'|'cornicione'|'parapetto'
 export type Cima='normale'|'attico'|'loggia'|'terrazza'
 
-export type MisuraApertura={piano:number,campata:number,sinistra:number,destra:number,basso:number,alto:number,out?:number,sporgenza?:number}
+export type RettangoloFacciata={sinistra:number,destra:number,basso:number,alto:number}
+export type MisuraApertura=RettangoloFacciata&{piano:number,campata:number,out?:number,sporgenza?:number,parapetto?:RettangoloFacciata}
 
 export type Prospetto={
   side:Lato

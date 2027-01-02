@@ -7,7 +7,7 @@ import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, c
   stradaDavanti, type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import { altezzaTerra, epoca, zonaDi, type Zona } from './alzati.ts'
 import type { Front } from './segni.ts'
-import { apertureMisurate, type AperturaMisurata } from './prospettoAperture.ts'
+import { apertureMisurate, type MisureCampata } from './prospettoAperture.ts'
 import { gruppoFacciata, sagoma, type IdEdificio } from './edifici.ts'
 
 // Only the street survey (scripts/ripetizioni.mjs) collects the bays as built, including changes on slopes.
@@ -45,7 +45,7 @@ export type Profile={
   origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
 }
 // What the balconies of a wall need of it and of the walls around the corner.
-type Piano={top:number,storey:number,edges:number[],prospetto:Prospetto,letterOf:(bay:number,j:number)=>string,facing:Vec,bands:{left:number,right:number,split:number,floors:number}[],bayBand:number[],front:Front,misure?:Map<number,Map<number,AperturaMisurata>>}
+type Piano={top:number,storey:number,edges:number[],prospetto:Prospetto,letterOf:(bay:number,j:number)=>string,facing:Vec,bands:{left:number,right:number,split:number,floors:number}[],bayBand:number[],front:Front,misure?:Map<number,MisureCampata>}
 type Family='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
 type Ledge={ every:number, wide:number, depth:number, solid:boolean }
 type Look={
@@ -289,9 +289,11 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           const change=ingresso(context,side,visible,turn>0,level)
           if (change) entries[change.door].ground=change.choice
         }
-        const misure=prospetto.aperture?.length?new Map<number,Map<number,AperturaMisurata>>():undefined
+        const misure=prospetto.aperture?.length?new Map<number,MisureCampata>():undefined
         const letterOf=(bay:number,j:number)=>{
-          const a=misure?.get(bay)?.get(stepped[bayBand[bay]].floors-1-j)
+          const picked=misure?.get(bay), a=picked?.aperture.get(j)
+          const floor=stepped[bayBand[bay]].floors-1-j
+          if (!a && picked && floor>=0 && picked.skip&(1<<floor)) return '.'
           return a?UPPER[a.kind]:entries[bay]?letteraAl(entries[bay].column,entries[bay].top,entries[bay].exceptions,j):'.'
         }
         const signs=random(hash(b.id+'|'+i+'|insegne'))
@@ -325,11 +327,9 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
             const campata=reverse?bays-1-k:k
             const selected=prospetto.aperture!.filter(a=>a.campata===campata)
             if (selected.length) {
-              // Rows are indexed from the bottom of the full wall. Uphill, some of the lowest floors may be hidden.
-              const hidden=Math.max(0,prospetto.floors-floors)
-              const a=apertureMisurate(unpack(code),piano=>built(prospetto.rows[piano+hidden-1]?.[campata]??'.'),
-                selected.map(a=>({...a,piano:a.piano-hidden})),t0*length,w,length,split,v1,!!reverse)
-              if (a.size) {
+              const a=apertureMisurate(unpack(code),piano=>built(prospetto.rows[piano-1]?.[campata]??'.'),
+                selected,t0*length,w,length,split,v1,foot,prospetto.floors,!!reverse)
+              if (a.aperture.size) {
                 misure.set(k,a)
                 const saved=sector.prospetti.misure??=new Map()
                 saved.set(sector.prospetti.positions.length/3,a)
@@ -369,10 +369,11 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
           const at=edges[k]
           if (top<=base+.001) return
           const add=(width:number,low:number,high:number)=>front.openings.push({from:mid-width/2/length,to:mid+width/2/length,low,high})
-          for (let j=0;j<floors;j++) {
-            const a=misure?.get(k)?.get(floors-1-j)
+          const reading=misure?.get(k)
+          for (let j=0;j<(reading?prospetto.floors:floors);j++) {
+            const a=reading?.aperture.get(j)
             if (a) front.openings.push({from:at+a.left/length,to:at+a.right/length,low:split+a.bottom,high:split+a.head})
-            else {
+            else if (j<floors) {
               const hole=apertura(letterOf(k,j),w,storey,j===0), y=top-(j+1)*storey
               if (hole) add(hole.width,y+hole.low,y+hole.high)
             }
@@ -387,7 +388,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
             }
           }
         })
-        if (!upper && !capannone && (ledged[i] || !hold)) plans[i]={top,storey,edges,prospetto,letterOf,facing,bands:stepped,bayBand,front,misure}
+        if (!upper && !capannone && (ledged[i] || !hold || misure?.size)) plans[i]={top,storey,edges,prospetto,letterOf,facing,bands:stepped,bayBand,front,misure}
         if (!campus) sector.notes?.push(front)
       }
       const exposed=!shared || next!=null && low>next+.6
@@ -447,7 +448,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
       // On a slope people would walk into a balcony lower than this: its french window keeps a rail on the wall.
       const clear=ledged[i] && !hold?edges.slice(1).map((t,k)=>groundAt([edges[k],t])+2.1):[]
       const measured=(k:number,j:number)=>{
-        const {floors,split}=bands[bayBand[k]], a=misure?.get(k)?.get(floors-1-j)
+        const {split}=bands[bayBand[k]], a=misure?.get(k)?.aperture.get(j)
         if (a) return {...a, y:split+a.bottom, l:edges[k]+a.left/length, r:edges[k]+a.right/length}
       }
       for (let j=0;j<p.floors;j++) {
@@ -481,8 +482,18 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         // French windows and loggias with a rail flush to the wall. On the computer also those too narrow for a balcony.
         for (let k=0;k<bays;k++) {
           const letter=letterOf(k,j), loggia=letter==='l'
+          const a=measured(k,j)
+          if (a?.parapetto) {
+            const {left,right,bottom,head}=a.parapetto, {split}=bands[bayBand[k]]
+            const at=(s:number,h:number):Vec=>{
+              const [x,z]=spot(edges[k]+s/length)
+              return [x+facing[0]*.006,split+h,z+facing[2]*.006]
+            }
+            railPanel(sector,[at(left,bottom),at(right,bottom),at(right,head),at(left,head)],look.slab,facing,balcony,0,true)
+            continue
+          }
           if (hold?letter!=='D' || mobile:!loggia && (mobile || letter!=='D' && (ledged[i] && !low.has(k) || !'BC'.includes(letter)))) continue
-          const a=measured(k,j), hole=apertura(letter,(edges[k+1]-edges[k])*length,storey,j===0)!
+          const hole=apertura(letter,(edges[k+1]-edges[k])*length,storey,j===0)!
           const mid=a?(a.l+a.r)/2:(edges[k]+edges[k+1])/2, half=a?(a.r-a.l)/2:hole.width/2/length
           const floor=a?.y??y
           const grade=groundAt([mid,mid])+.2

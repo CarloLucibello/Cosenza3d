@@ -8,7 +8,7 @@ import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Prof
 import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
 import { usaEdifici, type Balcone, apertura, letteraAl, unpack } from './prospetto.ts'
-import { aperturaAssegnata, stileApertura, type AperturaMisurata } from './prospettoAperture.ts'
+import { attributiAperture, pareteForata, type AperturaShader, type MisureCampata } from './prospettoAperture.ts'
 import { facadeDetails, type Front } from './segni.ts'
 import { distanzaRilievi, rilievi } from './rilievi.ts'
 
@@ -37,10 +37,10 @@ export type BuildingPart = {
 }
 
 export type Vec=[number,number,number]
-export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[], misura?:Map<number,AperturaMisurata> }
+export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[], aperture?:Map<number,AperturaShader> }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
 export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'reliefs',Batch>&{
-  x:number, z:number, prospetti:Batch&{bay:number[],misure?:Map<number,Map<number,AperturaMisurata>>}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
+  x:number, z:number, prospetti:Batch&{bay:number[],misure?:Map<number,MisureCampata>}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
 }
 type Panel={corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness:number,hold:boolean}
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
@@ -539,23 +539,25 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
    * that hold no cell with relief, each with a threshold of its own. The squares of 500 m pick their bays from the vertices of the
    * whole block, the cells from those of their square of 250 m, and are stored with them.
    */
-  function split(flat:Bays[],whole:THREE.BufferGeometry,name:string,parent:THREE.Object3D) {
-    const {positions:p,uv,colors,bay,misura}=join(flat)
+  function split(raw:Bays[],flat:Bays[],whole:THREE.BufferGeometry,name:string,parent:THREE.Object3D) {
+    const walls=join(flat,raw), {positions:p,origini}=walls, full=origini?join(raw):walls
     const divide=(bays:number[],size:number)=>{
       const squares=new Map<string,number[]>()
       for (const v of bays) {
-        const where=Math.floor(p[3*v]/size)+' '+Math.floor(p[3*v+2]/size)
+        const source=origini?.[v/6]??v, positions=full.positions
+        const where=Math.floor(positions[3*source]/size)+' '+Math.floor(positions[3*source+2]/size)
         if (!squares.has(where)) squares.set(where,[])
         squares.get(where)!.push(v)
       }
       return squares
     }
-    const cut=(bays:number[]):Bays=>{
+    const cut=({positions,colors,uv,bay,aperture,misure}:Bays,bays:number[]):Bays=>{
       const take=(from:number[],n:number)=>bays.flatMap(v=>from.slice(n*v,n*v+6*n))
-      const result:Bays={...makeBatch(),positions:take(p,3),colors:take(colors,3),uv:take(uv,2),bay:take(bay,4)}
-      if (misura) bays.forEach((v,i)=>{
-        const a=misura.get(v)
-        if (a) (result.misura??=new Map()).set(6*i,a)
+      const result:Bays={...makeBatch(),positions:take(positions,3),colors:take(colors,3),uv:take(uv,2),bay:take(bay,4)}
+      if (aperture || misure) bays.forEach((v,i)=>{
+        const a=aperture?.get(v), m=misure?.get(v)
+        if (a) (result.aperture??=new Map()).set(6*i,a)
+        if (m) (result.misure??=new Map()).set(6*i,m)
       })
       return result
     }
@@ -578,15 +580,15 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
     }
     const all=Array.from({length:p.length/18},(_,i)=>6*i), [large,middle,small]=cells
     for (const [,bays] of divide(all,large)) {
-      const zone=boundsOf(cut(bays))
+      const zone=boundsOf(cut(walls,bays))
       add('Prospetti di settore',pick(whole,bays),wallsMaterial(whole),{block:name,zone,beyond:near+8},false,parent)
       const quarter=nest(zone,near+8,parent)
       for (const [where,list] of divide(bays,middle)) {
-        const square=cut(list), zone=boundsOf(square), geo=geometry([square]), block=name+' · '+where
+        const square=cut(walls,list), zone=boundsOf(square), geo=geometry([square]), block=name+' · '+where
         add('Prospetti di settore',geo,wallsMaterial(geo),{block,reach:reliefReach,zone,beyond:near+4},false,quarter)
         const inner=nest(zone,near+4,quarter), number=new Map(list.map((v,i)=>[v,6*i]))
         for (const [,own] of divide(list,small)) {
-          const cell=cut(own), zone=boundsOf(cell), detail=rilievi(cell)
+          const cell=cut(full,origini?[...new Set(own.map(v=>origini[v/6]))]:own), zone=boundsOf(cell), detail=rilievi(cell)
           add('Prospetti di settore',pick(geo,own.map(v=>number.get(v)!)),wallsMaterial(geo),{block,reach:reliefReach,...detail?{zone,beyond:near}:{}},false,inner)
           if (!detail) continue
           const visible={zone,range:near,reach:reliefReach,square:125}
@@ -627,7 +629,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
     const raw=sectors.map(s=>s.prospetti).filter(b=>b.positions.length)
     const bays=raw.map(dividiProspetti)
     if (bays.length) {
-      const versions=bays.map(flat=>({flat,detail:rilievi(flat)})), detailed=versions.some(v=>v.detail)
+      const versions=bays.map((flat,i)=>({flat,detail:rilievi(raw[i])})), detailed=versions.some(v=>v.detail)
       const gate=district?{}:{zone,range:afar}
       // One draw for the whole block from afar, and the same walls for the shadow map at every distance.
       const whole=geometry(bays), name=`prospetti ${area.x} ${key}`
@@ -647,7 +649,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
           scene.add(block)
           block.add(group)
         }
-        if (mobile) split(bays,whole,name,group)
+        if (mobile) split(raw,bays,whole,name,group)
         else for (const {flat,detail} of versions) {
           const cell=boundsOf(flat)
           const geo=geometry([flat])
@@ -682,13 +684,12 @@ export function bareWalls(flat:Sector['prospetti'][]) {
     const foot=uv[2*v+3]===uv[2*v+1]?v+1:v+2, code=unpack(bay.slice(4*v,4*v+4)), {width,storey,floors,column,top,ground,groundHeight}=code
     const from=[p[3*v],p[3*v+2]], to=[p[3*foot],p[3*foot+2]], ys=[0,1,2,3,4,5].map(k=>p[3*(v+k)+1]), low=Math.min(...ys), high=Math.max(...ys)
     let dark='SAGHFX'.includes(ground)?.6*width*Math.min(2.6,groundHeight):ground==='.'?0:2.6
+    const reading=misure?.get(v)
+    if (reading) for (const m of reading.aperture.values()) dark+=(m.right-m.left)*(m.head-m.bottom)
     for (let j=0;j<floors;j++) {
-      const m=misure?.get(v)?.get(floors-1-j)
-      if (m) dark+=(m.right-m.left)*(m.head-m.bottom)
-      else {
-        const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0)
-        if (a) dark+=a.width*(a.high-a.low)
-      }
+      if (reading && reading.skip&(1<<(floors-1-j))) continue
+      const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0)
+      if (a) dark+=a.width*(a.high-a.low)
     }
     const length=Math.hypot(to[0]-from[0],to[1]-from[1]), color=new THREE.Color(colors[3*v],colors[3*v+1],colors[3*v+2]).lerp(pane,Math.min(.6,dark/Math.max(1,length*(high-low)))).multiplyScalar(length)
     if (open) {
@@ -709,54 +710,57 @@ export function bareWalls(flat:Sector['prospetti'][]) {
   return out
 }
 
-type Bays=Batch&{bay:number[]}
+type Bays=Sector['prospetti']&{origini?:number[]} // Original bay of each flat quad, for the near cells on phones.
 
 function dividiProspetti(batch:Sector['prospetti']):Bays {
   const {positions:p,uv,colors,bay,misure}=batch
   if (!misure?.size) return batch
-  const out:Bays={...makeBatch(),bay:[]}
+  const origini:number[]=[], aperture=new Map<number,AperturaShader>()
+  const out:Bays={...makeBatch(),bay:[],origini,aperture}
   for (let v=0;v<p.length/3;v+=6) {
     const m=misure.get(v)
     if (!m) {
+      origini.push(v)
       out.positions.push(...p.slice(3*v,3*v+18))
       out.colors.push(...colors.slice(3*v,3*v+18))
       out.bay.push(...bay.slice(4*v,4*v+24))
       out.uv.push(...uv.slice(2*v,2*v+12))
       continue
     }
-    const code=bay.slice(4*v,4*v+4), {storey}=unpack(code), bottom=uv[2*v+1], top=uv[2*v+3]===bottom?uv[2*v+5]:uv[2*v+3]
-    const strip=(low:number,high:number,a?:AperturaMisurata)=>{
-      if (high<=low) return
-      if (a) (out.misura??=new Map()).set(out.positions.length/3,a)
+    const code=bay.slice(4*v,4*v+4), bottom=uv[2*v+1], atFoot=uv[2*v+3]===bottom, foot=atFoot?v+1:v+2, head=atFoot?v+2:v+1
+    const width=uv[2*foot], top=uv[2*head+1], x=p[3*v], z=p[3*v+2]
+    const dx=p[3*foot]-x, dz=p[3*foot+2]-z, floor=p[3*v+1]-bottom
+    const rect=(left:number,right:number,low:number,high:number,a:AperturaShader)=>{
+      origini.push(v)
+      aperture.set(out.positions.length/3,a)
       for (let i=v;i<v+6;i++) {
-        const y=uv[2*i+1], at=y===bottom?low:high
-        out.positions.push(p[3*i],p[3*i+1]+at-y,p[3*i+2])
+        const s=uv[2*i]===0?left:right, h=uv[2*i+1]===bottom?low:high
+        out.positions.push(x+dx*s/width,floor+h,z+dz*s/width)
         out.colors.push(colors[3*i],colors[3*i+1],colors[3*i+2])
-        out.uv.push(uv[2*i],at)
+        out.uv.push(s,h)
         out.bay.push(...code)
       }
     }
-    let low=bottom
-    const measured=[...m]
-    for (const [i,[floor,a]] of measured.entries()) {
-      // Let a measured opening cross the nominal course without clipping it.
-      const start=Math.max(low,Math.min(floor*storey,a.bottom))
-      const end=Math.min(top,Math.max((floor+1)*storey,a.head),measured[i+1]?.[1].bottom??top)
-      strip(low,start)
-      strip(start,end,a)
-      low=end
-    }
-    strip(low,top)
+    const wall={skip:m.skip}
+    pareteForata(width,bottom,top,[...m.aperture.values()],(l,r,low,high)=>rect(l,r,low,high,wall))
+    for (const [piano,a] of m.aperture) rect(a.left,a.right,a.bottom,a.head,{skip:m.skip,piano,misura:a})
   }
   return out
 }
 
-const join=(list:Bays[]):Bays=>{
+const join=(list:Bays[],raw=list):Bays=>{
   const result:Bays={positions:list.flatMap(b=>b.positions),colors:list.flatMap(b=>b.colors),uv:list.flatMap(b=>b.uv),bay:list.flatMap(b=>b.bay)}
-  let offset=0
-  for (const batch of list) {
-    batch.misura?.forEach((a,v)=>(result.misura??=new Map()).set(offset+v,a))
+  const expanded=list.some(b=>b.origini)
+  let offset=0, source=0
+  for (const [i,batch] of list.entries()) {
+    batch.aperture?.forEach((a,v)=>(result.aperture??=new Map()).set(offset+v,a))
+    batch.misure?.forEach((a,v)=>(result.misure??=new Map()).set(offset+v,a))
+    if (expanded) {
+      const origins=result.origini??=[]
+      for (let v=0;v<batch.positions.length/18;v++) origins.push(source+(batch.origini?.[v]??6*v))
+    }
     offset+=batch.positions.length/3
+    source+=raw[i].positions.length/3
   }
   return result
 }
@@ -792,22 +796,14 @@ export function geometry(batches:Batch[]) {
     batches.reduce((offset,b)=>{ array.set(b[key]??[],offset); return offset+(b[key]?.length??0) },0)
     geo.setAttribute(name,new THREE.BufferAttribute(array,size))
   }
-  if (batches.some(b=>b.misura?.size)) {
-    const count=geo.getAttribute('position').count
-    const openings=new Float32Array(count*4), styles=new Float32Array(count*3)
+  if (batches.some(b=>b.aperture?.size)) {
+    const faces:[number,number,AperturaShader][]=[]
     let offset=0
     for (const batch of batches) {
-      batch.misura?.forEach((a,v)=>{
-        const bounds=aperturaAssegnata(a), style=stileApertura(a)
-        for (let n=offset+v;n<offset+v+6;n++) {
-          openings.set(bounds,n*4)
-          styles.set(style,n*3)
-        }
-      })
+      batch.aperture?.forEach((a,v)=>faces.push([offset+v,6,a]))
       offset+=batch.positions.length/3
     }
-    geo.setAttribute('opening',new THREE.BufferAttribute(openings,4))
-    geo.setAttribute('openingStyle',new THREE.BufferAttribute(styles,3))
+    attributiAperture(geo,faces)
   }
   geo.computeVertexNormals()
   return geo

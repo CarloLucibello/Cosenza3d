@@ -5,7 +5,13 @@ import { beginnings, unpack } from '../src/blocchi/formato.ts'
 import { trim, writeBlocks } from '../src/blocchi/scrivi.ts'
 import { compact } from '../src/compact.ts'
 
-import { aperture, city } from './aperture-misurate.mjs'
+import { aperture, city, loggia, righeConLoggia } from './aperture-misurate.mjs'
+
+function pareteVicino(scene) {
+  const meshes=[]
+  scene.traverse(m=>{ if (m.name==='Prospetti forati') meshes.push(new Mesh(m.geometry,new MeshBasicMaterial())) })
+  return (s,y)=>new Raycaster(new Vector3(12-s,y,-4),new Vector3(0,0,1)).intersectObjects(meshes)[0]?.point.z
+}
 
 test('Due finestre misurate conservano i bordi e il rientro nel muro forato',()=>{
   for (const mobile of [false,true]) {
@@ -109,5 +115,68 @@ test('Un balcone isolato usa la sporgenza confermata della sua campata',()=>{
       }
     })
     assert.ok(slab)
+  }
+})
+
+test('Un intero piano misurato può stare sotto la divisione stimata',()=>{
+  const measurements=[
+    {...aperture[0],basso:124.9,alto:126.1,out:-.35},
+    {...aperture[0],piano:2,basso:129.8,alto:131,out:-.35},
+  ]
+  for (const mobile of [false,true]) {
+    const hit=pareteVicino(city(mobile,measurements,{height:14}))
+    for (const {basso,alto,out} of measurements) {
+      assert.ok(Math.abs(hit(1.5,(basso+alto)/2)+out)<.001)
+      assert.ok(Math.abs(hit(1.5,basso-.02))<.001)
+      assert.ok(Math.abs(hit(1.5,alto+.02))<.001)
+    }
+  }
+})
+
+test('Una misura che attraversa il portone al piano terra lascia libero il passaggio',()=>{
+  const prospetto={bayWidths:[3,3,3,3],rows:['WWWW','WWWW'],ground:'PPPP',sill:0}
+  const conflitto={...aperture[0],basso:121.2,alto:123.4,out:-.9}
+  for (const mobile of [false,true]) {
+    const legacy=pareteVicino(city(mobile,undefined,{height:14,prospetto}))
+    const hit=pareteVicino(city(mobile,undefined,{height:14,prospetto:{...prospetto,aperture:[conflitto]}}))
+    assert.ok(legacy(1.5,121.5)>0)
+    assert.equal(hit(1.5,121.5),legacy(1.5,121.5))
+  }
+})
+
+test('Il vano misurato lascia intatta la finestra disgiunta al piano sotto',()=>{
+  const a={piano:2,campata:0,sinistra:.15,destra:.8,basso:125.47,alto:128.5,out:-.4}
+  for (const mobile of [false,true]) {
+    const legacy=pareteVicino(city(mobile,undefined,{height:10.2})), hit=pareteVicino(city(mobile,[a],{height:10.2}))
+    assert.ok(legacy(1.5,125.3)>0)
+    assert.equal(hit(1.5,125.3),legacy(1.5,125.3))
+    assert.ok(Math.abs(hit(.45,127.5)+a.out)<.001)
+  }
+})
+
+test('La bocca, il vano sul fondo e il parapetto della loggia hanno i loro contorni',()=>{
+  for (const mobile of [false,true]) {
+    const scene=city(mobile,[loggia],{rows:righeConLoggia}), hit=pareteVicino(scene)
+    assert.ok(Math.abs(hit(6.7,126)+loggia.out)<.001)
+    assert.ok(Math.abs(hit(6.35,126))<.001)
+    const front=scene.getObjectByName('Prospetti').geometry.attributes
+    const rear=[], rail=[]
+    for (let i=0;i<front.position.count;i++) {
+      if (front.openingBack.getY(i)>front.openingBack.getX(i)) rear.push(i)
+    }
+    assert.equal(rear.length,6)
+    for (const i of rear) {
+      const {opening,openingBack}=front
+      assert.ok(Math.abs(opening.getY(i)-opening.getX(i)-2)<.001)
+      assert.ok(Math.abs(openingBack.getY(i)-openingBack.getX(i)-.9)<.001)
+      assert.ok(Math.abs(openingBack.getW(i)-openingBack.getZ(i)-1.2)<.001)
+    }
+    scene.traverse(m=>{
+      if (!['Ringhiere','Parapetti'].includes(m.name)) return
+      const p=m.geometry.getAttribute('position')
+      for (let i=0;i<p.count;i++) if (Math.abs(p.getZ(i)+.006)<.001) rail.push([12-p.getX(i),p.getY(i)])
+    })
+    for (const s of [6.5,8.5]) for (const y of [125.3,126.25])
+      assert.ok(rail.some(([x,h])=>Math.abs(x-s)<.001 && Math.abs(h-y)<.001))
   }
 })

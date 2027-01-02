@@ -10,6 +10,9 @@ export const aperture=[
   {piano:1,campata:0,sinistra:1.04,destra:1.94,basso:125.6,alto:126.8,out:-.32},
   {piano:1,campata:1,sinistra:3.47,destra:5.12,basso:125.3,alto:127.1,out:-.48},
 ]
+export const loggia={piano:1,campata:2,sinistra:7.2,destra:8.1,basso:125.6,alto:126.8,out:-1.35,
+  parapetto:{sinistra:6.5,destra:8.5,basso:125.3,alto:126.25}}
+export const righeConLoggia=['WWLW','WWWW']
 
 export function city(mobile,measurements,{height=12,rows=patch.rows,prospetto}={}) {
   const scene=new Scene()

@@ -5,9 +5,9 @@ import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import { trim, writeBlocks } from '../src/blocchi/scrivi.ts'
 import { compact } from '../src/compact.ts'
-import { aperture, city } from './aperture-misurate.mjs'
+import { aperture, city, loggia, righeConLoggia } from './aperture-misurate.mjs'
 
-const scene=city(false,aperture)
+const scene=city(false,[...aperture,loggia],{rows:righeConLoggia})
 trim(scene)
 await compact(scene)
 const {index,files}=await writeBlocks(scene,()=>({bytes:new Uint8Array(),extension:'png'}))
@@ -34,7 +34,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/aperture-fixture`)
   const errors=[]
   page.on('console',message=>{ if (message.type()==='error') errors.push(message.text()) })
-  const bounds=await page.evaluate(async ({index,blocks})=>{
+  const {bounds,recess}=await page.evaluate(async ({index,blocks})=>{
     const THREE=await import('/node_modules/three/build/three.module.js')
     const { build, readMaterials }=await import('/src/blocchi/leggi.ts')
     const { beginnings, unpack }=await import('/src/blocchi/formato.ts')
@@ -67,14 +67,16 @@ try {
     })
     const gl=render.getContext()
     const row=new Uint8Array(4*720)
-    const sizes={}
-    window.drawAperture=name=>{
+    const sizes={}, recess={}
+    window.drawAperture=(name,x=9)=>{
       // Use the corresponding production material for the flat wall and for the real recess.
       scene.children.filter(o=>o.isMesh).forEach(o=>scene.remove(o))
       for (const mesh of variants.filter(m=>m.name===name || name==='Prospetti forati' && m.name==='Rilievi delle aperture')) {
         mesh.visible=true
         scene.add(mesh)
       }
+      camera.position.x=x
+      camera.lookAt(x,126.2,0)
       render.render(scene,camera)
     }
     for (const name of ['Prospetti','Prospetti forati']) {
@@ -91,8 +93,18 @@ try {
         gl.readPixels([155,470][i],0,1,300,gl.RGBA,gl.UNSIGNED_BYTE,column)
         return [...x,...darkBounds(column,15,285)]
       })
+      window.drawAperture(name,4.5)
+      const sample=(s,y)=>{
+        const pixel=new Uint8Array(4)
+        gl.readPixels(Math.round(360+(s-7.5)*120),Math.round(150+(y-126.2)*120),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+        return pixel[0]
+      }
+      recess[name]={
+        window:[sample(7.33,126.15),sample(7.97,126.15)],
+        wall:[sample(6.95,126.15),sample(8.35,126.15),sample(7.35,125.5),sample(7.35,126.86)],
+      }
     }
-    return sizes
+    return {bounds:sizes,recess}
   },{index,blocks})
   assert.deepEqual(errors,[])
   for (const [name,rectangles] of Object.entries(bounds)) {
@@ -103,6 +115,8 @@ try {
       const actual=rectangles[i]
       assert.ok(actual.every((v,k)=>Math.abs(v-expected[i][k])<=6),`${name} · ${JSON.stringify(actual)}`)
     }
+    const {window,wall}=recess[name]
+    assert.ok(Math.max(...window)+12<Math.min(...wall),`${name} · ${JSON.stringify(recess[name])}`)
   }
   console.log(bounds)
 } finally {

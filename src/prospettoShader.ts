@@ -26,7 +26,7 @@ export const vertexDeclarations=(relief:boolean,measured=false)=>/* glsl */`
   varying vec2 vWall;
   varying vec3 vWorld;
   ${relief?'attribute float setback; flat varying float vSetback;':''}
-  ${measured?'attribute vec4 opening; attribute vec3 openingStyle; flat varying vec4 vOpening; flat varying vec3 vOpeningStyle;':''}
+  ${measured?'attribute vec4 opening; attribute vec4 openingStyle; attribute vec4 openingBack; flat varying vec4 vOpening; flat varying vec4 vOpeningStyle; flat varying vec4 vOpeningBack;':''}
 `
 export const vertexBody=(relief:boolean,measured=false)=>/* glsl */`
   uint last=(bay.x>>24u) | ((bay.y>>24u)<<8u) | ((bay.z>>24u)<<16u);
@@ -35,7 +35,7 @@ export const vertexBody=(relief:boolean,measured=false)=>/* glsl */`
   vWall=(uv+vec2(hi & 15u,hi>>4u)*65536.)/8192.-vec2(0.,32.);
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
   ${relief?'vSetback=setback;':''}
-  ${measured?'vOpening=opening; vOpeningStyle=openingStyle;':''}
+  ${measured?'vOpening=opening; vOpeningStyle=openingStyle; vOpeningBack=openingBack;':''}
 `
 export const shadowAtOpening=/* glsl */`
   // The shadow map uses the solid walls. Sample it at the mouth, then account for the reveals in recess().
@@ -82,7 +82,7 @@ flat varying vec4 vBay;
 varying vec2 vWall;
 varying vec3 vWorld;
 ${relief?'flat varying float vSetback;':''}
-${measured?'flat varying vec4 vOpening; flat varying vec3 vOpeningStyle;':''}
+${measured?'flat varying vec4 vOpening; flat varying vec4 vOpeningStyle; flat varying vec4 vOpeningBack;':''}
 ${list('shutterPalette',shutters)}
 ${list('framePalette',FRAME_COLORS)}
 ${list('rollerPalette',rollers)}
@@ -231,7 +231,15 @@ float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blin
     shade*=1.-.7*step(.001,shTop)*smoothstep(hi.y-shTop-.04,hi.y-shTop+.04,q.y);
     shade*=gSunT>0.?1.-.7*step(.001,shSide)*smoothstep(hi.x-shSide-.04,hi.x-shSide+.04,q.x):1.-.7*step(.001,shSide)*(1.-smoothstep(lo.x+shSide-.04,lo.x+shSide+.04,q.x));
     vec3 e;
-    vec3 c=walled?loggia(q,lo,hi,seed,shade,e):pane(q,lo,hi,seed,shade,e);
+    vec3 c;
+    ${measured?`
+    if (vOpeningStyle.x>0. && vOpeningBack.y>vOpeningBack.x) {
+      vec2 a=vOpeningBack.xz, b=vOpeningBack.yw;
+      float on=rect(q,a,b);
+      c=mix(gWall*.68*shade,pane(q,a,b,seed,shade,e),on);
+      e*=on;
+    } else`:''}
+    c=walled?loggia(q,lo,hi,seed,shade,e):pane(q,lo,hi,seed,shade,e);
     seen=mix(seen,c,inside);
     emit=e*inside;
   }
@@ -328,8 +336,8 @@ void upperOpening(vec2 p,int kind,float j,float top){
   if (vOpeningStyle.x>0.) {
     cx=(vOpening.x+vOpening.y)*.5;
     ww=vOpening.y-vOpening.x;
-    sill=vOpening.z-vOpeningStyle.z*gSt;
-    head=vOpening.w-vOpeningStyle.z*gSt;
+    sill=vOpening.z;
+    head=vOpening.w;
     depth=vOpeningStyle.y;
     shutterOK=0.;
   }`:''}
@@ -796,8 +804,8 @@ export const fragmentBody=(phone:boolean,relief:boolean,measured=false)=>/* glsl
 
     float topH=float(floors)*gSt;
     float yg=w.y+gh;
-    if (w.y>=0.${measured?' || vOpeningStyle.x>0.':''}) {
-      float k=${measured?'max(0.,floor(w.y/gSt))':'floor(w.y/gSt)'};
+    if (w.y>=0.) {
+      float k=floor(w.y/gSt);
       float fy=w.y-k*gSt;
       int j=floors-1-int(k);
       if (j>=0 && w.y<topH) {
@@ -818,10 +826,7 @@ export const fragmentBody=(phone:boolean,relief:boolean,measured=false)=>/* glsl
           paint(fascia(gWall*vec3(1.08,1.07,1.04)+.03),rect(p,vec2(-1.,-.1),vec2(gW+1.,.12)));
           paint(gWall*.7,rect(p,vec2(-1.,-.2),vec2(gW+1.,-.1)));
         }
-        ${measured?`if (vOpeningStyle.x>0.) {
-          float floorY=vOpeningStyle.z*gSt;
-          upperOpening(vec2(w.x,w.y-floorY),int(vOpeningStyle.x),float(floors-1)-vOpeningStyle.z,0.);
-        } else`:''}
+        ${measured?'if (vOpeningStyle.x==0. && (uint(vOpeningStyle.w) & (1u<<uint(k)))==0u)':''}
         upperOpening(p,int(kind),float(j),j==0?1.:0.);
         if (balcony>0u && (kind==3u || kind==4u) && j>=0) {
           // The slab above the lower floor has left a stain on it.
@@ -841,7 +846,7 @@ export const fragmentBody=(phone:boolean,relief:boolean,measured=false)=>/* glsl
         paint(gWall*.6,rect(w,vec2(-1.,topH-.22),vec2(gW+1.,topH-.14)));
       }
       if (w.y>topH-1.1) gCol*=1.-.12*gDirt*patches(vec2(w.x*5.,gSeed))*smoothstep(topH-1.1,topH-.55,w.y);
-    } else {
+    } else ${measured?'if (vOpeningStyle.x==0.)':''} {
       // Ground floor.
       float hh=w.y+gh;
       vec2 p=vec2(w.x,hh);
@@ -871,6 +876,7 @@ export const fragmentBody=(phone:boolean,relief:boolean,measured=false)=>/* glsl
       gCol*=1.-.3*gDirt*(1.-smoothstep(0.,rise,hh));
       if (hh<0.) gCol*=.6;
     }
+    ${measured?'if (vOpeningStyle.x>0.) upperOpening(w,int(vOpeningStyle.x),vOpeningStyle.z,0.);':''}
     // Vertical staining at the ends of the wall, where the downpipes run.
     if (first || last) {
       float edge=first?w.x:gW-w.x;
