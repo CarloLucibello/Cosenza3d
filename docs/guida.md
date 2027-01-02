@@ -116,7 +116,7 @@ Sotto i comandi per le foto, in **Mappatura fotografica**, trovi la mappa e la s
 
 Se una serie è senza posizione, premi **Scegli il palazzo sulla mappa** e tocca la sagoma di un edificio visibile nelle foto. Se più serie mostrano lo stesso edificio, dopo la prima scelta puoi usare **Stesso palazzo per tutte**. Al primo invio leggi le condizioni e spunta la casella, poi premi **Invia**.
 
-Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
+Puoi inviare le foto anche con i dati mobili. Durante l’invio la barra conta le foto ricevute. Lascia la pagina in primo piano. Se il telefono lo permette, lo schermo resta acceso. Se lo blocchi e l’invio si interrompe, torna alla pagina per farlo ripartire. Se l’hai chiusa, riaprila nello stesso browser e tocca **Riprendi invio**. Le foto già confermate vengono saltate.
 
 La bozza resta nel browser per sette giorni. Se hai iniziato dalla schermata Home dell’iPhone, riapri la stessa app web per ritrovarla. In navigazione privata, completa l’invio prima di chiudere le schede private. In **I miei contributi** segui la revisione delle serie inviate.
 

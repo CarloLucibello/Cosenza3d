@@ -14,13 +14,12 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElem
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const sending = el('sending'), sent = el<HTMLProgressElement>('sent')
-const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
+const input = el<HTMLInputElement>('gallery')
 const accept = el<HTMLInputElement>('accept-photos'), terms = el<HTMLDetailsElement>('photo-consent')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
 const mapHint = el('map-hint')
 const status = el('capture-status')
-const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
 const fragment = new URLSearchParams(location.hash.slice(1))
 const fromApp = fragment.get('ios') === '1'
 const address = fromApp || fragment.has('view') ? fragment : new URLSearchParams(location.search)
@@ -58,7 +57,7 @@ let street: string | undefined
 let receipt: { count: number; codes: string[] } | undefined
 
 function newCollection(walk?: string): Collection {
-  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false, walk }
+  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', walk }
 }
 function message(text = '', error = false) {
   accept.removeAttribute('aria-invalid')
@@ -300,9 +299,6 @@ function render() {
   el('submission').hidden = !hasPhotos
   credit.hidden = !session || !draft.credit || locked
   credit.textContent = credit.hidden ? '' : 'Firma: ' + draft.credit
-  el('wifi-label').hidden = !collectionEnabled || (!connection?.type && !draft.wifi)
-  wifi.checked = draft.wifi
-  wifi.disabled = busy
   const consent = collectionEnabled ? consentFor(draft) : 'zip'
   for (const p of document.querySelectorAll<HTMLElement>('[data-consent]')) p.hidden = p.dataset.consent !== consent
   const known = accepted.has(consent), shown = consent + ' ' + known
@@ -550,7 +546,6 @@ async function importPhotos(files: File[]) {
 
 function signedIn() {
   if (!session || draft.owner !== session.user.id) throw new Error('Accedi con lo stesso account per riprendere l’invio.')
-  if (draft.wifi && connection?.type !== 'wifi') throw new Error('Invio in pausa. Collegati al Wi-Fi oppure togli il limite.')
   return session
 }
 function thank(count: number, codes: string[], checkOnly: boolean) {
@@ -692,10 +687,6 @@ async function start() {
   button('next').onclick = () => showGroup(index + 1)
   send.onclick = () => void submit()
   accept.onchange = () => { if (accept.hasAttribute('aria-invalid')) message() }
-  wifi.onchange = () => {
-    draft.wifi = wifi.checked
-    void save().catch(failure)
-  }
   const question = el<HTMLDialogElement>('confirm-discard')
   button('discard').onclick = () => { question.returnValue = ''; question.showModal() }
   question.onclose = async () => {
