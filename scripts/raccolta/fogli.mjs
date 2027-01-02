@@ -48,6 +48,31 @@ function scrivi(g, testo, x, y, colore, corpo = 14) {
   g.font = `bold ${corpo}px sans-serif`; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(testo, x, y); g.fillStyle = colore; g.fillText(testo, x, y)
 }
 
+/**
+ * Strips `photo | before | after`, two a row, for whoever judges a change. `voci` are `{ nome, immagini: [photo, before, after] }`. `uguali` names the
+ * photos where the game did not change: whoever says that a thing is done there has not seen it.
+ */
+export async function strisce(voci, alta = 620) {
+  const righe = [], uguali = [], pixel = (img, w, h) => { const g = createCanvas(w, h).getContext('2d'); g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h).data }
+  for (const { nome, immagini } of voci) {
+    const [foto, prima, dopo] = await Promise.all(immagini.map(f => loadImage(f))), w = Math.round(alta * foto.width / foto.height), c = createCanvas(3 * w + 8, alta), g = c.getContext('2d')
+    for (const [i, img] of [foto, prima, dopo].entries()) g.drawImage(img, i * (w + 4), 0, w, alta)
+    scrivi(g, nome, 6, 20, '#fff', 17)
+    const [a, b] = [prima, dopo].map(img => pixel(img, 180, 320))
+    let cambiati = 0
+    for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 20) cambiati++
+    if (cambiati < 30) uguali.push(nome)
+    righe.push(c)
+  }
+  const fogli = []
+  for (let i = 0; i < righe.length; i += 2) {
+    const due = righe.slice(i, i + 2), c = createCanvas(due.reduce((s, r) => s + r.width + 12, -12), alta), g = c.getContext('2d')
+    due.reduce((x, r) => { g.drawImage(r, x, 0); return x + r.width + 12 }, 0)
+    fogli.push(c.toBuffer('image/jpeg', 86))
+  }
+  return { fogli, uguali }
+}
+
 /** `voci` are `{ nome, immagine, gioco, scatto, camera, muri }`, `descrivi(chiave)` tells in a few words what the game draws on a wall. */
 export async function fogli(voci, descrivi) {
   const { edifici } = citta(), out = []
