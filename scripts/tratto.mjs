@@ -120,7 +120,7 @@ export function sceglitratto(rect,margin=margine) {
 }
 
 async function city(out,name,rect,margin) {
-  let rest, quote
+  let rest, quote, alberi
   const warn=console.warn
   await write(out,name,{
     list:`indice-${name}.json`,
@@ -132,9 +132,10 @@ async function city(out,name,rect,margin) {
       return rest.data
     },
     // The other houses are plain blocks, as in the game from afar.
-    async finish(scene,{ground,structures},site) {
+    async finish(scene,{ground,structures,trunks=[]},site) {
       console.warn=warn
       quote=quoteDelTratto(rect,scene)
+      alberi=trunks.filter(([x,,z])=>touches(rect,[[x,z]])).map(([x,,z,,h])=>[x,z,h].map(v=>+v.toFixed(1)))
       const [{addContext},{blockColours},{buildingObstacle}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
       const [x0,z0,x1,z1]=rect
       // They hide the sky and stop the drone like the real ones.
@@ -143,7 +144,7 @@ async function city(out,name,rect,margin) {
       sfronda(scene,rect,margin)
     },
   })
-  return quote
+  return {quote,alberi}
 }
 
 /** The page and its code, which read the city from a fixed name. */
@@ -167,9 +168,9 @@ export async function tratto(rect,{margin=margine,dist,version='computer'}) {
   await mkdir(draft,{recursive:true})
   const lap=async promise=>{ const start=performance.now(), value=await promise; return [+((performance.now()-start)/1000).toFixed(1),value] }
   const thread=new Promise((resolve,reject)=>new Worker(new URL(import.meta.url),{workerData:{page:draft},execArgv:process.execArgv}).on('error',reject).on('exit',code=>code?reject(new Error('Pagina non costruita')):resolve()))
-  const [[citta,quote],[pagina]]=await Promise.all([lap(city(draft+'/citta',version,rect,margin)),lap(thread)])
+  const [[citta,{quote,alberi}],[pagina]]=await Promise.all([lap(city(draft+'/citta',version,rect,margin)),lap(thread)])
   await link(root+'public',draft)
-  await writeFile(draft+'/tratto.json',JSON.stringify({rettangolo:rect,margine:margin,versione:version,quote}))
+  await writeFile(draft+'/tratto.json',JSON.stringify({rettangolo:rect,margine:margin,versione:version,quote,alberi}))
   await rm(dist,{recursive:true,force:true})
   await rename(draft,dist)
   return {citta,pagina}

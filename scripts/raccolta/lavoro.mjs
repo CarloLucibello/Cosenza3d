@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { radice } from '../facciate/archivio.mjs'
 import { otticaScatto } from '../facciate/ottica.mjs'
@@ -176,11 +176,23 @@ npm run raccolta -- leggi [codici|tutte]  prepara i fogli foto e gioco delle fot
 npm run raccolta -- verifica [codici]     lo stesso con gli scatti tenuti da parte, a lavoro finito
                                           con <codice>/<numero> i due comandi rileggono un solo scatto
 npm run raccolta -- manca                 che cosa mostrano le foto lette e il gioco non ha ancora, via per via
+npm run raccolta -- giro [quanti]         sceglie da solo i posti dove manca di più e prepara tutto per lavorarci, in .cache/raccolta/giro
+npm run raccolta -- giro prova <cartella> costruisce il posto con le modifiche, affianca foto, prima e dopo e controlla alberi e aperture
+npm run raccolta -- giro chiudi <cartella> scrive gli esiti del lavoro in letture.json e cancella le foto
 npm run raccolta -- salva                 registra le risposte di leggi e gli appunti di rivedi, e cancella le foto`
 
 async function principale([comando = 'stato', opzione, misura, ...altri]) {
   const rivedi = join(cartella, 'rivedi'), lettura = join(cartella, 'leggi'), leggi = nome => JSON.parse(readFileSync(join(rivedi, nome + '.json'), 'utf8'))
-  if (!['stato', 'pronti', 'serie', 'rivedi', 'leggi', 'verifica', 'manca', 'salva'].includes(comando)) return console.log(USO)
+  if (!['stato', 'pronti', 'serie', 'rivedi', 'leggi', 'verifica', 'manca', 'giro', 'salva'].includes(comando)) return console.log(USO)
+  if (comando === 'giro' && ['prova', 'chiudi'].includes(opzione)) {
+    const { chiudiLavoro, provaLavoro } = await import('./giro.mjs')
+    if (!misura || !existsSync(join(misura, 'lavoro.json'))) throw Error('Indica la cartella del lavoro preparata da npm run raccolta -- giro')
+    if (opzione === 'prova') { if ((await provaLavoro(resolve(misura))).persi.length) process.exitCode = 1; return }
+    const letture = leggiLetture(), { titolo, conto } = chiudiLavoro(misura, letture)
+    writeFileSync(LETTURE, scriviLetture(letture))
+    rmSync(misura, { recursive: true })
+    return console.log(`${titolo}: ${Object.entries(conto).map(([k, n]) => `${n} ${k}`).join(', ')}. Le foto sono cancellate.`)
+  }
   if (comando === 'salva') {
     // A folder without the file of the answers is left from a preparation that broke: the photos in it are used again.
     const fatte = existsSync(join(lettura, 'risposte.json'))
@@ -198,7 +210,7 @@ async function principale([comando = 'stato', opzione, misura, ...altri]) {
   }
   const { lavoro, riservati } = await leggiScatti(), registro = leggiLetture()
   // Once compared, a shot whose author shared it is worth as much as the others.
-  const scatti = comando === 'verifica' ? riservati : ['manca', 'pronti', 'stato'].includes(comando) ? [...lavoro, ...riservati.filter(s => s.riserva === 'dopo' && registro[s.codice]?.[s.ordine])] : lavoro
+  const scatti = comando === 'verifica' ? riservati : ['manca', 'giro', 'pronti', 'stato'].includes(comando) ? [...lavoro, ...riservati.filter(s => s.riserva === 'dopo' && registro[s.codice]?.[s.ordine])] : lavoro
   if (comando === 'leggi' || comando === 'verifica') {
     if (existsSync(join(lettura, 'risposte.json'))) throw Error(`In ${lettura} ci sono già fogli da finire: rispondi e poi npm run raccolta -- salva, oppure cancella la cartella.`)
     const usate = new Set(dati('contributi-usati').map(u => u.codice)), codici = [opzione, misura, ...altri].filter(c => c && c !== 'tutte')
@@ -207,6 +219,10 @@ async function principale([comando = 'stato', opzione, misura, ...altri]) {
     // A single shot, `<codice>/<numero>`, can be read again.
     const sue = scatti.filter(s => scelte.includes(`${s.codice}/${s.ordine}`) || scelte.includes(s.codice) && daLeggere.includes(s))
     return sue.length ? preparaLettura(sue, lettura, comando === 'verifica') : console.log('Nessuna foto da leggere.')
+  }
+  if (comando === 'giro') {
+    const { preparaGiro } = await import('./giro.mjs')
+    return preparaGiro({ aperte: resoconto(scatti, registro).aperte, scatti, scarica, dove: join(cartella, 'giro'), quanti: Number(opzione ?? 3) })
   }
   if (comando === 'manca') {
     const [{ citta, muroDi }, { indiceVie }] = await Promise.all([import('../facciate/citta.mjs'), import('../regia/vie.mjs')]), perId = new Map(citta().edifici.map(b => [b.id, b])), trova = indiceVie(dati('vie'))

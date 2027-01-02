@@ -253,6 +253,42 @@ Condizioni nuove contano come riservate finché non si aggiungono a `CONDIVISE` 
 
 **Posizioni.** Il telefono parte spesso senza posizione o con un errore di decine di metri. Gli scatti vicini nel tempo la correggono ([posizioni.mjs](../scripts/raccolta/posizioni.mjs)). Nascondendo 135 posizioni precise, quella ricavata dai vicini dista in mediana 0,7 m e nel 90% dei casi meno di 2,5 m. Il GPS sbaglia allo stesso modo per scatti vicini, quindi l’errore vero può essere maggiore. Sulle 239 risposte di chi aveva guardato le foto i palazzi persi scendono da 36 a 28 e i falsi restano 16. Il workflow usa l’orario degli scatti dopo la [migrazione](../supabase/migrations/20270102180000_istante.sql); senza, lascia le posizioni come sono.
 
+### Un giro automatico
+
+Porta nel gioco ciò che le foto lette mostrano ancora. Nessun passo chiede che cosa fare: lo decidono i comandi.
+
+1. **Prepara.** `npm run raccolta -- giro` (o `giro <quanti>`, di norma 3) da un checkout aggiornato. Il comando:
+   - pesa ogni cosa che manca: un edificio o un muro valgono più di un’insegna;
+   - raccoglie in un lavoro al massimo dieci cose entro una cinquantina di metri, e rimanda i posti dove mancano solo piccoli dettagli;
+   - sceglie lavori distanti fra loro, che possono andare avanti insieme;
+   - scarica le foto, cattura il gioco dalle stesse camere e scrive `LAVORO.md` in `.cache/raccolta/giro/<n>/`.
+2. **Lavora.** Un agente per lavoro, ciascuno nel suo worktree, con il percorso di `LAVORO.md` come sola istruzione. Basta un modello medio. Chi coordina controlla e unisce un lavoro appena arriva, mentre gli altri continuano.
+3. **Prova.** `npm run raccolta -- giro prova <cartella>` costruisce il posto con le modifiche e affianca foto, prima e dopo. Finisce con un errore se manca un albero, e segnala i muri con meno aperture e le foto in cui non è cambiato nulla.
+4. **Chiudi.** `npm run raccolta -- giro chiudi <cartella>` scrive gli esiti in `letture.json` e cancella le foto.
+5. **Unisci.** Con tutti i lavori nel ramo: `npm test` una volta sola, review, catture prima e dopo, PR.
+
+Quando `giro` non trova più lavori, il giro è finito: le note rimaste aspettano foto nuove.
+
+**Regole per chi lavora**
+
+- **Verifica la nota sulla foto.** Il telefono può sbagliare posizione e direzione. Riconosci i muri dall’ordine delle case. Una nota sbagliata si segna, non si esegue.
+- **Nell’ordine:** volumi e passaggi, fronti interi, suolo, ringhiere, alberi, arredo. Se una cosa non riesce in due tentativi, scrivi il motivo e passa oltre.
+- **Le misure** vengono dalla foto, dall’ortofoto o dal LiDAR. Il resto si dichiara stimato nel codice.
+- **Lo strumento più semplice:** `prospetti.json` per un muro generico, i dati del palazzo se è già descritto, `piazzali-rilievi.json` e `fondi_rilievi.json` per il suolo, `alberi-rilievi.json` per gli alberi.
+- **Il dopo deve somigliare di più alla foto.** Altrimenti torna indietro.
+- **Solo `npx tsc --noEmit` e la prova del lavoro.** I controlli completi si fanno una volta, dopo l’unione.
+- **Fuori dal gioco:** persone, auto, tavoli e luci delle feste, cantieri. È primavera: un albero spoglio in foto ha le foglie.
+
+**Errori già fatti**
+
+- **Alberi spariti.** Un ostacolo basso o una lastra vicina al suolo toglie gli alberi che tocca. Cordoli e lastre non hanno ostacolo. Se un muro vero passa accanto a un tronco, rimetti l’albero con `addPlants`.
+- **Collisioni.** Ogni muro, ringhiera o palo ha il suo ostacolo, e nessun ostacolo è invisibile. Dove si cammina serve `tread: true`, con gradini sotto 0,30 m da entrambi i lati.
+- **Facce mancanti.** Ciò che sporge dal muro ha anche il lato di sotto e i fianchi.
+- **Strade e ciclabili** non si coprono con lastre disegnate.
+- **Foto notturne.** Le tinte sono più scure e calde del vero.
+- **Chiamate di disegno.** I telefoni sono al limite: unisci gli oggetti che si vedono solo da vicino prima di dare loro una distanza, e metti i palazzi vicini nella stessa chiamata di `palazzi()`.
+- **File generati.** Non salvare `alberi.bin` e `suolo.webp`: li rigenera chi unisce. I JSON in conflitto si uniscono per chiave.
+
 ### Il permesso di leggere le foto
 
 Il workflow non ha password. GitHub gli rilascia un permesso firmato di pochi minuti e la funzione Edge [`decisioni`](../supabase/functions/decisioni/gestore.ts) lo accetta solo da `decidi.yml` sul ramo `main` di questo repository. La funzione gli consegna posizione, direzione e misure di ogni scatto, non l’immagine né l’autore. I log riportano solo totali. Una copia rinominata del workflow, un fork o una pull request ricevono un rifiuto.
