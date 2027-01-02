@@ -20,14 +20,15 @@ const palazzi: Block['palazzi'] = [
     ground: 4.2, floor: 3.5, floors: 6,
     look: { wall: '#e0ded9', trim: '#d4d1c9', base: '#a2604a', shutters: null, blind: '#806451', rail: 'bars', railColor: '#53443e' },
     sides: {
-      0: { shops: 'SSPSS', rows: ['WCCCW'] },
-      1: { rows: ['WCCW'] },
-      2: { rear: true },
-      3: {
-        shops: 'SSPS', rows: ['SSSSS', 'WBWBB', 'WWBWB', 'WBWBB', 'WWBWB', 'BWBWW'],
+      // Direzione dello scatto 204°: la fascia di finestre è su via Isonzo, i balconi profondi su via Monte Santo.
+      0: {
+        shops: 'SSPSS', rows: ['SSSSS', 'WBWBB', 'WWBWB', 'WBWBB', 'WWBWB', 'BWBWW'], base: '#8f6a50',
         head: 2.57, bands: 'continuous', balconyOut: .81, balconyWidth: 1.86,
         storeys: [undefined, { railBase: { height: .58, color: '#b5a299', ends: true } }],
       },
+      1: { rows: ['WCCW'] },
+      2: { rear: true },
+      3: { shops: 'SSSS', rows: ['CCCC'], wall: '#cbb894', base: '#8a5a42', railColor: '#3b3532', balconyOut: 1.8, head: 2.57 },
     },
     roof: { kind: 'flat', color: '#b0aa9c', attic: .9 },
   },

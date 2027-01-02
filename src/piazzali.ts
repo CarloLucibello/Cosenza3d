@@ -2,8 +2,8 @@ import type { GroundKind } from './classi.ts'
 import type { Point } from './geo.ts'
 import { spatialIndex } from './ostacoli.ts'
 
-const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli','quindici-marzo'] as const
-const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre','lastre']
+const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli','quindici-marzo','lastroni'] as const
+const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre','lastre','lastre']
 
 export type Paving={id:string, kind:typeof kinds[number], axis:Point, ring:Point[], holes:Point[][]}
 
@@ -100,6 +100,12 @@ vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, fl
     vec2 size=kind==paving_lastre?vec2(.54,.43):kind==paving_cubetti?vec2(.115,.108):vec2(.233,.153);
     relief=slabs(uv,size,px);
     tone=kind==paving_cubetti?vec3(.213,.205,.191):vec3(.243,.228,.206);
+  } else if (kind==paving_lastroni) {
+    // Square slabs of a metre, of concrete with the gravel in sight.
+    vec2 grid=uv/1.01, gap=(.5-abs(fract(grid)-.5))*1.01;
+    relief=1.-.24*band(min(gap.x,gap.y),.016,px)+.1*(h21(floor(grid))-.5);
+    tone=vec3(.226,.216,.2);
+    grit=1.35*(detail.b-.5);
   } else if (kind==paving_ciottoli) {
     tone=vec3(.236,.215,.182);
     vec2 grid=uv/vec2(.128,.102)+vec2(aggregate,grit)*.31;

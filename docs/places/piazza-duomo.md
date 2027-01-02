@@ -53,7 +53,7 @@ I fronti a ovest stanno circa 2,3 m più avanti delle sagome EUBUCCO, quello gia
 
 ## Arredo
 
-- **Botti con agavi** lungo i gradini, **terrazza in legno e ferro** con tavoli e ombrelloni chiusi davanti al palazzo degli archi: foto del 1º maggio 2022. La terrazza può essere stagionale. Nella foto del 2018 al suo posto c'è solo il marciapiede rialzato.
+- **Gradinata e fioriere** davanti al palazzo degli archi: cinque gradini in pietra su tutto il fronte, con una siepe in vaso in cima (`C3D-61476AA8`, foto 12, 25 e 26, dicembre 2026). La terrazza in legno e ferro e le botti con agavi, viste nel 2022, non ci sono più.
 - **Muretto e ringhiera** sulla strada in discesa: foto del 2009, 2012 e 2022, posizione dal LiDAR.
 - **Insegna** del ristorante Calabria Bella: visibile nel 2022 e nel 2026. Il carattere è approssimato.
 - Mancano fili, lampade, condizionatori, vasi sui balconi, cartelli e altre insegne.

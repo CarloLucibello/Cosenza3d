@@ -22,6 +22,12 @@ Le campate sono in [Corso sud](../../src/corso/sud.ts), [via Isonzo](via-isonzo.
 
 Le quattro coperture dei nuovi modelli riusano i piani del rilievo. Il confronto sui punti interni ai contorni restituisce uno scarto mediano di +0,03 m. Lo scarto assoluto medio è di 1,01 m.
 
+## Correzioni del 2 gennaio 2027
+
+- I due fronti del condominio all'angolo fra via Isonzo e via Monte Santo erano scambiati: lo scatto 15 di `C3D-434BA73C` guarda a 204°, quindi il nastro di finestre è su via Isonzo.
+- Più a nord, su via Monte Santo, c'è un condominio rosa di cinque piani con un sesto sopra la gronda (foto 14 e 17). Prima era un isolato generico.
+- La casa ocra all'imbocco di via Livenza ha archi al piano terra sopra uno zoccolo scuro (foto 7). Il primo piano vetrato di via Piave ha colonne tonde e la scritta «SERVICE» (`C3D-78B7D206`, foto 5).
+
 ## Prima e dopo nel gioco
 
 | Vista | Prima | Dopo |

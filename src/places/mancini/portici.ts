@@ -178,14 +178,21 @@ export function vetrine({ k, ground, part, obstacles }: Tratto) {
     const [u, z] = f.at(x, .92)
     accendi('hung', [u, base + 2.91, z], { tint: 'amber', radius: 5.7, strength: .93 })
   }
-  const side = facciata(k, a, d, base)
-  side.panel('burgundy', 0, .68, side.width, h - .7, .04)
-  side.block('silver', 0, 3.2, side.width, .93, 1.01)
-  side.block('silver', side.width / 2 - 1.38, 8.22, 2.78, h - 8.22, .31)
-  for (const x of [-5.3, -1.76, 1.76, 5.3]) {
-    side.panel('glass', x, .63, 3.17, 2.56, .09)
-    side.panel('blue', x, 4.15, 2.99, 4.05, .09)
-    side.panel('steel', x, 4.15, .12, 4.05, .13)
+  // C3D-3DE0B9FF, photo 10: burgundy tiles with a full-height stair window and a grey balcony on the left; on the right a grey block with
+  // shuttered windows above white columns, a glazed ground floor and a lit shop.
+  const side = facciata(k, a, d, base), sw = side.width, half = sw / 4
+  side.panel('burgundy', -half, .68, sw / 2, h - .7, .04)
+  side.panel('steel', half, 3.4, sw / 2, h - 3.42, .04)
+  side.block('silver', -half - .4, 3.2, sw / 2 - 1.2, .36, 1.3)
+  side.panel('glass', -sw * .3, 3.8, 1.7, h - 4.6, .09)
+  for (const x of [-sw * .3 - .85, -sw * .3, -sw * .3 + .85]) side.panel('steel', x, 3.8, .1, h - 4.6, .12)
+  for (const y of [4.9, 7.6, 10.2]) for (const x of [-sw * .12, -sw * .22 - 3.2]) side.panel('glass', x, y, 1.5, 1.35, .08)
+  for (const x of [half - 3.6, half, half + 3.6]) side.block('white', x, -.1, .5, 3.4, .32)
+  side.panel('glass', half, .63, sw / 2 - 1, 2.56, .09)
+  side.panel('lit', half + 2.2, .7, 2.4, 1.9, .11)
+  for (const y of [4.9, 7.6, 10.2]) for (const x of [half - 4, half - 1.3, half + 1.4, half + 4]) {
+    side.panel('glass', x, y, 1.6, 1.4, .07)
+    side.panel('silver', x, y + 1.4, 1.75, .09, .1)
   }
   for (const [left, right] of [[v, u], [u, a]]) {
     const f = facciata(k, left, right, base)

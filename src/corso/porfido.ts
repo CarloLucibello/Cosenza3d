@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import type { Front, Mason, Opening } from './palazzo.ts'
+import { poster } from '../places/ovest/insegne.ts'
 
 /**
  * The palazzo with the portico on the east side of Piazza dei Bruzi: porphyry parapets, sky-blue panels above every window, cream pilasters every
  * four windows, granite piers. Heights and distances are measured on the photographs of 2009 and 2024: docs/places/piazza-dei-bruzi.md
  */
 const tone=(value:string)=>new THREE.Color(value)
-const cream=tone('#d3c7ae'), porphyry=tone('#a58a82'), blue=tone('#acc9ca'), course=tone('#a9ac9f'), sill=tone('#c9c2b2'), beam=tone('#a3978a'), slab=tone('#6b7173')
+const cream=tone('#d3c7ae'), plaster=tone('#d9cfb9'), porphyry=tone('#a58a82'), blue=tone('#acc9ca'), course=tone('#a9ac9f'), sill=tone('#c9c2b2'), beam=tone('#a3978a'), slab=tone('#6b7173')
 const granite=[tone('#3d3e45'),tone('#43444b'),tone('#383940'),tone('#47464c')], soffit=tone('#a79a87'), dark=tone('#3b322e')
 const depth=4, pier=.8, thick=.65, head=4.5
 
@@ -38,10 +39,12 @@ export function porfidoWall(m:Mason,f:Front,openings:Opening[],low:number,high:n
 export function porfidoArcade(m:Mason,f:Front,level:number,high:number,ground:Ground,corner:'left'|'right') {
   const {details,glass}=m.skin, L=f.length, bays=Math.round((L-pier)/3.85), step=(L-pier)/bays, top=level+head, r=random(Math.round(L*37))
   const y=(s:number,out:number)=>{ const [x,,z]=m.point(f,s,0,out); return ground(x,z) }
+  // The first two piers at the corner are plastered in pale cream, not clad in granite (C3D-1E7686B6 foto 17).
+  const plastered=(i:number)=>corner==='left'?i<2:i>bays-2
   for (let i=0;i<=bays;i++) {
     const a=i*step, b=a+pier, base=Math.min(y(a,0),y(b,0))-.15, courses=m.detail?5:1
     for (let k=0;k<courses;k++) {
-      const [p,q]=[k,k+1].map(t=>t?base+(top-base)*t/courses:base), stone=granite[Math.floor(r()*granite.length)]
+      const [p,q]=[k,k+1].map(t=>t?base+(top-base)*t/courses:base), stone=plastered(i)?plaster:granite[Math.floor(r()*granite.length)]
       m.panel(details,f,a,b,p,q,0,stone)
       m.panel(details,f,a,b,p,q,-thick,stone)
       m.cheek(f,a,p,q,-thick,0,stone,-1); m.cheek(f,b,p,q,-thick,0,stone,1)
@@ -64,13 +67,33 @@ export function porfidoArcade(m:Mason,f:Front,level:number,high:number,ground:Gr
   for (let i=0;i<n;i++) {
     const a=from+i*bay, b=a+bay, base=y((a+b)/2,-depth)+.04, kind=r(), door=base+3.05
     m.panel(details,f,a,b,base-.2,top+.3,-depth,dark)
-    const fascia=kind<.3?tone('#7f9f9c'):kind<.6?tone('#b8b2a6'):tone('#5f6a70')
+    // The bar at the south end of the long front (C3D-1E7686B6 foto 14): two bays joined behind the piers, glass from pier to pier, a black sign,
+    // a floor of green artificial turf.
+    if (corner==='left' && i>=n-2) {
+      m.panel(glass,f,a+.5,b-.5,base+.12,door,-depth+.04,tone('#7a6650'))
+      m.shelf(f,a,b,base+.03,-depth+.05,-thick,tone('#4f7d3a'))
+      m.panel(details,f,a+.4,b-.4,door+.08,door+.72,-depth+.08,tone('#1d1d20'))
+      if (i===n-2) {
+        const [x,,z]=m.point(f,a+bay,0,-depth+.16)
+        poster(m.signs,[x,z],f.normals[0],door+.4,Math.min(5.6,bay*2-1),.6,'SHOOTER','#1d1d20',(g,w,h)=>{
+          g.fillStyle='#ecebe6'; g.font='bold '+Math.floor(h*.62)+'px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('SHOOTER',w/2,h/2,w*.9)
+        },512,true)
+      }
+      continue
+    }
+    // White and blue signs over grey shutters (C3D-1E7686B6 foto 15).
+    const fascia=kind<.3?tone('#ebe8e0'):kind<.6?tone('#38589a'):tone('#2a2b2f')
     m.panel(details,f,a+.4,b-.4,door+.08,door+.72,-depth+.08,fascia)
     if (kind<.55) {
       const gate=tone(kind<.25?'#a9a9a4':'#8b8f90')
       m.panel(details,f,a+.4,b-.4,base,door,-depth+.02,gate)
       if (m.detail) for (let h=base+.22;h<door-.1;h+=.22) m.panel(details,f,a+.4,b-.4,h,h+.03,-depth+.03,gate.clone().multiplyScalar(.75))
     } else for (const [u,v] of [[a+.4,a+bay*.5-.05],[a+bay*.5+.05,b-.4]]) m.panel(glass,f,u,v,base+.12,door,-depth+.03,tone('#33424a'))
+  }
+  // White illuminated box signs stand out from the parapet of the first floor, like flags (C3D-1E7686B6 foto 17).
+  for (const d of [3.1,7.3]) {
+    const s=corner==='left'?d:L-d
+    m.slab(f,s-.14,s+.14,high+.5,high+2.2,1.05,tone('#f4f2ec'),true)
   }
   const end=corner==='left'?[L,-1]:[0,1]
   m.cheek(f,end[0],level-.3,top+.3,-depth,-thick,dark,end[1])

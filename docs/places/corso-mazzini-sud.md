@@ -107,6 +107,13 @@ Il [fronte sul Corso](../../src/corso/sud.ts) conserva la pianta, il tetto, le c
 
 Vista da `-308,235,-605,27,9` alle 9 del 22 aprile. Sul settore `corso-sud` il confronto con il LiDAR restituisce gli stessi scarti prima e dopo, con mediana di +0,06 m e media assoluta di 1,72 m. La quota del tetto da sola non risolve il numero di piani.
 
+## Riletto sulle foto il 2 gennaio 2027
+
+- Palazzo ocra d'angolo con via Piave: tende bianche al posto delle persiane, ringhiere bianche, tinta più calda (`C3D-8B803D54`, foto 18 e 21).
+- Faccia d'angolo della banca in travertino, balconi verso la via di fuga, dissuasori in acciaio lungo via Piave e via Isonzo (foto 4–6, 14, 15, 20 e 23).
+- Fronte verso piazza Mancini: [scheda](piazza-mancini.md).
+- Nelle foto del 31 dicembre 2026 non compare nessuna delle sculture fra via Piave e via Isonzo. Erano state tolte per le feste, come conferma chi cura il gioco: nel gioco restano al loro posto.
+
 ## Differenze note
 
 - Palazzo crema: la terrazza scavata nel tetto a nord è resa con la sola ringhiera. Le vetrine su Viale Trieste sono generiche.

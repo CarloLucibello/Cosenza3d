@@ -115,7 +115,7 @@ vec3 squarePaving(vec2 p,float px) {
       field*=.86+.2*broad+.16*patchy;
       field=mix(field,vec3(.36,.35,.32),(1.-smoothstep(.02,.07,px))*step(.965,sqHash(pick))*(1.-smoothstep(.2,.32,length(fract(p*vec2(5.6,7.))-.5))));
       vec2 fieldTilt=squareTilt;
-      vec3 white=sqCobbles(p*mat2(.8,.6,-.6,.8)+9.,vec2(.085,.062),.5,.12,0.,vec3(.46,.46,.448),vec3(.62,.62,.605),vec3(.36,.34,.3),px);
+      vec3 white=sqCobbles(p*mat2(.8,.6,-.6,.8)+9.,vec2(.085,.062),.7,.13,1.,vec3(.34,.335,.315),vec3(.52,.51,.48),vec3(.3,.285,.25),px);
       white*=.9+.14*patchy;
       float petals=1.-smoothstep(2.31-px,2.31+px,ring), band=sqBand(frame-4.46,.25,px);
       float pale=max(petals,band);

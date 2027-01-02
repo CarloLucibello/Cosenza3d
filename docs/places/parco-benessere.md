@@ -29,3 +29,11 @@ Scarti in metri sulla parte interna degli edifici, misurati con [gli script dell
 | Casa con la targa e condominio | −0,63 | 1,67 | 3,94 |
 | Dalla torre agli uffici | +0,15 | 6,26 | 21,64 |
 | Officine | −0,01 | 0,19 | 0,44 |
+
+## Secondo passaggio, 2 gennaio 2027
+
+- **Piazza della vecchia stazione** (`C3D-91C30C91`, foto 1–7): lastroni di un metro in ghiaia a vista, di tipo `lastroni` in [`piazzali.json`](../suolo.md), con fasce di mattoni ogni 5–8 m. Due aiuole rotonde con sedute. La casa con la targa ha una terrazza al posto del tetto a falde e una veranda al secondo piano (foto 11).
+- **Vialetto** rosso-bruno con striscia tattile, colonnine luminose, canale con ringhiera e muretto curvo ([`viale.ts`](../../src/places/mancini/viale.ts)). L'asse viene dalle camere e dall'ortofoto AGEA 2024, con un errore di 3–4 m.
+- **Capanno con i graffiti** e uffici di fronte con il corpo bordeaux e il blocco grigio su colonne (`C3D-3DE0B9FF`, foto 9 e 10).
+
+Mancano il palazzo di sette od otto piani a destra della torre, quello di dieci piani oltre la strada e il complesso `03b191005f8c4d18-0`, ancora una scatola bianca: nelle foto serali non si misurano.

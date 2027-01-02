@@ -24,3 +24,13 @@ Le 28 parti conservano i contorni [EUBUCCO](../edifici.md), le falde e le quote 
 | Fondo del cortile, `5f0433231ecd418c-0:3` | 39,64 m | Sette finestroni con griglie e pannelli inferiori, secondo il ritmo visibile a distanza |
 
 Colori diurni, condizioni degli intonaci, intensità delle luci e posizione precisa degli arredi restano incerti. I tratti coperti dalla vegetazione o appena visibili nelle foto riprendono gli infissi vicini. Le due scale si possono salire a piedi fino alle porte. Il [controllo](../../tests/officine-mancini.test.mjs) confronta la quota dei gradini con la geometria visibile e verifica il passaggio attraverso il cortile.
+
+## Secondo passaggio, 2 gennaio 2027
+
+Il confronto muro per muro con le stesse foto ha corretto:
+
+- **Testata verso il parco** (`C3D-71F8A555`, foto 5): intonaco grigio scrostato, finestra a nastro sopra una mensola di ferro e portone tamponato. Il disegno sul muro accanto è un volto con uno scudo, non un pesce (foto 3).
+- **Fronte sul cortile** (`C3D-3EE0F3FE`, foto 2 e 3): tratto con piastrelle verdi e quadro, due finestre larghe con insegna, vetrata a blocchi di telai colorati su lamiera ondulata.
+- **Suolo**: sterrato a chiazze nel cortile, marciapiede in ghiaia a vista con fascia di mattoni lungo il viale.
+
+Il volto è un'interpretazione a tratto. Dietro i capannoni manca un corpo rosso salmone: da una sola direzione non se ne ricavano posizione e quota.

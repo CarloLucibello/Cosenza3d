@@ -13,14 +13,14 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         bool arcs=vStyle>.5 && vStyle<1.5;
-        bool gravel=vStyle>11.5, plates=vStyle>10.5 && !gravel, cord=vStyle>7.5 && vStyle<10.5, band=vStyle>6.5 && vStyle<7.5, seamless=vStyle>5.5 && vStyle<6.5 || gravel;
+        bool grate=vStyle>12.5, gravel=vStyle>11.5 && !grate, plates=vStyle>10.5 && vStyle<11.5, cord=vStyle>7.5 && vStyle<10.5, band=vStyle>6.5 && vStyle<7.5, seamless=vStyle>5.5 && vStyle<6.5 || gravel;
         // Strips along a path, with x measured from their axis: a middle course between two edges of another stone.
         float reach=abs(vStone.x)-(vStyle<8.5?.25:vStyle<9.5?.22:.16), blur=fwidth(vStone.x)+.001;
         bool edging=cord && reach>0.;
         if (cord) diffuseColor.rgb*=mix(vec3(1.),vStyle<8.5?vec3(.80,.70,.72):vStyle<9.5?vec3(2.45,2.3,1.9):vec3(2.15,2.2,2.1),smoothstep(-blur,blur,reach));
         bool setts=arcs || (vStyle>4.5 && vStyle<5.5) || (cord && vStyle>9.5 && !edging);
         float worn=step(.2,fract(vStyle+.05));
-        vec2 size=plates?vec2(.95,1.3):setts?vec2(.1):band||cord?vec2(1000.,vStyle<8.5 && edging?.38:.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
+        vec2 size=grate?vec2(1.2,2.4):plates?vec2(.95,1.3):setts?vec2(.1):band||cord?vec2(1000.,vStyle<8.5 && edging?.38:.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
         vec2 q=vStone/size, pixel=fwidth(q);
         if (arcs) {
           // Circular courses with radial joints, staggered by half a stone.
@@ -58,6 +58,13 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
           }
           float near=1.-smoothstep(.3,1.3,max(fwidth(p.x),fwidth(p.y)));
           detail=1.; stone=vec3(near*(.62*(own-.5)-.5*(1.-smoothstep(.02,.34,sqrt(second)-sqrt(first))))+.14*sin(vStone.x*.9+sin(vStone.y*1.7))*sin(vStone.y*1.3))+(own-.5)*near*vec3(.1,0.,-.08);
+        }
+        if (grate) {
+          // Bars every 3 cm one way and 11 the other over the dark of the shaft: from afar only their mean is left.
+          vec2 bar=abs(fract(vStone/vec2(.034,.11))-.5), thin=fwidth(vStone/vec2(.034,.11));
+          float open=min(smoothstep(.07,.07+thin.x+.04,.5-bar.x),smoothstep(.03,.03+thin.y+.03,.5-bar.y)), near=1.-smoothstep(.35,1.1,max(thin.x,thin.y));
+          stone=vec3(mix(-.42,.3-.9*open,near));
+          detail=1.; joint*=-.8;
         }
         if (vStyle>2.5 && vStyle<3.5)
           stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));

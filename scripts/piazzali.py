@@ -20,7 +20,7 @@ MATERIALS = {
 # Authored surfaces, the stonework at Rendano and Assisi, and the unsealed yard on AGEA 2024.
 SKIP = {120661952, 120661953, 127284913, 169611572, 169611573, 169611574, 169613444, 547717394, 775109002, 170167338}
 # The 2024 orthophoto shows square panels and their alignment.
-MEASURED = {169420693: ("riquadri", [.978, -.208])}
+MEASURED = {169420693: ("riquadri", [.978, -.208]), 173534571: ("lastroni", None), 332881293: ("lastroni", None)}
 
 
 def polygons(geometry):

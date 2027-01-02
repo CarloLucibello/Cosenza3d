@@ -119,8 +119,11 @@ export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
           openingWidths:[1.15,1.08],rollers:['80','00','07']},6.65),
     },
     '65c88bd2534f486a-0:3': {
-      2:casa({...angolo,shops:'SSQSS',shopAwnings:Array(5).fill(null),rows:['WWWWW','BBBBB','DDDDD'],
-        shopOpenings:[2.95,2.9,2.35,2.9,2.9],rollers:['01200','00010','00301']}),
+      // A dark fascia over the two shop windows on the left, a striped awning on the bar (C3D-51F2A76B, foto 3, 4).
+      2:casa({...angolo,shops:'QSS',shopAwnings:[null,'#d9be5a',null],rows:['WWW','BBB','DDD'],frames:'#4a3026',hood:true,
+        shopOpenings:[2.35,2.9,2.9],rollers:['200','010','301']},
+        {...angolo,shops:'SS',rows:['WW','BB','DD'],frames:'#4a3026',hood:true,shopAwnings:[null,null],
+          fascia:{labels:['CIRCOLO DEL POPOLO'],color:'#d8dde6',background:'#1d2533',start:.3},shopOpenings:[2.95,2.9],rollers:['01','00','00']},11.3),
       3:casa({...angolo,first:3.04,shops:'HSPQ',rows:['W.DD','..BB','..DD'],bayWidths:[4.1,2.8,3.2,3],
         shopWidths:[4.1,2.8,3.2,3],airConditioners:[[2],[3]],shopAwnings:[null,null,null,null]}),
     },
@@ -130,11 +133,20 @@ export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
         openingWidths:Array(8).fill(.94),bayWidths:[4.1,2,2.4,2.8,2,3.6,2.1,3.76],head:2.24,
         rollers:['5..00.30','31000052'],trim:'#c6b29a'}),
     },
+    // The neoclassical palace on Piazza dei Valdesi: rusticated ground floor, balconies in stone, arched windows under the cornice (C3D-E014CA93, foto 2, 3).
+    '60820916aa634760-1:1': {
+      3:casa({wall:'#dccaa6',trim:'#eee2c8',base:'#c8b68f',rustic:true,first:5,shops:'WPW',shopOpenings:[1.5,1.9,1.5],
+        rows:['BBB','AAA','WWW'],rail:'stone',railColor:'#d9cdb4',balconyOut:.6,balconyWidth:1.7,bands:true,hood:true,frames:'#5a4636'}),
+    },
+    // Two houses in one wall: a narrow one on the left with a stone portal and three floors, then the palace with three arches in rustication
+    // (C3D-60BA0E48, foto 16, 17, 18).
     '6cffee83a52043ad-1:5': {
-      1:casa({wall:'#ccab79',first:4.59,shops:'QHHP',rows:['DDDD','BBBB','BBBB','WWWW'],hood:true,
+      1:casa({wall:'#ccab79',first:4.59,shops:'HQP',rows:['DDD','BBB','BBB','WWW'],hood:true,
         trim:'#d7c7af',quoins:'#c6b49b',base:'#ceba9b',rustic:true,head:2.79,balconyWidth:2.5,
-        balconyOut:.78,shopOpenings:[2.72,2.16,2.16,1.85],storeys:[{wall:'#bfa887'},undefined,
-          {wall:'#ae875c'},{wall:'#cbad78',sill:1.05,head:2.18,hood:false}],airConditioners:[[0],[2]]}),
+        balconyOut:.78,shopOpenings:[2.16,1.5,1.85],storeys:[{wall:'#bda781'},{wall:'#a78f69'},
+          {wall:'#a0835d'},{wall:'#ab9268',sill:1.05,head:2.18,hood:false}],airConditioners:[[0],[2]]},
+        {wall:'#ccab79',first:4.59,shops:'Q',rows:['D','B','B'],hood:true,trim:'#d7c7af',quoins:'#c6b49b',base:'#ceba9b',rustic:true,
+          head:2.79,balconyWidth:2.6,balconyOut:.8,shopOpenings:[3],storeys:[{wall:'#bda781'},{wall:'#a78f69'},{wall:'#a0835d'}]},10.6),
     },
   }
 }

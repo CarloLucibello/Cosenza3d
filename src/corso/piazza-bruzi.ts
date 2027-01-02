@@ -26,7 +26,10 @@ const ahead = (p: Point, d: number): Point => [p[0] - .363 * d, p[1] - .932 * d]
 function paving(ground: Ground) {
   const slabs: Slab[] = [
     { ring: corso, color: '#8f8982', kind: 'setts' },
-    { ring: square, color: '#8f8a80', kind: 'plates' },
+    { ring: square, color: '#a3a097', kind: 'plates' },
+    { ring: ribbon([[-219.5, -357.6], [-186, -369.2]], 3.2), color: '#cdc5b3', kind: 'slabs', lift: .05 },
+    // Rectangular pavers in irregular courses around the fountain, light grey (C3D-1E7686B6 foto 16).
+    { ring: frame(-205.3, -441.65, 160).rect(-3.5, 14.9, -3.5, 6.3), color: '#aba79e', kind: 'slabs', lift: .042 },
     { ring: [[-270,-445.1],[-271.8,-449],[-254.4,-455.4],[-252,-462],[-249,-468],[-232,-466],[-198,-467.1]],
       color: '#878079', kind: 'setts' },
   ]
@@ -56,8 +59,9 @@ function fountain(k: Kit, ground: Ground, obstacles: Obstacle[], mobile: boolean
   const f = frame(-205.3, -441.65, 160), L = 11.4, W = 2.8, D = .34
   const level = Math.max(...[0, L].flatMap(u => [0, W].map(v => ground(...f.p2(u, v))))), top = level + .58, below = (x: number, z: number) => ground(x, z) - .2
   const outer = f.rect(0, L, 0, W), rim = .42, bed = f.rect(rim, L - rim, rim, W - rim), trench = f.rect(-D, L + D, -D, W + D), kerb = f.rect(-D - .13, L + D + .13, -D - .13, W + D + .13)
-  k.walls('lava', outer, below, top); k.cap('ledge', outer, top, [bed])
-  k.walls('ledge', bed, top - .07, top, true); k.cap('silt', bed, top - .07); k.cap('water', bed, top - .025)
+  // The rim is black stone and the basin holds dark olive-green water (C3D-1E7686B6 foto 16).
+  k.walls('lava', outer, below, top); k.cap('lava', outer, top, [bed])
+  k.walls('lava', bed, top - .07, top, true); k.cap('silt', bed, top - .07); k.cap('water', bed, top - .025)
   // Slabs of black granite with a rounded edge, streaked by the lime of the water.
   const face = (a: P2, b: P2, n: number, seed: number) => {
     const rand = random(seed), l = Math.hypot(b[0] - a[0], b[1] - a[1]), t: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out: P2 = [t[1], -t[0]]
@@ -153,18 +157,24 @@ function build(ground: Ground, _: unknown, mobile = false) {
   }
   // church forecourt: cedar east of the door, tall palm to the west, fan palms in front, a holm oak and palms at the Corso edge of the lawn
   cedar(k, -182.8, -489.2, ground, 14, 4.8)
+  // Two tall narrow cypresses at the top of the lane between the church and the town hall (C3D-102EAAFD foto 5, C3D-1E7686B6 foto 12).
+  for (const [x, z] of [[-243, -343.5], [-246.5, -340.5]]) cedar(k, x, z, ground, 12.5, 1.35)
   palm(k, -198.5, -486.5, ground, 16, 22, 11)
   palm(k, -182.4, -485.8, ground, 1.6, 14, 12, true)
   palm(k, -195.6, -482.4, ground, 1.3, 12, 13, true)
   palm(k, -236.5, -487, ground, 15, 22, 14)
   palm(k, -233.6, -481.5, ground, 13, 20, 15)
+  // C3D-1E7686B6 foto 16: more tall thin palms on the left, a low fan palm behind the fountain.
+  palm(k, -229.5, -476.5, ground, 17, 22, 16)
+  palm(k, -240.5, -480, ground, 14, 20, 17)
+  palm(k, -203.5, -459, ground, 1.8, 14, 18, true)
   if (!mobile) {
     for (const [x, z, a] of [[-186, -478, 73], [-178.6, -479.6, 253], [-190.4, -475.5, 73], [-181.4, -476, 253]] as [number, number, number][]) bench(k, x, z, a, ground)
   }
   const object = k.build({
     lava: paint(0x3a3c41, 'smooth'), slate: paint(0x54575d, 'smooth'), lime: paint(0x9a9d9c, 'smooth'), kerb: paint(0xa8a59c, 'smooth'), ledge: paint(0xc6b89e, 'smooth'), silt: paint(0x75664d, 'smooth'),
     stone: paint(0xd9d1bd, 'smooth'), steel: paint(0x9b9d9b, 'smooth'), block: paint(0x85847f, 'smooth'),
-    water: Object.assign(paint(0x4d5a5c, 'smooth'), { transparent: true, opacity: .5 }),
+    water: paint(0x2f3d30, 'smooth'),
     bronze: paint(0x56635d, 'smooth'), trunk: paint(0x7a7064, 'smooth'),
     fronds: Object.assign(paint(0x4f6e36, 'smooth'), { side: THREE.DoubleSide }), cedar: Object.assign(paint(0x38564a, 'smooth'), { side: THREE.DoubleSide }),
   })
