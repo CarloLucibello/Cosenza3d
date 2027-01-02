@@ -22,9 +22,9 @@ export const scattoDi = s => ({
 /** What a calculation depends on: the city and the code that reads it. */
 export const fileMetodo = () => [
   ...coordinate,
-  'src/estensioni.json', ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo', 'site/ottica'].map(x => 'src/' + x + '.ts'),
+  'src/estensioni.json', ...['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo', 'site/ottica', 'impalcati', 'lungofiume', 'walk/deck'].map(x => 'src/' + x + '.ts'),
   ...['buildings.json', 'network.json', 'terrain.bin', 'valley.bin', ...['ovest', 'nord', 'est', 'rende', 'collegamento', ...extensions.map(e => e.id)].flatMap(x => [x + '.json', x + '.bin'])].map(x => 'public/data/' + x),
-  ...['facciate/citta', 'facciate/geometria', 'serie/inquadrati', 'serie/viste', 'serie/analisi', 'raccolta/decisioni'].map(x => 'scripts/' + x + '.mjs'),
+  ...['facciate/citta', 'facciate/geometria', 'serie/inquadrati', 'serie/viste', 'serie/analisi', 'raccolta/decisioni', 'raccolta/posizioni'].map(x => 'scripts/' + x + '.mjs'),
   ...['foto/geometria', 'foto/spigoli'].map(sorgente),
 ]
 /** When it changes, an older answer is to be given again. */

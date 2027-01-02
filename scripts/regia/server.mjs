@@ -20,8 +20,10 @@ import { verificationHref } from '../../src/site/links.ts'
 import { photoCoverage, sectorName } from '../../src/site/luogo.ts'
 import { addressBook } from '../../src/indirizzi.ts'
 import { ASSENTE, decidi as decidiFoto, edificioDi, ripiegoDi, scattoDi, VISTE, vedute } from '../raccolta/decisioni.mjs'
+import { esitoDi, leggiLetture } from '../raccolta/letture.mjs'
 import { apriPalazzi, ordinarie } from '../raccolta/palazzi.mjs'
-import { destinazioniMuri } from '../serie/generici.mjs'
+import { completaElenco } from '../raccolta/posizioni.mjs'
+import { destinazioniMuri, statoMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
 import { conservaLettura, impedimento, prospettoDi } from './muro.mjs'
 import { posaDocumentata } from './pose-documentate.mjs'
@@ -67,7 +69,7 @@ async function corpo(req) {
  */
 export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = configurazione(radice), leggiSubito = true, lettore = resolve(qui, 'leggi.mjs'), pubblica = pubblicaRamo } = {}) {
   const deposito = apriDeposito(radice), { stato } = deposito, raccolta = servizio && apriRaccolta(servizio, deposito), palazzi = apriPalazzi(deposito)
-  const { edifici, ground } = citta(), destinazione = await destinazioniMuri(), perId = new Map(edifici.map(b => [b.id, b]))
+  const { edifici, ground } = citta(), destinazione = await destinazioniMuri(), muriDi = await statoMuri({}), perId = new Map(edifici.map(b => [b.id, b]))
   const vie = json(resolve(radice, 'public/data/vie.json')), trovaVia = indiceVie(vie), dati = (nome, vuoto) => { const f = resolve(radice, FILE[nome]); return existsSync(f) ? json(f) : vuoto }
   const zone = catalogo(), foto = zone.flatMap(z => z.foto), riservate = fotoRiservate(radiceProgetto, foto)
   const fonti = new Map(foto.filter(f => !f.storica && !riservate.ids.has(f.id) && !riservate.digests.has(f.sha256)).map(f => [f.id, f.url]))
@@ -289,6 +291,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     if (elenco && !forza && Date.now() - letto < ELENCO_VALIDO) return
     try {
       const { contributi, archivio } = await raccolta.elenco(['ricevuto', 'in_revisione', 'approvato'])
+      completaElenco(contributi)
       for (const c of contributi) {
         // The building of a series guides the reading of its walls: photos with a position and no building are read from there.
         const suo = stato.contributi[c.id]?.edificio ?? c.edificio, corretto = edificioDi(c.soggetto)
@@ -368,13 +371,13 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   async function frontiPronti() {
     await aggiorna()
     if (!elenco && errore) throw new Errore(502, errore)
-    const fatti = giaFatti(), usati = new Set(dati('usati', []).map(u => u.codice))
+    const fatti = giaFatti(), letture = leggiLetture()
     const scatti = (elenco ?? []).filter(c => c.stato === 'approvato').flatMap(c => ordinarie(c).map(foto => {
       const esito = palazzi.di(foto)
       return { contributo: c.id, codice: c.codice, foto, ordine: c.foto.indexOf(foto) + 1, palazzi: esito && vedute(esito.palazzi, c.viste?.[foto] ?? []) }
     }))
     return {
-      fronti: pronti({ scatti: scatti.filter(s => s.palazzi), edifici, generico: (id, lato) => destinazione(id, lato).tipo === 'generico', fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || fatti(id, lato), usata: codice => usati.has(codice), trovaVia, muroDi }),
+      fronti: pronti({ scatti: scatti.filter(s => s.palazzi), edifici, generico: muriDi.generico, fatto: (id, lato) => muriDi.fatto(id, lato) || fatti(id, lato), lettura: (codice, ordine, muro) => esitoDi(letture, codice, ordine, muro), trovaVia, muroDi }),
       mancano: scatti.filter(s => s.palazzi === undefined).length,
     }
   }

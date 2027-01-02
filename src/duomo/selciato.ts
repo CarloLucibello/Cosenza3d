@@ -61,6 +61,14 @@ vec3 sqSlab(vec2 along,float size,float px) {
   return vec3(.15,.15,.156)*(1.+.2*(sqHash(vec2(floor(row),floor(along.y)))-.5))*(1.-.45*fine*sqBand(joint,.012,px));
 }
 
+// The basalt of Corso Telesio, in courses across the lane as in src/walk/paving.ts: metres along the street and across it.
+vec3 sqBasalt(vec2 at,float px) {
+  float row=floor(at.x/.286), across=(at.y+.28*mod(row,2.)+.12*sqHash(vec2(row,3.)))/.56;
+  vec2 joint=(abs(fract(vec2(at.x/.286,across))-.5)-.5)*vec2(.286,.56);
+  float fine=1.-smoothstep(.02,.14,px), gap=max(sqBand(joint.x,.007,px),sqBand(joint.y,.007,px));
+  return mix(vec3(.131,.133,.133),vec3(.131,.133,.133)*(.8+.4*sqHash(vec2(row,floor(across))))*(1.-.6*gap),fine);
+}
+
 vec3 squarePaving(vec2 p,float px) {
   vec2 at=squareFrame(p);
   float broad=sqNoise(p*.22), patchy=sqNoise(p*.9+19.);
@@ -80,15 +88,13 @@ vec3 squarePaving(vec2 p,float px) {
     run+=l;
   }
   float ragged=(sqNoise(p*2.1+5.)-.5)*.07;
-  float asphalt=smoothstep(-3.6-px,-3.6+px,off+ragged)*(1.-smoothstep(2.15-px,2.15+px,off+ragged))*smoothstep(.5-px,.5+px,abs(off+ragged*.5));
+  float slabs=smoothstep(-3.6-px,-3.6+px,off+ragged)*(1.-smoothstep(2.15-px,2.15+px,off+ragged))*smoothstep(.5-px,.5+px,abs(off+ragged*.5));
   float kerb=1.-smoothstep(-3.6-px,-3.6+px,off+ragged);
   if (kerb>0. && at.y>-1. && at.x<4.) color=mix(color,vec3(.225,.215,.2)*(.85+.3*patchy),kerb*.75);
-  if (asphalt>0.) {
-    float grain=sqNoise(p*70.)*.6+sqNoise(p*31.)*.4-.5, tracks=sqBand(abs(off+.7)-1.5,.3,.4);
-    vec3 tar=vec3(.098,.097,.095)*(.72+.4*broad+.36*patchy+.6*grain*(1.-smoothstep(.015,.08,px))-.12*tracks);
-    color=mix(color,tar,asphalt);
-    weeds*=1.-asphalt;
-    squareTilt*=1.-asphalt;
+  if (slabs>0.) {
+    color=mix(color,sqBasalt(vec2(along,off),px)*(.84+.2*broad+.14*patchy),slabs);
+    weeds*=1.-slabs;
+    squareTilt*=1.-slabs;
   }
 
   vec2 q=at-vec2(-.24,18.1);

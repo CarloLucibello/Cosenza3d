@@ -14,7 +14,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 |---|---|
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
-| `npm run raccolta` | Dice che cosa è arrivato, quali foto restano in dubbio e quale fronte fare dopo. [Guida](docs/raccolta.md#guardare-i-casi-dubbi) |
+| `npm run raccolta` | Dice che cosa è arrivato, quali foto nessuno ha ancora letto, che cosa mostrano e manca nel gioco, e quale fronte fare dopo. [Guida](docs/raccolta.md#leggere-tutto-da-ogni-foto) |
 | `npm run regia` | Apre la pagina ausiliaria di chi cura il gioco, per le eccezioni: correggere o respingere un invio, rivedere i muri letti dalle foto, scegliere le vie da fotografare. [Guida](docs/regia.md) |
 | `npm run ciclo -- <coppie> --nota "…"` | Costruisce solo il tratto delle foto indicate, affianca foto e gioco dalla stessa camera e misura gli scarti. [Guida](docs/foto-citta/README.md#un-giro) |
 | `npm run ciclo -- <coppie> --misure-suolo <file.json>` | Confronta i punti annotati sulle foto con le sezioni della strada e stima l’incertezza in metri. [Guida](docs/foto-citta/README.md#misurare-uno-scarto-al-suolo) |
@@ -126,9 +126,13 @@ Il flusso è automatico e non aspetta conferme da chi cura il gioco. Dopo ogni p
 
 Quando lavori sulle foto ricevute:
 
-1. Parti da `npm run raccolta`. Se serve esaminare i casi dubbi, usa `npm run raccolta -- rivedi` e archivia gli appunti con `salva`. Scrivi `?` dove non si capisce. Le correzioni operative passano dalla Regia.
-2. Scegli il fronte più utile con `npm run raccolta -- pronti` e rifallo per intero. Vi tornano anche i muri già fatti di cui sono arrivate foto nuove.
-3. Cancella le foto scaricate a lavoro finito.
+1. Parti da `npm run raccolta`. Se ci sono foto che nessuno ha ancora letto, leggile tutte con `npm run raccolta -- leggi`, rispondi per ogni muro e registra con `salva`. [Come si leggono](docs/raccolta.md#leggere-tutto-da-ogni-foto)
+2. Controlla prima di tutto che le case del gioco esistano ancora. Per una demolizione usa `exclude` o `vuoti` in `scripts/building_overrides.json`. [Correzioni](docs/edifici.md)
+3. Scegli il fronte più utile con `npm run raccolta -- pronti` e rifallo per intero: sotto ogni muro c’è scritto che cosa manca. Poi aggiorna [letture.json](scripts/raccolta/letture.json).
+4. A lavoro finito confronta il gioco con gli scatti tenuti da parte: `npm run raccolta -- verifica`. Alcuni restano privati per sempre: di quelli non scrivere nulla nel repository. [Scatti di verifica](docs/raccolta.md#scatti-di-verifica)
+5. Metti `letture.json` nella PR. `salva` cancella le foto scaricate, le altre cartelle private in `.cache/raccolta/` cancellale tu.
+
+Gli appunti di `rivedi` sui casi dubbi non cambiano le decisioni: le correzioni operative passano dalla Regia.
 
 La [Regia](docs/regia.md) serve solo in caso di necessità: non aggiungere passaggi che la richiedono. `public/data/richieste-foto.json` elenca le vie in cui il sito chiede foto.
 

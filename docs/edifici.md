@@ -26,6 +26,7 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `new` | Conserva un edificio assente nel rilievo. L’altezza `h` è in metri. Per un tetto senza falde misurate, `flat: true` indica una terrazza e `flat: false` un padiglione. |
 | `single` | Dà a tutte le parti della sagoma la stessa facciata. |
 | `cuts` | Linee di separazione tra corpi a quote diverse, in metri locali `[x, z]`. Ogni linea attraversa la sagoma o chiude un anello. Lo script misura i tetti di ciascuna parte separatamente e rifiuta tagli senza effetto o con frammenti sotto i 3 m². |
+| `vuoti` | Contorni `[x, z]` demoliti dopo il rilievo, da togliere alla sagoma. Servono una foto o un’ortofoto più recente del LiDAR. |
 | `shift` | Solo a ovest: sposta la sagoma di `[x, z]` metri, dove il tetto del LiDAR sta altrove. |
 | `ring` | Solo a ovest, a nord, a est e a Rende: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
 | `add` | Aggiunge in uno dei sei estratti il contorno `ring` assente da EUBUCCO. Con `new` usa l’altezza `h` e la relativa `source`, preservando il contorno intero anche se il LiDAR vede un edificio precedente. Altrimenti misura il tetto sul LiDAR. |

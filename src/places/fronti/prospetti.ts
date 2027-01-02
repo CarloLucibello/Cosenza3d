@@ -73,19 +73,42 @@ export function lungocrati(ground:Ground,mobile:boolean) {
 
 type Casa = Side & { wall:string, shops:string, rows:string[], first:number }
 
-export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
-  const casa=(right:Casa,left?:Casa,width?:number):Facades[number]=>(wall,foot,cuts,tops)=>{
-    const m=new Mason(!mobile), part=sections(wall,cuts,tops,width??dist(wall.a,wall.b),m)
-    const draw=(side:Casa,last:boolean)=>{
-      const {f,top}=part(last,{frames:'#483730',rail:'iron',railColor:'#38312b',brackets:true,
-        balconyOut:.59,balconyWidth:1.9,trim:'#dacbb4',head:2.31,bands:true,base:null,boards:false,...side})
-      const level=Math.min(...f.points.map(p=>ground(...p)))
-      build(m,f,ground,foot,level,side.first,side.rows.length,top)
-    }
-    if (left) draw(left,false)
-    draw(right,true)
-    return facadeGroup(m,mobile,false)
+/** A wall of the old town drawn from its record, or two houses side by side: `width` is the one on the right. */
+const disegna=(ground:Ground,mobile:boolean)=>(right:Casa,left?:Casa,width?:number):Facades[number]=>(wall,foot,cuts,tops)=>{
+  const m=new Mason(!mobile), part=sections(wall,cuts,tops,width??dist(wall.a,wall.b),m)
+  const draw=(side:Casa,last:boolean)=>{
+    const {f,top}=part(last,{frames:'#483730',rail:'iron',railColor:'#38312b',brackets:true,
+      balconyOut:.59,balconyWidth:1.9,trim:'#dacbb4',head:2.31,bands:true,base:null,boards:false,...side})
+    const level=Math.min(...f.points.map(p=>ground(...p)))
+    build(m,f,ground,foot,level,side.first,side.rows.length,top)
   }
+  if (left) draw(left,false)
+  draw(right,true)
+  return facadeGroup(m,mobile,false)
+}
+
+/** Largo Dionesalvi and the corner palace on the little square below it, from the photographs of 1 January 2027. */
+export function telesio(ground:Ground,mobile:boolean):Record<string,Facades> {
+  const casa=disegna(ground,mobile), cultura={wall:'#e6dac2',trim:'#f4efe3',frames:'#6b3f26',bands:false,rustic:false}
+  return {
+    '37ab3237bb5d477b-0:12': {
+      3:casa({...cultura,first:5.1,shops:'QQQ',shopOpenings:[1.95,2.2,1.95],rows:['CCC','WWW'],openingWidths:[1.4,1.4,1.4],
+        balconyOut:.95,hood:true,rollers:['000','777'],storeys:[{head:3.3},{head:3.1,sill:1.5,hood:false}]}),
+      4:casa({...cultura,frames:'#3f2a22',first:4.4,shops:'WQ.',shopOpenings:[.8,1.5],rows:['DB.','D..','...'],bayWidths:[2.3,2.7,3.3],
+        shopWidths:[2.3,2.7,3.3],openingWidths:[1,1.55,1],balconyWidth:2.2,balconyOut:.55,brackets:false,storeys:[{head:2.75}]},
+        {...cultura,first:5.1,shops:'Q',shopOpenings:[1.25],rows:['W','.'],openingWidths:[.95],sill:.35,storeys:[{head:2.9}]},8.3),
+    },
+    'a1a3a7366d644f2b-0:1': {
+      5:casa({wall:'#a88f68',brick:true,trim:'#c9b288',quoins:'#c6ab7c',base:'#c2ab83',frames:'#4a3a30',first:4.35,shops:'AAAA',
+        shopOpenings:[2.5,2.5,2.5,2.5],shopAwnings:[null,null,null,null],rows:['WWWW','BBBB','WWWW'],openingWidths:[1.25,1.25,1.25,1.25],
+        shutters:'#6f5f50',shutterPanels:false,balconyWidth:2.35,balconyOut:.75,bands:false,rollers:['7777','9999','7077'],
+        storeys:[{head:2.75,sill:.15},{head:2.9},{head:2.1,sill:.6}]}),
+    },
+  }
+}
+
+export function piazze(ground:Ground,mobile:boolean):Record<string,Facades> {
+  const casa=disegna(ground,mobile)
   const angolo={wall:'#e4cbb6',trim:'#ddcbb9',first:3.32,balconyWidth:2,balconyOut:.51}
   return {
     '08d9a52e0f004926-0:4': {

@@ -10,7 +10,7 @@ export type Edificio = {
   modello?: string
   componenti?: IdEdificio[]
 }
-export type Registro = { edifici: Edificio[], ritirati: { id: IdEdificio, successori: IdEdificio[] }[] }
+export type Registro = { edifici: Edificio[], ritirati: { id: IdEdificio, successori: IdEdificio[], demolito?: true }[] }
 
 export type Origine =
   | { tipo: 'parte', parte: string }
@@ -78,9 +78,9 @@ export function indicizza(registro: Registro, parti: Pick<BuildingPart, 'id'>[])
 
   // Una divisione restituisce tutti i successori. Un riferimento ambiguo non sceglie il primo.
   const ritirati = new Map<IdEdificio, IdEdificio[]>()
-  for (const {id, successori} of registro.ritirati) {
+  for (const {id, successori, demolito} of registro.ritirati) {
     controlla(id)
-    if (!successori.length || new Set(successori).size !== successori.length)
+    if (!successori.length && !demolito || new Set(successori).size !== successori.length)
       throw new Error('Successori mancanti o duplicati: ' + id)
     ritirati.set(id, successori)
   }

@@ -1,6 +1,6 @@
 import type { Solids } from '../citta.ts'
 import { city, contains, type Area } from '../areas.ts'
-import { deckPlans } from '../bridges.ts'
+import { deckPlans } from '../impalcati.ts'
 import type { Channel, Obstacle, Point } from '../geo.ts'
 import { sampleGrid } from '../numeri.ts'
 import type { Lattice } from '../riverbed.ts'

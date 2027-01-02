@@ -1,12 +1,13 @@
 import * as THREE from 'three'
-import { outline, type BuildingPart } from '../buildings.ts'
+import { outline, type BuildingPart, type Facades } from '../buildings.ts'
 import { dist, rad, type Ground, type Point } from '../geo.ts'
 import { frame, type Frame } from '../places/kit.ts'
+import { osservato } from '../prospetto.ts'
 import { nearestWalk, telesio, walkAt } from './route.ts'
 import { addLanterns } from './lanterns.ts'
 import { freeAfterUpload, side } from '../telefono.ts'
 
-export type Frontage = { f: Frame, y: number, along: number, right: boolean }
+export type Frontage = { f: Frame, y: number, along: number, right: boolean, edge: Point, letto: boolean }
 type Vertex = [number, number, number]
 type UvBox = [left: number, bottom: number, right: number, top: number]
 
@@ -158,13 +159,13 @@ function frontageAtlas({ k, w: cellW, h: cellH, perRow, height }: ReturnType<typ
   return texture
 }
 
-export function frontages(buildings: BuildingPart[], ground: Ground) {
-  type Candidate = { building: BuildingPart, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
+function frontages(buildings: BuildingPart[], ground: Ground, models: Record<string, Facades>) {
+  type Candidate = { building: BuildingPart, lato: number, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
   const start = nearestWalk(...telesio[0]).along, end = nearestWalk(...telesio.at(-1)!).along
   const candidates: Candidate[] = []
   for (const building of buildings) {
     if (building.h < 4.5) continue
-    for (const {a,b,normal,shared} of outline(building.ring,false,building.party??[])) {
+    for (const [lato,{a,b,normal,shared}] of outline(building.ring,false,building.party??[]).entries()) {
       if (shared || dist(a,b)<4.2) continue
       const x = (a[0]+b[0])/2, z = (a[1]+b[1])/2
       const {along,distance} = nearestWalk(x,z)
@@ -173,26 +174,26 @@ export function frontages(buildings: BuildingPart[], ground: Ground) {
       if ((near.x-x)*normal[0]+(near.z-z)*normal[1] > .45*distance) {
         const heading = walkAt(along).heading * rad
         const right = normal[0] * -Math.cos(heading) + normal[1] * -Math.sin(heading) < 0
-        candidates.push({building,a,normal,x,z,distance,along,right})
+        candidates.push({building,lato,a,normal,x,z,distance,along,right})
       }
     }
   }
-  const fronts: Frontage[] = [], edges = new Set<Point>(), used = new Set<BuildingPart>()
+  const fronts: Frontage[] = [], used = new Set<BuildingPart>()
   for (let s = start+5; s < end-4; s += 9.5) {
     const options = candidates.filter(c => !used.has(c.building) && Math.abs(c.along-s)<7.5)
     const pick = options.sort((a,b) => a.distance-b.distance)[0]
     if (!pick) continue
-    const {x,z,normal,along} = pick
-    fronts.push({f:frame(x,z,Math.atan2(-normal[0],normal[1])/rad), y:ground(x,z), along, right:pick.right})
-    edges.add(pick.a)
-    used.add(pick.building)
+    const {x,z,normal,along,building} = pick
+    fronts.push({f:frame(x,z,Math.atan2(-normal[0],normal[1])/rad), y:ground(x,z), along, right:pick.right, edge:pick.a, letto:!!osservato(building.id,pick.lato)?.ground || !!models[building.id]?.[pick.lato]})
+    used.add(building)
   }
-  return {fronts,edges}
+  return fronts
 }
 
-export function addShops(scene: THREE.Scene, ground: Ground, buildings: BuildingPart[]) {
-  const {fronts,edges} = frontages(buildings,ground)
-  if (!fronts.length) return edges
+/** Returns the walls with a shopfront, by their first corner. `models` are the fronts described one by one, which have their own. */
+export function addShops(scene: THREE.Scene, ground: Ground, buildings: BuildingPart[], models: Record<string, Facades> = {}) {
+  const fronts = frontages(buildings,ground,models)
+  if (!fronts.length) return new Set<Point>()
   const atlas = atlasLayout()
   const telesioAlong = nearestWalk(70,7).along
   const salumeriaAlong = nearestWalk(192.1,181).along
@@ -205,6 +206,8 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
   const salumeria = fronts.filter(front => !front.right && Math.abs(front.along-salumeriaAlong)<10).sort((a,b) => Math.abs(a.along-salumeriaAlong)-Math.abs(b.along-salumeriaAlong))[0]
   if (salumeria) shopSigns.set(salumeria, 'ANTICA SALUMERIA')
   const salumeriaNeighbor = salumeria && fronts.filter(front => !front.right && front.along>salumeria.along+5 && front.along<salumeria.along+30).sort((a,b) => a.along-b.along)[0]
+  // Where a photograph has read the ground floor, or a model draws it, an invented shop would hide it.
+  const shops = new Set(fronts.filter(front => !front.letto || front===salumeria || front===salumeriaNeighbor || shopSigns.has(front)))
   const solid: number[] = [], colors: number[] = [], faces: number[] = [], uv: number[] = []
   const glazing: number[] = []
   const brass = new THREE.Color('#b9934f')
@@ -222,7 +225,9 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
     const a=p(left,bottom,out), b=p(right,bottom,out), c=p(right,top,out), d=p(left,top,out)
     glazing.push(...a,...b,...c,...a,...c,...d)
   }
-  fronts.forEach(({f,y,along,right},i) => {
+  fronts.forEach((front,i) => {
+    if (!shops.has(front)) return
+    const {f,y,along,right} = front
     const p = (x:number,h:number,out:number) => f.p3(-out,y+h,x)
     function panel(left:number,right:number,low:number,high:number,out:number,finish:THREE.Color|UvBox,depth=0) {
       const a=p(left,low,out), b=p(right,low,out), c=p(right,high,out), d=p(left,high,out)
@@ -332,5 +337,5 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
   signs.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   if (glazing.length) mesh('Riflessi dei vetri delle botteghe',glazing,new THREE.MeshPhongMaterial({color:0xb8c6c8,specular:0xffffff,shininess:80,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}))
   addLanterns(scene,fronts)
-  return edges
+  return new Set([...shops].map(front => front.edge))
 }

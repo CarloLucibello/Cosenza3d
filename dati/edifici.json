@@ -2725,7 +2725,6 @@
     {"id":"E002723","tipo":"provvisorio","parti":["6ceef3c3b87f4446-0"]},
     {"id":"E002724","tipo":"provvisorio","parti":["6cffee83a52043ad-0"]},
     {"id":"E002725","tipo":"provvisorio","parti":["6cffee83a52043ad-1"]},
-    {"id":"E002726","tipo":"provvisorio","parti":["6cffee83a52043ad-2"]},
     {"id":"E002727","tipo":"provvisorio","parti":["6cffee83a52043ad-3"]},
     {"id":"E002728","tipo":"provvisorio","parti":["6d0f073bcff845c6-0"]},
     {"id":"E002729","tipo":"provvisorio","parti":["6d2dca6b7cdf4f3c-0"]},
@@ -11843,5 +11842,5 @@
     {"id":"E011841","tipo":"provvisorio","parti":["ff8b9b40dce2450f-0"]},
     {"id":"E011842","tipo":"provvisorio","parti":["ffcbd79a98af4dd1-0"]}
   ],
-  "ritirati": []
+  "ritirati": [{"id":"E002726","successori":[],"demolito":true}]
 }

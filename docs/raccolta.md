@@ -204,6 +204,55 @@ Un `no` resta nell’archivio come appunto di assenza. La coda dei provini dà p
 
 `pronti 1` sceglie fino a [tre viste complementari per muro](regia.md#pronti-da-rifare) e salva in `.cache/raccolta/fronte/fronte.json` l’elenco, le impronte delle copie scaricate e i dati ottici per `posa`. Con `--aperture` segmenta con SAM solo gli scatti utili ad almeno un confronto. Riusa la posa di ciascuna foto per tutti i suoi muri. In `aperture.json` trovi le [misure in metri](foto-citta/README.md#misurare-le-aperture), le viste scartate, gli scarti per foto e, quando tutte le file superiori sono confermate, una proposta per il muro generico. Nessuna modifica al gioco è automatica. Elimina l’intera cartella privata del fronte a lavoro finito.
 
+### Leggere tutto da ogni foto
+
+Prima di questo passaggio, **su 267 foto soltanto 29 arrivavano in elenco**. Le altre si fermavano perché il muro era già fatto e la serie risultava usata (133), perché si vedevano solo scorci o parti (50), perché nessun palazzo superava il 50% (26), perché la casa aveva una bottega o era un capannone (16) o perché mancava la posizione (13). La prima lettura completa, il 2 gennaio 2027, ha dato 26 muri, 351 cose che il gioco non aveva e tre volumi che non esistono più.
+
+Ogni foto si guarda **una volta sola e per intero**, accanto al gioco visto dallo stesso punto. Quello che mostra resta scritto in [letture.json](../scripts/raccolta/letture.json), muro per muro. Una foto che non compare lì non l’ha ancora letta nessuno.
+
+```sh
+npm run build                       # senza, i fogli mostrano solo le foto
+npm run raccolta -- leggi           # la serie con più foto da leggere; oppure uno o più codici, oppure «tutte»
+npm run raccolta -- salva           # registra le risposte e cancella le foto
+npm run raccolta -- manca           # che cosa mostrano le foto lette e il gioco non ha ancora, via per via
+npm run raccolta -- verifica        # a lavoro finito, lo stesso con gli scatti tenuti da parte
+```
+
+Nei fogli di `.cache/raccolta/leggi/` ogni foto è a sinistra e il gioco è al centro, con la stessa lettera sullo stesso muro. A destra ci sono la pianta, le misure del muro e chi lo disegna oggi. Il contorno può essere spostato di qualche metro: riconosci il muro dall’ordine delle case. Le foto intere sono nella stessa cartella. In `risposte.json` scrivi per ogni lettera una di queste risposte:
+
+| Risposta | Quando |
+|---|---|
+| `{ "floors": 3, "rows": ["BWB", …], "ground": "GPG", … }` | Il muro è `generico` o `letto` e la foto ne mostra piani, aperture, piano terra, balconi o tinta. Bastano i campi che si vedono. Di un `capannone` si disegnano solo tinta, sporco e piano terra con `R`, `W` e `.`. [Formato](prospetti.md#il-formato) |
+| `"manca: …"` | Il muro ha un modello suo e la foto mostra qualcosa di diverso, oppure la casa non c’è più. Scrivi che cosa e dove, in modo che si possa fare senza riaprire la foto |
+| `"concorda"` | Il gioco mostra già ciò che si vede |
+| `"letto"` | Hai appena rifatto il modello su questa foto |
+| `"illeggibile"` | Il muro c’è, ma è coperto, mosso o troppo buio |
+| `"assente"` | Il contorno è caduto su un’altra casa |
+
+Se la foto mostra un muro senza lettera, usa al posto della lettera la sua chiave, per esempio `"37ab3237bb5d477b-0:12/3": { … }`. In `domande.json` la voce `attorno` elenca i muri vicini con misure, orientamento e distanza. Nei vicoli il GPS può sbagliare di oltre 20 m. Controlla prima di tutto che **ogni casa del gioco esista**: un vuoto al suo posto vale più di dieci finestre.
+
+In `altro` metti ciò che non è un muro e che il gioco non ha: `suolo`, `arredo`, `verde`, `insegne`, `tetti`, `luci` o `volumi`, poi due punti e la descrizione, per esempio `"suolo: lastre scure ai lati e ciottoli al centro fino alla scalinata"`. Ometti persone, targhe e auto. Le note sono pubbliche. Una foto senza lettere chiede comunque una risposta: una riga in `altro`, oppure `"foto": "concorda"` o `"illeggibile"`.
+
+`salva` rifiuta le risposte incomplete e le letture che non stanno nel muro: piani troppo bassi sotto la gronda del rilievo, campate troppo strette, due foto che dicono cose diverse dello stesso muro. Queste note guidano il lavoro sul gioco e lasciano invariate le decisioni del calcolo e della Regia.
+
+- **Anche gli scorci valgono.** In un vicolo ogni muro si vede di taglio: oltre 55° non si misurano le larghezze, ma piani, file di aperture, balconi e botteghe si contano. I muri visti solo così restano in elenco con la nota «solo di scorcio».
+- **Un lavoro fatto toglie la nota.** Quando il gioco riceve ciò che mancava, scrivi `letto` al posto di `manca: …` e togli la riga da `altro`.
+- **Chi usa una serie la legge tutta.** Un codice in [contributi-usati.json](../public/data/contributi-usati.json) deve avere una lettura per ogni suo scatto: lo controlla `tests/letture.test.mjs`.
+- **Una lettura nuova si aggiunge.** Corregge i campi che la foto mostra e conserva quelli letti prima. Se cambia il numero di campate servono tutte le file.
+
+#### Scatti di verifica
+
+Uno scatto su otto resta fuori dai fogli ordinari, e le passeggiate di verifica ci restano per intero. A lavoro finito `verifica` li affianca al gioco. Che cosa se ne può fare dipende dalle condizioni accettate da chi li ha inviati, e `salva` le fa rispettare:
+
+| Condizioni | Prima del confronto | Dopo |
+|---|---|---|
+| Serie del 28 dicembre 2026 e dal 1º gennaio 2027 | Dicono che cosa manca, non danno misure | Valgono come gli altri: `npm run raccolta -- verifica C3D-XXXXXXXX/8` ne rilegge uno e ne prende le misure |
+| Serie del 30 dicembre 2026 e passeggiate di verifica | Solo confronto privato | Nel registro resta `"foto": "confrontata"`. Nessuna nota, nessuna misura |
+
+Condizioni nuove contano come riservate finché non si aggiungono a `CONDIVISE` in [letture.mjs](../scripts/raccolta/letture.mjs). **Prima verifica, 2 gennaio 2027:** ventinove scatti, guardati da chi non aveva fatto il lavoro. Su 44 muri leggibili il gioco concorda in 14, negli altri 30 manca qualcosa.
+
+**Posizioni.** Il telefono parte spesso senza posizione o con un errore di decine di metri. Gli scatti vicini nel tempo la correggono ([posizioni.mjs](../scripts/raccolta/posizioni.mjs)). Nascondendo 135 posizioni precise, quella ricavata dai vicini dista in mediana 0,7 m e nel 90% dei casi meno di 2,5 m. Il GPS sbaglia allo stesso modo per scatti vicini, quindi l’errore vero può essere maggiore. Sulle 239 risposte di chi aveva guardato le foto i palazzi persi scendono da 36 a 28 e i falsi restano 16. Il workflow usa l’orario degli scatti dopo la [migrazione](../supabase/migrations/20270102180000_istante.sql); senza, lascia le posizioni come sono.
+
 ### Il permesso di leggere le foto
 
 Il workflow non ha password. GitHub gli rilascia un permesso firmato di pochi minuti e la funzione Edge [`decisioni`](../supabase/functions/decisioni/gestore.ts) lo accetta solo da `decidi.yml` sul ramo `main` di questo repository. La funzione gli consegna posizione, direzione e misure di ogni scatto, non l’immagine né l’autore. I log riportano solo totali. Una copia rinominata del workflow, un fork o una pull request ricevono un rifiuto.

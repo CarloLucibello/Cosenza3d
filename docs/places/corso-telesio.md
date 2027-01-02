@@ -1,4 +1,31 @@
-# Corso Telesio: botteghe osservate
+# Corso Telesio
+
+## Dalle foto del 1º gennaio 2027
+
+Cinque serie, 79 foto di lavoro e 9 di verifica, coprono il corso da piazza dei Valdesi al Duomo. Sono notturne: forme e aperture si leggono bene, le tinte sono stimate. L’elenco di ciò che mostrano e che il gioco non ha ancora si ottiene con `npm run raccolta -- manca`.
+
+| Dove | Che cosa è cambiato | Fonte |
+|---|---|---|
+| Spiazzo all’inizio del corso | Tolte due casette che non esistono più: al loro posto si parcheggia | Cinque foto, ortofoto AGEA del giugno 2024 |
+| Angolo fra il vicolo e piazzetta del Pesce | La casa è arretrata di circa 7 m sul vicolo: la striscia demolita è un lotto vuoto, il muro che resta è cieco | Tre foto e la stessa ortofoto. Il LiDAR, più vecchio, mostra ancora la parte demolita |
+| Palazzo giallo verso i Valdesi | Cinque arcate, finestre al primo piano, balconi al secondo e al terzo | Una foto di scorcio |
+| Palazzo d’angolo sulla piazzetta del Pesce | Muratura a vista, quattro arcate, balconi al secondo piano, cantonali in pietra | Tre foto. Due campate intere si vedono, la terza in parte, la quarta è ripetuta |
+| Largo Franco Dionesalvi | Casa delle Culture con tre portoni ad arco, balcone continuo e tre finestre in alto. Di fianco la casa al n. 6 | Sette foto. La quota di gronda è quella del LiDAR, le altezze dei piani sono stimate |
+| Fronte ai civici 120–124 | Arco, portone e serrande, due file di balconi, loggia continua all’ultimo piano | Tre foto di scorcio. Le prime quattro campate si vedono, le altre ripetono lo stesso passo |
+| Corsie davanti al Duomo | Lastre di basalto come nel resto del corso | Una decina di foto. L’asfalto veniva da una foto del 2022 |
+
+| Luogo | Prima | Dopo |
+|---|---|---|
+| Largo Dionesalvi | [Prima](../volo/telesio/largo-prima.jpg) | [Dopo](../volo/telesio/largo-dopo.jpg) |
+| Spiazzo all’inizio del corso | [Prima](../volo/telesio/spiazzo-prima.jpg) | [Dopo](../volo/telesio/spiazzo-dopo.jpg) |
+| Palazzo d’angolo | [Prima](../volo/telesio/angolo-prima.jpg) | [Dopo](../volo/telesio/angolo-dopo.jpg) |
+| Lotto demolito | [Prima](../volo/telesio/lotto-prima.jpg) | [Dopo](../volo/telesio/lotto-dopo.jpg) |
+
+Le case con una bottega erano disegnate con le vecchie facciate dipinte, piatte ma più macchiate. Ora hanno finestre, portoni e serrande con il loro spessore, e un intonaco più uniforme di quello che si vede nelle foto.
+
+A Largo Dionesalvi il GPS sbaglia di oltre 20 m: il largo è il rientro della sagoma `37ab3237bb5d477b-0:12` sul lato est, riconosciuto dalla targa e dalla forma.
+
+## Botteghe osservate
 
 Le foto di Benjamin Smith dell’**8 marzo 2026** e di Francesco Favretto pubblicata il **21 agosto 2026** documentano più tratti ([indice e immagini](../riferimenti/indice.md#telesio_salumeria)). Nella prima si leggono **Ristorante La Regina** e **Federico Mazzei**; sono collocati sui due fronti più vicini alla posizione dello scatto, sul lato destro della salita. Nella seconda, presso il **Bistrot Antica Salumeria Telesio** (civici 31–33), sono leggibili l’insegna, la scritta «dal 1950», la cornice lignea modanata, la porta centrale vetrata e le serrande abbassate ai due lati. La pagina non dichiara la data di scatto.
 

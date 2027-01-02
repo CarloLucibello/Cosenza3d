@@ -39,7 +39,7 @@ La linea verde sulla minimappa segue la passeggiata di **823 m** dalla confluenz
 
 [Lungofiume](volo/piedi-busento.jpg) · [Botteghe di Corso Telesio](volo/piedi-telesio.jpg) · [Piazza Duomo](volo/piedi-duomo.jpg) · [Arrivo al Rendano](volo/piedi-rendano.jpg)
 
-Per una deviazione dalla passeggiata, cerca **via San Tommaso** sulla mappa. Sali la scala accanto alle quattro serrande colorate e gira a destra sul terrazzo. Su Corso Telesio la tenda a righe sopra OROfish precede piazza Duomo. Dall’altra parte del Busento puoi cercare le due balconate sovrapposte di piazza Misasi e la scalinata della chiesa in piazza Cenisio. [I luoghi ricostruiti con le foto ricevute](places/piazze-e-botteghe.md)
+Per una deviazione dalla passeggiata, cerca **via San Tommaso** sulla mappa. Sali la scala accanto alle quattro serrande colorate e gira a destra sul terrazzo. Su Corso Telesio la tenda a righe sopra OROfish precede piazza Duomo. Più in basso si apre Largo Dionesalvi, con i tre portoni della Casa delle Culture. [Che cosa è cambiato sul corso](places/corso-telesio.md) Dall’altra parte del Busento puoi cercare le due balconate sovrapposte di piazza Misasi e la scalinata della chiesa in piazza Cenisio. [I luoghi ricostruiti con le foto ricevute](places/piazze-e-botteghe.md)
 
 ## Mappa
 

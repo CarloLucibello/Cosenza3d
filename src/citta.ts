@@ -5,7 +5,8 @@ import { scalinate } from './scalinate.ts'
 import { banksAlongRoads } from './scarpate.ts'
 import { type Area, center, city, classTile, contains, corsoTile, east, eastTile, extensions, linkTile, north, northTile, oldTownTile, originalCity, rende, rendeTile, valleyTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
-import { crossings, overBridges } from './bridges.ts'
+import { crossings } from './bridges.ts'
+import { overBridges } from './impalcati.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingObstacle, type BuildingPart } from './buildings.ts'
 import { frontiCentro } from './places/fronti/centro.ts'
@@ -119,8 +120,8 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const landmarks=landmarkModels(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile,only)
-  const shopEdges=addShops(scene,ground,extra.buildings)
   const fronts=frontiCentro(ground,extra.buildings,extra.obstacles,mobile)
+  const shopEdges=addShops(scene,ground,extra.buildings,fronts)
   addBuildings(scene,only?extra.buildings.filter(only):extra.buildings,ground,mobile,center,shopEdges,fronts)
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)

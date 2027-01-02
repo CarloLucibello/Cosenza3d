@@ -126,6 +126,8 @@ export function blockColours(data:BuildingPart[]) {
 const cell=(column:number,row:number,floors:number):Point=>[column,32*row+8+floors]
 export const blank=cell(.5,6,.5)
 const entranceHeight=2.5
+/** Half of the widest model of src/walk/shops.ts, in the middle of its wall: no opening of the generator stays behind it. */
+const MEZZA_BOTTEGA=1.9
 
 function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=points.map(()=>blank)) {
   for (let i=2;i<points.length;i++) tri(out,[points[0],points[i-1],points[i]],color,facing,[uv[0],uv[i-1],uv[i]])
@@ -155,7 +157,7 @@ function streetBands(edges:number[],length:number,groundAt:(t:number)=>number) {
 }
 
 
-export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
+export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades,shopEdges?:Set<Point>) {
   const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
   const campus=b.profile?.campus, {paint,wall}=look, parapet=kind==='flat'?(campus?.16:.85):0
@@ -283,8 +285,10 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         })
         // Where a door has no threshold there is a window: decided before looking for repetitions.
         if (!hold && !upper && !capannone) entries.forEach((entry,k)=>{ if (!stepped[bayBand[k]].enough && entry.ground!=='.') entry.ground='W' })
+        const bottega=shopEdges?.has(side.a)
+        if (bottega) entries.forEach((entry,k)=>{ if (edges[k]<.5+MEZZA_BOTTEGA/length && edges[k+1]>.5-MEZZA_BOTTEGA/length) entry.ground='.' })
         const level=stepped.every(s=>s.enough)
-        if (!hole && !capannone && bays<=2 && prospetto.side==='fronte' && (level || !hold)) {
+        if (!hole && !capannone && !bottega && bays<=2 && prospetto.side==='fronte' && (level || !hold)) {
           const visible=entries.map((e,k)=>({...e,width:widths[k],floors:stepped[bayBand[k]].floors}))
           const change=ingresso(context,side,visible,turn>0,level)
           if (change) entries[change.door].ground=change.choice

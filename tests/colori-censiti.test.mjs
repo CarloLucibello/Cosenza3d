@@ -62,7 +62,8 @@ test('Vicino, lontano, computer e telefono usano la stessa tinta',()=>{
   const some=parts.filter((b,i)=>i%97===0), looks=buildingLooks(some), far=blockColours(some)
   for (const b of some) {
     const look=looks.get(houseKey(b)), wall=new Color(coloreMuro(hash(b.id.split(':')[0]),look.declared,look.family==='mattoni',look.tint,b.profile.hold))
-    if (!b.profile.hold) assert.equal(look.wall.getHexString(),wall.getHexString(),b.id)
+    // Up close brick is only on the bays, between piers of pale plaster.
+    if (!b.profile.hold && look.family!=='mattoni') assert.equal(look.wall.getHexString(),wall.getHexString(),b.id)
     assert.equal(far(b).wall.getHexString(),wall.multiply(plainWall).getHexString(),b.id)
   }
   const one=parts.filter(b=>b.id.startsWith('374d4c4821de4866-0:')), tints=mobile=>{
